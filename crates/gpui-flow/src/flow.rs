@@ -69,6 +69,8 @@ pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
 
     pub(crate) pan_zoom: PanZoom,
     pub(crate) origin: Point<Pixels>,
+    /// `props.viewport` when `pan_zoom` last took it over.
+    synced_viewport: Option<Viewport>,
     fit_view_queued: Option<(FitViewOptionsBase, TransitionOptions)>,
 
     /// The user node each measurement belongs to. A node is measured again when it changes.
@@ -108,7 +110,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         let edges = std::mem::take(&mut props.edges);
         let edges = props.default_edges.take().unwrap_or(edges);
         let pan_zoom = PanZoom::new(
-            props.default_viewport,
+            props.viewport.unwrap_or(props.default_viewport),
             props.min_zoom,
             props.max_zoom,
             props.translate_extent,
@@ -130,6 +132,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             has_default_edges,
             pan_zoom,
             origin: Point::default(),
+            synced_viewport: None,
             fit_view_queued,
             measured_nodes: HashMap::new(),
             measured_rem_size: Pixels::ZERO,
@@ -492,6 +495,35 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
     // --- viewport ---
 
     pub fn viewport(&self) -> Viewport {
+        self.props.viewport.unwrap_or(self.pan_zoom.viewport())
+    }
+
+    /// `useViewportSync`: continues from the controlled viewport, whatever the app made of the
+    /// last change.
+    pub(crate) fn sync_viewport(&mut self, cx: &mut Context<Self>) {
+        let changed = self.synced_viewport != self.props.viewport;
+        self.synced_viewport = self.props.viewport;
+        let Some(viewport) = self.props.viewport else {
+            return;
+        };
+        if self.pan_zoom.viewport() != viewport {
+            let was_animating = self.pan_zoom.is_animating();
+            self.pan_zoom
+                .set_viewport(viewport, TransitionOptions::default());
+            if was_animating {
+                cx.emit(FlowEvent::MoveEnd(viewport));
+            }
+        }
+        if changed {
+            self.follow_viewport(cx);
+        }
+    }
+
+    /// The viewport that a change starts from, for [`Self::viewport_changed`].
+    pub(crate) fn viewport_before_change(&mut self, cx: &mut Context<Self>) -> Viewport {
+        if self.synced_viewport != self.props.viewport {
+            self.sync_viewport(cx);
+        }
         self.pan_zoom.viewport()
     }
 
@@ -507,21 +539,21 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         options: TransitionOptions,
         cx: &mut Context<Self>,
     ) {
-        let before = self.viewport();
+        let before = self.viewport_before_change(cx);
         self.pan_zoom.set_viewport(viewport, options);
         self.viewport_changed(before, cx);
     }
 
     /// `setViewportConstrained`: applies `translate_extent`.
     pub fn set_viewport_constrained(&mut self, viewport: Viewport, cx: &mut Context<Self>) {
-        let before = self.viewport();
+        let before = self.viewport_before_change(cx);
         self.pan_zoom.set_viewport_constrained(viewport);
         self.viewport_changed(before, cx);
     }
 
     /// `panBy` in pixels
     pub fn pan_by(&mut self, delta: XYPosition, cx: &mut Context<Self>) -> bool {
-        let before = self.viewport();
+        let before = self.viewport_before_change(cx);
         let moved = self.pan_zoom.pan_by(delta);
         self.viewport_changed(before, cx);
         moved
@@ -537,14 +569,14 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
 
     /// `scaleBy`
     pub fn zoom_by(&mut self, factor: f64, options: TransitionOptions, cx: &mut Context<Self>) {
-        let before = self.viewport();
+        let before = self.viewport_before_change(cx);
         self.pan_zoom.scale_by(factor, options);
         self.viewport_changed(before, cx);
     }
 
     /// `scaleTo`
     pub fn zoom_to(&mut self, zoom: f64, options: TransitionOptions, cx: &mut Context<Self>) {
-        let before = self.viewport();
+        let before = self.viewport_before_change(cx);
         self.pan_zoom.scale_to(zoom, options);
         self.viewport_changed(before, cx);
     }
@@ -611,7 +643,12 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
 
     // --- layout, called by the canvas element ---
 
-    pub(crate) fn set_bounds(&mut self, bounds: Bounds<Pixels>, rem_size: Pixels) {
+    pub(crate) fn set_bounds(
+        &mut self,
+        bounds: Bounds<Pixels>,
+        rem_size: Pixels,
+        cx: &mut Context<Self>,
+    ) {
         if self.measured_rem_size != rem_size {
             self.measured_rem_size = rem_size;
             self.measured_nodes.clear();
@@ -629,6 +666,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         if first {
             self.pan_zoom.set_viewport_constrained(self.viewport());
         }
+        self.sync_viewport(cx);
     }
 
     pub(crate) fn nodes_to_measure(&self) -> Vec<String> {
@@ -702,7 +740,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             &options,
         );
         if let Some(viewport) = viewport {
-            let before = self.viewport();
+            let before = self.viewport_before_change(cx);
             self.pan_zoom.set_viewport(viewport, transition);
             self.viewport_changed(before, cx);
         }
