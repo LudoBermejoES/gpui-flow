@@ -11,10 +11,10 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 |---|---|---|---|
 | Component | 0 | 21 | 1 |
 | Hook | 0 | 19 | 12 |
-| Hàm tiện ích | 0 | 13 | 2 |
-| Kiểu dữ liệu | 43 | 96 | 14 |
+| Hàm tiện ích | 12 | 1 | 2 |
+| Kiểu dữ liệu | 48 | 91 | 14 |
 | Prop của `ReactFlow` | 0 | 116 | 5 |
-| Phương thức của `ReactFlowInstance` | 0 | 32 | 0 |
+| Phương thức của `ReactFlowInstance` | 1 | 31 | 0 |
 
 ## Component
 
@@ -83,21 +83,21 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 
 | API gốc | Trạng thái | Rust / ghi chú |
 |---|---|---|
-| `addEdge` | chưa port |  |
-| `getBezierEdgeCenter` | chưa port |  |
-| `getBezierPath` | chưa port |  |
-| `getConnectedEdges` | chưa port |  |
-| `getEdgeCenter` | chưa port |  |
-| `getIncomers` | chưa port |  |
-| `getNodesBounds` | chưa port |  |
-| `getOutgoers` | chưa port |  |
+| `addEdge` | đã port | `add_edge` |
+| `getBezierEdgeCenter` | đã port | `get_bezier_edge_center` |
+| `getBezierPath` | đã port | `get_bezier_path` |
+| `getConnectedEdges` | đã port | `get_connected_edges` |
+| `getEdgeCenter` | đã port | `get_edge_center` |
+| `getIncomers` | đã port | `get_incomers` |
+| `getNodesBounds` | đã port | `get_nodes_bounds` |
+| `getOutgoers` | đã port | `get_outgoers` |
 | `getSimpleBezierPath` | chưa port |  |
-| `getSmoothStepPath` | chưa port |  |
-| `getStraightPath` | chưa port |  |
-| `getViewportForBounds` | chưa port |  |
+| `getSmoothStepPath` | đã port | `get_smooth_step_path` |
+| `getStraightPath` | đã port | `get_straight_path` |
+| `getViewportForBounds` | đã port | `get_viewport_for_bounds` |
 | `isEdge` | không áp dụng | Rust đã phân biệt bằng kiểu |
 | `isNode` | không áp dụng | Rust đã phân biệt bằng kiểu |
-| `reconnectEdge` | chưa port |  |
+| `reconnectEdge` | đã port | `reconnect_edge` |
 
 ## Kiểu dữ liệu
 
@@ -134,7 +134,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `Dimensions` | đã port | `Dimensions` |
 | `Edge` | chưa port |  |
 | `EdgeChange` | đã port | `EdgeChange` |
-| `EdgeChangeset` | chưa port |  |
+| `EdgeChangeset` | đã port | `EdgeChangeset` |
 | `EdgeComponentProps` | chưa port |  |
 | `EdgeComponentWithPathOptions` | chưa port |  |
 | `EdgeLabelOptions` | chưa port |  |
@@ -155,10 +155,10 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `FitViewOptions` | chưa port |  |
 | `FitViewParams` | chưa port |  |
 | `GeneralHelpers` | chưa port |  |
-| `GetBezierPathParams` | chưa port |  |
+| `GetBezierPathParams` | đã port | `GetBezierPathParams` |
 | `GetMiniMapNodeAttribute` | chưa port |  |
-| `GetSmoothStepPathParams` | chưa port |  |
-| `GetStraightPathParams` | chưa port |  |
+| `GetSmoothStepPathParams` | đã port | `GetSmoothStepPathParams` |
+| `GetStraightPathParams` | đã port | `GetStraightPathParams` |
 | `HandleBounds` | đã port | `HandleBounds` |
 | `HandleProps` | chưa port |  |
 | `HandleType` | đã port | `HandleType` |
@@ -172,7 +172,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `NoConnection` | chưa port |  |
 | `Node` | chưa port |  |
 | `NodeChange` | đã port | `NodeChange` |
-| `NodeChangeset` | chưa port |  |
+| `NodeChangeset` | đã port | `NodeChangeset` |
 | `NodeConnection` | đã port | `NodeConnection` |
 | `NodeHandle` | đã port | `NodeHandle` |
 | `NodeMouseHandler` | chưa port |  |
@@ -405,7 +405,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `changeParent` | chưa port |  |
 | `updateEdge` | chưa port |  |
 | `updateEdgeData` | chưa port |  |
-| `getNodesBounds` | chưa port |  |
+| `getNodesBounds` | đã port | `get_nodes_bounds` |
 | `getNodeConnections` | chưa port |  |
 | `fitView` | chưa port |  |
 | `zoomIn` | chưa port |  |

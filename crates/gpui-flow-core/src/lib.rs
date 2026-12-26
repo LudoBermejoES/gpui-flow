@@ -10,11 +10,13 @@
 //! - Functions that awaited a callback or a DOM transition return a value for the caller to act on.
 
 mod changes;
+mod minimap;
 mod resizer;
 mod types;
 mod utils;
 
 pub use changes::*;
+pub use minimap::*;
 pub use resizer::*;
 pub use types::*;
 pub use utils::*;

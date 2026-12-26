@@ -1,6 +1,13 @@
 //! Port of `packages/system/src/xyresizer`.
 
-use crate::types::{CoordinateExtent, Dimensions, NodeExtent, NodeLookup, NodeOrigin, XYPosition};
+use crate::{
+    changes::{DimensionChange, NodeChange, SetAttributes, position_change},
+    types::{
+        CoordinateExtent, Dimensions, NodeExtent, NodeLookup, NodeOrigin, ParentLookup, Rect,
+        XYPosition,
+    },
+    utils::{ParentExpandChild, evaluate_absolute_position, handle_expand_parent},
+};
 
 /// Where a resize control sits on the node.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -502,6 +509,76 @@ impl XYResizer {
     }
 }
 
+/// Node changes for one [`ResizeChange`], including those of a parent that has to grow.
+/// Port of `onChange` in `NodeResizeControl.tsx`.
+pub fn get_resize_node_changes<D>(
+    node_id: &str,
+    change: ResizeChange,
+    resize_direction: Option<ResizeControlDirection>,
+    node_lookup: &NodeLookup<D>,
+    parent_lookup: &ParentLookup,
+    node_origin: NodeOrigin,
+) -> Vec<NodeChange<D>> {
+    let mut changes = Vec::new();
+    let mut position = change.position;
+
+    if let Some(node) = node_lookup.get(node_id)
+        && node.expand_parent == Some(true)
+        && let Some(parent_id) = &node.parent_id
+    {
+        let origin = node.origin.unwrap_or(node_origin);
+        let dimensions = change.dimensions.unwrap_or(Dimensions {
+            width: node.measured.width.unwrap_or(0.0),
+            height: node.measured.height.unwrap_or(0.0),
+        });
+        let absolute = evaluate_absolute_position(
+            position.unwrap_or(node.position),
+            dimensions,
+            parent_id,
+            node_lookup,
+            origin,
+        );
+        let child = ParentExpandChild {
+            id: node_id.into(),
+            parent_id: parent_id.clone(),
+            rect: Rect {
+                x: absolute.x,
+                y: absolute.y,
+                width: dimensions.width,
+                height: dimensions.height,
+            },
+        };
+        changes = handle_expand_parent(&[child], node_lookup, parent_lookup, node_origin);
+
+        // the parent grows to the top or left, so the child stops at its edge
+        position = position.map(|p| XYPosition {
+            x: p.x.max(origin[0] * dimensions.width),
+            y: p.y.max(origin[1] * dimensions.height),
+        });
+    }
+
+    changes.extend(position.map(|position| position_change(node_id, position)));
+    changes.extend(change.dimensions.map(|dimensions| {
+        NodeChange::Dimensions(DimensionChange {
+            id: node_id.into(),
+            dimensions: Some(dimensions),
+            resizing: Some(true),
+            set_attributes: Some(match resize_direction {
+                None => SetAttributes::Both,
+                Some(ResizeControlDirection::Horizontal) => SetAttributes::Width,
+                Some(ResizeControlDirection::Vertical) => SetAttributes::Height,
+            }),
+        })
+    }));
+    changes.extend(
+        change
+            .children
+            .into_iter()
+            .map(|(id, position)| position_change(id, position)),
+    );
+    changes
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -636,5 +713,37 @@ mod tests {
             XYPosition::default(),
         );
         assert!(start.is_none());
+    }
+
+    #[test]
+    fn node_changes_grow_the_parent() {
+        let mut lookup = lookup();
+        let mut child = NodeBase::new("e", XYPosition::new(80.0, 10.0), ());
+        child.parent_id = Some("n".into());
+        child.expand_parent = Some(true);
+        insert(&mut lookup, child, [90.0, 30.0], [20.0, 20.0]);
+        let parents = [("n".to_string(), ["c".to_string(), "e".to_string()].into())].into();
+
+        let mut resizer = XYResizer::start(
+            "e",
+            options(ControlPosition::Right),
+            &lookup,
+            [0.0, 0.0],
+            XYPosition::default(),
+        )
+        .unwrap();
+        let change = resizer
+            .drag(XYPosition::new(30.0, 0.0), |_, _| true)
+            .unwrap();
+        let changes = get_resize_node_changes("e", change, None, &lookup, &parents, [0.0, 0.0]);
+
+        let widths: Vec<_> = changes
+            .iter()
+            .filter_map(|change| match change {
+                NodeChange::Dimensions(d) => Some((d.id.as_str(), d.dimensions.unwrap().width)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(widths, [("n", 130.0), ("e", 50.0)]);
     }
 }
