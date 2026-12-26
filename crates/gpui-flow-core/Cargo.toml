@@ -1,0 +1,12 @@
+[package]
+name = "gpui-flow-core"
+description = "UI independent core of gpui-flow, a port of @xyflow/system"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# lookups rely on the insertion order that JS `Map` guarantees
+indexmap = "2.15"
+log = "0.4"
