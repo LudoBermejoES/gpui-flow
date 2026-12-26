@@ -18,6 +18,10 @@ web-time = "1.1"
 gpui = { version = "0.3.0", features = ["test-support"] }
 gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
 
+[[example]]
+name = "erd"
+test = true
+
 # its text field has tests
 [[example]]
 name = "flowchart"
