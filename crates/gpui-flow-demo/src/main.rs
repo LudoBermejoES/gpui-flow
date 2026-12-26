@@ -1,0 +1,44 @@
+//! The examples of `gpui-flow` on a web page. `trunk serve` in this folder runs it.
+
+#[cfg(target_family = "wasm")]
+#[allow(dead_code)] // their `main`
+#[path = "../../gpui-flow/examples"]
+mod examples {
+    pub mod basic;
+    pub mod components;
+    pub mod edges;
+}
+
+#[cfg(target_family = "wasm")]
+fn main() {
+    use examples::{basic, components, edges};
+
+    gpui_platform::web_init();
+    let search = web_sys::window()
+        .and_then(|window| window.location().search().ok())
+        .unwrap_or_default();
+    // the names are the links in index.html
+    let open = match search.as_str() {
+        "?example=components" => components::open,
+        "?example=edges" => edges::open,
+        _ => basic::open,
+    };
+    gpui_platform::single_threaded_web().run(move |cx| {
+        // the browser gives gpui no fonts, and this is its default family
+        cx.text_system()
+            .add_fonts(vec![
+                include_bytes!("../fonts/IBMPlexSans-Regular.ttf")
+                    .as_slice()
+                    .into(),
+            ])
+            .expect("the bundled font is valid");
+        open(cx);
+    });
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn main() {
+    eprintln!(
+        "This is the web demo. On the desktop, run `cargo run -p gpui-flow --example basic`."
+    );
+}

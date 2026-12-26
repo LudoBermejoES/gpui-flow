@@ -1974,6 +1974,7 @@ dependencies = [
  "gpui_platform",
  "indexmap",
  "log",
+ "web-time",
 ]
 
 [[package]]
@@ -1982,6 +1983,16 @@ version = "0.1.0"
 dependencies = [
  "indexmap",
  "log",
+]
+
+[[package]]
+name = "gpui-flow-demo"
+version = "0.1.0"
+dependencies = [
+ "gpui",
+ "gpui-flow",
+ "gpui_platform",
+ "web-sys",
 ]
 
 [[package]]
