@@ -51,7 +51,8 @@ pub type IsValidConnection = Rc<dyn Fn(&Connection) -> bool>;
 pub enum LayerPosition {
     /// Below edges and nodes, e.g. a background.
     Background,
-    /// Between edges and nodes, `EdgeLabelRenderer` upstream.
+    /// Between edges and nodes. For an element on one edge use
+    /// [`EdgeLabelRenderer`](crate::EdgeLabelRenderer).
     EdgeLabels,
     /// Above everything, e.g. panels and toolbars. Elements that should not let the pointer
     /// through to the flow need `.occlude()`.
@@ -76,6 +77,8 @@ pub struct FlowTheme {
     pub handle_border: Hsla,
     pub edge: Hsla,
     pub edge_selected: Hsla,
+    pub edge_label: Hsla,
+    pub edge_label_background: Hsla,
     pub connection_line: Hsla,
     pub selection: Hsla,
     pub selection_border: Hsla,
@@ -105,6 +108,8 @@ impl FlowTheme {
             handle_border: rgb(0xffffff).into(),
             edge: rgb(0xb1b1b7).into(),
             edge_selected: rgb(0x555555).into(),
+            edge_label: rgb(0x000000).into(),
+            edge_label_background: rgb(0xffffff).into(),
             connection_line: rgb(0xb1b1b7).into(),
             selection: rgba(0x0059dc14).into(),
             selection_border: rgba(0x0059dccc).into(),
@@ -134,6 +139,8 @@ impl FlowTheme {
             handle_border: rgb(0x1e1e1e).into(),
             edge: rgb(0x3e3e3e).into(),
             edge_selected: rgb(0x727272).into(),
+            edge_label: rgb(0xf8f8f8).into(),
+            edge_label_background: rgb(0x141414).into(),
             connection_line: rgb(0xb1b1b7).into(),
             selection: rgba(0xc8c8dc14).into(),
             selection_border: rgba(0xc8c8dccc).into(),
@@ -169,6 +176,8 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
     pub edge_types: EdgeTypes<E>,
     pub layers: Vec<(LayerPosition, LayerRenderer<N, E>)>,
     pub theme: FlowTheme,
+    /// Color of markers without their own, `None` is the edge color of the theme.
+    pub default_marker_color: Option<Hsla>,
 
     pub default_viewport: Viewport,
     pub min_zoom: f64,
@@ -241,6 +250,7 @@ impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
             edge_types: HashMap::new(),
             layers: Vec::new(),
             theme: FlowTheme::light(),
+            default_marker_color: Some(rgb(0xb1b1b7).into()),
             default_viewport: Viewport::default(),
             min_zoom: 0.5,
             max_zoom: 2.0,

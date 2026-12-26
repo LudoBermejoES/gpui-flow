@@ -104,13 +104,15 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                         return Target::Node(id.clone());
                     }
                 }
-                RenderedItem::Edge { id, path } => {
+                RenderedItem::Edge { id, path, label } => {
                     let width = self
                         .edge_lookup
                         .get(id)
                         .and_then(|edge| edge.interaction_width)
                         .unwrap_or(20.0);
-                    if crate::edges::distance_to_path(path, flow) <= width / 2.0 {
+                    if label.is_some_and(|label| contains(label, flow))
+                        || crate::edges::distance_to_path(path, flow) <= width / 2.0
+                    {
                         return Target::Edge(id.clone());
                     }
                 }

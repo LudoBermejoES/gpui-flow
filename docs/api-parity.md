@@ -9,11 +9,11 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 
 | Nhóm | đã port | chưa port | không áp dụng |
 |---|---|---|---|
-| Component | 18 | 3 | 1 |
+| Component | 20 | 1 | 1 |
 | Hook | 15 | 4 | 12 |
 | Hàm tiện ích | 13 | 0 | 2 |
-| Kiểu dữ liệu | 119 | 18 | 16 |
-| Prop của `ReactFlow` | 87 | 25 | 9 |
+| Kiểu dữ liệu | 122 | 15 | 16 |
+| Prop của `ReactFlow` | 88 | 24 | 9 |
 | Phương thức của `ReactFlowInstance` | 32 | 0 | 0 |
 
 ## Component
@@ -25,8 +25,8 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `BezierEdge` | đã port | `r#type`: `"default"` |
 | `ControlButton` | đã port | `ControlButton` |
 | `Controls` | đã port | `Controls` |
-| `EdgeLabelRenderer` | chưa port | [#5](https://github.com/alexnguyen03/gpui-flow/issues/5); hiện có `LayerPosition::EdgeLabels`, vẽ theo pixel màn hình |
-| `EdgeText` | chưa port | [#5](https://github.com/alexnguyen03/gpui-flow/issues/5) |
+| `EdgeLabelRenderer` | đã port | `EdgeLabelRenderer`, đặt trong `BaseEdge::label_renderers` |
+| `EdgeText` | đã port | `EdgeText`, đặt trong `BaseEdge::label` |
 | `EdgeToolbar` | đã port | `EdgeToolbar`, đặt trong `layers`; luôn nằm trên node |
 | `Handle` | đã port | `Handle` |
 | `MiniMap` | đã port | `MiniMap` |
@@ -137,13 +137,13 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `EdgeChangeset` | đã port | `EdgeChangeset` |
 | `EdgeComponentProps` | đã port | `EdgeProps` |
 | `EdgeComponentWithPathOptions` | không áp dụng | Kiểu hỗ trợ TypeScript |
-| `EdgeLabelOptions` | chưa port | [#5](https://github.com/alexnguyen03/gpui-flow/issues/5) |
-| `EdgeLabelRendererProps` | chưa port | [#5](https://github.com/alexnguyen03/gpui-flow/issues/5) |
+| `EdgeLabelOptions` | đã port | các trường `label*` của `Edge` và `EdgeText`; style đặt qua `EdgeText` trong loại cạnh riêng |
+| `EdgeLabelRendererProps` | đã port | `EdgeLabelRenderer` |
 | `EdgeMarker` | đã port | `EdgeMarker` |
 | `EdgeMarkerType` | đã port | `EdgeMarkerType` |
 | `EdgeMouseHandler` | đã port | `FlowEvent::Edge*` |
 | `EdgeProps` | đã port | `EdgeProps` |
-| `EdgeTextProps` | chưa port | [#5](https://github.com/alexnguyen03/gpui-flow/issues/5) |
+| `EdgeTextProps` | đã port | `EdgeText` |
 | `EdgeToolbarProps` | đã port | trường của `EdgeToolbar` |
 | `EdgeTypes` | đã port | `EdgeTypes` |
 | `EdgeWrapperProps` | không áp dụng | Prop nội bộ của component React |
@@ -348,7 +348,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `translateExtent` | đã port | `translate_extent` |
 | `preventScrolling` | không áp dụng | Không có trang web để cuộn |
 | `nodeExtent` | đã port | `node_extent` |
-| `defaultMarkerColor` | chưa port | [#5](https://github.com/alexnguyen03/gpui-flow/issues/5) |
+| `defaultMarkerColor` | đã port | `default_marker_color` |
 | `zoomOnScroll` | đã port | `pan_zoom.zoom_on_scroll` |
 | `zoomOnPinch` | đã port | `pan_zoom.zoom_on_pinch` |
 | `panOnScroll` | đã port | `pan_zoom.pan_on_scroll` |

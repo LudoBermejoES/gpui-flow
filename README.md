@@ -8,6 +8,7 @@ A port of [React Flow](https://github.com/xyflow/xyflow) to [gpui](https://githu
 ```sh
 cargo run -p gpui-flow --example basic
 cargo run -p gpui-flow --example components
+cargo run -p gpui-flow --example edges
 ```
 
 What differs from the original:
@@ -16,8 +17,9 @@ What differs from the original:
 - gpui cannot scale an element tree, so nodes render at the current zoom. In a custom node, use lengths in rem or `NodeProps::px`.
 - `nodrag`, `nopan` and `nowheel` are `.occlude()` on the element.
 - `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar` and `NodeResizer` are not children of the flow or of a node. They go into `ReactFlowProps::layers`, and the toolbars and the resizer take an id.
+- A custom edge returns a `BaseEdge`. Its `label` is the `EdgeText`, and its `label_renderers` replace `<EdgeLabelRenderer>`. Marker colors are hex strings (`#ff0072`), and markers with a custom SVG id are not drawn.
 
-Not ported yet: edge labels and markers, reconnecting edges, `dragHandle`, `defaultEdgeOptions`, `onBeforeDelete`, a controlled viewport, focus and tab order of single nodes and edges, touch. [docs/api-parity.md](docs/api-parity.md) lists every API.
+Not ported yet: reconnecting edges, `dragHandle`, `defaultEdgeOptions`, `onBeforeDelete`, a controlled viewport, focus and tab order of single nodes and edges, touch. [docs/api-parity.md](docs/api-parity.md) lists every API.
 
 ## License
 
