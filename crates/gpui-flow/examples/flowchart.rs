@@ -52,10 +52,10 @@ impl Kind {
 
     fn icon(self) -> &'static [u8] {
         match self {
-            Self::Terminal => include_bytes!("icons/circle.svg"),
-            Self::Process => include_bytes!("icons/rectangle-horizontal.svg"),
-            Self::Decision => include_bytes!("icons/diamond.svg"),
-            Self::Data => include_bytes!("icons/parallelogram.svg"),
+            Self::Terminal => include_bytes!("../icons/circle.svg"),
+            Self::Process => include_bytes!("../icons/rectangle-horizontal.svg"),
+            Self::Decision => include_bytes!("../icons/diamond.svg"),
+            Self::Data => include_bytes!("../icons/parallelogram.svg"),
         }
     }
 
@@ -662,14 +662,14 @@ fn button(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
         .cursor_pointer()
 }
 
-/// An icon from <https://lucide.dev>, see `icons/LICENSE`.
+/// An icon from <https://lucide.dev>, see `../icons/LICENSE`.
 fn icon(data: &'static [u8]) -> impl IntoElement {
     svg().data(data).size(px(16.0)).text_color(rgb(0x222222))
 }
 
 fn delete_button() -> gpui::Stateful<gpui::Div> {
     button("delete")
-        .child(icon(include_bytes!("icons/trash-2.svg")))
+        .child(icon(include_bytes!("../icons/trash-2.svg")))
         .child("Delete")
 }
 
