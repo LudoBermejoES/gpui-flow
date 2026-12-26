@@ -1,0 +1,225 @@
+//! What a node is rendered with: [`NodeProps`], [`Handle`] and the built-in node types.
+
+use std::{cell::RefCell, rc::Rc, sync::Arc};
+
+use gpui::{
+    AnyElement, App, Bounds, BoxShadow, IntoElement, ParentElement, Pixels, RenderOnce,
+    StyleRefinement, Styled, Window, canvas, div, point, prelude::*, px, relative,
+};
+use gpui_flow_core::{Dimensions, HandleType, Position, XYPosition};
+
+use crate::{FlowTheme, HandleConnectable, HandleRef, Node, NodeData};
+
+/// A handle as it was laid out, in window coordinates.
+pub(crate) struct RenderedHandle {
+    pub handle: HandleRef,
+    pub position: Position,
+    pub bounds: Bounds<Pixels>,
+    pub connectable: HandleConnectable,
+}
+
+pub(crate) type HandleCollector = Rc<RefCell<Vec<RenderedHandle>>>;
+
+/// Props of a node renderer, see `node_types`.
+///
+/// gpui cannot scale an element tree, so a node has to render at the current zoom. Lengths in rem
+/// (`text_sm`, `p_2`, `w_40`) scale on their own, use [`NodeProps::px`] for the others.
+pub struct NodeProps<N> {
+    pub id: String,
+    pub node: Arc<Node<N>>,
+    pub selected: bool,
+    pub dragging: bool,
+    pub selectable: bool,
+    pub draggable: bool,
+    pub is_connectable: bool,
+    pub position_absolute: XYPosition,
+    pub z_index: i64,
+    pub zoom: f32,
+    pub theme: FlowTheme,
+    /// The size the node has to fill, unknown while it is being measured.
+    pub(crate) measured: Option<Dimensions>,
+    pub(crate) handles: HandleCollector,
+}
+
+impl<N> NodeProps<N> {
+    /// A length in flow units at the current zoom.
+    pub fn px(&self, length: f32) -> Pixels {
+        px(length * self.zoom)
+    }
+
+    /// `<Handle type position />`. The element it is added to has to be `relative()`.
+    pub fn handle(&self, r#type: HandleType, position: Position) -> Handle {
+        Handle {
+            handle: HandleRef {
+                node_id: self.id.clone(),
+                id: None,
+                r#type,
+            },
+            position,
+            connectable: HandleConnectable {
+                connectable: self.is_connectable,
+                ..HandleConnectable::default()
+            },
+            zoom: self.zoom,
+            theme: self.theme,
+            collector: self.handles.clone(),
+            style: StyleRefinement::default(),
+        }
+    }
+}
+
+/// A point where connections start and end. Style it like a `div`; set `left` or `top` in percent
+/// to spread several handles along a side.
+#[derive(IntoElement)]
+pub struct Handle {
+    handle: HandleRef,
+    position: Position,
+    connectable: HandleConnectable,
+    zoom: f32,
+    theme: FlowTheme,
+    collector: HandleCollector,
+    style: StyleRefinement,
+}
+
+impl Handle {
+    /// Needed if a node has several handles of the same type.
+    pub fn id(mut self, id: impl Into<String>) -> Self {
+        self.handle.id = Some(id.into());
+        self
+    }
+
+    pub fn is_connectable(mut self, connectable: bool) -> Self {
+        self.connectable.connectable = connectable;
+        self
+    }
+
+    pub fn is_connectable_start(mut self, connectable: bool) -> Self {
+        self.connectable.start = connectable;
+        self
+    }
+
+    pub fn is_connectable_end(mut self, connectable: bool) -> Self {
+        self.connectable.end = connectable;
+        self
+    }
+}
+
+impl Styled for Handle {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
+impl RenderOnce for Handle {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let size = px(6.0 * self.zoom);
+        let border = px(self.zoom);
+        let offset = -size / 2.0;
+        let Self {
+            handle,
+            position,
+            connectable,
+            collector,
+            ..
+        } = self;
+
+        let mut element = div().absolute().size(size);
+        element = match position {
+            Position::Top => element.top_0().left(relative(0.5)),
+            Position::Bottom => element.bottom_0().left(relative(0.5)),
+            Position::Left => element.left_0().top(relative(0.5)),
+            Position::Right => element.right_0().top(relative(0.5)),
+        };
+        // centers the handle on the side of the node
+        element = match position {
+            Position::Top => element.mt(offset).ml(offset),
+            Position::Bottom => element.mb(offset).ml(offset),
+            Position::Left => element.ml(offset).mt(offset),
+            Position::Right => element.mr(offset).mt(offset),
+        };
+        element = element
+            .rounded_full()
+            .border(border)
+            .border_color(self.theme.handle_border)
+            .bg(self.theme.handle);
+        element.style().refine(&self.style);
+
+        element.child(
+            canvas(
+                move |bounds, _, _| {
+                    collector.borrow_mut().push(RenderedHandle {
+                        handle,
+                        position,
+                        bounds,
+                        connectable,
+                    });
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .top(-border)
+            .left(-border)
+            .right(-border)
+            .bottom(-border),
+        )
+    }
+}
+
+/// The look shared by the built-in node types.
+fn node_box<N>(props: &NodeProps<N>) -> gpui::Stateful<gpui::Div> {
+    let theme = props.theme;
+    let shadow = |color, blur: f32, spread: f32, y: f32| BoxShadow {
+        color,
+        offset: point(px(0.0), props.px(y)),
+        blur_radius: props.px(blur),
+        spread_radius: props.px(spread),
+        inset: false,
+    };
+    let hover_shadow = shadow(gpui::black().opacity(0.08), 4.0, 1.0, 1.0);
+    div()
+        .id("node")
+        .relative()
+        // text may wrap differently at other zooms, the size must not change with it
+        .map(|this| match (props.measured, props.node.width) {
+            (None, None) => this.w(props.px(150.0)),
+            _ => this.w_full(),
+        })
+        .when(
+            props.measured.is_some() || props.node.height.is_some(),
+            |this| this.h_full(),
+        )
+        .p(props.px(10.0))
+        .rounded(props.px(3.0))
+        .border(props.px(1.0))
+        .border_color(theme.node_border)
+        .bg(theme.node)
+        .text_color(theme.node_text)
+        .text_size(props.px(12.0))
+        .line_height(relative(1.5))
+        .text_center()
+        .when(props.selectable, |this| {
+            if props.selected {
+                this.shadow(vec![shadow(theme.node_selected_shadow, 0.0, 0.5, 0.0)])
+            } else {
+                this.hover(|style| style.shadow(vec![hover_shadow]))
+            }
+        })
+}
+
+/// The built-in `default`, `input`, `output` and `group` node types.
+pub(crate) fn render_built_in<N: NodeData>(node_type: &str, props: NodeProps<N>) -> AnyElement {
+    let target = props.node.target_position.unwrap_or(Position::Top);
+    let source = props.node.source_position.unwrap_or(Position::Bottom);
+    let node = node_box(&props);
+    if node_type == "group" {
+        return node.bg(props.theme.node_group).into_any_element();
+    }
+    node.when(node_type != "input", |this| {
+        this.child(props.handle(HandleType::Target, target))
+    })
+    .children(props.node.data.label())
+    .when(node_type != "output", |this| {
+        this.child(props.handle(HandleType::Source, source))
+    })
+    .into_any_element()
+}

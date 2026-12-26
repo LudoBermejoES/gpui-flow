@@ -1,0 +1,644 @@
+//! The [`ReactFlow`] entity: state, changes and the methods of `useReactFlow`.
+
+use std::{
+    collections::{HashMap, HashSet},
+    sync::Arc,
+    time::Instant,
+};
+
+use gpui::{
+    Bounds, Context, EventEmitter, FocusHandle, Focusable, IntoElement, Modifiers, Pixels, Point,
+    Render, Task, Window, div, point, prelude::*, px,
+};
+use gpui_flow_core::*;
+
+use crate::{
+    ConnectableHandles, DragItems, Edge, EdgeData, FlowEvent, HandleRef, Node, NodeData, PanZoom,
+    ReactFlowProps, TransitionOptions,
+    canvas::FlowCanvas,
+    interaction::{Gesture, Press},
+};
+
+/// What the pointer is over.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Target {
+    Pane,
+    Node(String),
+    Edge(String),
+    Handle(HandleRef),
+    /// The box around the nodes that were selected with a selection rectangle.
+    NodesSelection,
+}
+
+/// A node or edge in paint order.
+#[derive(Clone, Debug)]
+pub(crate) enum RenderedItem {
+    Edge { id: String, path: EdgePath },
+    Node { id: String },
+}
+
+/// `<ReactFlow />`. Create it with `cx.new(|cx| ReactFlow::new(props, cx))`, render it as a child
+/// and subscribe to its [`FlowEvent`]s. It also has the methods of `useReactFlow()`.
+pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
+    /// Call `cx.notify()` after changing these.
+    pub props: ReactFlowProps<N, E>,
+    pub(crate) focus_handle: FocusHandle,
+
+    nodes: Vec<Arc<Node<N>>>,
+    pub(crate) node_lookup: NodeLookup<N>,
+    parent_lookup: ParentLookup,
+    has_default_nodes: bool,
+    edges: Vec<Arc<Edge<E>>>,
+    pub(crate) edge_lookup: EdgeLookup<E>,
+    pub(crate) connection_lookup: ConnectionLookup,
+    has_default_edges: bool,
+
+    pub(crate) pan_zoom: PanZoom,
+    pub(crate) origin: Point<Pixels>,
+    fit_view_queued: Option<(FitViewOptionsBase, TransitionOptions)>,
+
+    /// The user node each measurement belongs to. A node is measured again when it changes.
+    measured_nodes: HashMap<String, Arc<Node<N>>>,
+    pub(crate) connectable_handles: ConnectableHandles,
+    pub(crate) rendered: Vec<RenderedItem>,
+
+    pub(crate) modifiers: Modifiers,
+    pub(crate) pan_key_pressed: bool,
+    pub(crate) gesture: Gesture<N>,
+    pub(crate) press: Option<Press>,
+    pub(crate) hovered: Option<Target>,
+    pub(crate) nodes_selection_active: bool,
+    pub(crate) connection_click_start: Option<HandleRef>,
+    pub(crate) wheel_end: Option<Task<()>>,
+    pub(crate) last_tick: Option<Instant>,
+    pub(crate) started_at: Instant,
+}
+
+impl<N: NodeData, E: EdgeData> EventEmitter<FlowEvent<N, E>> for ReactFlow<N, E> {}
+
+impl<N: NodeData, E: EdgeData> Focusable for ReactFlow<N, E> {
+    fn focus_handle(&self, _: &gpui::App) -> FocusHandle {
+        self.focus_handle.clone()
+    }
+}
+
+impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
+    pub fn new(mut props: ReactFlowProps<N, E>, cx: &mut Context<Self>) -> Self {
+        let has_default_nodes = props.default_nodes.is_some();
+        let has_default_edges = props.default_edges.is_some();
+        let nodes = std::mem::take(&mut props.nodes);
+        let nodes = props.default_nodes.take().unwrap_or(nodes);
+        let edges = std::mem::take(&mut props.edges);
+        let edges = props.default_edges.take().unwrap_or(edges);
+        let pan_zoom = PanZoom::new(
+            props.default_viewport,
+            props.min_zoom,
+            props.max_zoom,
+            props.translate_extent,
+        );
+        let fit_view_queued = props
+            .fit_view
+            .then(|| (props.fit_view_options.clone(), TransitionOptions::default()));
+
+        let mut this = Self {
+            props,
+            focus_handle: cx.focus_handle(),
+            nodes: Vec::new(),
+            node_lookup: NodeLookup::new(),
+            parent_lookup: ParentLookup::new(),
+            has_default_nodes,
+            edges: Vec::new(),
+            edge_lookup: EdgeLookup::new(),
+            connection_lookup: ConnectionLookup::new(),
+            has_default_edges,
+            pan_zoom,
+            origin: Point::default(),
+            fit_view_queued,
+            measured_nodes: HashMap::new(),
+            connectable_handles: ConnectableHandles::new(),
+            rendered: Vec::new(),
+            modifiers: Modifiers::default(),
+            pan_key_pressed: false,
+            gesture: Gesture::None,
+            press: None,
+            hovered: None,
+            nodes_selection_active: false,
+            connection_click_start: None,
+            wheel_end: None,
+            last_tick: None,
+            started_at: cx.background_executor().now(),
+        };
+        this.set_nodes(nodes.into_iter().map(Arc::new).collect(), cx);
+        this.set_edges(edges.into_iter().map(Arc::new).collect(), cx);
+        this
+    }
+
+    // --- nodes and edges ---
+
+    pub fn nodes(&self) -> &[Arc<Node<N>>] {
+        &self.nodes
+    }
+
+    pub fn edges(&self) -> &[Arc<Edge<E>>] {
+        &self.edges
+    }
+
+    /// Nodes with the state the flow keeps for them, by id.
+    pub fn node_lookup(&self) -> &NodeLookup<N> {
+        &self.node_lookup
+    }
+
+    pub fn edge_lookup(&self) -> &EdgeLookup<E> {
+        &self.edge_lookup
+    }
+
+    pub fn connection_lookup(&self) -> &ConnectionLookup {
+        &self.connection_lookup
+    }
+
+    pub(crate) fn has_default_edges(&self) -> bool {
+        self.has_default_edges
+    }
+
+    pub fn set_nodes(&mut self, nodes: Vec<Arc<Node<N>>>, cx: &mut Context<Self>) {
+        let options = self.adopt_options();
+        let result = adopt_user_nodes(
+            &nodes,
+            &mut self.node_lookup,
+            &mut self.parent_lookup,
+            &options,
+        );
+        self.nodes_selection_active &= result.has_selected_nodes;
+        self.nodes = nodes;
+        cx.notify();
+    }
+
+    fn adopt_options(&self) -> UpdateNodesOptions {
+        UpdateNodesOptions {
+            node_origin: self.props.node_origin,
+            node_extent: self.props.node_extent,
+            elevate_nodes_on_select: self.props.elevate_nodes_on_select,
+            z_index_mode: self.props.z_index_mode,
+            check_equality: true,
+        }
+    }
+
+    pub fn set_edges(&mut self, edges: Vec<Arc<Edge<E>>>, cx: &mut Context<Self>) {
+        update_connection_lookup(&mut self.connection_lookup, &mut self.edge_lookup, &edges);
+        self.edges = edges;
+        cx.notify();
+    }
+
+    pub fn add_nodes(&mut self, nodes: Vec<Node<N>>, cx: &mut Context<Self>) {
+        let changes = nodes.into_iter().map(|node| {
+            NodeChange::Add(AddChange {
+                id: node.id.clone(),
+                item: Arc::new(node),
+                index: None,
+            })
+        });
+        self.emit_node_changes(changes.collect(), cx);
+    }
+
+    pub fn add_edges(&mut self, edges: Vec<Edge<E>>, cx: &mut Context<Self>) {
+        let changes = edges.into_iter().map(|edge| {
+            EdgeChange::Add(AddChange {
+                id: edge.id.clone(),
+                item: Arc::new(edge),
+                index: None,
+            })
+        });
+        self.emit_edge_changes(changes.collect(), cx);
+    }
+
+    pub fn update_node(
+        &mut self,
+        id: &str,
+        update: impl Fn(&mut Node<N>) + Send + Sync + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        let change = NodeChange::Update(UpdateChange {
+            id: id.into(),
+            item: Patch::new(update),
+        });
+        self.emit_node_changes(vec![change], cx);
+    }
+
+    pub fn update_node_data(
+        &mut self,
+        id: &str,
+        update: impl Fn(&mut N) + Send + Sync + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        let change = NodeChange::Data(DataChange {
+            id: id.into(),
+            data: DataUpdate::Merge(Patch::new(update)),
+        });
+        self.emit_node_changes(vec![change], cx);
+    }
+
+    /// Deletes nodes with their children and connected edges, and the given edges. Elements with
+    /// `deletable: Some(false)` stay.
+    pub fn delete_elements(&mut self, nodes: &[&str], edges: &[&str], cx: &mut Context<Self>) {
+        let ids = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect();
+        let DeleteElements { nodes, edges } =
+            get_elements_to_remove(&ids(nodes), &ids(edges), &self.nodes, &self.edges);
+        if nodes.is_empty() && edges.is_empty() {
+            return;
+        }
+        let remove = |id: &String| RemoveChange { id: id.clone() };
+        let edge_changes = edges
+            .iter()
+            .map(|edge| EdgeChange::Remove(remove(&edge.id)));
+        self.emit_edge_changes(edge_changes.collect(), cx);
+        let node_changes = nodes
+            .iter()
+            .map(|node| NodeChange::Remove(remove(&node.id)));
+        self.emit_node_changes(node_changes.collect(), cx);
+        cx.emit(FlowEvent::Delete { nodes, edges });
+    }
+
+    pub fn delete_selected_elements(&mut self, cx: &mut Context<Self>) {
+        let (nodes, edges) = (self.nodes.clone(), self.edges.clone());
+        let nodes = nodes.iter().filter(|node| node.selected == Some(true));
+        let edges = edges.iter().filter(|edge| edge.selected == Some(true));
+        let nodes: Vec<_> = nodes.map(|node| node.id.as_str()).collect();
+        let edges: Vec<_> = edges.map(|edge| edge.id.as_str()).collect();
+        self.delete_elements(&nodes, &edges, cx);
+    }
+
+    /// Applies changes in an uncontrolled flow and tells listeners about them.
+    pub fn emit_node_changes(&mut self, changes: Vec<NodeChange<N>>, cx: &mut Context<Self>) {
+        if changes.is_empty() {
+            return;
+        }
+        if self.has_default_nodes {
+            let nodes =
+                apply_node_changes(&self.nodes, &NodeChangeset::new(changes.iter().cloned()));
+            self.set_nodes(nodes, cx);
+        }
+        cx.emit(FlowEvent::NodesChange(changes));
+    }
+
+    pub fn emit_edge_changes(&mut self, changes: Vec<EdgeChange<E>>, cx: &mut Context<Self>) {
+        if changes.is_empty() {
+            return;
+        }
+        if self.has_default_edges {
+            let edges =
+                apply_edge_changes(&self.edges, &EdgeChangeset::new(changes.iter().cloned()));
+            self.set_edges(edges, cx);
+        }
+        cx.emit(FlowEvent::EdgesChange(changes));
+    }
+
+    /// `updateNodePositions`
+    pub(crate) fn update_node_positions(
+        &mut self,
+        items: &DragItems,
+        dragging: bool,
+        cx: &mut Context<Self>,
+    ) {
+        let mut changes = Vec::with_capacity(items.len());
+        let mut expand = Vec::new();
+        for (id, item) in items {
+            let Some(node) = self.node_lookup.get(id) else {
+                continue;
+            };
+            let mut position = item.position;
+            if let (Some(true), Some(parent_id)) = (node.expand_parent, &node.parent_id) {
+                position = XYPosition {
+                    x: position.x.max(0.0),
+                    y: position.y.max(0.0),
+                };
+                expand.push(ParentExpandChild {
+                    id: id.clone(),
+                    parent_id: parent_id.clone(),
+                    rect: Rect {
+                        x: item.position_absolute.x,
+                        y: item.position_absolute.y,
+                        width: item.measured.width,
+                        height: item.measured.height,
+                    },
+                });
+            }
+            changes.push(NodeChange::Position(PositionChange {
+                id: id.clone(),
+                position: Some(position),
+                position_absolute: None,
+                dragging: Some(dragging),
+            }));
+        }
+        if !expand.is_empty() {
+            changes.extend(handle_expand_parent(
+                &expand,
+                &self.node_lookup,
+                &self.parent_lookup,
+                self.props.node_origin,
+            ));
+        }
+        self.emit_node_changes(changes, cx);
+    }
+
+    // --- selection ---
+
+    /// Selects exactly these nodes, or adds them while the multi selection key is pressed.
+    pub fn add_selected_nodes(&mut self, ids: &[&str], cx: &mut Context<Self>) {
+        let ids = ids.iter().map(|id| id.to_string()).collect();
+        if self.multi_selection_active() {
+            self.emit_node_changes(select_changes(ids, true, NodeChange::Select), cx);
+        } else {
+            self.select_only(&ids, &HashSet::new(), cx);
+        }
+    }
+
+    pub fn add_selected_edges(&mut self, ids: &[&str], cx: &mut Context<Self>) {
+        let ids = ids.iter().map(|id| id.to_string()).collect();
+        if self.multi_selection_active() {
+            self.emit_edge_changes(select_changes(ids, true, EdgeChange::Select), cx);
+        } else {
+            self.select_only(&HashSet::new(), &ids, cx);
+        }
+    }
+
+    pub(crate) fn select_only(
+        &mut self,
+        nodes: &HashSet<String>,
+        edges: &HashSet<String>,
+        cx: &mut Context<Self>,
+    ) {
+        let node_changes = get_selection_changes(&self.node_lookup, nodes);
+        let edge_changes = get_selection_changes(&self.edge_lookup, edges);
+        self.emit_node_changes(
+            node_changes.into_iter().map(NodeChange::Select).collect(),
+            cx,
+        );
+        self.emit_edge_changes(
+            edge_changes.into_iter().map(EdgeChange::Select).collect(),
+            cx,
+        );
+    }
+
+    /// `unselectNodesAndEdges` for all elements
+    pub fn unselect_all(&mut self, cx: &mut Context<Self>) {
+        self.select_only(&HashSet::new(), &HashSet::new(), cx);
+    }
+
+    pub(crate) fn unselect_node(&mut self, id: &str, cx: &mut Context<Self>) {
+        let ids = HashSet::from([id.to_string()]);
+        self.emit_node_changes(select_changes(ids, false, NodeChange::Select), cx);
+    }
+
+    pub(crate) fn unselect_edge(&mut self, id: &str, cx: &mut Context<Self>) {
+        let ids = HashSet::from([id.to_string()]);
+        self.emit_edge_changes(select_changes(ids, false, EdgeChange::Select), cx);
+    }
+
+    pub(crate) fn multi_selection_active(&self) -> bool {
+        key_pressed(self.props.multi_selection_key, self.modifiers)
+    }
+
+    // --- viewport ---
+
+    pub fn viewport(&self) -> Viewport {
+        self.pan_zoom.viewport()
+    }
+
+    /// Size of the pane in pixels.
+    pub fn dimensions(&self) -> Dimensions {
+        let (width, height) = self.pan_zoom.size();
+        Dimensions { width, height }
+    }
+
+    pub fn set_viewport(
+        &mut self,
+        viewport: Viewport,
+        options: TransitionOptions,
+        cx: &mut Context<Self>,
+    ) {
+        let before = self.viewport();
+        self.pan_zoom.set_viewport(viewport, options);
+        self.viewport_changed(before, cx);
+    }
+
+    /// `setViewportConstrained`: applies `translate_extent`.
+    pub fn set_viewport_constrained(&mut self, viewport: Viewport, cx: &mut Context<Self>) {
+        let before = self.viewport();
+        self.pan_zoom.set_viewport_constrained(viewport);
+        self.viewport_changed(before, cx);
+    }
+
+    /// `panBy` in pixels
+    pub fn pan_by(&mut self, delta: XYPosition, cx: &mut Context<Self>) -> bool {
+        let before = self.viewport();
+        let moved = self.pan_zoom.pan_by(delta);
+        self.viewport_changed(before, cx);
+        moved
+    }
+
+    pub fn zoom_in(&mut self, options: TransitionOptions, cx: &mut Context<Self>) {
+        self.zoom_by(1.2, options, cx);
+    }
+
+    pub fn zoom_out(&mut self, options: TransitionOptions, cx: &mut Context<Self>) {
+        self.zoom_by(1.0 / 1.2, options, cx);
+    }
+
+    /// `scaleBy`
+    pub fn zoom_by(&mut self, factor: f64, options: TransitionOptions, cx: &mut Context<Self>) {
+        let before = self.viewport();
+        self.pan_zoom.scale_by(factor, options);
+        self.viewport_changed(before, cx);
+    }
+
+    /// `scaleTo`
+    pub fn zoom_to(&mut self, zoom: f64, options: TransitionOptions, cx: &mut Context<Self>) {
+        let before = self.viewport();
+        self.pan_zoom.scale_to(zoom, options);
+        self.viewport_changed(before, cx);
+    }
+
+    /// Centers a flow position. `zoom` defaults to `max_zoom`.
+    pub fn set_center(
+        &mut self,
+        center: XYPosition,
+        zoom: Option<f64>,
+        options: TransitionOptions,
+        cx: &mut Context<Self>,
+    ) {
+        let zoom = zoom.unwrap_or(self.props.max_zoom);
+        let Dimensions { width, height } = self.dimensions();
+        let viewport = Viewport {
+            x: width / 2.0 - center.x * zoom,
+            y: height / 2.0 - center.y * zoom,
+            zoom,
+        };
+        self.set_viewport(viewport, options, cx);
+    }
+
+    /// Fits the nodes into the pane with the next frame, when new nodes have been measured.
+    pub fn fit_view(
+        &mut self,
+        options: FitViewOptionsBase,
+        transition: TransitionOptions,
+        cx: &mut Context<Self>,
+    ) {
+        self.fit_view_queued = Some((options, transition));
+        cx.notify();
+    }
+
+    /// Converts a window position to a flow position.
+    pub fn screen_to_flow_position(&self, position: Point<Pixels>) -> XYPosition {
+        self.pane_to_flow(self.window_to_pane(position))
+    }
+
+    /// Converts a flow position to a window position.
+    pub fn flow_to_screen_position(&self, position: XYPosition) -> Point<Pixels> {
+        let Viewport { x, y, zoom } = self.viewport();
+        self.origin
+            + point(
+                px((position.x * zoom + x) as f32),
+                px((position.y * zoom + y) as f32),
+            )
+    }
+
+    pub(crate) fn window_to_pane(&self, position: Point<Pixels>) -> XYPosition {
+        let position = position - self.origin;
+        XYPosition {
+            x: position.x.as_f32().into(),
+            y: position.y.as_f32().into(),
+        }
+    }
+
+    pub(crate) fn pane_to_flow(&self, position: XYPosition) -> XYPosition {
+        let Viewport { x, y, zoom } = self.viewport();
+        XYPosition {
+            x: (position.x - x) / zoom,
+            y: (position.y - y) / zoom,
+        }
+    }
+
+    // --- layout, called by the canvas element ---
+
+    pub(crate) fn set_bounds(&mut self, bounds: Bounds<Pixels>) {
+        let first = self.pan_zoom.size() == (0.0, 0.0);
+        self.origin = bounds.origin;
+        self.pan_zoom.set_size(
+            bounds.size.width.as_f32().into(),
+            bounds.size.height.as_f32().into(),
+        );
+        self.pan_zoom
+            .set_scale_extent(self.props.min_zoom, self.props.max_zoom);
+        self.pan_zoom
+            .set_translate_extent(self.props.translate_extent);
+        if first {
+            self.pan_zoom.set_viewport_constrained(self.viewport());
+        }
+    }
+
+    pub(crate) fn nodes_to_measure(&self) -> Vec<String> {
+        self.node_lookup
+            .iter()
+            .filter(|(id, node)| {
+                // shortcut: a custom node that resizes itself without a change to its node keeps
+                // its old bounds, call `update_node_internals` for it. Upstream has a
+                // ResizeObserver; measure all nodes per frame if this turns out to matter
+                let current = self
+                    .measured_nodes
+                    .get(*id)
+                    .is_some_and(|measured| Arc::ptr_eq(measured, &node.internals.user_node));
+                node.hidden != Some(true) && !current
+            })
+            .map(|(id, _)| id.clone())
+            .collect()
+    }
+
+    /// Measures nodes again whose handles or size changed without a change to the node.
+    pub fn update_node_internals(&mut self, ids: &[&str], cx: &mut Context<Self>) {
+        for id in ids {
+            self.measured_nodes.remove(*id);
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn apply_measurements(
+        &mut self,
+        updates: Vec<InternalNodeUpdate>,
+        cx: &mut Context<Self>,
+    ) {
+        for update in &updates {
+            if let Some(node) = self.node_lookup.get(&update.id) {
+                let node = node.internals.user_node.clone();
+                self.measured_nodes.insert(update.id.clone(), node);
+            }
+        }
+        self.measured_nodes
+            .retain(|id, _| self.node_lookup.contains_key(id));
+        let result = update_node_internals(
+            &updates,
+            &mut self.node_lookup,
+            &mut self.parent_lookup,
+            self.props.node_origin,
+            self.props.node_extent,
+            self.props.z_index_mode,
+        );
+        self.emit_node_changes(result.changes, cx);
+    }
+
+    /// Runs a queued `fit_view` once all nodes have a size.
+    pub(crate) fn resolve_fit_view(&mut self, cx: &mut Context<Self>) {
+        let measured = self.node_lookup.values().all(|node| {
+            node.hidden == Some(true)
+                || (node.measured.width.is_some() && node.measured.height.is_some())
+        });
+        let Dimensions { width, height } = self.dimensions();
+        if !measured || self.node_lookup.is_empty() || width <= 0.0 || height <= 0.0 {
+            return;
+        }
+        let Some((options, transition)) = self.fit_view_queued.take() else {
+            return;
+        };
+        let viewport = fit_viewport(
+            &self.node_lookup,
+            width,
+            height,
+            self.props.min_zoom,
+            self.props.max_zoom,
+            &options,
+        );
+        if let Some(viewport) = viewport {
+            let before = self.viewport();
+            self.pan_zoom.set_viewport(viewport, transition);
+            self.viewport_changed(before, cx);
+        }
+    }
+}
+
+/// Whether the modifiers of a key setting are held down.
+pub(crate) fn key_pressed(key: Option<Modifiers>, pressed: Modifiers) -> bool {
+    key.is_some_and(|key| key.modified() && key.is_subset_of(&pressed))
+}
+
+fn select_changes<C>(
+    ids: HashSet<String>,
+    selected: bool,
+    change: impl Fn(SelectionChange) -> C,
+) -> Vec<C> {
+    ids.into_iter()
+        .map(|id| change(SelectionChange { id, selected }))
+        .collect()
+}
+
+impl<N: NodeData, E: EdgeData> Render for ReactFlow<N, E> {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .size_full()
+            .overflow_hidden()
+            .bg(self.props.theme.background)
+            .track_focus(&self.focus_handle)
+            .key_context("ReactFlow")
+            .on_key_down(cx.listener(Self::on_key_down))
+            .on_key_up(cx.listener(Self::on_key_up))
+            .child(FlowCanvas::new(cx.entity()))
+    }
+}
