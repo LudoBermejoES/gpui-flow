@@ -16,10 +16,10 @@ use gpui_flow::{
     ReactFlow, ReactFlowProps, XYPosition, get_edge_path, reconnect_edge,
 };
 
-// https://lucide.dev, see icons/LICENSE
-const TABLE: &[u8] = include_bytes!("icons/table-2.svg");
-const KEY: &[u8] = include_bytes!("icons/key-round.svg");
-const LINK: &[u8] = include_bytes!("icons/link.svg");
+// https://lucide.dev, see ../icons/LICENSE
+const TABLE: &[u8] = include_bytes!("../icons/table-2.svg");
+const KEY: &[u8] = include_bytes!("../icons/key-round.svg");
+const LINK: &[u8] = include_bytes!("../icons/link.svg");
 
 struct Column {
     name: &'static str,
