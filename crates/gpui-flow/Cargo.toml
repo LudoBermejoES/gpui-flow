@@ -1,0 +1,17 @@
+[package]
+name = "gpui-flow"
+description = "Node based editors for gpui, a port of @xyflow/react"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+gpui = "0.3.0"
+gpui-flow-core = { path = "../gpui-flow-core" }
+indexmap = "2.15"
+log = "0.4"
+
+[dev-dependencies]
+gpui = { version = "0.3.0", features = ["test-support"] }
+gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
