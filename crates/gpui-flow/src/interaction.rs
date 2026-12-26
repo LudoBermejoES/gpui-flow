@@ -9,13 +9,13 @@ use std::{collections::HashSet, time::Duration};
 
 use gpui::{
     Context, KeyDownEvent, KeyUpEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
-    PinchEvent, ScrollDelta, ScrollEvent, Window, px,
+    PinchEvent, Pixels, Point, ScrollDelta, ScrollEvent, Window, px,
 };
 use gpui_flow_core::*;
 
 use crate::{
-    DragContext, EdgeData, FinalConnectionState, FlowEvent, GestureState, HandleRef, NodeData,
-    NodeDrag, PanMove, ReactFlow, Target, WheelAction, WheelUnit,
+    DragContext, Edge, EdgeData, FinalConnectionState, FlowEvent, GestureState, HandleRef,
+    NodeData, NodeDrag, PanMove, ReactFlow, Target, WheelAction, WheelUnit,
     flow::{RenderedItem, key_pressed},
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
@@ -109,6 +109,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                         .edge_lookup
                         .get(id)
                         .and_then(|edge| edge.interaction_width)
+                        .or(self.edge_default(|options| options.interaction_width))
                         .unwrap_or(20.0);
                     if label.is_some_and(|label| contains(label, flow))
                         || crate::edges::distance_to_path(path, flow) <= width / 2.0
@@ -212,6 +213,23 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         node.selectable.unwrap_or(self.props.elements_selectable)
     }
 
+    pub(crate) fn is_edge_selectable(&self, edge: &Edge<E>) -> bool {
+        edge.selectable
+            .or(self.edge_default(|options| options.selectable))
+            .unwrap_or(self.props.elements_selectable)
+    }
+
+    /// Whether a node can be dragged by the element at a window position, `handleSelector` upstream.
+    fn is_drag_handle(&self, node: &InternalNodeBase<N>, position: Point<Pixels>) -> bool {
+        node.drag_handle.as_ref().is_none_or(|name| {
+            self.drag_handles.iter().any(|handle| {
+                handle.node_id == node.id
+                    && handle.name == *name
+                    && handle.bounds.contains(&position)
+            })
+        })
+    }
+
     fn gesture_state(&self) -> GestureState {
         GestureState {
             zoom_activation_key_pressed: key_pressed(
@@ -279,12 +297,12 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                 return;
             }
             Target::Node(id) => {
-                let draggable = self
-                    .node_lookup
-                    .get(&id)
-                    .is_some_and(|node| self.is_node_draggable(node));
-                no_pan = draggable;
-                if draggable && button == 0 {
+                let node = self.node_lookup.get(&id);
+                let draggable = node.filter(|node| self.is_node_draggable(node));
+                no_pan = draggable.is_some();
+                let can_drag =
+                    draggable.is_some_and(|node| self.is_drag_handle(node, event.position));
+                if can_drag && button == 0 {
                     self.start_drag(Some(id), at, window, cx);
                     return;
                 }
@@ -315,7 +333,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             }
             Target::Edge(id) => {
                 if let Some(edge) = self.edge_lookup.get(id) {
-                    cx.emit(FlowEvent::EdgeContextMenu(edge.clone()));
+                    cx.emit(FlowEvent::EdgeContextMenu(self.resolve_edge(edge)));
                 }
             }
             Target::NodesSelection => {
@@ -447,7 +465,10 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         }
         let (old, new) = (edge_id(&previous), edge_id(&self.hovered));
         if old != new {
-            let edge = |id: Option<String>| self.edge_lookup.get(&id?).cloned();
+            let edge = |id: Option<String>| {
+                let edge = self.edge_lookup.get(&id?)?;
+                Some(self.resolve_edge(edge))
+            };
             if let Some(edge) = edge(old) {
                 cx.emit(FlowEvent::EdgeMouseLeave(edge));
             }
@@ -604,10 +625,11 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
     }
 
     fn click_edge(&mut self, id: &str, double: bool, cx: &mut Context<Self>) {
-        let Some(edge) = self.edge_lookup.get(id).cloned() else {
+        let Some(edge) = self.edge_lookup.get(id) else {
             return;
         };
-        if edge.selectable.unwrap_or(self.props.elements_selectable) {
+        let edge = self.resolve_edge(edge);
+        if self.is_edge_selectable(&edge) {
             self.nodes_selection_active = false;
             if edge.selected == Some(true) && self.multi_selection_active() {
                 self.unselect_edge(id, cx);
@@ -797,7 +819,11 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
     /// `onConnectExtended` of `Handle`
     fn connect(&mut self, connection: Connection, cx: &mut Context<Self>) {
         if self.has_default_edges() {
-            let edges = add_edge(connection.clone(), self.edges(), AddEdgeOptions::default());
+            let edge = match &self.props.default_edge_options {
+                Some(options) => options.new_edge(connection.clone()).into(),
+                None => EdgeOrConnection::from(connection.clone()),
+            };
+            let edges = add_edge(edge, self.edges(), AddEdgeOptions::default());
             self.set_edges(edges, cx);
         }
         cx.emit(FlowEvent::Connect(connection));
@@ -830,6 +856,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                 .filter(|node| self.is_node_selectable(node))
                 .map(|node| node.id.clone())
                 .collect();
+        let selectable = self.edge_default(|options| options.selectable);
         let edges: HashSet<String> = nodes
             .iter()
             .filter_map(|id| self.connection_lookup.get(id))
@@ -837,7 +864,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             .filter(|connection| {
                 self.edge_lookup
                     .get(&connection.edge_id)
-                    .is_some_and(|edge| edge.selectable.unwrap_or(true))
+                    .is_some_and(|edge| edge.selectable.or(selectable).unwrap_or(true))
             })
             .map(|connection| connection.edge_id.clone())
             .collect();
@@ -965,12 +992,13 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
 
     /// Whether the next frame has to be drawn without waiting for an event.
     pub(crate) fn needs_frame(&self) -> bool {
+        let animated = self.edge_default(|options| options.animated);
+        let hidden = self.edge_default(|options| options.hidden);
         self.pan_zoom.is_animating()
             || self.auto_pan() != XYPosition::default()
-            || self
-                .edges()
-                .iter()
-                .any(|edge| edge.animated == Some(true) && edge.hidden != Some(true))
+            || self.edges().iter().any(|edge| {
+                edge.animated.or(animated) == Some(true) && edge.hidden.or(hidden) != Some(true)
+            })
     }
 
     /// Advances transitions and auto panning.

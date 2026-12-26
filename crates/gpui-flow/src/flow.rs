@@ -18,6 +18,7 @@ use crate::{
     canvas::FlowCanvas,
     edges::{built_in_type, get_edge_path},
     interaction::{Gesture, Press},
+    nodes::RenderedDragHandle,
 };
 
 /// What the pointer is over.
@@ -71,6 +72,7 @@ pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
     measured_rem_size: Pixels,
     pub(crate) connectable_handles: ConnectableHandles,
     pub(crate) rendered: Vec<RenderedItem>,
+    pub(crate) drag_handles: Vec<RenderedDragHandle>,
 
     pub(crate) modifiers: Modifiers,
     pub(crate) pan_key_pressed: bool,
@@ -128,6 +130,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             measured_rem_size: Pixels::ZERO,
             connectable_handles: ConnectableHandles::new(),
             rendered: Vec::new(),
+            drag_handles: Vec::new(),
             modifiers: Modifiers::default(),
             pan_key_pressed: false,
             gesture: Gesture::None,
@@ -163,8 +166,25 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         &self.edge_lookup
     }
 
+    /// The edge with `default_edge_options` applied.
+    pub(crate) fn resolve_edge(&self, edge: &Arc<Edge<E>>) -> Arc<Edge<E>> {
+        match &self.props.default_edge_options {
+            Some(options) => Arc::new(options.apply_to(edge)),
+            None => edge.clone(),
+        }
+    }
+
+    /// A single default option, for code that runs over all edges.
+    pub(crate) fn edge_default<T>(
+        &self,
+        option: impl Fn(&DefaultEdgeOptions<E>) -> Option<T>,
+    ) -> Option<T> {
+        self.props.default_edge_options.as_ref().and_then(option)
+    }
+
     /// Path and style of an edge as its type renders it. `None` until its nodes are measured.
     pub fn base_edge(&self, edge: &Arc<Edge<E>>) -> Option<BaseEdge> {
+        let edge = &self.resolve_edge(edge);
         let position = get_edge_position(GetEdgePositionParams {
             id: &edge.id,
             source_node: self.node_lookup.get(&edge.source)?,
@@ -280,11 +300,27 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
     }
 
     /// Deletes nodes with their children and connected edges, and the given edges. Elements with
-    /// `deletable: Some(false)` stay.
+    /// `deletable: Some(false)` stay. With `on_before_delete` this happens after its answer.
     pub fn delete_elements(&mut self, nodes: &[&str], edges: &[&str], cx: &mut Context<Self>) {
         let ids = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect();
-        let DeleteElements { nodes, edges } =
-            get_elements_to_remove(&ids(nodes), &ids(edges), &self.nodes, &self.edges);
+        let elements = get_elements_to_remove(&ids(nodes), &ids(edges), &self.nodes, &self.edges);
+        let Some(on_before_delete) = self.props.on_before_delete.clone() else {
+            self.remove_elements(elements, cx);
+            return;
+        };
+        // spawned, so that the callback can read and update the flow
+        cx.spawn(async move |this, cx| {
+            let answer = cx.update(|cx| on_before_delete(elements.clone(), cx)).await;
+            this.update(cx, |this, cx| {
+                this.remove_elements(answer.resolve(elements), cx);
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn remove_elements(&mut self, elements: DeleteElements<N, E>, cx: &mut Context<Self>) {
+        let DeleteElements { nodes, edges } = elements;
         if nodes.is_empty() && edges.is_empty() {
             return;
         }

@@ -2,11 +2,12 @@
 
 use std::{collections::HashMap, rc::Rc, sync::Arc};
 
-use gpui::{AnyElement, App, Entity, Hsla, Modifiers, SharedString, Window, rgb, rgba};
+use gpui::{AnyElement, App, Entity, Hsla, Modifiers, SharedString, Task, Window, rgb, rgba};
 use gpui_flow_core::{
-    Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, EdgeBase, EdgeChange,
-    FitViewOptionsBase, HandleBounds, INFINITE_EXTENT, NodeBase, NodeChange, NodeOrigin,
-    SelectionMode, SnapGrid, Viewport, XYPosition, ZIndexMode,
+    Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, DefaultEdgeOptions,
+    DeleteElements, EdgeBase, EdgeChange, FitViewOptionsBase, HandleBounds, INFINITE_EXTENT,
+    NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult, SelectionMode, SnapGrid, Viewport,
+    XYPosition, ZIndexMode,
 };
 
 use crate::{
@@ -45,6 +46,12 @@ pub type EdgeRenderer<E> = Rc<dyn Fn(&EdgeProps<E>) -> BaseEdge>;
 /// `edgeTypes`
 pub type EdgeTypes<E> = HashMap<String, EdgeRenderer<E>>;
 pub type IsValidConnection = Rc<dyn Fn(&Connection) -> bool>;
+/// Gets the elements that are about to be deleted, with children and connected edges. Answer with
+/// `Task::ready(..)`, or with a task that waits, e.g. for a dialog.
+///
+/// Like upstream it is also called when nothing is selected, with empty lists.
+pub type OnBeforeDelete<N, E> =
+    Rc<dyn Fn(DeleteElements<N, E>, &mut App) -> Task<OnBeforeDeleteResult<N, E>>>;
 
 /// Where a layer added with [`ReactFlowProps::layers`] is painted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -176,6 +183,9 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
     pub edge_types: EdgeTypes<E>,
     pub layers: Vec<(LayerPosition, LayerRenderer<N, E>)>,
     pub theme: FlowTheme,
+    /// Used for all edges where they do not set an option themselves. `deletable` and `data` only
+    /// get into new edges; a controlled flow adds them with [`DefaultEdgeOptions::new_edge`].
+    pub default_edge_options: Option<DefaultEdgeOptions<E>>,
     /// Color of markers without their own, `None` is the edge color of the theme.
     pub default_marker_color: Option<Hsla>,
 
@@ -208,6 +218,8 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
     pub connection_drag_threshold: f64,
     pub connect_on_click: bool,
     pub is_valid_connection: Option<IsValidConnection>,
+    /// Can cancel or change a deletion.
+    pub on_before_delete: Option<OnBeforeDelete<N, E>>,
 
     pub auto_pan_on_connect: bool,
     pub auto_pan_on_node_drag: bool,
@@ -250,6 +262,7 @@ impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
             edge_types: HashMap::new(),
             layers: Vec::new(),
             theme: FlowTheme::light(),
+            default_edge_options: None,
             default_marker_color: Some(rgb(0xb1b1b7).into()),
             default_viewport: Viewport::default(),
             min_zoom: 0.5,
@@ -277,6 +290,7 @@ impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
             connection_drag_threshold: 1.0,
             connect_on_click: true,
             is_valid_connection: None,
+            on_before_delete: None,
             auto_pan_on_connect: true,
             auto_pan_on_node_drag: true,
             auto_pan_on_selection: true,
