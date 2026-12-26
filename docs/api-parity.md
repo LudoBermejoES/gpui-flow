@@ -12,8 +12,8 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | Component | 20 | 1 | 1 |
 | Hook | 15 | 4 | 12 |
 | Hàm tiện ích | 13 | 0 | 2 |
-| Kiểu dữ liệu | 124 | 13 | 16 |
-| Prop của `ReactFlow` | 92 | 20 | 9 |
+| Kiểu dữ liệu | 125 | 12 | 16 |
+| Prop của `ReactFlow` | 97 | 15 | 9 |
 | Phương thức của `ReactFlowInstance` | 32 | 0 | 0 |
 
 ## Component
@@ -199,7 +199,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `OnNodeDrag` | đã port | `FlowEvent::NodeDrag*` |
 | `OnNodesChange` | đã port | `FlowEvent::NodesChange` |
 | `OnNodesDelete` | đã port | `FlowEvent::Delete` |
-| `OnReconnect` | chưa port | [#6](https://github.com/alexnguyen03/gpui-flow/issues/6) |
+| `OnReconnect` | đã port | `FlowEvent::Reconnect` |
 | `OnResize` | đã port | `OnResize` |
 | `OnResizeEnd` | đã port | `OnResizeParams` |
 | `OnResizeStart` | đã port | `OnResizeParams` |
@@ -281,9 +281,9 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `onEdgeMouseMove` | chưa port |  |
 | `onEdgeMouseLeave` | đã port | `FlowEvent::EdgeMouseLeave` |
 | `onEdgeDoubleClick` | đã port | `FlowEvent::EdgeDoubleClick` |
-| `onReconnect` | chưa port | [#6](https://github.com/alexnguyen03/gpui-flow/issues/6) |
-| `onReconnectStart` | chưa port | [#6](https://github.com/alexnguyen03/gpui-flow/issues/6) |
-| `onReconnectEnd` | chưa port | [#6](https://github.com/alexnguyen03/gpui-flow/issues/6) |
+| `onReconnect` | đã port | `FlowEvent::Reconnect` |
+| `onReconnectStart` | đã port | `FlowEvent::ReconnectStart` |
+| `onReconnectEnd` | đã port | `FlowEvent::ReconnectEnd` |
 | `onNodesChange` | đã port | `FlowEvent::NodesChange` |
 | `onEdgesChange` | đã port | `FlowEvent::EdgesChange` |
 | `onNodesDelete` | đã port | `FlowEvent::Delete` |
@@ -336,7 +336,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `nodesFocusable` | chưa port |  |
 | `nodeOrigin` | đã port | `node_origin` |
 | `edgesFocusable` | chưa port |  |
-| `edgesReconnectable` | chưa port | [#6](https://github.com/alexnguyen03/gpui-flow/issues/6) |
+| `edgesReconnectable` | đã port | `edges_reconnectable`, mặc định tắt vì event không biết có ai nghe hay không |
 | `elementsSelectable` | đã port | `elements_selectable` |
 | `selectNodesOnDrag` | đã port | `select_nodes_on_drag` |
 | `panOnDrag` | đã port | `pan_zoom.pan_on_drag` |
@@ -355,7 +355,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `panOnScrollSpeed` | đã port | `pan_zoom.pan_on_scroll_speed` |
 | `panOnScrollMode` | đã port | `pan_zoom.pan_on_scroll_mode` |
 | `zoomOnDoubleClick` | đã port | `pan_zoom.zoom_on_double_click` |
-| `reconnectRadius` | chưa port | [#6](https://github.com/alexnguyen03/gpui-flow/issues/6) |
+| `reconnectRadius` | đã port | `reconnect_radius` |
 | `noDragClassName` | không áp dụng | gpui không có class CSS; phần tử con tự chặn sự kiện |
 | `noWheelClassName` | không áp dụng | như trên |
 | `noPanClassName` | không áp dụng | như trên |

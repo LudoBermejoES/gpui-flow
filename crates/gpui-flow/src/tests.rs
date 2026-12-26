@@ -4,6 +4,7 @@ mod components;
 mod edges;
 mod instance;
 mod options;
+mod reconnect;
 mod viewport;
 
 use std::{cell::RefCell, rc::Rc, sync::Arc, time::Duration};

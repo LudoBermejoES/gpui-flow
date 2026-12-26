@@ -27,6 +27,11 @@ pub enum Target {
     Pane,
     Node(String),
     Edge(String),
+    /// The area around the end of an edge that reconnects it.
+    EdgeAnchor {
+        edge_id: String,
+        end: HandleType,
+    },
     Handle(HandleRef),
     /// The box around the nodes that were selected with a selection rectangle.
     NodesSelection,
@@ -78,7 +83,7 @@ pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
 
     pub(crate) modifiers: Modifiers,
     pub(crate) pan_key_pressed: bool,
-    pub(crate) gesture: Gesture<N>,
+    pub(crate) gesture: Gesture<N, E>,
     pub(crate) press: Option<Press>,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
@@ -185,10 +190,8 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         self.props.default_edge_options.as_ref().and_then(option)
     }
 
-    /// Path and style of an edge as its type renders it. `None` until its nodes are measured.
-    pub fn base_edge(&self, edge: &Arc<Edge<E>>) -> Option<BaseEdge> {
-        let edge = &self.resolve_edge(edge);
-        let position = get_edge_position(GetEdgePositionParams {
+    pub(crate) fn edge_position(&self, edge: &Edge<E>) -> Option<EdgePosition> {
+        get_edge_position(GetEdgePositionParams {
             id: &edge.id,
             source_node: self.node_lookup.get(&edge.source)?,
             source_handle: edge.source_handle.as_deref(),
@@ -196,7 +199,17 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             target_handle: edge.target_handle.as_deref(),
             connection_mode: self.props.connection_mode,
             on_error: None,
-        })?;
+        })
+    }
+
+    /// Path and style of an edge as its type renders it. `None` until its nodes are measured and
+    /// while it is being reconnected.
+    pub fn base_edge(&self, edge: &Arc<Edge<E>>) -> Option<BaseEdge> {
+        if self.reconnecting_edge() == Some(&edge.id) {
+            return None;
+        }
+        let edge = &self.resolve_edge(edge);
+        let position = self.edge_position(edge)?;
         let edge_type = edge.r#type.as_deref().unwrap_or("default");
         Some(match self.props.edge_types.get(edge_type) {
             Some(renderer) => renderer(&EdgeProps {

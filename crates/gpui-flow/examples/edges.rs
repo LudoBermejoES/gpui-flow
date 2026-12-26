@@ -1,5 +1,5 @@
-//! Edge types, labels, markers and custom edges, after the `Edges` and `EdgeRenderer` examples of
-//! `examples/react`.
+//! Edge types, labels, markers, custom edges and reconnecting by dragging the end of an edge, after
+//! the `Edges`, `EdgeRenderer` and `ReconnectEdge` examples of `examples/react`.
 //!
 //! `cargo run -p gpui-flow --example edges`
 
@@ -11,7 +11,8 @@ use gpui::{
 };
 use gpui_flow::{
     BaseEdge, ConnectionLineType, Edge, EdgeLabelRenderer, EdgeMarker, EdgeMarkerType, EdgeProps,
-    EdgeText, MarkerType, Node, ReactFlow, ReactFlowProps, XYPosition, get_edge_path,
+    EdgeText, FlowEvent, MarkerType, Node, ReactFlow, ReactFlowProps, XYPosition, get_edge_path,
+    reconnect_edge,
 };
 
 struct Edges {
@@ -136,10 +137,21 @@ impl Edges {
                 ("button".to_string(), Rc::new(button_edge) as _),
             ]
             .into(),
+            edges_reconnectable: true,
             fit_view: true,
             ..ReactFlowProps::default()
         };
         let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        cx.subscribe(&flow, |_, flow, event, cx| {
+            if let FlowEvent::Reconnect { edge, connection } = event {
+                flow.update(cx, |flow, cx| {
+                    let connection = connection.clone();
+                    let edges = reconnect_edge(edge, connection, flow.edges(), Default::default());
+                    flow.set_edges(edges, cx);
+                });
+            }
+        })
+        .detach();
         window.focus(&flow.focus_handle(cx), cx);
         Self { flow }
     }

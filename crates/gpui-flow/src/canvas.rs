@@ -7,7 +7,7 @@ use gpui::{
     Element, ElementId, Entity, GlobalElementId, Hitbox, HitboxBehavior, InspectorElementId,
     IntoElement, LayoutId, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point,
     ScrollEvent, SharedString, Size, Style, Window, div, point, prelude::*, px, quad, relative,
-    size,
+    rgb, size,
 };
 use gpui_flow_core::*;
 
@@ -234,8 +234,14 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             .or(flow.edge_default(|options| options.animated))
             == Some(true);
         let theme = &flow.props.theme;
+        let updating = matches!(
+            &flow.hovered,
+            Some(Target::EdgeAnchor { edge_id, .. }) if edge_id == id
+        );
         Stroke {
-            color: base.color.unwrap_or(if selected {
+            color: base.color.unwrap_or(if updating {
+                rgb(0x777777).into()
+            } else if selected {
                 theme.edge_selected
             } else {
                 theme.edge
@@ -263,7 +269,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         }
         match &flow.hovered {
             Some(Target::Handle(_)) => CursorStyle::Crosshair,
-            Some(Target::NodesSelection) => CursorStyle::OpenHand,
+            // gpui has no move cursor
+            Some(Target::NodesSelection | Target::EdgeAnchor { .. }) => CursorStyle::OpenHand,
             Some(Target::Node(id)) => match flow.node_lookup.get(id) {
                 Some(node) if flow.is_node_draggable(node) => CursorStyle::OpenHand,
                 Some(node) if flow.is_node_selectable(node) => CursorStyle::PointingHand,

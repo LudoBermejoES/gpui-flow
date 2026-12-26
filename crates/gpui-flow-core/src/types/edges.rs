@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use indexmap::IndexMap;
 
-use super::{Connection, Element, Position};
+use super::{Connection, Element, HandleType, Position};
 
 /// The edge data structure provided by the user. `D` is the custom data of the edge.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -41,6 +41,20 @@ pub struct EdgeBase<D = ()> {
     pub label_bg_padding: Option<[f64; 2]>,
     /// Defaults to 2.
     pub label_bg_border_radius: Option<f64>,
+    /// Which ends can be dragged to another handle. `None` follows `edges_reconnectable` of the
+    /// flow. Part of the react package upstream.
+    pub reconnectable: Option<Reconnectable>,
+}
+
+/// `boolean | HandleType` upstream.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reconnectable {
+    /// `true`
+    Both,
+    /// `false`
+    Neither,
+    /// Only the source or the target end.
+    Only(HandleType),
 }
 
 impl<D: Default> EdgeBase<D> {
@@ -77,6 +91,7 @@ pub struct DefaultEdgeOptions<D = ()> {
     pub label_show_bg: Option<bool>,
     pub label_bg_padding: Option<[f64; 2]>,
     pub label_bg_border_radius: Option<f64>,
+    pub reconnectable: Option<Reconnectable>,
 }
 
 // derived, this would need `D: Default`
@@ -98,6 +113,7 @@ impl<D> Default for DefaultEdgeOptions<D> {
             label_show_bg: None,
             label_bg_padding: None,
             label_bg_border_radius: None,
+            reconnectable: None,
         }
     }
 }
@@ -121,6 +137,7 @@ impl<D: Clone> DefaultEdgeOptions<D> {
             label_show_bg: edge.label_show_bg.or(self.label_show_bg),
             label_bg_padding: edge.label_bg_padding.or(self.label_bg_padding),
             label_bg_border_radius: edge.label_bg_border_radius.or(self.label_bg_border_radius),
+            reconnectable: edge.reconnectable.or(self.reconnectable),
             ..edge
         }
     }

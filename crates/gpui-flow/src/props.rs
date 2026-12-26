@@ -5,9 +5,9 @@ use std::{collections::HashMap, rc::Rc, sync::Arc};
 use gpui::{AnyElement, App, Entity, Hsla, Modifiers, SharedString, Task, Window, rgb, rgba};
 use gpui_flow_core::{
     Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, DefaultEdgeOptions,
-    DeleteElements, EdgeBase, EdgeChange, FitViewOptionsBase, HandleBounds, INFINITE_EXTENT,
-    NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult, SelectionMode, SnapGrid, Viewport,
-    XYPosition, ZIndexMode,
+    DeleteElements, EdgeBase, EdgeChange, FitViewOptionsBase, HandleBounds, HandleType,
+    INFINITE_EXTENT, NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult, SelectionMode,
+    SnapGrid, Viewport, XYPosition, ZIndexMode,
 };
 
 use crate::{
@@ -206,6 +206,12 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
 
     pub nodes_draggable: bool,
     pub nodes_connectable: bool,
+    /// Whether the ends of edges can be dragged to other handles, [`Edge::reconnectable`] wins.
+    /// Off by default: upstream also needs an `onReconnect` handler, because it is up to the
+    /// listener of [`FlowEvent::Reconnect`] to move the edge.
+    pub edges_reconnectable: bool,
+    /// Radius in flow units of the area that reconnects an edge.
+    pub reconnect_radius: f64,
     pub elements_selectable: bool,
     pub select_nodes_on_drag: bool,
     pub node_drag_threshold: f64,
@@ -280,6 +286,8 @@ impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
             only_render_visible_elements: false,
             nodes_draggable: true,
             nodes_connectable: true,
+            edges_reconnectable: false,
+            reconnect_radius: 10.0,
             elements_selectable: true,
             select_nodes_on_drag: true,
             node_drag_threshold: 1.0,
@@ -371,6 +379,25 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     ConnectEnd(FinalConnectionState),
     ClickConnectStart(HandleRef),
     ClickConnectEnd,
+
+    /// An end of an edge was dropped on a valid handle. The flow does not change its edges, not
+    /// even an uncontrolled one: pass the result of [`reconnect_edge`](crate::reconnect_edge) to
+    /// [`ReactFlow::set_edges`].
+    Reconnect {
+        edge: Arc<Edge<E>>,
+        connection: Connection,
+    },
+    /// `handle_type` is the end that stays, like upstream. `ConnectStart` follows.
+    ReconnectStart {
+        edge: Arc<Edge<E>>,
+        handle_type: HandleType,
+    },
+    /// Emitted after `ConnectEnd`, also when the edge was not reconnected.
+    ReconnectEnd {
+        edge: Arc<Edge<E>>,
+        handle_type: HandleType,
+        state: FinalConnectionState,
+    },
 
     PaneClick,
     PaneContextMenu,
