@@ -1,0 +1,188 @@
+use gpui::{App, Bounds, Entity, Hsla, Pixels, Window, canvas, fill, point, prelude::*, px, size};
+use gpui_flow_core::Viewport;
+
+use crate::{EdgeData, FlowTheme, NodeData, ReactFlow};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum BackgroundVariant {
+    Lines,
+    #[default]
+    Dots,
+    Cross,
+}
+
+/// `<Background />` for [`LayerPosition::Background`](crate::LayerPosition::Background).
+#[derive(Clone, Debug, IntoElement)]
+pub struct Background {
+    pub variant: BackgroundVariant,
+    /// Distance between the patterns on each axis.
+    pub gap: [f64; 2],
+    /// Diameter of the dots or size of the crosses, 1 and 6 by default.
+    pub size: Option<f64>,
+    pub offset: [f64; 2],
+    /// Thickness of lines and crosses, it does not change with the zoom.
+    pub line_width: f64,
+    pub color: Option<Hsla>,
+    pub bg_color: Option<Hsla>,
+    pub viewport: Viewport,
+    pub theme: FlowTheme,
+}
+
+impl Background {
+    pub fn new<N: NodeData, E: EdgeData>(flow: &Entity<ReactFlow<N, E>>, cx: &App) -> Self {
+        let flow = flow.read(cx);
+        Self {
+            variant: BackgroundVariant::Dots,
+            gap: [20.0, 20.0],
+            size: None,
+            offset: [0.0, 0.0],
+            line_width: 1.0,
+            color: None,
+            bg_color: None,
+            viewport: flow.viewport(),
+            theme: flow.props.theme,
+        }
+    }
+
+    /// Distance between two patterns in pixels, and where the mark of the first one starts, at or
+    /// before 0. A mark is a dot, a line without its width or a cross.
+    fn axis(&self, axis: usize) -> (f64, f64) {
+        let Viewport { x, y, zoom } = self.viewport;
+        let gap = self.gap[axis] * zoom;
+        let gap = if gap > 0.0 { gap } else { 1.0 };
+        let shift = match self.variant {
+            BackgroundVariant::Dots => gap / 2.0,
+            BackgroundVariant::Lines => 0.0,
+            BackgroundVariant::Cross => self.mark_size() / 2.0,
+        };
+        let start = [x, y][axis] - self.offset[axis] * zoom - shift;
+        (gap, start.rem_euclid(gap) - gap)
+    }
+
+    fn mark_size(&self) -> f64 {
+        let default = match self.variant {
+            BackgroundVariant::Cross => 6.0,
+            _ => 1.0,
+        };
+        self.size.filter(|size| *size != 0.0).unwrap_or(default) * self.viewport.zoom
+    }
+
+    fn paint(&self, bounds: Bounds<Pixels>, window: &mut Window) {
+        if let Some(color) = self.bg_color {
+            window.paint_quad(fill(bounds, color));
+        }
+        let color = self.color.unwrap_or(match self.variant {
+            BackgroundVariant::Dots => self.theme.background_dots,
+            BackgroundVariant::Lines => self.theme.background_lines,
+            BackgroundVariant::Cross => self.theme.background_cross,
+        });
+        let (width, height) = (
+            f64::from(bounds.size.width.as_f32()),
+            f64::from(bounds.size.height.as_f32()),
+        );
+        // gpui rounds both sides of a quad to device pixels. Rounding the size first keeps all
+        // marks equal, and marks below one pixel fade instead of disappearing.
+        let scale = f64::from(window.scale_factor());
+        let snap = |length: f64| (length * scale).round().max(1.0) / scale;
+        let marks = |axis: usize, end: f64| {
+            let (gap, start) = self.axis(axis);
+            (0..)
+                .map(move |index| start + gap * f64::from(index))
+                .take_while(move |position| *position < end)
+        };
+        let mut paint = |x: f64, y: f64, w: f64, h: f64, radius: f64, color: Hsla| {
+            let bounds = Bounds::new(
+                bounds.origin + point(px(x as f32), px(y as f32)),
+                size(px(w as f32), px(h as f32)),
+            );
+            window.paint_quad(fill(bounds, color).corner_radii(px(radius as f32)));
+        };
+
+        let mark = self.mark_size();
+        let line = snap(self.line_width);
+        match self.variant {
+            BackgroundVariant::Dots => {
+                let size = snap(mark);
+                let color = color.opacity((mark * scale).min(1.0).powi(2) as f32);
+                // too faint to see, and there can be a million of them
+                if color.a < 0.01 {
+                    return;
+                }
+                for y in marks(1, height) {
+                    for x in marks(0, width) {
+                        paint(x, y, size, size, size / 2.0, color);
+                    }
+                }
+            }
+            BackgroundVariant::Lines => {
+                for x in marks(0, width + line) {
+                    paint(x - line / 2.0, 0.0, line, height, 0.0, color);
+                }
+                for y in marks(1, height + line) {
+                    paint(0.0, y - line / 2.0, width, line, 0.0, color);
+                }
+            }
+            BackgroundVariant::Cross => {
+                let inset = (mark - line) / 2.0;
+                for y in marks(1, height) {
+                    for x in marks(0, width) {
+                        paint(x + inset, y, line, mark, 0.0, color);
+                        paint(x, y + inset, mark, line, 0.0, color);
+                    }
+                }
+            }
+        }
+    }
+}
+
+impl RenderOnce for Background {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        canvas(
+            |_, _, _| {},
+            move |bounds, _, window, _| self.paint(bounds, window),
+        )
+        .absolute()
+        .size_full()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Expected values follow from `patternTransform` and the pattern contents upstream.
+    #[test]
+    fn marks_follow_the_viewport() {
+        let background = |variant| Background {
+            variant,
+            gap: [20.0, 50.0],
+            size: None,
+            offset: [2.0, 0.0],
+            line_width: 1.0,
+            color: None,
+            bg_color: None,
+            viewport: Viewport {
+                x: 105.0,
+                y: -30.0,
+                zoom: 2.0,
+            },
+            theme: FlowTheme::light(),
+        };
+        // 105 % 40 - 4 = 21 and -30 % 100 = -30, both one gap before the first visible mark
+        let lines = background(BackgroundVariant::Lines);
+        assert_eq!(
+            (lines.axis(0), lines.axis(1)),
+            ((40.0, -19.0), (100.0, -30.0))
+        );
+        let dots = background(BackgroundVariant::Dots);
+        assert_eq!(
+            (dots.axis(0), dots.axis(1)),
+            ((40.0, -39.0), (100.0, -80.0))
+        );
+        let cross = background(BackgroundVariant::Cross);
+        assert_eq!(
+            (cross.axis(0), cross.axis(1)),
+            ((40.0, -25.0), (100.0, -36.0))
+        );
+    }
+}

@@ -1,5 +1,8 @@
 //! Drives a flow in a test window with mouse and keyboard events.
 
+mod components;
+mod instance;
+
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
 use gpui::{

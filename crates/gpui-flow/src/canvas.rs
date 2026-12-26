@@ -12,8 +12,8 @@ use gpui::{
 use gpui_flow_core::*;
 
 use crate::{
-    BaseEdge, EdgeData, EdgeProps, LayerPosition, NodeData, NodeProps, ReactFlow, Target,
-    edges::{Dash, Stroke, built_in_type, paint_path},
+    BaseEdge, EdgeData, LayerPosition, NodeData, NodeProps, ReactFlow, Target,
+    edges::{Dash, Stroke, paint_path},
     flow::RenderedItem,
     get_edge_path,
     handle::node_rect,
@@ -145,15 +145,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             {
                 return None;
             }
-            let position = get_edge_position(GetEdgePositionParams {
-                id: &edge.id,
-                source_node: source,
-                source_handle: edge.source_handle.as_deref(),
-                target_node: target,
-                target_handle: edge.target_handle.as_deref(),
-                connection_mode: props.connection_mode,
-                on_error: None,
-            })?;
+            let base = flow.base_edge(edge)?;
             let selected = edge.selected == Some(true);
             let z = get_elevated_edge_z_index(
                 source,
@@ -163,18 +155,6 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 props.elevate_edges_on_select,
                 props.z_index_mode,
             );
-            let edge_type = edge.r#type.as_deref().unwrap_or("default");
-            let base = match props.edge_types.get(edge_type) {
-                Some(renderer) => renderer(&EdgeProps {
-                    edge: edge.clone(),
-                    position,
-                    selected,
-                }),
-                None => {
-                    let line_type = built_in_type(edge_type).unwrap_or_default();
-                    BaseEdge::new(get_edge_path(line_type, position))
-                }
-            };
             let item = RenderedItem::Edge {
                 id: edge.id.clone(),
                 path: base.path.clone(),

@@ -146,7 +146,10 @@ pub struct ConnectionInProgress<D = ()> {
 }
 
 #[derive(Clone, Debug, Default)]
-#[expect(clippy::large_enum_variant, reason = "a flow only has one connection state")]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "a flow only has one connection state"
+)]
 pub enum ConnectionState<D = ()> {
     #[default]
     NoConnection,

@@ -79,6 +79,17 @@ pub struct FlowTheme {
     pub connection_line: Hsla,
     pub selection: Hsla,
     pub selection_border: Hsla,
+    pub background_dots: Hsla,
+    pub background_lines: Hsla,
+    pub background_cross: Hsla,
+    pub minimap: Hsla,
+    pub minimap_mask: Hsla,
+    pub minimap_node: Hsla,
+    pub controls_button: Hsla,
+    pub controls_button_hover: Hsla,
+    pub controls_button_text: Hsla,
+    pub controls_button_border: Hsla,
+    pub resize_control: Hsla,
 }
 
 impl FlowTheme {
@@ -97,6 +108,17 @@ impl FlowTheme {
             connection_line: rgb(0xb1b1b7).into(),
             selection: rgba(0x0059dc14).into(),
             selection_border: rgba(0x0059dccc).into(),
+            background_dots: rgb(0x91919a).into(),
+            background_lines: rgb(0xeeeeee).into(),
+            background_cross: rgb(0xe2e2e2).into(),
+            minimap: rgb(0xffffff).into(),
+            minimap_mask: rgba(0xf0f0f099).into(),
+            minimap_node: rgb(0xe2e2e2).into(),
+            controls_button: rgb(0xfefefe).into(),
+            controls_button_hover: rgb(0xf4f4f4).into(),
+            controls_button_text: rgb(0x000000).into(),
+            controls_button_border: rgb(0xeeeeee).into(),
+            resize_control: rgb(0x3367d9).into(),
         }
     }
 
@@ -115,6 +137,17 @@ impl FlowTheme {
             connection_line: rgb(0xb1b1b7).into(),
             selection: rgba(0xc8c8dc14).into(),
             selection_border: rgba(0xc8c8dccc).into(),
+            background_dots: rgb(0x555555).into(),
+            background_lines: rgb(0x333333).into(),
+            background_cross: rgb(0x333333).into(),
+            minimap: rgb(0x141414).into(),
+            minimap_mask: rgba(0x3c3c3c99).into(),
+            minimap_node: rgb(0x2b2b2b).into(),
+            controls_button: rgb(0x2b2b2b).into(),
+            controls_button_hover: rgb(0x3e3e3e).into(),
+            controls_button_text: rgb(0xf8f8f8).into(),
+            controls_button_border: rgb(0x5b5b5b).into(),
+            resize_control: rgb(0x3367d9).into(),
         }
     }
 }
