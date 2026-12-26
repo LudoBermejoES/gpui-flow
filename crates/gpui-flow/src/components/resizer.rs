@@ -37,8 +37,8 @@ pub struct NodeResizer<N: NodeData, E: EdgeData = ()> {
     pub on_resize_start: Option<OnResizeParams>,
     pub on_resize: Option<OnResize>,
     pub on_resize_end: Option<OnResizeParams>,
-    node_id: String,
-    flow: Entity<ReactFlow<N, E>>,
+    pub node_id: String,
+    pub flow: Entity<ReactFlow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> NodeResizer<N, E> {
@@ -99,9 +99,9 @@ pub struct NodeResizeControl<N: NodeData, E: EdgeData = ()> {
     pub on_resize: Option<OnResize>,
     pub on_resize_end: Option<OnResizeParams>,
     pub children: Vec<AnyElement>,
-    node_id: String,
-    flow: Entity<ReactFlow<N, E>>,
-    style: StyleRefinement,
+    pub node_id: String,
+    pub flow: Entity<ReactFlow<N, E>>,
+    pub style: StyleRefinement,
 }
 
 impl<N: NodeData, E: EdgeData> NodeResizeControl<N, E> {
@@ -174,15 +174,14 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
             _ => CursorStyle::ResizeUpRightDownLeft,
         };
 
-        let mut element = div().id(id).absolute().occlude().cursor(cursor);
+        let mut element = div().id(id).occlude().cursor(cursor);
         element = match self.variant {
             ResizeControlVariant::Handle => {
                 let zoom = viewport.zoom as f32;
                 let scale = if self.auto_scale { zoom.max(1.0) } else { zoom };
                 let size = px(5.0 * scale);
                 element
-                    .left(center_x - size / 2.0)
-                    .top(center_y - size / 2.0)
+                    .flex_none()
                     .size(size)
                     .border(px(scale))
                     .border_color(gpui::white())
@@ -191,7 +190,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
             }
             ResizeControlVariant::Line => {
                 let line = scaled(1.0).max(px(1.0));
-                let element = element.bg(color);
+                let element = element.absolute().bg(color);
                 if control.is_horizontal {
                     element
                         .left(center_x - line / 2.0)
@@ -225,7 +224,8 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
             resizer,
         });
         let start = this.clone();
-        element
+        let is_handle = self.variant == ResizeControlVariant::Handle;
+        let element = element
             .on_mouse_down(MouseButton::Left, move |event, window, cx| {
                 cx.stop_propagation();
                 start.start(event.position, window, cx);
@@ -243,7 +243,20 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
                 )
                 .absolute()
                 .size_0(),
-            )
+            );
+        if !is_handle {
+            return element.into_any_element();
+        }
+        // centered at any size, `translate(-50%, -50%)` upstream
+        div()
+            .absolute()
+            .left(center_x)
+            .top(center_y)
+            .size_0()
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(element)
             .into_any_element()
     }
 }

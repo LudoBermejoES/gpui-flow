@@ -16,6 +16,9 @@ pub enum Orientation {
     Vertical,
 }
 
+type Callback = Rc<dyn Fn(&mut Window, &mut App)>;
+type OnInteractiveChange = Rc<dyn Fn(bool, &mut Window, &mut App)>;
+
 /// `<Controls />`: buttons to zoom, fit the view and lock the flow.
 #[derive(IntoElement)]
 pub struct Controls<N: NodeData, E: EdgeData = ()> {
@@ -24,16 +27,16 @@ pub struct Controls<N: NodeData, E: EdgeData = ()> {
     pub show_interactive: bool,
     pub fit_view_options: FitViewOptionsBase,
     /// Called in addition to the default behavior, like the other callbacks.
-    pub on_zoom_in: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
-    pub on_zoom_out: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
-    pub on_fit_view: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
-    pub on_interactive_change: Option<Rc<dyn Fn(bool, &mut Window, &mut App)>>,
+    pub on_zoom_in: Option<Callback>,
+    pub on_zoom_out: Option<Callback>,
+    pub on_fit_view: Option<Callback>,
+    pub on_interactive_change: Option<OnInteractiveChange>,
     pub position: PanelPosition,
     pub orientation: Orientation,
     pub aria_label: SharedString,
     /// Buttons after the built-in ones, `children` upstream.
     pub buttons: Vec<ControlButton>,
-    flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<ReactFlow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> Controls<N, E> {
@@ -62,7 +65,7 @@ pub struct ControlButton {
     /// Tooltip and accessible name.
     pub title: SharedString,
     pub disabled: bool,
-    pub on_click: Rc<dyn Fn(&mut Window, &mut App)>,
+    pub on_click: Callback,
     /// Gets the color for the icon.
     pub icon: Rc<dyn Fn(gpui::Hsla) -> AnyElement>,
 }
@@ -74,7 +77,7 @@ impl ControlButton {
         icon: Icon,
         flow: &Entity<ReactFlow<N, E>>,
         update: impl Fn(&mut ReactFlow<N, E>, &mut Context<ReactFlow<N, E>>) + 'static,
-        then: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
+        then: Option<Callback>,
     ) -> Self {
         let flow = flow.clone();
         Self {
@@ -234,7 +237,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
                     flow.props.elements_selectable = !interactive;
                     cx.notify();
                 },
-                on_change.map(|on_change| -> Rc<dyn Fn(&mut Window, &mut App)> {
+                on_change.map(|on_change| -> Callback {
                     Rc::new(move |window, cx| on_change(!interactive, window, cx))
                 }),
             ));

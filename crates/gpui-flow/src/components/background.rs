@@ -24,8 +24,8 @@ pub struct Background {
     pub line_width: f64,
     pub color: Option<Hsla>,
     pub bg_color: Option<Hsla>,
-    viewport: Viewport,
-    theme: FlowTheme,
+    pub viewport: Viewport,
+    pub theme: FlowTheme,
 }
 
 impl Background {

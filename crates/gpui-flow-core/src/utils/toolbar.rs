@@ -97,6 +97,11 @@ mod tests {
         zoom: 2.0,
     };
 
+    /// Of a toolbar of 40x20 pixels.
+    fn top_left(ToolbarPlacement { anchor, shift }: ToolbarPlacement) -> XYPosition {
+        XYPosition::new(anchor.x - 40.0 * shift[0], anchor.y - 20.0 * shift[1])
+    }
+
     #[test]
     fn node_toolbar_sits_outside_the_node() {
         let node = Rect {
@@ -106,7 +111,9 @@ mod tests {
             height: 50.0,
         };
         let origin = |position, align| {
-            get_node_toolbar_placement(node, VIEWPORT, position, 10.0, align).origin(40.0, 20.0)
+            top_left(get_node_toolbar_placement(
+                node, VIEWPORT, position, 10.0, align,
+            ))
         };
         assert_eq!(
             origin(Position::Top, Align::Center),
@@ -130,6 +137,6 @@ mod tests {
     fn edge_toolbar_does_not_scale() {
         let placement =
             get_edge_toolbar_placement(10.0, 20.0, VIEWPORT, AlignX::Center, AlignY::Bottom);
-        assert_eq!(placement.origin(40.0, 20.0), XYPosition::new(5.0, 27.0));
+        assert_eq!(top_left(placement), XYPosition::new(5.0, 27.0));
     }
 }

@@ -20,6 +20,8 @@ use crate::{
 pub type NodeColor<N> = Rc<dyn Fn(&Node<N>) -> Option<Hsla>>;
 /// Paints a node instead of the built-in rectangle.
 pub type MiniMapNodeRenderer<N> = Rc<dyn Fn(MiniMapNodeProps<N>, &mut Window, &mut App)>;
+type OnClick = Rc<dyn Fn(XYPosition, &mut Window, &mut App)>;
+type OnNodeClick<N> = Rc<dyn Fn(&Arc<Node<N>>, &mut Window, &mut App)>;
 
 /// Lengths and bounds are in window pixels.
 pub struct MiniMapNodeProps<N> {
@@ -48,8 +50,8 @@ pub struct MiniMap<N: NodeData, E: EdgeData = ()> {
     pub mask_stroke_width: f64,
     pub position: PanelPosition,
     /// Gets the clicked flow position.
-    pub on_click: Option<Rc<dyn Fn(XYPosition, &mut Window, &mut App)>>,
-    pub on_node_click: Option<Rc<dyn Fn(&Arc<Node<N>>, &mut Window, &mut App)>>,
+    pub on_click: Option<OnClick>,
+    pub on_node_click: Option<OnNodeClick<N>>,
     /// Drag inside of the minimap to pan the flow.
     pub pannable: bool,
     /// Scroll inside of the minimap to zoom the flow.
@@ -61,7 +63,7 @@ pub struct MiniMap<N: NodeData, E: EdgeData = ()> {
     pub width: f64,
     pub height: f64,
     pub aria_label: SharedString,
-    flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<ReactFlow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> MiniMap<N, E> {

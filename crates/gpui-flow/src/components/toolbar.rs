@@ -19,9 +19,9 @@ pub struct NodeToolbar<N: NodeData, E: EdgeData = ()> {
     pub offset: f64,
     pub align: Align,
     pub children: Vec<AnyElement>,
-    node_ids: Vec<String>,
-    flow: Entity<ReactFlow<N, E>>,
-    style: StyleRefinement,
+    pub node_ids: Vec<String>,
+    pub flow: Entity<ReactFlow<N, E>>,
+    pub style: StyleRefinement,
 }
 
 impl<N: NodeData, E: EdgeData> NodeToolbar<N, E> {
@@ -71,8 +71,9 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeToolbar<N, E> {
 
 /// `<EdgeToolbar />`: content on an edge that does not scale with the zoom.
 ///
-/// Put it into a [`LayerPosition::EdgeLabels`](crate::LayerPosition::EdgeLabels) layer to have it
-/// below the nodes like upstream.
+/// Put it into a [`LayerPosition::Foreground`](crate::LayerPosition::Foreground) layer. A selected
+/// edge is painted above the `EdgeLabels` layer and would cover its toolbar there.
+/// shortcut: always above the nodes, give layers a z-index when a toolbar has to go below one.
 #[derive(IntoElement)]
 pub struct EdgeToolbar<N: NodeData, E: EdgeData = ()> {
     /// `None` shows it while the edge is selected.
@@ -82,9 +83,9 @@ pub struct EdgeToolbar<N: NodeData, E: EdgeData = ()> {
     pub align_x: AlignX,
     pub align_y: AlignY,
     pub children: Vec<AnyElement>,
-    edge_id: String,
-    flow: Entity<ReactFlow<N, E>>,
-    style: StyleRefinement,
+    pub edge_id: String,
+    pub flow: Entity<ReactFlow<N, E>>,
+    pub style: StyleRefinement,
 }
 
 impl<N: NodeData, E: EdgeData> EdgeToolbar<N, E> {
