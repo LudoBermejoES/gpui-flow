@@ -1,0 +1,1100 @@
+//! Pointer and keyboard handling of [`ReactFlow`]. Combines what upstream spreads over
+//! `ZoomPane`, `Pane`, `NodeWrapper`, `EdgeWrapper`, `Handle` and `NodesSelection`.
+//!
+//! Instead of listeners per element, one listener on the pane asks [`ReactFlow::target_at`] what
+//! is below the pointer. Elements inside nodes opt out by stopping the event or with `.occlude()`,
+//! which replaces the `nodrag`, `nopan` and `nowheel` class names.
+
+use std::{collections::HashSet, time::Duration};
+
+use gpui::{
+    Context, KeyDownEvent, KeyUpEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    PinchEvent, ScrollDelta, ScrollEvent, Window, px,
+};
+use gpui_flow_core::*;
+
+use crate::{
+    DragContext, EdgeData, FinalConnectionState, FlowEvent, GestureState, HandleRef, NodeData,
+    NodeDrag, PanMove, ReactFlow, Target, WheelAction, WheelUnit,
+    flow::{RenderedItem, key_pressed},
+    get_closest_handle, get_handle,
+    handle::{contains, handle_center, node_rect},
+    handle_at, is_connection_valid, is_valid_handle, wheel_delta,
+};
+
+const FRAME: f64 = 1.0 / 60.0;
+
+/// A press that turns into a click if it is released on the same element.
+#[derive(Clone, Debug)]
+pub(crate) struct Press {
+    target: Target,
+    button: u8,
+    /// In pane coordinates.
+    at: XYPosition,
+}
+
+/// Port of `XYHandle.onPointerDown`'s local state.
+pub(crate) struct ConnectionDrag<N> {
+    from: HandleBounds,
+    start: XYPosition,
+    pointer: XYPosition,
+    pub(crate) state: Option<ConnectionInProgress<N>>,
+    /// Set while the pointer is at a valid handle.
+    connection: Option<Connection>,
+}
+
+/// The selection rectangle, `Pane`'s refs upstream.
+pub(crate) struct UserSelection {
+    /// In flow coordinates, so that it stays in place while auto panning.
+    start: XYPosition,
+    pointer: XYPosition,
+    with_key: bool,
+    pub(crate) in_progress: bool,
+    nodes: HashSet<String>,
+    edges: HashSet<String>,
+}
+
+pub(crate) enum Gesture<N> {
+    None,
+    Pan,
+    Drag(NodeDrag),
+    Connect(Box<ConnectionDrag<N>>),
+    Select(UserSelection),
+}
+
+impl<N> Gesture<N> {
+    fn take(&mut self) -> Self {
+        std::mem::replace(self, Self::None)
+    }
+}
+
+fn button_number(button: MouseButton) -> u8 {
+    match button {
+        MouseButton::Left => 0,
+        MouseButton::Middle => 1,
+        MouseButton::Right => 2,
+        MouseButton::Navigate(_) => 3,
+    }
+}
+
+impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
+    // --- what is below the pointer ---
+
+    /// The topmost element at a position relative to the pane.
+    pub fn target_at(&self, position: XYPosition) -> Target {
+        let flow = self.pane_to_flow(position);
+        if self
+            .nodes_selection_bounds()
+            .is_some_and(|bounds| contains(bounds, flow))
+        {
+            return Target::NodesSelection;
+        }
+        for item in self.rendered.iter().rev() {
+            match item {
+                RenderedItem::Node { id } => {
+                    let Some(node) = self.node_lookup.get(id) else {
+                        continue;
+                    };
+                    if let Some(handle) = handle_at(node, flow).map(HandleRef::from)
+                        && self.is_connection_indicator(&handle)
+                    {
+                        return Target::Handle(handle);
+                    }
+                    if contains(node_rect(node), flow) {
+                        return Target::Node(id.clone());
+                    }
+                }
+                RenderedItem::Edge { id, path } => {
+                    let width = self
+                        .edge_lookup
+                        .get(id)
+                        .and_then(|edge| edge.interaction_width)
+                        .unwrap_or(20.0);
+                    if crate::edges::distance_to_path(path, flow) <= width / 2.0 {
+                        return Target::Edge(id.clone());
+                    }
+                }
+            }
+        }
+        Target::Pane
+    }
+
+    /// Whether a handle reacts to the pointer, the `connectionindicator` class upstream.
+    fn is_connection_indicator(&self, handle: &HandleRef) -> bool {
+        let flags = self
+            .connectable_handles
+            .get(handle)
+            .copied()
+            .unwrap_or_default();
+        let connecting = self.connection().is_some() || self.connection_click_start.is_some();
+        flags.connectable && if connecting { flags.end } else { flags.start }
+    }
+
+    /// Any handle at the position, even one that cannot be connected.
+    fn handle_below(&self, position: XYPosition) -> Option<HandleRef> {
+        let flow = self.pane_to_flow(position);
+        self.rendered.iter().rev().find_map(|item| {
+            let RenderedItem::Node { id } = item else {
+                return None;
+            };
+            let node = self.node_lookup.get(id)?;
+            let handle = handle_at(node, flow).map(HandleRef::from);
+            // a node on top hides the handles below it
+            (handle.is_some() || contains(node_rect(node), flow)).then_some(handle)
+        })?
+    }
+
+    /// Bounds of the box around a selection made with a rectangle, in flow coordinates.
+    pub(crate) fn nodes_selection_bounds(&self) -> Option<Rect> {
+        if !self.nodes_selection_active || self.user_selection_rect().is_some() {
+            return None;
+        }
+        let rects = self
+            .node_lookup
+            .values()
+            .filter(|node| node.selected == Some(true) && node.hidden != Some(true))
+            .map(|node| {
+                let Rect {
+                    x,
+                    y,
+                    width,
+                    height,
+                } = node_rect(node);
+                (x, y, x + width, y + height)
+            });
+        rects
+            .reduce(|a, b| (a.0.min(b.0), a.1.min(b.1), a.2.max(b.2), a.3.max(b.3)))
+            .map(|(x, y, x2, y2)| Rect {
+                x,
+                y,
+                width: x2 - x,
+                height: y2 - y,
+            })
+    }
+
+    /// The connection that is being dragged, `useConnection` upstream.
+    pub fn connection(&self) -> Option<&ConnectionInProgress<N>> {
+        match &self.gesture {
+            Gesture::Connect(drag) => drag.state.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// The selection rectangle in pane coordinates while the user draws it.
+    pub fn user_selection_rect(&self) -> Option<Rect> {
+        match &self.gesture {
+            Gesture::Select(selection) if selection.in_progress => {
+                Some(self.selection_rect(selection))
+            }
+            _ => None,
+        }
+    }
+
+    fn selection_rect(&self, selection: &UserSelection) -> Rect {
+        let Viewport { x, y, zoom } = self.viewport();
+        let (start_x, start_y) = (selection.start.x * zoom + x, selection.start.y * zoom + y);
+        let pointer = selection.pointer;
+        Rect {
+            x: pointer.x.min(start_x),
+            y: pointer.y.min(start_y),
+            width: (pointer.x - start_x).abs(),
+            height: (pointer.y - start_y).abs(),
+        }
+    }
+
+    pub(crate) fn is_node_draggable(&self, node: &InternalNodeBase<N>) -> bool {
+        node.draggable.unwrap_or(self.props.nodes_draggable)
+    }
+
+    pub(crate) fn is_node_selectable(&self, node: &InternalNodeBase<N>) -> bool {
+        node.selectable.unwrap_or(self.props.elements_selectable)
+    }
+
+    fn gesture_state(&self) -> GestureState {
+        GestureState {
+            zoom_activation_key_pressed: key_pressed(
+                self.props.zoom_activation_key,
+                self.modifiers,
+            ),
+            pan_activation_key_pressed: self.pan_key_pressed,
+            selection_key_pressed: key_pressed(self.props.selection_key, self.modifiers),
+            user_selection_active: matches!(self.gesture, Gesture::Select(_)),
+            connection_in_progress: self.connection().is_some(),
+        }
+    }
+
+    // --- mouse ---
+
+    pub(crate) fn on_mouse_down(
+        &mut self,
+        event: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.modifiers = event.modifiers;
+        // a second button does not interrupt a running gesture
+        if !matches!(self.gesture, Gesture::None) {
+            return;
+        }
+        let at = self.window_to_pane(event.position);
+        let target = self.target_at(at);
+        let button = button_number(event.button);
+        self.press = Some(Press {
+            target: target.clone(),
+            button,
+            at,
+        });
+        let state = self.gesture_state();
+        cx.notify();
+
+        if button == 2 {
+            self.context_menu(&target, cx);
+        }
+        if button == 0 {
+            let selects = self.props.elements_selectable
+                && (state.selection_key_pressed
+                    || (self.props.selection_on_drag
+                        && target == Target::Pane
+                        && !state.pan_activation_key_pressed
+                        && !self.props.pan_zoom.pan_on_drag.allows(0)));
+            if selects {
+                self.gesture = Gesture::Select(UserSelection {
+                    start: self.pane_to_flow(at),
+                    pointer: at,
+                    with_key: state.selection_key_pressed,
+                    in_progress: false,
+                    nodes: HashSet::new(),
+                    edges: HashSet::new(),
+                });
+                return;
+            }
+        }
+
+        let mut no_pan = target != Target::Pane;
+        match target {
+            Target::Handle(handle) if button == 0 => {
+                self.start_connection(handle, at, cx);
+                return;
+            }
+            Target::Node(id) => {
+                let draggable = self
+                    .node_lookup
+                    .get(&id)
+                    .is_some_and(|node| self.is_node_draggable(node));
+                no_pan = draggable;
+                if draggable && button == 0 {
+                    self.start_drag(Some(id), at, window, cx);
+                    return;
+                }
+            }
+            Target::NodesSelection if button == 0 => {
+                self.start_drag(None, at, window, cx);
+                return;
+            }
+            _ => {}
+        }
+
+        if self
+            .props
+            .pan_zoom
+            .can_start_pan(state, no_pan, button, event.modifiers.control)
+        {
+            self.pan_zoom.pan_start(at, button);
+            self.gesture = Gesture::Pan;
+        }
+    }
+
+    fn context_menu(&mut self, target: &Target, cx: &mut Context<Self>) {
+        match target {
+            Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. }) => {
+                if let Some(node) = self.node_lookup.get(id) {
+                    cx.emit(FlowEvent::NodeContextMenu(node.internals.user_node.clone()));
+                }
+            }
+            Target::Edge(id) => {
+                if let Some(edge) = self.edge_lookup.get(id) {
+                    cx.emit(FlowEvent::EdgeContextMenu(edge.clone()));
+                }
+            }
+            Target::NodesSelection => {
+                let selected = self.nodes().iter().filter(|n| n.selected == Some(true));
+                let selected = selected.cloned().collect();
+                cx.emit(FlowEvent::SelectionContextMenu(selected));
+            }
+            Target::Pane => {
+                // when the right button pans, we only know on release if this was a click
+                if !self.props.pan_zoom.pan_on_drag.allows(2) {
+                    cx.emit(FlowEvent::PaneContextMenu);
+                }
+            }
+        }
+    }
+
+    pub(crate) fn on_mouse_move(
+        &mut self,
+        event: &MouseMoveEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.modifiers = event.modifiers;
+        let at = self.window_to_pane(event.position);
+        if event.pressed_button.is_none() && !matches!(self.gesture, Gesture::None) {
+            // the button was released where we could not see it
+            self.press = None;
+            self.finish_gesture(cx);
+        }
+
+        match self.gesture.take() {
+            Gesture::None => return,
+            Gesture::Pan => {
+                self.gesture = Gesture::Pan;
+                let before = self.viewport();
+                let threshold = self.props.pan_zoom.pane_drag_threshold;
+                if let PanMove::Moved { started } = self.pan_zoom.pan_move(at, threshold) {
+                    self.press = None;
+                    if started {
+                        cx.emit(FlowEvent::MoveStart(before));
+                    }
+                    self.viewport_changed(before, cx);
+                }
+            }
+            Gesture::Drag(mut drag) => {
+                drag.pointer = at;
+                if drag.nodes_removed(&self.node_lookup) {
+                    self.press = None;
+                    self.update_node_positions(&drag.items, false, cx);
+                } else {
+                    let threshold = self.props.node_drag_threshold;
+                    if !drag.started && drag.passes_threshold(at, threshold) {
+                        self.begin_drag(&mut drag, window, cx);
+                    }
+                    if drag.started {
+                        self.move_dragged_nodes(&mut drag, self.pane_to_flow(at), cx);
+                    }
+                    self.gesture = Gesture::Drag(drag);
+                }
+            }
+            Gesture::Connect(mut drag) => {
+                drag.pointer = at;
+                let threshold = self.props.connection_drag_threshold;
+                let distance = (at.x - drag.start.x).hypot(at.y - drag.start.y);
+                if drag.state.is_none() && distance > threshold {
+                    self.press = None;
+                    cx.emit(FlowEvent::ConnectStart((&drag.from).into()));
+                    self.update_connection(&mut drag);
+                } else if drag.state.is_some() {
+                    self.update_connection(&mut drag);
+                }
+                // without a state the source node was deleted, which cancels the connection
+                if drag.state.is_some() || distance <= threshold {
+                    self.gesture = Gesture::Connect(drag);
+                }
+            }
+            Gesture::Select(mut selection) => {
+                selection.pointer = at;
+                let Rect { width, height, .. } = self.selection_rect(&selection);
+                let threshold = if selection.with_key {
+                    0.0
+                } else {
+                    self.props.pan_zoom.pane_drag_threshold
+                };
+                if !selection.in_progress && width.hypot(height) > threshold {
+                    selection.in_progress = true;
+                    self.press = None;
+                    self.nodes_selection_active = false;
+                    self.unselect_all(cx);
+                    cx.emit(FlowEvent::SelectionStart);
+                }
+                if selection.in_progress {
+                    self.update_user_selection(&mut selection, cx);
+                }
+                self.gesture = Gesture::Select(selection);
+            }
+        }
+        cx.notify();
+    }
+
+    /// Emits the enter and leave events.
+    pub(crate) fn update_hovered(&mut self, target: Option<Target>, cx: &mut Context<Self>) {
+        if self.hovered == target || !matches!(self.gesture, Gesture::None) {
+            return;
+        }
+        let node_id = |target: &Option<Target>| match target {
+            Some(Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. })) => {
+                Some(id.clone())
+            }
+            _ => None,
+        };
+        let edge_id = |target: &Option<Target>| match target {
+            Some(Target::Edge(id)) => Some(id.clone()),
+            _ => None,
+        };
+        let previous = std::mem::replace(&mut self.hovered, target);
+        let (old, new) = (node_id(&previous), node_id(&self.hovered));
+        if old != new {
+            let node = |id: Option<String>| {
+                let node = self.node_lookup.get(&id?)?;
+                Some(node.internals.user_node.clone())
+            };
+            if let Some(node) = node(old) {
+                cx.emit(FlowEvent::NodeMouseLeave(node));
+            }
+            if let Some(node) = node(new) {
+                cx.emit(FlowEvent::NodeMouseEnter(node));
+            }
+        }
+        let (old, new) = (edge_id(&previous), edge_id(&self.hovered));
+        if old != new {
+            let edge = |id: Option<String>| self.edge_lookup.get(&id?).cloned();
+            if let Some(edge) = edge(old) {
+                cx.emit(FlowEvent::EdgeMouseLeave(edge));
+            }
+            if let Some(edge) = edge(new) {
+                cx.emit(FlowEvent::EdgeMouseEnter(edge));
+            }
+        }
+        cx.notify();
+    }
+
+    pub(crate) fn on_mouse_up(&mut self, event: &MouseUpEvent, cx: &mut Context<Self>) {
+        self.modifiers = event.modifiers;
+        let button = button_number(event.button);
+        let Some(press) = self.press.take_if(|press| press.button == button) else {
+            // the press became a gesture; a different button does not end it
+            let gesture_button = self.pan_zoom.pan_button().unwrap_or(0);
+            if button == gesture_button {
+                self.finish_gesture(cx);
+            }
+            return;
+        };
+        let suppress_click = self.finish_gesture(cx);
+        let at = self.window_to_pane(event.position);
+        let distance = (at.x - press.at.x).hypot(at.y - press.at.y);
+        if suppress_click || self.target_at(at) != press.target {
+            return;
+        }
+        if button == 2 && press.target == Target::Pane {
+            if self.props.pan_zoom.pan_on_drag.allows(2) {
+                cx.emit(FlowEvent::PaneContextMenu);
+            }
+        } else if button == 0
+            && (press.target != Target::Pane || distance <= self.props.pan_zoom.pane_drag_threshold)
+        {
+            self.click(press.target, at, event, cx);
+        }
+    }
+
+    /// Ends the running gesture. Returns true if it moved something, so there is no click.
+    fn finish_gesture(&mut self, cx: &mut Context<Self>) -> bool {
+        cx.notify();
+        match self.gesture.take() {
+            Gesture::None => false,
+            Gesture::Pan => {
+                let dragged = self.pan_zoom.pan_end().is_some_and(|end| end.dragged);
+                if dragged {
+                    cx.emit(FlowEvent::MoveEnd(self.viewport()));
+                }
+                dragged
+            }
+            Gesture::Drag(drag) => {
+                if !drag.started || drag.items.is_empty() {
+                    return false;
+                }
+                let event = drag.event_nodes(&self.node_lookup, false);
+                if drag.moved {
+                    self.update_node_positions(&drag.items, false, cx);
+                }
+                if let Some((node, nodes)) = event {
+                    cx.emit(match drag.node_id {
+                        Some(_) => FlowEvent::NodeDragStop { node, nodes },
+                        None => FlowEvent::SelectionDragStop(nodes),
+                    });
+                }
+                drag.moved
+            }
+            Gesture::Connect(drag) => {
+                let Some(state) = drag.state else {
+                    return false;
+                };
+                if let Some(connection) = drag.connection {
+                    self.connect(connection, cx);
+                }
+                cx.emit(FlowEvent::ConnectEnd(FinalConnectionState {
+                    is_valid: state.is_valid,
+                    from: state.from,
+                    from_handle: (&state.from_handle).into(),
+                    to: state.to,
+                    to_handle: state.to_handle,
+                }));
+                true
+            }
+            Gesture::Select(selection) => {
+                if selection.in_progress {
+                    self.nodes_selection_active = !selection.nodes.is_empty();
+                    cx.emit(FlowEvent::SelectionEnd);
+                }
+                selection.in_progress
+            }
+        }
+    }
+
+    fn click(
+        &mut self,
+        target: Target,
+        at: XYPosition,
+        event: &MouseUpEvent,
+        cx: &mut Context<Self>,
+    ) {
+        let double = event.click_count == 2;
+        let node_id = match target {
+            Target::Handle(handle) => {
+                let node_id = handle.node_id.clone();
+                if self.props.connect_on_click {
+                    self.click_handle(handle, cx);
+                }
+                node_id
+            }
+            Target::Node(id) => id,
+            Target::Edge(id) => {
+                self.click_edge(&id, double, cx);
+                return;
+            }
+            Target::Pane => {
+                self.click_pane(cx);
+                let options = &self.props.pan_zoom;
+                if double && options.zoom_on_double_click {
+                    self.pan_zoom.double_click_zoom(at, event.modifiers.shift);
+                }
+                return;
+            }
+            Target::NodesSelection => return,
+        };
+
+        let Some(node) = self.node_lookup.get(&node_id) else {
+            return;
+        };
+        let user_node = node.internals.user_node.clone();
+        // otherwise the node was already selected when the drag started
+        let select_on_click = !self.props.select_nodes_on_drag
+            || !self.is_node_draggable(node)
+            || self.props.node_drag_threshold > 0.0;
+        if self.is_node_selectable(node) && select_on_click {
+            self.select_clicked_node(&node_id, cx);
+        }
+        cx.emit(FlowEvent::NodeClick(user_node.clone()));
+        if double {
+            cx.emit(FlowEvent::NodeDoubleClick(user_node));
+        }
+    }
+
+    /// `handleNodeClick`
+    fn select_clicked_node(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.nodes_selection_active = false;
+        let selected = self
+            .node_lookup
+            .get(id)
+            .is_some_and(|node| node.selected == Some(true));
+        if !selected {
+            self.add_selected_nodes(&[id], cx);
+        } else if self.multi_selection_active() {
+            self.unselect_node(id, cx);
+        }
+    }
+
+    fn click_edge(&mut self, id: &str, double: bool, cx: &mut Context<Self>) {
+        let Some(edge) = self.edge_lookup.get(id).cloned() else {
+            return;
+        };
+        if edge.selectable.unwrap_or(self.props.elements_selectable) {
+            self.nodes_selection_active = false;
+            if edge.selected == Some(true) && self.multi_selection_active() {
+                self.unselect_edge(id, cx);
+            } else {
+                self.add_selected_edges(&[id], cx);
+            }
+        }
+        cx.emit(FlowEvent::EdgeClick(edge.clone()));
+        if double {
+            cx.emit(FlowEvent::EdgeDoubleClick(edge));
+        }
+    }
+
+    fn click_pane(&mut self, cx: &mut Context<Self>) {
+        if self.connection_click_start.take().is_some() {
+            cx.emit(FlowEvent::ClickConnectEnd);
+        }
+        cx.emit(FlowEvent::PaneClick);
+        self.nodes_selection_active = false;
+        if self.props.elements_selectable {
+            self.unselect_all(cx);
+        }
+    }
+
+    // --- dragging nodes ---
+
+    fn drag_context(&self) -> DragContext<'_, N> {
+        DragContext {
+            node_lookup: &self.node_lookup,
+            node_extent: self.props.node_extent,
+            node_origin: self.props.node_origin,
+            snap_grid: self.props.snap_to_grid.then_some(self.props.snap_grid),
+            nodes_draggable: self.props.nodes_draggable,
+            on_error: None,
+        }
+    }
+
+    fn start_drag(
+        &mut self,
+        node_id: Option<String>,
+        at: XYPosition,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let mut drag = NodeDrag::new(node_id, at);
+        if self.props.node_drag_threshold == 0.0 {
+            self.begin_drag(&mut drag, window, cx);
+        }
+        self.gesture = Gesture::Drag(drag);
+    }
+
+    /// `startDrag`
+    fn begin_drag(&mut self, drag: &mut NodeDrag, _: &mut Window, cx: &mut Context<Self>) {
+        let multi = self.multi_selection_active();
+        if let Some(id) = drag.node_id.clone()
+            && let Some(node) = self.node_lookup.get(&id)
+        {
+            let select = self.is_node_selectable(node) && self.props.select_nodes_on_drag;
+            let selected = node.selected == Some(true);
+            if select {
+                self.select_clicked_node(&id, cx);
+                // the click that ends a press without movement must not toggle the node again
+                if multi {
+                    self.press = None;
+                }
+            } else if !multi && !selected {
+                self.unselect_all(cx);
+            }
+        }
+        let position = self.pane_to_flow(drag.pointer);
+        drag.start(position, multi, self.drag_context());
+        if let Some((node, nodes)) = drag.event_nodes(&self.node_lookup, true) {
+            cx.emit(match drag.node_id {
+                Some(_) => FlowEvent::NodeDragStart { node, nodes },
+                None => FlowEvent::SelectionDragStart(nodes),
+            });
+        }
+    }
+
+    fn move_dragged_nodes(
+        &mut self,
+        drag: &mut NodeDrag,
+        position: XYPosition,
+        cx: &mut Context<Self>,
+    ) {
+        if !drag.update(position, self.drag_context()) {
+            return;
+        }
+        self.update_node_positions(&drag.items, true, cx);
+        if let Some((node, nodes)) = drag.event_nodes(&self.node_lookup, true) {
+            cx.emit(match drag.node_id {
+                Some(_) => FlowEvent::NodeDrag { node, nodes },
+                None => FlowEvent::SelectionDrag(nodes),
+            });
+        }
+    }
+
+    // --- connecting ---
+
+    fn start_connection(&mut self, handle: HandleRef, at: XYPosition, cx: &mut Context<Self>) {
+        let from = get_handle(
+            &handle.node_id,
+            handle.r#type,
+            handle.id.as_deref(),
+            &self.node_lookup,
+            self.props.connection_mode,
+            false,
+        );
+        let Some(from) = from else {
+            return;
+        };
+        let mut drag = Box::new(ConnectionDrag {
+            from: HandleBounds {
+                r#type: handle.r#type,
+                ..from
+            },
+            start: at,
+            pointer: at,
+            state: None,
+            connection: None,
+        });
+        if self.props.connection_drag_threshold == 0.0 {
+            cx.emit(FlowEvent::ConnectStart(handle));
+            self.update_connection(&mut drag);
+        }
+        self.gesture = Gesture::Connect(drag);
+    }
+
+    fn validate_connection(&self, to: &HandleRef, from: &HandleRef) -> crate::HandleValidation {
+        is_valid_handle(
+            to,
+            from,
+            self.props.connection_mode,
+            &self.connectable_handles,
+            |connection| {
+                let is_valid = self.props.is_valid_connection.as_ref();
+                is_valid.is_none_or(|is_valid| is_valid(connection))
+            },
+            &self.node_lookup,
+        )
+    }
+
+    /// `onPointerMove` of `XYHandle`
+    fn update_connection(&self, drag: &mut ConnectionDrag<N>) {
+        drag.connection = None;
+        let Some(from_node) = self.node_lookup.get(&drag.from.node_id) else {
+            drag.state = None;
+            return;
+        };
+        let pointer = self.pane_to_flow(drag.pointer);
+        let radius = self.props.connection_radius;
+        let closest = get_closest_handle(pointer, radius, &self.node_lookup, &drag.from);
+        // the handle below the pointer wins over one whose center is closer
+        let handle = self
+            .handle_below(drag.pointer)
+            .or_else(|| closest.as_ref().map(HandleRef::from));
+        let from = HandleRef::from(&drag.from);
+        let validation = handle.map(|handle| self.validate_connection(&handle, &from));
+        let handle_valid = validation.as_ref().is_some_and(|result| result.is_valid);
+        let is_valid = is_connection_valid(closest.is_some(), handle_valid);
+
+        let (connection, to_handle) = match validation {
+            Some(result) => (Some(result.connection), result.to_handle),
+            None => (None, None),
+        };
+        let snapped = to_handle.as_ref().filter(|_| handle_valid);
+        drag.state = Some(ConnectionInProgress {
+            is_valid,
+            from: handle_center(from_node, &drag.from),
+            from_position: drag.from.position,
+            from_node: from_node.clone(),
+            from_handle: drag.from.clone(),
+            to: snapped.map_or(pointer, |handle| XYPosition {
+                x: handle.x,
+                y: handle.y,
+            }),
+            to_position: snapped.map_or(drag.from.position.opposite(), |handle| handle.position),
+            to_node: to_handle
+                .as_ref()
+                .and_then(|handle| self.node_lookup.get(&handle.node_id).cloned()),
+            to_handle,
+            pointer: drag.pointer,
+        });
+        drag.connection = connection.filter(|_| handle_valid);
+    }
+
+    /// `onConnectExtended` of `Handle`
+    fn connect(&mut self, connection: Connection, cx: &mut Context<Self>) {
+        if self.has_default_edges() {
+            let edges = add_edge(connection.clone(), self.edges(), AddEdgeOptions::default());
+            self.set_edges(edges, cx);
+        }
+        cx.emit(FlowEvent::Connect(connection));
+    }
+
+    /// Connects with two clicks instead of a drag.
+    fn click_handle(&mut self, handle: HandleRef, cx: &mut Context<Self>) {
+        let Some(from) = self.connection_click_start.take() else {
+            cx.emit(FlowEvent::ClickConnectStart(handle.clone()));
+            self.connection_click_start = Some(handle);
+            return;
+        };
+        let result = self.validate_connection(&handle, &from);
+        if result.is_valid {
+            self.connect(result.connection, cx);
+        }
+        cx.emit(FlowEvent::ClickConnectEnd);
+    }
+
+    // --- selection rectangle ---
+
+    /// `commitUserSelectionRect`
+    fn update_user_selection(&mut self, selection: &mut UserSelection, cx: &mut Context<Self>) {
+        let rect = self.selection_rect(selection);
+        let Viewport { x, y, zoom } = self.viewport();
+        let partially = self.props.selection_mode == SelectionMode::Partial;
+        let nodes: HashSet<String> =
+            get_nodes_inside(&self.node_lookup, rect, [x, y, zoom], partially, true)
+                .into_iter()
+                .filter(|node| self.is_node_selectable(node))
+                .map(|node| node.id.clone())
+                .collect();
+        let edges: HashSet<String> = nodes
+            .iter()
+            .filter_map(|id| self.connection_lookup.get(id))
+            .flat_map(|connections| connections.values())
+            .filter(|connection| {
+                self.edge_lookup
+                    .get(&connection.edge_id)
+                    .is_some_and(|edge| edge.selectable.unwrap_or(true))
+            })
+            .map(|connection| connection.edge_id.clone())
+            .collect();
+        if nodes != selection.nodes || edges != selection.edges {
+            self.select_only(&nodes, &edges, cx);
+            selection.nodes = nodes;
+            selection.edges = edges;
+        }
+    }
+
+    // --- viewport ---
+
+    /// Follows a viewport change with whatever the pointer is doing.
+    pub(crate) fn viewport_changed(&mut self, before: Viewport, cx: &mut Context<Self>) {
+        cx.notify();
+        if self.viewport() == before {
+            return;
+        }
+        match self.gesture.take() {
+            Gesture::Connect(mut drag) => {
+                if drag.state.is_some() {
+                    self.update_connection(&mut drag);
+                }
+                self.gesture = Gesture::Connect(drag);
+            }
+            Gesture::Select(mut selection) => {
+                if selection.in_progress {
+                    self.update_user_selection(&mut selection, cx);
+                }
+                self.gesture = Gesture::Select(selection);
+            }
+            gesture => self.gesture = gesture,
+        }
+        cx.emit(FlowEvent::Move(self.viewport()));
+    }
+
+    pub(crate) fn on_scroll(&mut self, event: &ScrollEvent, cx: &mut Context<Self>) -> bool {
+        self.modifiers = event.modifiers;
+        let options = self.props.pan_zoom.clone();
+        let is_pinch = event.modifiers.control;
+        let Some(action) = options.wheel_action(self.gesture_state(), is_pinch) else {
+            return false;
+        };
+        let before = self.viewport();
+        self.start_wheel_move(cx);
+        match action {
+            WheelAction::Zoom => {
+                // gpui scrolls up with positive deltas, the DOM with negative ones
+                let (delta, unit) = match event.delta {
+                    ScrollDelta::Pixels(delta) => (delta.y.as_f32(), WheelUnit::Pixels),
+                    ScrollDelta::Lines(delta) => (delta.y, WheelUnit::Lines),
+                };
+                let at = self.window_to_pane(event.position);
+                self.pan_zoom
+                    .wheel_zoom(at, wheel_delta(-f64::from(delta), unit, false));
+            }
+            WheelAction::Pan => {
+                let delta = event.delta.pixel_delta(px(20.0));
+                self.pan_zoom.wheel_pan(
+                    -f64::from(delta.x.as_f32()),
+                    -f64::from(delta.y.as_f32()),
+                    event.modifiers.shift,
+                    &options,
+                );
+            }
+        }
+        self.viewport_changed(before, cx);
+        true
+    }
+
+    /// A trackpad pinch, which browsers report as a wheel event with ctrl.
+    pub(crate) fn on_pinch(&mut self, event: &PinchEvent, cx: &mut Context<Self>) -> bool {
+        let state = self.gesture_state();
+        if !self.props.pan_zoom.zoom_on_pinch || state.user_selection_active {
+            return false;
+        }
+        let before = self.viewport();
+        self.start_wheel_move(cx);
+        let at = self.window_to_pane(event.position);
+        let factor = (1.0 + f64::from(event.delta)).max(0.01);
+        self.pan_zoom.wheel_zoom(at, factor.log2());
+        self.viewport_changed(before, cx);
+        true
+    }
+
+    /// Wheel events have no end, so the move ends when none arrived for 150ms.
+    fn start_wheel_move(&mut self, cx: &mut Context<Self>) {
+        if self.wheel_end.is_none() {
+            cx.emit(FlowEvent::MoveStart(self.viewport()));
+        }
+        self.wheel_end = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(150))
+                .await;
+            this.update(cx, |this, cx| {
+                this.wheel_end = None;
+                cx.emit(FlowEvent::MoveEnd(this.viewport()));
+            })
+            .ok();
+        }));
+    }
+
+    // --- frames ---
+
+    /// How far to pan in this 60th of a second because the pointer is at the edge of the pane.
+    fn auto_pan(&self) -> XYPosition {
+        let speed = self.props.auto_pan_speed;
+        let pointer = match &self.gesture {
+            Gesture::Drag(drag) if drag.started && self.props.auto_pan_on_node_drag => {
+                return drag.auto_pan(self.dimensions(), speed, self.drag_context());
+            }
+            Gesture::Connect(drag) if drag.state.is_some() && self.props.auto_pan_on_connect => {
+                drag.pointer
+            }
+            Gesture::Select(selection)
+                if selection.in_progress && self.props.auto_pan_on_selection =>
+            {
+                selection.pointer
+            }
+            _ => return XYPosition::default(),
+        };
+        let [x, y] = calc_auto_pan(pointer, self.dimensions(), speed, 40.0);
+        XYPosition { x, y }
+    }
+
+    /// Whether the next frame has to be drawn without waiting for an event.
+    pub(crate) fn needs_frame(&self) -> bool {
+        self.pan_zoom.is_animating()
+            || self.auto_pan() != XYPosition::default()
+            || self
+                .edges()
+                .iter()
+                .any(|edge| edge.animated == Some(true) && edge.hidden != Some(true))
+    }
+
+    /// Advances transitions and auto panning.
+    pub(crate) fn tick(&mut self, cx: &mut Context<Self>) {
+        let now = cx.background_executor().now();
+        let elapsed = self
+            .last_tick
+            .map_or(Duration::from_secs_f64(FRAME), |last| now - last)
+            .min(Duration::from_millis(50));
+        self.last_tick = Some(now);
+        cx.notify();
+
+        let before = self.viewport();
+        if self.pan_zoom.is_animating() {
+            self.pan_zoom.tick(elapsed);
+            self.viewport_changed(before, cx);
+            if !self.pan_zoom.is_animating() {
+                cx.emit(FlowEvent::MoveEnd(self.viewport()));
+            }
+            return;
+        }
+        let XYPosition { x, y } = self.auto_pan();
+        let frames = elapsed.as_secs_f64() / FRAME;
+        let moved = self.pan_zoom.pan_by(XYPosition {
+            x: x * frames,
+            y: y * frames,
+        });
+        if !moved {
+            return;
+        }
+        if let Gesture::Drag(drag) = &mut self.gesture {
+            let after = self.pan_zoom.viewport();
+            let delta = XYPosition {
+                x: after.x - before.x,
+                y: after.y - before.y,
+            };
+            let position = drag.position_after_pan(delta, after.zoom);
+            if let Gesture::Drag(mut drag) = self.gesture.take() {
+                self.move_dragged_nodes(&mut drag, position, cx);
+                self.gesture = Gesture::Drag(drag);
+            }
+        }
+        self.viewport_changed(before, cx);
+    }
+
+    // --- keyboard ---
+
+    pub(crate) fn on_key_down(
+        &mut self,
+        event: &KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // keys typed into an input inside a node are not for us
+        if !self.focus_handle.is_focused(window) {
+            return;
+        }
+        let key = event.keystroke.key.as_str();
+        let modifiers = event.keystroke.modifiers;
+        let matches = |setting: &Option<gpui::SharedString>| {
+            !modifiers.modified() && setting.as_ref().is_some_and(|setting| setting == key)
+        };
+        if matches(&self.props.pan_activation_key) {
+            self.pan_key_pressed = true;
+        } else if matches(&self.props.delete_key) {
+            if event.is_held {
+                return;
+            }
+            self.delete_selected_elements(cx);
+            self.nodes_selection_active = false;
+        } else if !self.props.disable_keyboard_a11y {
+            let direction = match key {
+                "up" => (0.0, -1.0),
+                "down" => (0.0, 1.0),
+                "left" => (-1.0, 0.0),
+                "right" => (1.0, 0.0),
+                "escape" => {
+                    self.nodes_selection_active = false;
+                    self.unselect_all(cx);
+                    cx.stop_propagation();
+                    return;
+                }
+                _ => return,
+            };
+            if !self.move_selected_nodes(direction, modifiers.shift, cx) {
+                return;
+            }
+        } else {
+            return;
+        }
+        cx.stop_propagation();
+        cx.notify();
+    }
+
+    pub(crate) fn on_key_up(&mut self, event: &KeyUpEvent, _: &mut Window, cx: &mut Context<Self>) {
+        if self.props.pan_activation_key.as_deref() == Some(event.keystroke.key.as_str()) {
+            self.pan_key_pressed = false;
+            cx.notify();
+        }
+    }
+
+    /// `useMoveSelectedNodes`: 5px per key press or one step of the snap grid, four times that
+    /// with shift. Returns false if no selected node can move.
+    fn move_selected_nodes(
+        &mut self,
+        direction: (f64, f64),
+        fast: bool,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let [x, y] = if self.props.snap_to_grid {
+            self.props.snap_grid
+        } else {
+            [5.0, 5.0]
+        };
+        let factor = if fast { 4.0 } else { 1.0 };
+        let mut drag = NodeDrag::new(None, XYPosition::default());
+        drag.start(XYPosition::default(), false, self.drag_context());
+        if drag.items.is_empty() {
+            return false;
+        }
+        let by = XYPosition {
+            x: direction.0 * x * factor,
+            y: direction.1 * y * factor,
+        };
+        drag.update(by, self.drag_context());
+        self.update_node_positions(&drag.items, false, cx);
+        true
+    }
+}

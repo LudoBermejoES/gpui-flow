@@ -1,0 +1,324 @@
+//! Props and events of [`ReactFlow`](crate::ReactFlow).
+
+use std::{collections::HashMap, rc::Rc, sync::Arc};
+
+use gpui::{AnyElement, App, Entity, Hsla, Modifiers, SharedString, Window, rgb, rgba};
+use gpui_flow_core::{
+    Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, EdgeBase, EdgeChange,
+    FitViewOptionsBase, HandleBounds, INFINITE_EXTENT, NodeBase, NodeChange, NodeOrigin,
+    SelectionMode, SnapGrid, Viewport, XYPosition, ZIndexMode,
+};
+
+use crate::{
+    HandleRef, PanZoomOptions, ReactFlow,
+    edges::{BaseEdge, EdgeProps},
+    nodes::NodeProps,
+};
+
+pub type Node<N> = NodeBase<N>;
+pub type Edge<E = ()> = EdgeBase<E>;
+
+/// Custom data of a node. `label` is what the built-in node types show, `data.label` upstream.
+pub trait NodeData: Clone + 'static {
+    fn label(&self) -> Option<SharedString> {
+        None
+    }
+}
+
+impl NodeData for () {}
+
+impl NodeData for SharedString {
+    fn label(&self) -> Option<SharedString> {
+        Some(self.clone())
+    }
+}
+
+/// Custom data of an edge.
+pub trait EdgeData: Clone + Default + 'static {}
+
+impl<T: Clone + Default + 'static> EdgeData for T {}
+
+pub type NodeRenderer<N> = Rc<dyn Fn(NodeProps<N>, &mut Window, &mut App) -> AnyElement>;
+/// `nodeTypes`
+pub type NodeTypes<N> = HashMap<String, NodeRenderer<N>>;
+pub type EdgeRenderer<E> = Rc<dyn Fn(&EdgeProps<E>) -> BaseEdge>;
+/// `edgeTypes`
+pub type EdgeTypes<E> = HashMap<String, EdgeRenderer<E>>;
+pub type IsValidConnection = Rc<dyn Fn(&Connection) -> bool>;
+
+/// Where a layer added with [`ReactFlowProps::layers`] is painted.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LayerPosition {
+    /// Below edges and nodes, e.g. a background.
+    Background,
+    /// Between edges and nodes, `EdgeLabelRenderer` upstream.
+    EdgeLabels,
+    /// Above everything, e.g. panels and toolbars. Elements that should not let the pointer
+    /// through to the flow need `.occlude()`.
+    Foreground,
+}
+
+/// Renders a layer that covers the whole pane, in pane coordinates. It replaces the `children` of
+/// `<ReactFlow>` and can read everything from the entity.
+pub type LayerRenderer<N, E> =
+    Rc<dyn Fn(&Entity<ReactFlow<N, E>>, &mut Window, &mut App) -> AnyElement>;
+
+/// Colors of the built-in elements, the CSS variables of `style.css`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FlowTheme {
+    pub background: Hsla,
+    pub node: Hsla,
+    pub node_group: Hsla,
+    pub node_border: Hsla,
+    pub node_text: Hsla,
+    pub node_selected_shadow: Hsla,
+    pub handle: Hsla,
+    pub handle_border: Hsla,
+    pub edge: Hsla,
+    pub edge_selected: Hsla,
+    pub connection_line: Hsla,
+    pub selection: Hsla,
+    pub selection_border: Hsla,
+}
+
+impl FlowTheme {
+    pub fn light() -> Self {
+        Self {
+            background: rgb(0xffffff).into(),
+            node: rgb(0xffffff).into(),
+            node_group: rgba(0xf0f0f040).into(),
+            node_border: rgb(0x1a192b).into(),
+            node_text: rgb(0x222222).into(),
+            node_selected_shadow: rgb(0x1a192b).into(),
+            handle: rgb(0x1a192b).into(),
+            handle_border: rgb(0xffffff).into(),
+            edge: rgb(0xb1b1b7).into(),
+            edge_selected: rgb(0x555555).into(),
+            connection_line: rgb(0xb1b1b7).into(),
+            selection: rgba(0x0059dc14).into(),
+            selection_border: rgba(0x0059dccc).into(),
+        }
+    }
+
+    pub fn dark() -> Self {
+        Self {
+            background: rgb(0x141414).into(),
+            node: rgb(0x1e1e1e).into(),
+            node_group: rgba(0xf0f0f040).into(),
+            node_border: rgb(0x3c3c3c).into(),
+            node_text: rgb(0xf8f8f8).into(),
+            node_selected_shadow: rgb(0x999999).into(),
+            handle: rgb(0xbebebe).into(),
+            handle_border: rgb(0x1e1e1e).into(),
+            edge: rgb(0x3e3e3e).into(),
+            edge_selected: rgb(0x727272).into(),
+            connection_line: rgb(0xb1b1b7).into(),
+            selection: rgba(0xc8c8dc14).into(),
+            selection_border: rgba(0xc8c8dccc).into(),
+        }
+    }
+}
+
+/// `ReactFlowProps`. Fields keep the names and defaults of the original; `on*` callbacks are
+/// [`FlowEvent`]s instead.
+///
+/// All of them can be changed later through [`ReactFlow::props`], except the initial `nodes`,
+/// `edges`, `default_nodes`, `default_edges`, `default_viewport` and `fit_view`.
+pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
+    /// Nodes of a controlled flow: apply [`FlowEvent::NodesChange`] to your own list and hand it
+    /// back with [`ReactFlow::set_nodes`].
+    pub nodes: Vec<Node<N>>,
+    pub edges: Vec<Edge<E>>,
+    /// Nodes of an uncontrolled flow, which applies all changes itself.
+    pub default_nodes: Option<Vec<Node<N>>>,
+    pub default_edges: Option<Vec<Edge<E>>>,
+    pub node_types: NodeTypes<N>,
+    pub edge_types: EdgeTypes<E>,
+    pub layers: Vec<(LayerPosition, LayerRenderer<N, E>)>,
+    pub theme: FlowTheme,
+
+    pub default_viewport: Viewport,
+    pub min_zoom: f64,
+    pub max_zoom: f64,
+    pub translate_extent: CoordinateExtent,
+    pub fit_view: bool,
+    pub fit_view_options: FitViewOptionsBase,
+    /// `panOnDrag`, `panOnScroll`, `zoomOnScroll`, `paneDragThreshold` and so on.
+    pub pan_zoom: PanZoomOptions,
+    pub only_render_visible_elements: bool,
+
+    pub nodes_draggable: bool,
+    pub nodes_connectable: bool,
+    pub elements_selectable: bool,
+    pub select_nodes_on_drag: bool,
+    pub node_drag_threshold: f64,
+    pub node_extent: CoordinateExtent,
+    pub node_origin: NodeOrigin,
+    pub snap_to_grid: bool,
+    pub snap_grid: SnapGrid,
+    pub elevate_nodes_on_select: bool,
+    pub elevate_edges_on_select: bool,
+    pub z_index_mode: ZIndexMode,
+
+    pub connection_mode: ConnectionMode,
+    pub connection_line_type: ConnectionLineType,
+    pub connection_radius: f64,
+    pub connection_drag_threshold: f64,
+    pub connect_on_click: bool,
+    pub is_valid_connection: Option<IsValidConnection>,
+
+    pub auto_pan_on_connect: bool,
+    pub auto_pan_on_node_drag: bool,
+    pub auto_pan_on_selection: bool,
+    /// Pixels per 60th of a second.
+    pub auto_pan_speed: f64,
+
+    pub selection_on_drag: bool,
+    pub selection_mode: SelectionMode,
+    /// A gpui key name, `None` turns it off.
+    pub delete_key: Option<SharedString>,
+    pub pan_activation_key: Option<SharedString>,
+    pub selection_key: Option<Modifiers>,
+    /// Defaults to cmd on macOS and ctrl elsewhere.
+    pub multi_selection_key: Option<Modifiers>,
+    /// Defaults to cmd on macOS and ctrl elsewhere.
+    pub zoom_activation_key: Option<Modifiers>,
+    pub disable_keyboard_a11y: bool,
+}
+
+impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
+    fn default() -> Self {
+        let secondary = if cfg!(target_os = "macos") {
+            Modifiers {
+                platform: true,
+                ..Modifiers::default()
+            }
+        } else {
+            Modifiers {
+                control: true,
+                ..Modifiers::default()
+            }
+        };
+        Self {
+            nodes: Vec::new(),
+            edges: Vec::new(),
+            default_nodes: None,
+            default_edges: None,
+            node_types: HashMap::new(),
+            edge_types: HashMap::new(),
+            layers: Vec::new(),
+            theme: FlowTheme::light(),
+            default_viewport: Viewport::default(),
+            min_zoom: 0.5,
+            max_zoom: 2.0,
+            translate_extent: INFINITE_EXTENT,
+            fit_view: false,
+            fit_view_options: FitViewOptionsBase::default(),
+            pan_zoom: PanZoomOptions::default(),
+            only_render_visible_elements: false,
+            nodes_draggable: true,
+            nodes_connectable: true,
+            elements_selectable: true,
+            select_nodes_on_drag: true,
+            node_drag_threshold: 1.0,
+            node_extent: INFINITE_EXTENT,
+            node_origin: [0.0, 0.0],
+            snap_to_grid: false,
+            snap_grid: [15.0, 15.0],
+            elevate_nodes_on_select: true,
+            elevate_edges_on_select: true,
+            z_index_mode: ZIndexMode::Basic,
+            connection_mode: ConnectionMode::Strict,
+            connection_line_type: ConnectionLineType::Bezier,
+            connection_radius: 20.0,
+            connection_drag_threshold: 1.0,
+            connect_on_click: true,
+            is_valid_connection: None,
+            auto_pan_on_connect: true,
+            auto_pan_on_node_drag: true,
+            auto_pan_on_selection: true,
+            auto_pan_speed: 15.0,
+            selection_on_drag: false,
+            selection_mode: SelectionMode::Full,
+            delete_key: Some("backspace".into()),
+            pan_activation_key: Some("space".into()),
+            selection_key: Some(Modifiers {
+                shift: true,
+                ..Modifiers::default()
+            }),
+            multi_selection_key: Some(secondary),
+            zoom_activation_key: Some(secondary),
+            disable_keyboard_a11y: false,
+        }
+    }
+}
+
+/// `FinalConnectionState`: how a connection gesture ended. Positions are in flow coordinates.
+#[derive(Clone, Debug, PartialEq)]
+pub struct FinalConnectionState {
+    pub is_valid: Option<bool>,
+    pub from: XYPosition,
+    pub from_handle: HandleRef,
+    pub to: XYPosition,
+    pub to_handle: Option<HandleBounds>,
+}
+
+/// The `on*` callbacks of the original. Listen with `cx.subscribe`; the flow can be updated from
+/// within the listener.
+#[derive(Clone, Debug)]
+pub enum FlowEvent<N: 'static, E: 'static = ()> {
+    NodesChange(Vec<NodeChange<N>>),
+    EdgesChange(Vec<EdgeChange<E>>),
+
+    NodeClick(Arc<Node<N>>),
+    NodeDoubleClick(Arc<Node<N>>),
+    NodeContextMenu(Arc<Node<N>>),
+    NodeMouseEnter(Arc<Node<N>>),
+    NodeMouseLeave(Arc<Node<N>>),
+    NodeDragStart {
+        node: Arc<Node<N>>,
+        nodes: Vec<Arc<Node<N>>>,
+    },
+    NodeDrag {
+        node: Arc<Node<N>>,
+        nodes: Vec<Arc<Node<N>>>,
+    },
+    NodeDragStop {
+        node: Arc<Node<N>>,
+        nodes: Vec<Arc<Node<N>>>,
+    },
+
+    EdgeClick(Arc<Edge<E>>),
+    EdgeDoubleClick(Arc<Edge<E>>),
+    EdgeContextMenu(Arc<Edge<E>>),
+    EdgeMouseEnter(Arc<Edge<E>>),
+    EdgeMouseLeave(Arc<Edge<E>>),
+
+    /// Emitted when dragging the box around a selection, `on_node_drag` is not in that case.
+    SelectionDragStart(Vec<Arc<Node<N>>>),
+    SelectionDrag(Vec<Arc<Node<N>>>),
+    SelectionDragStop(Vec<Arc<Node<N>>>),
+    SelectionContextMenu(Vec<Arc<Node<N>>>),
+    SelectionStart,
+    SelectionEnd,
+
+    /// A new connection. An uncontrolled flow has already added the edge.
+    Connect(Connection),
+    ConnectStart(HandleRef),
+    ConnectEnd(FinalConnectionState),
+    ClickConnectStart(HandleRef),
+    ClickConnectEnd,
+
+    PaneClick,
+    PaneContextMenu,
+
+    MoveStart(Viewport),
+    Move(Viewport),
+    MoveEnd(Viewport),
+
+    /// Deleted by the delete key or [`ReactFlow::delete_elements`].
+    Delete {
+        nodes: Vec<Arc<Node<N>>>,
+        edges: Vec<Arc<Edge<E>>>,
+    },
+}
