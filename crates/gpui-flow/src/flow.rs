@@ -59,6 +59,8 @@ pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
 
     /// The user node each measurement belongs to. A node is measured again when it changes.
     measured_nodes: HashMap<String, Arc<Node<N>>>,
+    /// The rem size of the window they were measured with.
+    measured_rem_size: Pixels,
     pub(crate) connectable_handles: ConnectableHandles,
     pub(crate) rendered: Vec<RenderedItem>,
 
@@ -115,6 +117,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             origin: Point::default(),
             fit_view_queued,
             measured_nodes: HashMap::new(),
+            measured_rem_size: Pixels::ZERO,
             connectable_handles: ConnectableHandles::new(),
             rendered: Vec::new(),
             modifiers: Modifiers::default(),
@@ -520,7 +523,11 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
 
     // --- layout, called by the canvas element ---
 
-    pub(crate) fn set_bounds(&mut self, bounds: Bounds<Pixels>) {
+    pub(crate) fn set_bounds(&mut self, bounds: Bounds<Pixels>, rem_size: Pixels) {
+        if self.measured_rem_size != rem_size {
+            self.measured_rem_size = rem_size;
+            self.measured_nodes.clear();
+        }
         let first = self.pan_zoom.size() == (0.0, 0.0);
         self.origin = bounds.origin;
         self.pan_zoom.set_size(

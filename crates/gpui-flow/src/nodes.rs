@@ -23,7 +23,9 @@ pub(crate) type HandleCollector = Rc<RefCell<Vec<RenderedHandle>>>;
 /// Props of a node renderer, see `node_types`.
 ///
 /// gpui cannot scale an element tree, so a node has to render at the current zoom. Lengths in rem
-/// (`text_sm`, `p_2`, `w_40`) scale on their own, use [`NodeProps::px`] for the others.
+/// (`text_sm`, `p_2`, `w_40`) scale on their own, use [`NodeProps::px`] for the others
+/// instead of multiplying by `zoom`. Wrap interactive elements like inputs and buttons in an element
+/// with `.occlude()`, otherwise pressing them also drags the node.
 pub struct NodeProps<N> {
     pub id: String,
     pub node: Arc<Node<N>>,
