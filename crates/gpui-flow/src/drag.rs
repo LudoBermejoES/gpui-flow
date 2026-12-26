@@ -11,6 +11,9 @@ use indexmap::IndexMap;
 
 pub type DragItems = IndexMap<String, NodeDragItem>;
 
+/// The grabbed node and all dragged nodes.
+pub type EventNodes<D> = (Arc<NodeBase<D>>, Vec<Arc<NodeBase<D>>>);
+
 /// The store values a drag reads, `StoreItems` upstream.
 #[derive(Clone, Copy)]
 pub struct DragContext<'a, D> {
@@ -307,7 +310,7 @@ impl NodeDrag {
         &self,
         node_lookup: &NodeLookup<D>,
         dragging: bool,
-    ) -> Option<(Arc<NodeBase<D>>, Vec<Arc<NodeBase<D>>>)> {
+    ) -> Option<EventNodes<D>> {
         let nodes: Vec<_> = self
             .items
             .iter()

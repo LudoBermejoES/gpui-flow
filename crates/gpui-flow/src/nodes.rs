@@ -47,7 +47,8 @@ impl<N> NodeProps<N> {
         px(length * self.zoom)
     }
 
-    /// `<Handle type position />`. The element it is added to has to be `relative()`.
+    /// `<Handle type position />`. The element it is added to has to be `relative()`. gpui
+    /// paints the border of that element above the handle.
     pub fn handle(&self, r#type: HandleType, position: Position) -> Handle {
         Handle {
             handle: HandleRef {
@@ -165,9 +166,11 @@ impl RenderOnce for Handle {
     }
 }
 
-/// The look shared by the built-in node types.
-fn node_box<N>(props: &NodeProps<N>) -> gpui::Stateful<gpui::Div> {
+/// The built-in `default`, `input`, `output` and `group` node types.
+pub(crate) fn render_built_in<N: NodeData>(node_type: &str, props: NodeProps<N>) -> AnyElement {
     let theme = props.theme;
+    let border = props.px(1.0);
+    let radius = props.px(3.0);
     let shadow = |color, blur: f32, spread: f32, y: f32| BoxShadow {
         color,
         offset: point(px(0.0), props.px(y)),
@@ -176,6 +179,37 @@ fn node_box<N>(props: &NodeProps<N>) -> gpui::Stateful<gpui::Div> {
         inset: false,
     };
     let hover_shadow = shadow(gpui::black().opacity(0.08), 4.0, 1.0, 1.0);
+    let is_group = node_type == "group";
+    let full_height = props.measured.is_some() || props.node.height.is_some();
+    // gpui paints the border of an element above its children, so it is a sibling of the handles
+    let frame = div()
+        .absolute()
+        .inset_0()
+        .rounded(radius)
+        .border(border)
+        .border_color(theme.node_border)
+        .bg(if is_group {
+            theme.node_group
+        } else {
+            theme.node
+        });
+    let mut content = div()
+        .relative()
+        .w_full()
+        .when(full_height, |this| this.h_full())
+        .p(props.px(10.0));
+    if !is_group {
+        let target = props.node.target_position.unwrap_or(Position::Top);
+        let source = props.node.source_position.unwrap_or(Position::Bottom);
+        content = content
+            .when(node_type != "input", |this| {
+                this.child(props.handle(HandleType::Target, target))
+            })
+            .children(props.node.data.label())
+            .when(node_type != "output", |this| {
+                this.child(props.handle(HandleType::Source, source))
+            });
+    }
     div()
         .id("node")
         .relative()
@@ -184,15 +218,9 @@ fn node_box<N>(props: &NodeProps<N>) -> gpui::Stateful<gpui::Div> {
             (None, None) => this.w(props.px(150.0)),
             _ => this.w_full(),
         })
-        .when(
-            props.measured.is_some() || props.node.height.is_some(),
-            |this| this.h_full(),
-        )
-        .p(props.px(10.0))
-        .rounded(props.px(3.0))
-        .border(props.px(1.0))
-        .border_color(theme.node_border)
-        .bg(theme.node)
+        .when(full_height, |this| this.h_full())
+        .p(border)
+        .rounded(radius)
         .text_color(theme.node_text)
         .text_size(props.px(12.0))
         .line_height(relative(1.5))
@@ -204,22 +232,7 @@ fn node_box<N>(props: &NodeProps<N>) -> gpui::Stateful<gpui::Div> {
                 this.hover(|style| style.shadow(vec![hover_shadow]))
             }
         })
-}
-
-/// The built-in `default`, `input`, `output` and `group` node types.
-pub(crate) fn render_built_in<N: NodeData>(node_type: &str, props: NodeProps<N>) -> AnyElement {
-    let target = props.node.target_position.unwrap_or(Position::Top);
-    let source = props.node.source_position.unwrap_or(Position::Bottom);
-    let node = node_box(&props);
-    if node_type == "group" {
-        return node.bg(props.theme.node_group).into_any_element();
-    }
-    node.when(node_type != "input", |this| {
-        this.child(props.handle(HandleType::Target, target))
-    })
-    .children(props.node.data.label())
-    .when(node_type != "output", |this| {
-        this.child(props.handle(HandleType::Source, source))
-    })
-    .into_any_element()
+        .child(frame)
+        .child(content)
+        .into_any_element()
 }
