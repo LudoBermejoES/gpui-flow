@@ -454,7 +454,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
     ) -> PrepaintState {
         let rem_size = window.rem_size();
         self.flow
-            .update(cx, |flow, _| flow.set_bounds(bounds, rem_size));
+            .update(cx, |flow, cx| flow.set_bounds(bounds, rem_size, cx));
         self.measure_nodes(window, cx);
         self.flow.update(cx, |flow, cx| flow.resolve_fit_view(cx));
 
