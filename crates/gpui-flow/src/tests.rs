@@ -4,8 +4,9 @@ mod components;
 mod edges;
 mod instance;
 mod options;
+mod viewport;
 
-use std::{cell::RefCell, rc::Rc, sync::Arc};
+use std::{cell::RefCell, rc::Rc, sync::Arc, time::Duration};
 
 use gpui::{
     AnyElement, App, Context, Entity, Focusable, IntoElement, Modifiers, MouseButton, Pixels,

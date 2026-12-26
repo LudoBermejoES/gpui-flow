@@ -189,6 +189,11 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
     /// Color of markers without their own, `None` is the edge color of the theme.
     pub default_marker_color: Option<Hsla>,
 
+    /// Makes the viewport controlled: the flow always shows this one, and pan, zoom and `fit_view`
+    /// only report the viewport they ask for with [`FlowEvent::ViewportChange`]. Write that one, a
+    /// limited one or nothing back to this field and call `cx.notify()`. Do it while handling the
+    /// event, because the flow continues from this field with the next frame.
+    pub viewport: Option<Viewport>,
     pub default_viewport: Viewport,
     pub min_zoom: f64,
     pub max_zoom: f64,
@@ -264,6 +269,7 @@ impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
             theme: FlowTheme::light(),
             default_edge_options: None,
             default_marker_color: Some(rgb(0xb1b1b7).into()),
+            viewport: None,
             default_viewport: Viewport::default(),
             min_zoom: 0.5,
             max_zoom: 2.0,
@@ -369,6 +375,8 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     PaneClick,
     PaneContextMenu,
 
+    /// A new viewport. An uncontrolled flow already shows it, see [`ReactFlowProps::viewport`].
+    ViewportChange(Viewport),
     MoveStart(Viewport),
     Move(Viewport),
     MoveEnd(Viewport),

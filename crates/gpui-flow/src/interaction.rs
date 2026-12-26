@@ -368,7 +368,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             Gesture::None => return,
             Gesture::Pan => {
                 self.gesture = Gesture::Pan;
-                let before = self.viewport();
+                let before = self.viewport_before_change(cx);
                 let threshold = self.props.pan_zoom.pane_drag_threshold;
                 if let PanMove::Moved { started } = self.pan_zoom.pan_move(at, threshold) {
                     self.press = None;
@@ -877,12 +877,22 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
 
     // --- viewport ---
 
-    /// Follows a viewport change with whatever the pointer is doing.
+    /// Shows and reports a new viewport of `pan_zoom`. A controlled flow only reports it.
     pub(crate) fn viewport_changed(&mut self, before: Viewport, cx: &mut Context<Self>) {
         cx.notify();
-        if self.viewport() == before {
+        let viewport = self.pan_zoom.viewport();
+        if viewport == before {
             return;
         }
+        if self.props.viewport.is_none() {
+            self.follow_viewport(cx);
+        }
+        cx.emit(FlowEvent::ViewportChange(viewport));
+        cx.emit(FlowEvent::Move(viewport));
+    }
+
+    /// Follows a change of the shown viewport with whatever the pointer is doing.
+    pub(crate) fn follow_viewport(&mut self, cx: &mut Context<Self>) {
         match self.gesture.take() {
             Gesture::Connect(mut drag) => {
                 if drag.state.is_some() {
@@ -896,9 +906,14 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                 }
                 self.gesture = Gesture::Select(selection);
             }
+            // an uncontrolled flow moves the nodes in `tick`
+            Gesture::Drag(mut drag) if drag.started && self.props.viewport.is_some() => {
+                let position = self.pane_to_flow(drag.pointer);
+                self.move_dragged_nodes(&mut drag, position, cx);
+                self.gesture = Gesture::Drag(drag);
+            }
             gesture => self.gesture = gesture,
         }
-        cx.emit(FlowEvent::Move(self.viewport()));
     }
 
     pub(crate) fn on_scroll(&mut self, event: &ScrollEvent, cx: &mut Context<Self>) -> bool {
@@ -908,7 +923,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         let Some(action) = options.wheel_action(self.gesture_state(), is_pinch) else {
             return false;
         };
-        let before = self.viewport();
+        let before = self.viewport_before_change(cx);
         self.start_wheel_move(cx);
         match action {
             WheelAction::Zoom => {
@@ -941,7 +956,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         if !self.props.pan_zoom.zoom_on_pinch || state.user_selection_active {
             return false;
         }
-        let before = self.viewport();
+        let before = self.viewport_before_change(cx);
         self.start_wheel_move(cx);
         let at = self.window_to_pane(event.position);
         let factor = (1.0 + f64::from(event.delta)).max(0.01);
@@ -1011,12 +1026,12 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         self.last_tick = Some(now);
         cx.notify();
 
-        let before = self.viewport();
+        let before = self.viewport_before_change(cx);
         if self.pan_zoom.is_animating() {
             self.pan_zoom.tick(elapsed);
             self.viewport_changed(before, cx);
             if !self.pan_zoom.is_animating() {
-                cx.emit(FlowEvent::MoveEnd(self.viewport()));
+                cx.emit(FlowEvent::MoveEnd(self.pan_zoom.viewport()));
             }
             return;
         }
@@ -1029,7 +1044,9 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         if !moved {
             return;
         }
-        if let Gesture::Drag(drag) = &mut self.gesture {
+        if self.props.viewport.is_none()
+            && let Gesture::Drag(drag) = &mut self.gesture
+        {
             let after = self.pan_zoom.viewport();
             let delta = XYPosition {
                 x: after.x - before.x,

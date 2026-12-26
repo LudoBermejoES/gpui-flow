@@ -13,7 +13,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | Hook | 15 | 4 | 12 |
 | Hàm tiện ích | 13 | 0 | 2 |
 | Kiểu dữ liệu | 124 | 13 | 16 |
-| Prop của `ReactFlow` | 90 | 22 | 9 |
+| Prop của `ReactFlow` | 92 | 20 | 9 |
 | Phương thức của `ReactFlowInstance` | 32 | 0 | 0 |
 
 ## Component
@@ -342,9 +342,9 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `panOnDrag` | đã port | `pan_zoom.pan_on_drag` |
 | `minZoom` | đã port | `min_zoom` |
 | `maxZoom` | đã port | `max_zoom` |
-| `viewport` | chưa port | [#8](https://github.com/alexnguyen03/gpui-flow/issues/8) |
+| `viewport` | đã port | `viewport` |
 | `defaultViewport` | đã port | `default_viewport` |
-| `onViewportChange` | chưa port | [#8](https://github.com/alexnguyen03/gpui-flow/issues/8) |
+| `onViewportChange` | đã port | `FlowEvent::ViewportChange` |
 | `translateExtent` | đã port | `translate_extent` |
 | `preventScrolling` | không áp dụng | Không có trang web để cuộn |
 | `nodeExtent` | đã port | `node_extent` |
