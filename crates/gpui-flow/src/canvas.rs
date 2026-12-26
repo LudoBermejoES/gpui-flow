@@ -21,9 +21,6 @@ use crate::{
     nodes::{HandleCollector, RenderedHandle, render_built_in},
 };
 
-/// `rem` at zoom 1, so that a length in rem is the same number of flow units in every app.
-const REM: f32 = 16.0;
-
 pub(crate) struct FlowCanvas<N: NodeData, E: EdgeData> {
     flow: Entity<ReactFlow<N, E>>,
 }
@@ -93,12 +90,10 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             };
             // the error rolls back the hitboxes of the prepaint, which only runs to find the handles
             let Err(measured) = window.transact(|window| {
-                window.with_rem_size(Some(px(REM)), |window| {
-                    let available = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
-                    let size = element.layout_as_root(available, window, cx);
-                    element.prepaint_at(Point::default(), window, cx);
-                    Err::<(), _>(size)
-                })
+                let available = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
+                let size = element.layout_as_root(available, window, cx);
+                element.prepaint_at(Point::default(), window, cx);
+                Err::<(), _>(size)
             }) else {
                 continue;
             };
@@ -426,7 +421,9 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
         window: &mut Window,
         cx: &mut App,
     ) -> PrepaintState {
-        self.flow.update(cx, |flow, _| flow.set_bounds(bounds));
+        let rem_size = window.rem_size();
+        self.flow
+            .update(cx, |flow, _| flow.set_bounds(bounds, rem_size));
         self.measure_nodes(window, cx);
         self.flow.update(cx, |flow, cx| flow.resolve_fit_view(cx));
 
@@ -462,7 +459,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                             continue;
                         };
                         let origin = self.flow.read(cx).flow_to_screen_position(position);
-                        window.with_rem_size(Some(px(REM * zoom)), |window| {
+                        window.with_rem_size(Some(rem_size * zoom), |window| {
                             let available =
                                 size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
                             element.prepaint_as_root(origin, available, window, cx);
@@ -508,7 +505,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
         cx: &mut App,
     ) {
         let viewport = self.flow.read(cx).viewport();
-        let rem_size = px(REM * viewport.zoom as f32);
+        let rem_size = window.rem_size() * viewport.zoom as f32;
         window.with_content_mask(Some(ContentMask { bounds }), |window| {
             // events bubble from the last listener to the first, so elements in nodes come before us
             self.listen(&state.hitbox, window);

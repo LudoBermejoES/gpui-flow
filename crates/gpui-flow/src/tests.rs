@@ -418,6 +418,36 @@ fn elements_in_a_custom_node_can_keep_the_pointer(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn rem_lengths_follow_the_window_and_are_measured_again(cx: &mut TestAppContext) {
+    fn render(_: NodeProps<()>, _: &mut Window, _: &mut App) -> AnyElement {
+        div().w_40().h_10().into_any_element()
+    }
+    let mut test = Test::new(
+        ReactFlowProps {
+            node_types: [("custom".to_string(), Rc::new(render) as _)].into(),
+            default_nodes: Some(vec![Node {
+                r#type: Some("custom".into()),
+                ..Node::new("a", XYPosition::default(), ())
+            }]),
+            default_viewport: Viewport {
+                zoom: 2.0,
+                ..Viewport::default()
+            },
+            ..ReactFlowProps::default()
+        },
+        cx,
+    );
+    let width = |test: &mut Test| test.read(|flow| flow.node_lookup()["a"].measured.width);
+    assert_eq!(width(&mut test), Some(160.0));
+    test.cx.update(|window, _| {
+        window.set_rem_size(px(14.0));
+        window.refresh();
+    });
+    test.cx.run_until_parked();
+    assert_eq!(width(&mut test), Some(140.0));
+}
+
+#[gpui::test]
 fn dragging_at_the_border_pans_the_pane(cx: &mut TestAppContext) {
     let mut test = Test::new(abc(), cx);
     test.press(at(150.0, 120.0), NONE);
