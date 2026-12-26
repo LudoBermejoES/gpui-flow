@@ -32,6 +32,15 @@ pub struct EdgeBase<D = ()> {
     pub aria_label: Option<String>,
     /// Width of the invisible area around the edge that makes it easier to click.
     pub interaction_width: Option<f64>,
+    /// Text at the center of the edge. Part of the react package upstream, like the other label
+    /// options.
+    pub label: Option<String>,
+    /// Defaults to `true`.
+    pub label_show_bg: Option<bool>,
+    /// Horizontal and vertical padding, defaults to `[2, 4]`.
+    pub label_bg_padding: Option<[f64; 2]>,
+    /// Defaults to 2.
+    pub label_bg_border_radius: Option<f64>,
 }
 
 impl<D: Default> EdgeBase<D> {
@@ -80,11 +89,29 @@ pub enum MarkerType {
 pub struct EdgeMarker {
     pub r#type: MarkerType,
     pub color: Option<String>,
+    /// Defaults to 12.5, like the height.
     pub width: Option<f64>,
     pub height: Option<f64>,
+    /// `strokeWidth` (the default) multiplies the size with the width of the edge,
+    /// `userSpaceOnUse` does not.
     pub marker_units: Option<String>,
+    /// `auto-start-reverse` (the default), `auto` or an angle in degrees.
     pub orient: Option<String>,
     pub stroke_width: Option<f64>,
+}
+
+impl EdgeMarker {
+    pub fn new(r#type: MarkerType) -> Self {
+        Self {
+            r#type,
+            color: None,
+            width: None,
+            height: None,
+            marker_units: None,
+            orient: None,
+            stroke_width: None,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]

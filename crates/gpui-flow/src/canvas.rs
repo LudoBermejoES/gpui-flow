@@ -13,7 +13,7 @@ use gpui_flow_core::*;
 
 use crate::{
     BaseEdge, EdgeData, LayerPosition, NodeData, NodeProps, ReactFlow, Target,
-    edges::{Dash, Stroke, paint_path},
+    edges::{Dash, PathEnd, Stroke, paint_marker, paint_path},
     flow::RenderedItem,
     get_edge_path,
     handle::node_rect,
@@ -158,6 +158,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             let item = RenderedItem::Edge {
                 id: edge.id.clone(),
                 path: base.path.clone(),
+                label: None,
             };
             Some((z, item, Some(base)))
         });
@@ -196,6 +197,30 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         // the topmost layer has to insert its hitboxes last
         elements.sort_by_key(|(position, _)| *position as u8);
         elements
+    }
+
+    /// Prepaints an element with its center at a flow position and returns its size in flow units.
+    fn prepaint_centered(
+        &self,
+        element: &mut AnyElement,
+        at: XYPosition,
+        rem_size: Pixels,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Dimensions {
+        let flow = self.flow.read(cx);
+        let zoom = flow.viewport().zoom;
+        let center = flow.flow_to_screen_position(at);
+        window.with_rem_size(Some(rem_size), |window| {
+            let available = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
+            let size = element.layout_as_root(available, window, cx);
+            let origin = center - point(size.width / 2.0, size.height / 2.0);
+            element.prepaint_at(origin, window, cx);
+            Dimensions {
+                width: f64::from(size.width.as_f32()) / zoom,
+                height: f64::from(size.height.as_f32()) / zoom,
+            }
+        })
     }
 
     fn edge_stroke(&self, id: &str, base: &BaseEdge, cx: &App) -> Stroke {
@@ -373,13 +398,19 @@ fn handle_bounds(handles: &[RenderedHandle]) -> NodeHandleBounds {
 }
 
 pub(crate) enum PaintItem {
-    Edge(EdgePath, Stroke),
+    Edge {
+        base: Box<BaseEdge>,
+        stroke: Stroke,
+        label: Option<AnyElement>,
+    },
     Node(AnyElement),
 }
 
 pub(crate) struct PrepaintState {
     hitbox: Hitbox,
     items: Vec<PaintItem>,
+    /// Elements of the edges' `label_renderers`.
+    edge_labels: Vec<AnyElement>,
     layers: Vec<(LayerPosition, AnyElement)>,
 }
 
@@ -445,11 +476,53 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let handles: HandleCollector = Rc::new(RefCell::new(Vec::new()));
             let mut rendered = Vec::new();
             let mut items = Vec::new();
-            for (item, base) in self.visible_items(cx) {
-                match (&item, base) {
-                    (RenderedItem::Edge { id, .. }, Some(base)) => {
+            let visible_items = self.visible_items(cx);
+            // before the nodes, which are above them
+            let mut edge_labels = Vec::new();
+            for (item, base) in &visible_items {
+                let (RenderedItem::Edge { id, .. }, Some(base)) = (item, base) else {
+                    continue;
+                };
+                for (index, label) in base.label_renderers.iter().enumerate() {
+                    let content = window
+                        .with_rem_size(Some(rem_size * zoom), |window| (label.render)(window, cx));
+                    let mut element = div()
+                        .id(SharedString::from(format!("edge-label-{id}-{index}")))
+                        .child(content)
+                        .into_any_element();
+                    let at = XYPosition::new(label.x, label.y);
+                    self.prepaint_centered(&mut element, at, rem_size * zoom, window, cx);
+                    edge_labels.push(element);
+                }
+            }
+            for (mut item, base) in visible_items {
+                match (&mut item, base) {
+                    (RenderedItem::Edge { id, label, .. }, Some(base)) => {
                         let stroke = self.edge_stroke(id, &base, cx);
-                        items.push(PaintItem::Edge(base.path, stroke));
+                        let element = base.label.as_ref().map(|text| {
+                            let theme = self.flow.read(cx).props.theme;
+                            let mut element = text.render(&theme, viewport.zoom);
+                            let at = XYPosition::new(text.x, text.y);
+                            let size = self.prepaint_centered(
+                                &mut element,
+                                at,
+                                rem_size * zoom,
+                                window,
+                                cx,
+                            );
+                            *label = text.label_show_bg.then(|| Rect {
+                                x: at.x - size.width / 2.0,
+                                y: at.y - size.height / 2.0,
+                                width: size.width,
+                                height: size.height,
+                            });
+                            element
+                        });
+                        items.push(PaintItem::Edge {
+                            base: Box::new(base),
+                            stroke,
+                            label: element,
+                        });
                     }
                     (RenderedItem::Node { id }, _) => {
                         let position = self.flow.read(cx).node_lookup.get(id);
@@ -489,6 +562,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             PrepaintState {
                 hitbox,
                 items,
+                edge_labels,
                 layers,
             }
         })
@@ -520,22 +594,53 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 }
             };
             paint_layers(LayerPosition::Background, window, cx);
+            let (theme, default_marker_color) = {
+                let props = &self.flow.read(cx).props;
+                (props.theme, props.default_marker_color)
+            };
+            let mut edge_labels = std::mem::take(&mut state.edge_labels);
+            let mut paint_labels = |window: &mut Window, cx: &mut App| {
+                window.with_rem_size(Some(rem_size), |window| {
+                    for label in &mut edge_labels {
+                        label.paint(window, cx);
+                    }
+                });
+                paint_layers(LayerPosition::EdgeLabels, window, cx);
+            };
             let mut labels_painted = false;
             for item in &mut state.items {
                 match item {
-                    PaintItem::Edge(path, stroke) => {
-                        paint_path(&path.path, *stroke, bounds.origin, viewport, window);
+                    PaintItem::Edge {
+                        base,
+                        stroke,
+                        label,
+                    } => {
+                        paint_path(&base.path.path, *stroke, bounds.origin, viewport, window);
+                        for end in [PathEnd::Start, PathEnd::End] {
+                            paint_marker(
+                                base,
+                                end,
+                                default_marker_color,
+                                &theme,
+                                bounds.origin,
+                                viewport,
+                                window,
+                            );
+                        }
+                        if let Some(label) = label {
+                            window.with_rem_size(Some(rem_size), |window| label.paint(window, cx));
+                        }
                     }
                     PaintItem::Node(element) => {
                         if !std::mem::replace(&mut labels_painted, true) {
-                            paint_layers(LayerPosition::EdgeLabels, window, cx);
+                            paint_labels(window, cx);
                         }
                         window.with_rem_size(Some(rem_size), |window| element.paint(window, cx));
                     }
                 }
             }
             if !labels_painted {
-                paint_layers(LayerPosition::EdgeLabels, window, cx);
+                paint_labels(window, cx);
             }
             self.paint_overlays(bounds.origin, window, cx);
             paint_layers(LayerPosition::Foreground, window, cx);

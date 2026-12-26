@@ -13,8 +13,8 @@ use gpui::{
 use gpui_flow_core::*;
 
 use crate::{
-    BaseEdge, ConnectableHandles, DragItems, Edge, EdgeData, EdgeProps, FlowEvent, HandleRef, Node,
-    NodeData, PanZoom, ReactFlowProps, TransitionOptions,
+    BaseEdge, ConnectableHandles, DragItems, Edge, EdgeData, EdgeProps, EdgeText, FlowEvent,
+    HandleRef, Node, NodeData, PanZoom, ReactFlowProps, TransitionOptions,
     canvas::FlowCanvas,
     edges::{built_in_type, get_edge_path},
     interaction::{Gesture, Press},
@@ -34,8 +34,15 @@ pub enum Target {
 /// A node or edge in paint order.
 #[derive(Clone, Debug)]
 pub(crate) enum RenderedItem {
-    Edge { id: String, path: EdgePath },
-    Node { id: String },
+    Edge {
+        id: String,
+        path: EdgePath,
+        /// Bounds of the label background in flow coordinates, it belongs to the edge.
+        label: Option<Rect>,
+    },
+    Node {
+        id: String,
+    },
 }
 
 /// `<ReactFlow />`. Create it with `cx.new(|cx| ReactFlow::new(props, cx))`, render it as a child
@@ -176,7 +183,13 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             }),
             None => {
                 let line_type = built_in_type(edge_type).unwrap_or_default();
-                BaseEdge::new(get_edge_path(line_type, position))
+                let path = get_edge_path(line_type, position);
+                BaseEdge {
+                    marker_start: edge.marker_start.clone(),
+                    marker_end: edge.marker_end.clone(),
+                    label: EdgeText::from_edge(edge, &path),
+                    ..BaseEdge::new(path)
+                }
             }
         })
     }

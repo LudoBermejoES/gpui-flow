@@ -22,7 +22,10 @@ mod tests;
 
 pub use components::*;
 pub use drag::{DragContext, DragItems, EventNodes, NodeDrag, get_drag_items};
-pub use edges::{BaseEdge, EdgeProps, get_edge_path, get_simple_bezier_path};
+pub use edges::{
+    BaseEdge, EdgeLabelRenderer, EdgeProps, EdgeText, RenderEdgeLabel, get_edge_path,
+    get_simple_bezier_path,
+};
 pub use flow::{ReactFlow, Target};
 pub use gpui_flow_core::*;
 pub use handle::{
