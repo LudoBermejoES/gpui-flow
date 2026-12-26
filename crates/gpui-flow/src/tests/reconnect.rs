@@ -137,7 +137,7 @@ fn ends_when_the_fixed_node_is_deleted(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_edge_overrides_the_flow(cx: &mut TestAppContext) {
     let mut test = Test::new(abc(), cx);
-    let mut anchors = |edges_reconnectable, reconnectable| {
+    let anchors = |test: &mut Test, edges_reconnectable, reconnectable| {
         test.update(|flow, cx| {
             flow.props.edges_reconnectable = edges_reconnectable;
             let edge = Edge {
@@ -155,13 +155,29 @@ fn the_edge_overrides_the_flow(cx: &mut TestAppContext) {
         })
     };
     use Reconnectable::{Both, Neither, Only};
-    assert_eq!(anchors(false, None), [false, false], "the default");
-    assert_eq!(anchors(true, None), [true, true]);
-    assert_eq!(anchors(true, Some(Neither)), [false, false]);
-    assert_eq!(anchors(false, Some(Both)), [true, true]);
     assert_eq!(
-        anchors(false, Some(Only(HandleType::Source))),
+        anchors(&mut test, false, None),
+        [false, false],
+        "the default"
+    );
+    assert_eq!(anchors(&mut test, true, None), [true, true]);
+    assert_eq!(anchors(&mut test, true, Some(Neither)), [false, false]);
+    assert_eq!(anchors(&mut test, false, Some(Both)), [true, true]);
+    assert_eq!(
+        anchors(&mut test, false, Some(Only(HandleType::Source))),
         [true, false]
     );
-    assert_eq!(anchors(true, Some(Only(HandleType::Target))), [false, true]);
+    assert_eq!(
+        anchors(&mut test, true, Some(Only(HandleType::Target))),
+        [false, true]
+    );
+
+    test.update(|flow, _| {
+        flow.props.default_edge_options = Some(DefaultEdgeOptions {
+            reconnectable: Some(Both),
+            ..DefaultEdgeOptions::default()
+        });
+    });
+    assert_eq!(anchors(&mut test, false, None), [true, true]);
+    assert_eq!(anchors(&mut test, false, Some(Neither)), [false, false]);
 }

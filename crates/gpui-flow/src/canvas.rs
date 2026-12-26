@@ -1,6 +1,6 @@
 //! The element that lays out and paints a [`ReactFlow`]: edges, nodes, layers and selection.
 
-use std::{cell::RefCell, collections::HashSet, rc::Rc};
+use std::collections::HashSet;
 
 use gpui::{
     AnyElement, App, AvailableSpace, BorderStyle, Bounds, ContentMask, CursorStyle, DispatchPhase,
@@ -18,7 +18,7 @@ use crate::{
     get_edge_path,
     handle::node_rect,
     interaction::Gesture,
-    nodes::{HandleCollector, RenderedHandle, render_built_in},
+    nodes::{HandleCollector, RenderedHandle, RenderedHandles, render_built_in},
 };
 
 pub(crate) struct FlowCanvas<N: NodeData, E: EdgeData> {
@@ -102,7 +102,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     width: measured.width.as_f32().into(),
                     height: measured.height.as_f32().into(),
                 },
-                handle_bounds: handle_bounds(&handles.borrow()),
+                handle_bounds: handle_bounds(&handles.borrow().handles),
                 force: true,
                 id,
             });
@@ -135,10 +135,12 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         });
         let is_shown = |node: &InternalNodeBase<N>| node.hidden != Some(true);
 
+        let default_hidden = flow.edge_default(|options| options.hidden);
+        let default_z_index = flow.edge_default(|options| options.z_index);
         let edges = flow.edges().iter().filter_map(|edge| {
             let source = flow.node_lookup.get(&edge.source)?;
             let target = flow.node_lookup.get(&edge.target)?;
-            if edge.hidden == Some(true)
+            if edge.hidden.or(default_hidden) == Some(true)
                 || !is_shown(source)
                 || !is_shown(target)
                 || (only_visible && !is_edge_visible(source, target, pane, transform))
@@ -151,7 +153,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 source,
                 target,
                 selected,
-                edge.z_index.unwrap_or(0),
+                edge.z_index.or(default_z_index).unwrap_or(0),
                 props.elevate_edges_on_select,
                 props.z_index_mode,
             );
@@ -227,7 +229,10 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         let flow = self.flow.read(cx);
         let edge = flow.edge_lookup.get(id);
         let selected = edge.is_some_and(|edge| edge.selected == Some(true));
-        let animated = edge.is_some_and(|edge| edge.animated == Some(true));
+        let animated = edge
+            .and_then(|edge| edge.animated)
+            .or(flow.edge_default(|options| options.animated))
+            == Some(true);
         let theme = &flow.props.theme;
         let updating = matches!(
             &flow.hovered,
@@ -272,9 +277,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 _ => CursorStyle::Arrow,
             },
             Some(Target::Edge(id)) => match flow.edge_lookup.get(id) {
-                Some(edge) if edge.selectable.unwrap_or(flow.props.elements_selectable) => {
-                    CursorStyle::PointingHand
-                }
+                Some(edge) if flow.is_edge_selectable(edge) => CursorStyle::PointingHand,
                 _ => CursorStyle::Arrow,
             },
             Some(Target::Pane) if flow.props.pan_zoom.pan_on_drag.allows(0) => {
@@ -480,7 +483,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
 
             let viewport = self.flow.read(cx).viewport();
             let zoom = viewport.zoom as f32;
-            let handles: HandleCollector = Rc::new(RefCell::new(Vec::new()));
+            let handles = HandleCollector::default();
             let mut rendered = Vec::new();
             let mut items = Vec::new();
             let visible_items = self.visible_items(cx);
@@ -557,10 +560,14 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             }
             self.flow.update(cx, |flow, _| {
                 flow.rendered = rendered;
-                let drawn = handles.borrow();
-                let drawn = drawn
-                    .iter()
-                    .map(|rendered| (rendered.handle.clone(), rendered.connectable));
+                let RenderedHandles {
+                    handles,
+                    drag_handles,
+                } = handles.take();
+                flow.drag_handles = drag_handles;
+                let drawn = handles
+                    .into_iter()
+                    .map(|rendered| (rendered.handle, rendered.connectable));
                 // nodes that are not visible keep the settings of their handles
                 flow.connectable_handles.extend(drawn);
                 flow.connectable_handles
