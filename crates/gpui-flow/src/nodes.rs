@@ -18,7 +18,20 @@ pub(crate) struct RenderedHandle {
     pub connectable: HandleConnectable,
 }
 
-pub(crate) type HandleCollector = Rc<RefCell<Vec<RenderedHandle>>>;
+/// An element that was marked with [`NodeProps::drag_handle`], in window coordinates.
+pub(crate) struct RenderedDragHandle {
+    pub node_id: String,
+    pub name: String,
+    pub bounds: Bounds<Pixels>,
+}
+
+#[derive(Default)]
+pub(crate) struct RenderedHandles {
+    pub handles: Vec<RenderedHandle>,
+    pub drag_handles: Vec<RenderedDragHandle>,
+}
+
+pub(crate) type HandleCollector = Rc<RefCell<RenderedHandles>>;
 
 /// Props of a node renderer, see `node_types`.
 ///
@@ -47,6 +60,31 @@ impl<N> NodeProps<N> {
     /// A length in flow units at the current zoom.
     pub fn px(&self, length: f32) -> Pixels {
         px(length * self.zoom)
+    }
+
+    /// Add this to an element to make it a drag handle: a node whose
+    /// [`drag_handle`](Node::drag_handle) is `name` can only be dragged by such elements. The
+    /// element has to be `relative()`.
+    pub fn drag_handle(&self, name: impl Into<String>) -> AnyElement {
+        let (node_id, name) = (self.id.clone(), name.into());
+        let collector = self.handles.clone();
+        canvas(
+            move |bounds, window, _| {
+                let bounds = bounds.intersect(&window.content_mask().bounds);
+                collector
+                    .borrow_mut()
+                    .drag_handles
+                    .push(RenderedDragHandle {
+                        node_id,
+                        name,
+                        bounds,
+                    });
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .inset_0()
+        .into_any_element()
     }
 
     /// `<Handle type position />`. The element it is added to has to be `relative()`. gpui
@@ -150,7 +188,7 @@ impl RenderOnce for Handle {
         element.child(
             canvas(
                 move |bounds, _, _| {
-                    collector.borrow_mut().push(RenderedHandle {
+                    collector.borrow_mut().handles.push(RenderedHandle {
                         handle,
                         position,
                         bounds,

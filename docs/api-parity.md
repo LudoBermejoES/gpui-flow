@@ -12,8 +12,8 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | Component | 20 | 1 | 1 |
 | Hook | 15 | 4 | 12 |
 | Hàm tiện ích | 13 | 0 | 2 |
-| Kiểu dữ liệu | 122 | 15 | 16 |
-| Prop của `ReactFlow` | 90 | 22 | 9 |
+| Kiểu dữ liệu | 124 | 13 | 16 |
+| Prop của `ReactFlow` | 92 | 20 | 9 |
 | Phương thức của `ReactFlowInstance` | 32 | 0 | 0 |
 
 ## Component
@@ -128,7 +128,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `ControlPosition` | đã port | `ControlPosition` |
 | `ControlProps` | đã port | trường của `Controls` |
 | `CoordinateExtent` | đã port | `CoordinateExtent` |
-| `DefaultEdgeOptions` | chưa port | [#7](https://github.com/alexnguyen03/gpui-flow/issues/7) |
+| `DefaultEdgeOptions` | đã port | `DefaultEdgeOptions` |
 | `DeleteElementsOptions` | đã port | tham số của `delete_elements` |
 | `DimensionChange` | đã port | `DimensionChange` |
 | `Dimensions` | đã port | `Dimensions` |
@@ -183,7 +183,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `NodeTypes` | đã port | `NodeTypes` |
 | `NodeWrapperProps` | không áp dụng | Prop nội bộ của component React |
 | `NodesStore` | không áp dụng | Kiểu nội bộ của store zustand |
-| `OnBeforeDelete` | chưa port | [#7](https://github.com/alexnguyen03/gpui-flow/issues/7) |
+| `OnBeforeDelete` | đã port | `OnBeforeDelete` |
 | `OnConnect` | đã port | `FlowEvent::Connect` |
 | `OnConnectEnd` | đã port | `FlowEvent::ConnectEnd` |
 | `OnConnectStart` | đã port | `FlowEvent::ConnectStart` |
@@ -265,7 +265,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `edges` | đã port | `edges` |
 | `defaultNodes` | đã port | `default_nodes` |
 | `defaultEdges` | đã port | `default_edges` |
-| `defaultEdgeOptions` | chưa port | [#7](https://github.com/alexnguyen03/gpui-flow/issues/7) |
+| `defaultEdgeOptions` | đã port | `default_edge_options` |
 | `onNodeClick` | đã port | `FlowEvent::NodeClick` |
 | `onNodeDoubleClick` | đã port | `FlowEvent::NodeDoubleClick` |
 | `onNodeMouseEnter` | đã port | `FlowEvent::NodeMouseEnter` |
@@ -312,7 +312,7 @@ Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên 
 | `onPaneMouseMove` | chưa port |  |
 | `onPaneMouseLeave` | chưa port |  |
 | `paneDragThreshold` | đã port | `pan_zoom.pane_drag_threshold` |
-| `onBeforeDelete` | chưa port | [#7](https://github.com/alexnguyen03/gpui-flow/issues/7) |
+| `onBeforeDelete` | đã port | `on_before_delete` |
 | `nodeTypes` | đã port | `node_types` |
 | `edgeTypes` | đã port | `edge_types` |
 | `connectionLineType` | đã port | `connection_line_type` |

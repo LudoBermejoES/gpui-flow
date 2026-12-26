@@ -29,7 +29,7 @@ pub struct NodeBase<D = ()> {
     pub selectable: Option<bool>,
     pub connectable: Option<bool>,
     pub deletable: Option<bool>,
-    /// Name of the elements inside the node that act as drag handles.
+    /// Name of the elements inside the node that act as drag handles, a CSS selector upstream.
     pub drag_handle: Option<String>,
     pub width: Option<f64>,
     pub height: Option<f64>,
