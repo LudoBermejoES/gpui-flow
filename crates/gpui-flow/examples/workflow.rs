@@ -13,7 +13,7 @@ use std::{
 
 use gpui::{
     AnyElement, App, Context, Entity, Focusable, Hsla, Pixels, Point, Task, WeakEntity, Window,
-    WindowOptions, div, prelude::*, px, relative, rgb,
+    WindowOptions, div, prelude::*, px, relative, rgb, svg,
 };
 use gpui_flow::{
     Background, BackgroundVariant, BaseEdge, ConnectionLineType, Controls, DefaultEdgeOptions,
@@ -54,20 +54,47 @@ impl Kind {
 #[derive(Debug)]
 struct StepType {
     kind: Kind,
+    icon: &'static [u8],
     name: &'static str,
     detail: &'static str,
 }
 
-const fn step_type(kind: Kind, name: &'static str, detail: &'static str) -> StepType {
-    StepType { kind, name, detail }
-}
-
-static WEBHOOK: StepType = step_type(Kind::Trigger, "Webhook", "When an order arrives");
-static SCHEDULE: StepType = step_type(Kind::Trigger, "Schedule", "Every day at 9:00");
-static CONDITION: StepType = step_type(Kind::Condition, "Condition", "Total above 100?");
-static HTTP: StepType = step_type(Kind::Action, "HTTP request", "Reserve the items");
-static EMAIL: StepType = step_type(Kind::Action, "Send email", "To the customer");
-static DELAY: StepType = step_type(Kind::Action, "Delay", "Wait for an hour");
+static WEBHOOK: StepType = StepType {
+    kind: Kind::Trigger,
+    icon: include_bytes!("../icons/webhook.svg"),
+    name: "Webhook",
+    detail: "When an order arrives",
+};
+static SCHEDULE: StepType = StepType {
+    kind: Kind::Trigger,
+    icon: include_bytes!("../icons/calendar-clock.svg"),
+    name: "Schedule",
+    detail: "Every day at 9:00",
+};
+static CONDITION: StepType = StepType {
+    kind: Kind::Condition,
+    icon: include_bytes!("../icons/split.svg"),
+    name: "Condition",
+    detail: "Total above 100?",
+};
+static HTTP: StepType = StepType {
+    kind: Kind::Action,
+    icon: include_bytes!("../icons/globe.svg"),
+    name: "HTTP request",
+    detail: "Reserve the items",
+};
+static EMAIL: StepType = StepType {
+    kind: Kind::Action,
+    icon: include_bytes!("../icons/mail.svg"),
+    name: "Send email",
+    detail: "To the customer",
+};
+static DELAY: StepType = StepType {
+    kind: Kind::Action,
+    icon: include_bytes!("../icons/hourglass.svg"),
+    name: "Delay",
+    detail: "Wait for an hour",
+};
 static STEP_TYPES: [&StepType; 6] = [&WEBHOOK, &SCHEDULE, &CONDITION, &HTTP, &EMAIL, &DELAY];
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -424,6 +451,22 @@ fn layer<Element: IntoElement>(
     Rc::new(move |flow, _, cx| render(flow, cx).into_any_element())
 }
 
+/// A Lucide icon. Its size is in rem, so it scales with the zoom.
+fn icon(data: &[u8], color: Hsla) -> gpui::Svg {
+    svg().data(data).flex_none().size_4().text_color(color)
+}
+
+fn step_label(step: &StepType) -> gpui::Div {
+    let color = step.kind.color();
+    div()
+        .flex()
+        .items_center()
+        .gap_1p5()
+        .text_color(color)
+        .child(icon(step.icon, color))
+        .child(step.name)
+}
+
 fn step_node(props: &NodeProps<Step>, workflow: &WeakEntity<Workflow>) -> AnyElement {
     let Step {
         r#type,
@@ -458,7 +501,7 @@ fn step_node(props: &NodeProps<Step>, workflow: &WeakEntity<Workflow>) -> AnyEle
             div()
                 .flex()
                 .justify_between()
-                .child(div().text_color(color).child(r#type.name))
+                .child(step_label(r#type))
                 .child(
                     div()
                         .text_xs()
@@ -567,10 +610,8 @@ fn insert_edge(props: &EdgeProps<bool>, workflow: &WeakEntity<Workflow>) -> Base
             .border_color(rgb(0xa1a1aa))
             .bg(rgb(0xffffff))
             .hover(|style| style.bg(rgb(0xe4e4e7)))
-            .text_sm()
-            .text_color(rgb(0x18181b))
             .cursor_pointer()
-            .child("+")
+            .child(icon(include_bytes!("../icons/plus.svg"), rgb(0x18181b).into()).size_3p5())
             .on_click(move |_, _, cx| {
                 workflow
                     .update(cx, |this, cx| {
@@ -613,7 +654,7 @@ fn insert_menu(
                 .py_1()
                 .hover(|style| style.bg(rgb(0xf4f4f5)))
                 .cursor_pointer()
-                .child(step.name)
+                .child(step_label(step))
                 .on_click(move |_, _, cx| {
                     workflow
                         .update(cx, |this, cx| this.insert_step(&edge_id, step, cx))
@@ -633,7 +674,6 @@ fn insert_menu(
             .shadow_md()
             .text_sm()
             .whitespace_nowrap()
-            .text_color(rgb(0x18181b))
             .children(steps),
     )
 }
@@ -641,6 +681,11 @@ fn insert_menu(
 fn run_panel(workflow: &WeakEntity<Workflow>, cx: &App) -> Option<impl IntoElement + use<>> {
     let is_running = workflow.upgrade()?.read(cx).run.is_some();
     let workflow = workflow.clone();
+    let (run_icon, label): (&[u8], _) = if is_running {
+        (include_bytes!("../icons/square.svg"), "Stop")
+    } else {
+        (include_bytes!("../icons/play.svg"), "Test run")
+    };
     let button = div()
         .id("run")
         .debug_selector(|| "run".into())
@@ -652,7 +697,11 @@ fn run_panel(workflow: &WeakEntity<Workflow>, cx: &App) -> Option<impl IntoEleme
         .text_sm()
         .text_color(rgb(0xffffff))
         .cursor_pointer()
-        .child(if is_running { "Stop" } else { "Test run" })
+        .flex()
+        .items_center()
+        .gap_1p5()
+        .child(icon(run_icon, gpui::white()))
+        .child(label)
         .on_click(move |_, _, cx| {
             workflow
                 .update(cx, |this, cx| {
@@ -680,8 +729,7 @@ impl StepCard {
             .border_color(rgb(0xd4d4d8))
             .bg(rgb(0xffffff))
             .text_sm()
-            .text_color(self.0.kind.color())
-            .child(self.0.name)
+            .child(step_label(self.0))
     }
 }
 
