@@ -13,9 +13,10 @@ use gpui::{
 use gpui_flow_core::*;
 
 use crate::{
-    ConnectableHandles, DragItems, Edge, EdgeData, FlowEvent, HandleRef, Node, NodeData, PanZoom,
-    ReactFlowProps, TransitionOptions,
+    BaseEdge, ConnectableHandles, DragItems, Edge, EdgeData, EdgeProps, FlowEvent, HandleRef, Node,
+    NodeData, PanZoom, ReactFlowProps, TransitionOptions,
     canvas::FlowCanvas,
+    edges::{built_in_type, get_edge_path},
     interaction::{Gesture, Press},
 };
 
@@ -46,7 +47,7 @@ pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
 
     nodes: Vec<Arc<Node<N>>>,
     pub(crate) node_lookup: NodeLookup<N>,
-    parent_lookup: ParentLookup,
+    pub(crate) parent_lookup: ParentLookup,
     has_default_nodes: bool,
     edges: Vec<Arc<Edge<E>>>,
     pub(crate) edge_lookup: EdgeLookup<E>,
@@ -150,6 +151,31 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
 
     pub fn edge_lookup(&self) -> &EdgeLookup<E> {
         &self.edge_lookup
+    }
+
+    /// Path and style of an edge as its type renders it. `None` until its nodes are measured.
+    pub fn base_edge(&self, edge: &Arc<Edge<E>>) -> Option<BaseEdge> {
+        let position = get_edge_position(GetEdgePositionParams {
+            id: &edge.id,
+            source_node: self.node_lookup.get(&edge.source)?,
+            source_handle: edge.source_handle.as_deref(),
+            target_node: self.node_lookup.get(&edge.target)?,
+            target_handle: edge.target_handle.as_deref(),
+            connection_mode: self.props.connection_mode,
+            on_error: None,
+        })?;
+        let edge_type = edge.r#type.as_deref().unwrap_or("default");
+        Some(match self.props.edge_types.get(edge_type) {
+            Some(renderer) => renderer(&EdgeProps {
+                edge: edge.clone(),
+                position,
+                selected: edge.selected == Some(true),
+            }),
+            None => {
+                let line_type = built_in_type(edge_type).unwrap_or_default();
+                BaseEdge::new(get_edge_path(line_type, position))
+            }
+        })
     }
 
     pub fn connection_lookup(&self) -> &ConnectionLookup {

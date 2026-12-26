@@ -4,6 +4,7 @@
 //! `examples/basic.rs`.
 
 mod canvas;
+mod components;
 mod drag;
 mod edges;
 mod flow;
@@ -17,6 +18,7 @@ mod test_support;
 #[cfg(test)]
 mod tests;
 
+pub use components::*;
 pub use drag::{DragContext, DragItems, NodeDrag, get_drag_items};
 pub use edges::{BaseEdge, EdgeProps, get_edge_path, get_simple_bezier_path};
 pub use flow::{ReactFlow, Target};

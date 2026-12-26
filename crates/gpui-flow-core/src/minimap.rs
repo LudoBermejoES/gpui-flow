@@ -1,4 +1,4 @@
-//! Geometry of the minimap: the `viewBox` from `MiniMap.tsx` and the pan and zoom
+//! Geometry of the minimap: the `viewBox` from `MiniMap.tsx` and the pan
 //! math from `packages/system/src/xyminimap`.
 
 use crate::{
@@ -101,14 +101,6 @@ pub fn minimap_pan(
     }
 }
 
-/// Zoom level after a wheel event over the minimap. `delta_y` follows the DOM sign
-/// (positive scrolls down), `by_line` is DOM `deltaMode` 1, `pinch` is a ctrl+wheel on macOS.
-pub fn minimap_zoom(zoom: f64, delta_y: f64, by_line: bool, pinch: bool, zoom_step: f64) -> f64 {
-    let unit = if by_line { 0.05 } else { 0.002 };
-    let factor = if pinch { 10.0 } else { 1.0 };
-    zoom * 2f64.powf(-delta_y * unit * zoom_step * factor)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -176,7 +168,7 @@ mod tests {
     }
 
     #[test]
-    fn pan_and_zoom() {
+    fn pan() {
         let viewport = Viewport {
             x: 10.0,
             y: 10.0,
@@ -186,8 +178,5 @@ mod tests {
         let panned = minimap_pan(viewport, delta, 4.0, false);
         assert_eq!((panned.x, panned.y, panned.zoom), (-30.0, 50.0, 2.0));
         assert_eq!(minimap_pan(viewport, delta, 4.0, true).x, 50.0);
-
-        assert_eq!(minimap_zoom(1.0, -500.0, false, false, 1.0), 2.0);
-        assert_eq!(minimap_zoom(1.0, 20.0, true, false, 1.0), 0.5);
     }
 }

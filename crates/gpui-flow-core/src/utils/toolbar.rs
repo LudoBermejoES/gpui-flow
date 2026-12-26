@@ -2,8 +2,7 @@
 //!
 //! The original returns a CSS transform whose second part is a percentage of the
 //! toolbar's own size. gpui has no such transform, so the anchor point and that
-//! fraction are returned and [`ToolbarPlacement::origin`] combines them once the
-//! toolbar has been measured.
+//! fraction are returned for the view to combine.
 
 use crate::types::{Align, Position, Rect, Viewport, XYPosition};
 
@@ -13,16 +12,6 @@ pub struct ToolbarPlacement {
     pub anchor: XYPosition,
     /// Fraction of the toolbar's own width and height to shift back by.
     pub shift: [f64; 2],
-}
-
-impl ToolbarPlacement {
-    /// Top left corner of a toolbar of the given size.
-    pub fn origin(&self, width: f64, height: f64) -> XYPosition {
-        XYPosition {
-            x: self.anchor.x - self.shift[0] * width,
-            y: self.anchor.y - self.shift[1] * height,
-        }
-    }
 }
 
 pub fn get_node_toolbar_placement(
