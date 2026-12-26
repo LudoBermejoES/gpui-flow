@@ -10,6 +10,7 @@ A port of [React Flow](https://github.com/xyflow/xyflow) to [gpui](https://githu
 cargo run -p gpui-flow --example basic
 cargo run -p gpui-flow --example components
 cargo run -p gpui-flow --example edges
+cargo run -p gpui-flow --example erd
 cargo run -p gpui-flow --example workflow
 ```
 
