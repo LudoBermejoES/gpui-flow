@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use indexmap::IndexMap;
 
-use super::{Element, Position};
+use super::{Element, HandleType, Position};
 
 /// The edge data structure provided by the user. `D` is the custom data of the edge.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -41,6 +41,20 @@ pub struct EdgeBase<D = ()> {
     pub label_bg_padding: Option<[f64; 2]>,
     /// Defaults to 2.
     pub label_bg_border_radius: Option<f64>,
+    /// Which ends can be dragged to another handle. `None` follows `edges_reconnectable` of the
+    /// flow. Part of the react package upstream.
+    pub reconnectable: Option<Reconnectable>,
+}
+
+/// `boolean | HandleType` upstream.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reconnectable {
+    /// `true`
+    Both,
+    /// `false`
+    Neither,
+    /// Only the source or the target end.
+    Only(HandleType),
 }
 
 impl<D: Default> EdgeBase<D> {

@@ -5,7 +5,7 @@
 //! is below the pointer. Elements inside nodes opt out by stopping the event or with `.occlude()`,
 //! which replaces the `nodrag`, `nopan` and `nowheel` class names.
 
-use std::{collections::HashSet, time::Duration};
+use std::{collections::HashSet, sync::Arc, time::Duration};
 
 use gpui::{
     Context, KeyDownEvent, KeyUpEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
@@ -14,8 +14,8 @@ use gpui::{
 use gpui_flow_core::*;
 
 use crate::{
-    DragContext, EdgeData, FinalConnectionState, FlowEvent, GestureState, HandleRef, NodeData,
-    NodeDrag, PanMove, ReactFlow, Target, WheelAction, WheelUnit,
+    DragContext, Edge, EdgeData, FinalConnectionState, FlowEvent, GestureState, HandleRef,
+    NodeData, NodeDrag, PanMove, ReactFlow, Target, WheelAction, WheelUnit,
     flow::{RenderedItem, key_pressed},
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
@@ -34,8 +34,12 @@ pub(crate) struct Press {
 }
 
 /// Port of `XYHandle.onPointerDown`'s local state.
-pub(crate) struct ConnectionDrag<N> {
+pub(crate) struct ConnectionDrag<N, E> {
+    /// As it was asked for, `from` may be another handle if this one has no id.
+    handle: HandleRef,
     from: HandleBounds,
+    /// The edge that is being reconnected.
+    reconnect: Option<Arc<Edge<E>>>,
     start: XYPosition,
     pointer: XYPosition,
     pub(crate) state: Option<ConnectionInProgress<N>>,
@@ -54,15 +58,15 @@ pub(crate) struct UserSelection {
     edges: HashSet<String>,
 }
 
-pub(crate) enum Gesture<N> {
+pub(crate) enum Gesture<N, E> {
     None,
     Pan,
     Drag(NodeDrag),
-    Connect(Box<ConnectionDrag<N>>),
+    Connect(Box<ConnectionDrag<N, E>>),
     Select(UserSelection),
 }
 
-impl<N> Gesture<N> {
+impl<N, E> Gesture<N, E> {
     fn take(&mut self) -> Self {
         std::mem::replace(self, Self::None)
     }
@@ -105,11 +109,14 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                     }
                 }
                 RenderedItem::Edge { id, path, label } => {
-                    let width = self
-                        .edge_lookup
-                        .get(id)
-                        .and_then(|edge| edge.interaction_width)
-                        .unwrap_or(20.0);
+                    let edge = self.edge_lookup.get(id);
+                    if let Some(end) = edge.and_then(|edge| self.edge_anchor_at(edge, flow)) {
+                        return Target::EdgeAnchor {
+                            edge_id: id.clone(),
+                            end,
+                        };
+                    }
+                    let width = edge.and_then(|edge| edge.interaction_width).unwrap_or(20.0);
                     if label.is_some_and(|label| contains(label, flow))
                         || crate::edges::distance_to_path(path, flow) <= width / 2.0
                     {
@@ -119,6 +126,48 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             }
         }
         Target::Pane
+    }
+
+    /// The end of an edge whose `EdgeAnchor` is at a flow position. The circle touches the handle.
+    fn edge_anchor_at(&self, edge: &Edge<E>, at: XYPosition) -> Option<HandleType> {
+        let default = if self.props.edges_reconnectable {
+            Reconnectable::Both
+        } else {
+            Reconnectable::Neither
+        };
+        let reconnectable = edge.reconnectable.unwrap_or(default);
+        if reconnectable == Reconnectable::Neither {
+            return None;
+        }
+        let ends = self.edge_position(edge)?;
+        let radius = self.props.reconnect_radius;
+        // the target is painted last
+        [
+            (
+                HandleType::Target,
+                ends.target_x,
+                ends.target_y,
+                ends.target_position,
+            ),
+            (
+                HandleType::Source,
+                ends.source_x,
+                ends.source_y,
+                ends.source_position,
+            ),
+        ]
+        .into_iter()
+        .find(|&(end, x, y, position)| {
+            let (x, y) = match position {
+                Position::Left => (x - radius, y),
+                Position::Right => (x + radius, y),
+                Position::Top => (x, y - radius),
+                Position::Bottom => (x, y + radius),
+            };
+            (reconnectable == Reconnectable::Both || reconnectable == Reconnectable::Only(end))
+                && (at.x - x).hypot(at.y - y) <= radius
+        })
+        .map(|(end, ..)| end)
     }
 
     /// Whether a handle reacts to the pointer, the `connectionindicator` class upstream.
@@ -178,6 +227,16 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
     pub fn connection(&self) -> Option<&ConnectionInProgress<N>> {
         match &self.gesture {
             Gesture::Connect(drag) => drag.state.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// Id of the edge whose end is being dragged. The connection line replaces it.
+    pub(crate) fn reconnecting_edge(&self) -> Option<&String> {
+        match &self.gesture {
+            Gesture::Connect(drag) if drag.state.is_some() => {
+                drag.reconnect.as_ref().map(|edge| &edge.id)
+            }
             _ => None,
         }
     }
@@ -275,7 +334,27 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         let mut no_pan = target != Target::Pane;
         match target {
             Target::Handle(handle) if button == 0 => {
-                self.start_connection(handle, at, cx);
+                self.start_connection(handle, None, at, cx);
+                return;
+            }
+            Target::EdgeAnchor { edge_id, end } if button == 0 => {
+                if let Some(edge) = self.edge_lookup.get(&edge_id).cloned() {
+                    // the connection starts at the end that stays
+                    let (node_id, id, r#type) = match end {
+                        HandleType::Source => {
+                            (&edge.target, &edge.target_handle, HandleType::Target)
+                        }
+                        HandleType::Target => {
+                            (&edge.source, &edge.source_handle, HandleType::Source)
+                        }
+                    };
+                    let handle = HandleRef {
+                        node_id: node_id.clone(),
+                        id: id.clone(),
+                        r#type,
+                    };
+                    self.start_connection(handle, Some(edge), at, cx);
+                }
                 return;
             }
             Target::Node(id) => {
@@ -313,7 +392,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                     cx.emit(FlowEvent::NodeContextMenu(node.internals.user_node.clone()));
                 }
             }
-            Target::Edge(id) => {
+            Target::Edge(id) | Target::EdgeAnchor { edge_id: id, .. } => {
                 if let Some(edge) = self.edge_lookup.get(id) {
                     cx.emit(FlowEvent::EdgeContextMenu(edge.clone()));
                 }
@@ -382,12 +461,11 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                 let distance = (at.x - drag.start.x).hypot(at.y - drag.start.y);
                 if drag.state.is_none() && distance > threshold {
                     self.press = None;
-                    cx.emit(FlowEvent::ConnectStart((&drag.from).into()));
-                    self.update_connection(&mut drag);
+                    self.begin_connection(&mut drag, cx);
                 } else if drag.state.is_some() {
                     self.update_connection(&mut drag);
                 }
-                // without a state the source node was deleted, which cancels the connection
+                // without a state the node was deleted before the connection started
                 if drag.state.is_some() || distance <= threshold {
                     self.gesture = Gesture::Connect(drag);
                 }
@@ -428,7 +506,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             _ => None,
         };
         let edge_id = |target: &Option<Target>| match target {
-            Some(Target::Edge(id)) => Some(id.clone()),
+            Some(Target::Edge(id) | Target::EdgeAnchor { edge_id: id, .. }) => Some(id.clone()),
             _ => None,
         };
         let previous = std::mem::replace(&mut self.hovered, target);
@@ -519,15 +597,26 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                     return false;
                 };
                 if let Some(connection) = drag.connection {
-                    self.connect(connection, cx);
+                    match drag.reconnect.clone() {
+                        Some(edge) => cx.emit(FlowEvent::Reconnect { edge, connection }),
+                        None => self.connect(connection, cx),
+                    }
                 }
-                cx.emit(FlowEvent::ConnectEnd(FinalConnectionState {
+                let state = FinalConnectionState {
                     is_valid: state.is_valid,
                     from: state.from,
                     from_handle: (&state.from_handle).into(),
                     to: state.to,
                     to_handle: state.to_handle,
-                }));
+                };
+                cx.emit(FlowEvent::ConnectEnd(state.clone()));
+                if let Some(edge) = drag.reconnect {
+                    cx.emit(FlowEvent::ReconnectEnd {
+                        edge,
+                        handle_type: drag.handle.r#type,
+                        state,
+                    });
+                }
                 true
             }
             Gesture::Select(selection) => {
@@ -557,7 +646,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                 node_id
             }
             Target::Node(id) => id,
-            Target::Edge(id) => {
+            Target::Edge(id) | Target::EdgeAnchor { edge_id: id, .. } => {
                 self.click_edge(&id, double, cx);
                 return;
             }
@@ -707,7 +796,13 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
 
     // --- connecting ---
 
-    fn start_connection(&mut self, handle: HandleRef, at: XYPosition, cx: &mut Context<Self>) {
+    fn start_connection(
+        &mut self,
+        handle: HandleRef,
+        reconnect: Option<Arc<Edge<E>>>,
+        at: XYPosition,
+        cx: &mut Context<Self>,
+    ) {
         let from = get_handle(
             &handle.node_id,
             handle.r#type,
@@ -724,16 +819,31 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
                 r#type: handle.r#type,
                 ..from
             },
+            handle,
+            reconnect,
             start: at,
             pointer: at,
             state: None,
             connection: None,
         });
         if self.props.connection_drag_threshold == 0.0 {
-            cx.emit(FlowEvent::ConnectStart(handle));
-            self.update_connection(&mut drag);
+            self.begin_connection(&mut drag, cx);
         }
         self.gesture = Gesture::Connect(drag);
+    }
+
+    fn begin_connection(&mut self, drag: &mut ConnectionDrag<N, E>, cx: &mut Context<Self>) {
+        self.update_connection(drag);
+        if drag.state.is_none() {
+            return;
+        }
+        if let Some(edge) = drag.reconnect.clone() {
+            cx.emit(FlowEvent::ReconnectStart {
+                edge,
+                handle_type: drag.handle.r#type,
+            });
+        }
+        cx.emit(FlowEvent::ConnectStart(drag.handle.clone()));
     }
 
     fn validate_connection(&self, to: &HandleRef, from: &HandleRef) -> crate::HandleValidation {
@@ -751,21 +861,28 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
     }
 
     /// `onPointerMove` of `XYHandle`
-    fn update_connection(&self, drag: &mut ConnectionDrag<N>) {
+    fn update_connection(&self, drag: &mut ConnectionDrag<N, E>) {
         drag.connection = None;
+        let pointer = self.pane_to_flow(drag.pointer);
         let Some(from_node) = self.node_lookup.get(&drag.from.node_id) else {
-            drag.state = None;
+            // the node was deleted: nothing can be connected, but the drag still gets its end event
+            if let Some(state) = &mut drag.state {
+                state.is_valid = None;
+                state.to = pointer;
+                state.to_handle = None;
+                state.to_position = drag.from.position.opposite();
+                state.to_node = None;
+                state.pointer = drag.pointer;
+            }
             return;
         };
-        let pointer = self.pane_to_flow(drag.pointer);
         let radius = self.props.connection_radius;
         let closest = get_closest_handle(pointer, radius, &self.node_lookup, &drag.from);
         // the handle below the pointer wins over one whose center is closer
         let handle = self
             .handle_below(drag.pointer)
             .or_else(|| closest.as_ref().map(HandleRef::from));
-        let from = HandleRef::from(&drag.from);
-        let validation = handle.map(|handle| self.validate_connection(&handle, &from));
+        let validation = handle.map(|handle| self.validate_connection(&handle, &drag.handle));
         let handle_valid = validation.as_ref().is_some_and(|result| result.is_valid);
         let is_valid = is_connection_valid(closest.is_some(), handle_valid);
 

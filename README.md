@@ -18,8 +18,9 @@ What differs from the original:
 - `nodrag`, `nopan` and `nowheel` are `.occlude()` on the element.
 - `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar` and `NodeResizer` are not children of the flow or of a node. They go into `ReactFlowProps::layers`, and the toolbars and the resizer take an id.
 - A custom edge returns a `BaseEdge`. Its `label` is the `EdgeText`, and its `label_renderers` replace `<EdgeLabelRenderer>`. Marker colors are hex strings (`#ff0072`), and markers with a custom SVG id are not drawn.
+- Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`. The original looks for an `onReconnect` handler instead, a `FlowEvent` cannot tell whether anyone listens.
 
-Not ported yet: reconnecting edges, `dragHandle`, `defaultEdgeOptions`, `onBeforeDelete`, a controlled viewport, focus and tab order of single nodes and edges, touch. [docs/api-parity.md](docs/api-parity.md) lists every API.
+Not ported yet: `dragHandle`, `defaultEdgeOptions`, `onBeforeDelete`, a controlled viewport, focus and tab order of single nodes and edges, touch. [docs/api-parity.md](docs/api-parity.md) lists every API.
 
 ## License
 

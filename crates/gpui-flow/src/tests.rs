@@ -3,6 +3,7 @@
 mod components;
 mod edges;
 mod instance;
+mod reconnect;
 
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
