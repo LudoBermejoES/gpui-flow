@@ -3,7 +3,6 @@
 use std::{
     collections::{HashMap, HashSet},
     sync::Arc,
-    time::Instant,
 };
 
 use gpui::{
@@ -11,6 +10,7 @@ use gpui::{
     Render, Task, Window, div, point, prelude::*, px,
 };
 use gpui_flow_core::*;
+use web_time::Instant;
 
 use crate::{
     BaseEdge, ConnectableHandles, DragItems, Edge, EdgeData, EdgeProps, EdgeText, FlowEvent,

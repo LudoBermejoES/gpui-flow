@@ -1,0 +1,15 @@
+[package]
+name = "gpui-flow-demo"
+description = "The examples of gpui-flow on a web page"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+gpui = "0.3.0"
+gpui-flow = { path = "../gpui-flow" }
+# without the default `multithreaded`: it needs nightly Rust, and headers that GitHub Pages cannot send
+gpui_platform = { version = "0.3.0", default-features = false }
+web-sys = { version = "0.3", features = ["Location", "Window"] }

@@ -214,12 +214,15 @@ impl Render for BasicFlow {
     }
 }
 
+/// Also called by the web demo, see `crates/gpui-flow-demo`.
+pub fn open(cx: &mut App) {
+    cx.open_window(WindowOptions::default(), |window, cx| {
+        cx.new(|cx| BasicFlow::new(window, cx))
+    })
+    .detach_and_log_err(cx);
+    cx.activate(true);
+}
+
 fn main() {
-    gpui_platform::application().run(|cx: &mut App| {
-        cx.open_window(WindowOptions::default(), |window, cx| {
-            cx.new(|cx| BasicFlow::new(window, cx))
-        })
-        .detach_and_log_err(cx);
-        cx.activate(true);
-    });
+    gpui_platform::application().run(open);
 }
