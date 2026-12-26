@@ -167,11 +167,19 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
         };
         let center_x = left + along(control.is_horizontal, control.affects_x, width);
         let center_y = top + along(control.is_vertical, control.affects_y, height);
+        let mut diagonals = [
+            CursorStyle::ResizeUpLeftDownRight,
+            CursorStyle::ResizeUpRightDownLeft,
+        ];
+        // gpui_platform_web 0.3.0 maps these two to each other's CSS cursor
+        if cfg!(target_family = "wasm") {
+            diagonals.reverse();
+        }
         let cursor = match (control.is_horizontal, control.is_vertical) {
             (true, false) => CursorStyle::ResizeLeftRight,
             (false, _) => CursorStyle::ResizeUpDown,
-            _ if control.affects_x == control.affects_y => CursorStyle::ResizeUpLeftDownRight,
-            _ => CursorStyle::ResizeUpRightDownLeft,
+            _ if control.affects_x == control.affects_y => diagonals[0],
+            _ => diagonals[1],
         };
 
         let mut element = div().id(id).occlude().cursor(cursor);
