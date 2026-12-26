@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use indexmap::IndexMap;
 
-use super::{Element, Position};
+use super::{Connection, Element, Position};
 
 /// The edge data structure provided by the user. `D` is the custom data of the edge.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -55,6 +55,91 @@ impl<D: Default> EdgeBase<D> {
             target: target.into(),
             ..Default::default()
         }
+    }
+}
+
+/// Options for edges that do not set them, see [`EdgeBase`] for their meaning.
+#[derive(Clone, Debug, PartialEq)]
+pub struct DefaultEdgeOptions<D = ()> {
+    pub r#type: Option<String>,
+    pub animated: Option<bool>,
+    pub hidden: Option<bool>,
+    pub deletable: Option<bool>,
+    pub selectable: Option<bool>,
+    /// Only used for new edges, an existing edge always has data.
+    pub data: Option<D>,
+    pub marker_start: Option<EdgeMarkerType>,
+    pub marker_end: Option<EdgeMarkerType>,
+    pub z_index: Option<i64>,
+    pub aria_label: Option<String>,
+    pub interaction_width: Option<f64>,
+    pub label: Option<String>,
+    pub label_show_bg: Option<bool>,
+    pub label_bg_padding: Option<[f64; 2]>,
+    pub label_bg_border_radius: Option<f64>,
+}
+
+// derived, this would need `D: Default`
+impl<D> Default for DefaultEdgeOptions<D> {
+    fn default() -> Self {
+        Self {
+            r#type: None,
+            animated: None,
+            hidden: None,
+            deletable: None,
+            selectable: None,
+            data: None,
+            marker_start: None,
+            marker_end: None,
+            z_index: None,
+            aria_label: None,
+            interaction_width: None,
+            label: None,
+            label_show_bg: None,
+            label_bg_padding: None,
+            label_bg_border_radius: None,
+        }
+    }
+}
+
+impl<D: Clone> DefaultEdgeOptions<D> {
+    /// `{ ...defaultEdgeOptions, ...edge }`
+    pub fn apply_to(&self, edge: &EdgeBase<D>) -> EdgeBase<D> {
+        let edge = edge.clone();
+        EdgeBase {
+            r#type: edge.r#type.or_else(|| self.r#type.clone()),
+            animated: edge.animated.or(self.animated),
+            hidden: edge.hidden.or(self.hidden),
+            deletable: edge.deletable.or(self.deletable),
+            selectable: edge.selectable.or(self.selectable),
+            marker_start: edge.marker_start.or_else(|| self.marker_start.clone()),
+            marker_end: edge.marker_end.or_else(|| self.marker_end.clone()),
+            z_index: edge.z_index.or(self.z_index),
+            aria_label: edge.aria_label.or_else(|| self.aria_label.clone()),
+            interaction_width: edge.interaction_width.or(self.interaction_width),
+            label: edge.label.or_else(|| self.label.clone()),
+            label_show_bg: edge.label_show_bg.or(self.label_show_bg),
+            label_bg_padding: edge.label_bg_padding.or(self.label_bg_padding),
+            label_bg_border_radius: edge.label_bg_border_radius.or(self.label_bg_border_radius),
+            ..edge
+        }
+    }
+
+    /// `{ ...defaultEdgeOptions, ...connection }`: the edge for a new connection. A controlled
+    /// flow can pass it to [`add_edge`](crate::add_edge).
+    pub fn new_edge(&self, connection: Connection) -> EdgeBase<D>
+    where
+        D: Default,
+    {
+        self.apply_to(&EdgeBase {
+            id: crate::get_edge_id(&connection),
+            source: connection.source,
+            target: connection.target,
+            source_handle: connection.source_handle,
+            target_handle: connection.target_handle,
+            data: self.data.clone().unwrap_or_default(),
+            ..Default::default()
+        })
     }
 }
 
