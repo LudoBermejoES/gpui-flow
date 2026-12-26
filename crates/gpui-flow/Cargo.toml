@@ -17,3 +17,8 @@ web-time = "1.1"
 [dev-dependencies]
 gpui = { version = "0.3.0", features = ["test-support"] }
 gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
+
+# its text field has tests
+[[example]]
+name = "flowchart"
+test = true
