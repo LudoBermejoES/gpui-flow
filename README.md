@@ -34,3 +34,5 @@ Not ported yet: focus and tab order of single nodes and edges, touch. [docs/api-
 ## License
 
 MIT. This is a derivative work of xyflow, Copyright (c) 2019-2025 webkid GmbH. See [LICENSE](LICENSE).
+
+The icons in `crates/gpui-flow/icons` are from [Lucide](https://lucide.dev) (ISC, some MIT), see [their license](crates/gpui-flow/icons/LICENSE).

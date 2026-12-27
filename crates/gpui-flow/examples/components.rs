@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, Context, Entity, Focusable, SharedString, Window, WindowOptions, div,
-    prelude::*, px, rgb,
+    prelude::*, px, rgb, svg,
 };
 use gpui_flow::{
     AlignX, AlignY, Background, BackgroundVariant, Controls, Edge, EdgeToolbar, FlowTheme,
@@ -163,9 +163,12 @@ fn resizers(flow: &Entity<Flow>, _: &App) -> impl IntoElement + use<> {
             .flex()
             .items_center()
             .justify_center()
-            .text_size(px(12.0))
-            .text_color(gpui::white())
-            .child("↔"),
+            .child(
+                svg()
+                    .data(include_bytes!("../icons/move-horizontal.svg"))
+                    .size(px(12.0))
+                    .text_color(gpui::white()),
+            ),
         )
 }
 

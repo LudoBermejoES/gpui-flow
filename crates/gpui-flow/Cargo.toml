@@ -3,7 +3,8 @@ name = "gpui-flow"
 description = "Node based editors for gpui, a port of @xyflow/react"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+# ISC and MIT for the Lucide icons, see icons/LICENSE
+license = "MIT AND ISC"
 repository.workspace = true
 
 [dependencies]
