@@ -22,6 +22,11 @@ gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
 name = "erd"
 test = true
 
+# its text field has tests
+[[example]]
+name = "flowchart"
+test = true
+
 [[example]]
 name = "workflow"
 test = true

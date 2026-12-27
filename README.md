@@ -11,6 +11,7 @@ cargo run -p gpui-flow --example basic
 cargo run -p gpui-flow --example components
 cargo run -p gpui-flow --example edges
 cargo run -p gpui-flow --example erd
+cargo run -p gpui-flow --example flowchart
 cargo run -p gpui-flow --example workflow
 ```
 
