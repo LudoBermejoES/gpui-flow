@@ -52,6 +52,14 @@ fn main() {
 
 ## Examples
 
+| Database schema | Flowchart |
+|---|---|
+| [![The database schema example](docs/erd.png)](https://alexnguyen03.github.io/gpui-flow/?example=erd) | [![The flowchart example](docs/flowchart.png)](https://alexnguyen03.github.io/gpui-flow/?example=flowchart) |
+
+| Edges | Components |
+|---|---|
+| [![The edges example](docs/edges.png)](https://alexnguyen03.github.io/gpui-flow/?example=edges) | [![The components example](docs/components.png)](https://alexnguyen03.github.io/gpui-flow/?example=components) |
+
 ```sh
 cargo run -p gpui-flow --example basic
 cargo run -p gpui-flow --example components
