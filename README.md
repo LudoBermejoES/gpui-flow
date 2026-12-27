@@ -2,9 +2,55 @@
 
 A port of [React Flow](https://github.com/xyflow/xyflow) to [gpui](https://github.com/zed-industries/gpui).
 
+[![The workflow editor example](docs/workflow.png)](https://alexnguyen03.github.io/gpui-flow/?example=workflow)
+
+[Try the examples in your browser](https://alexnguyen03.github.io/gpui-flow/).
+
+## Install
+
+gpui-flow is not on crates.io yet, so add it from git. The API can still change before 0.1.0 is released.
+
+```toml
+[dependencies]
+gpui = "0.3.0"
+gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
+gpui-flow = { git = "https://github.com/alexnguyen03/gpui-flow" }
+```
+
+On Debian or Ubuntu, gpui also needs `libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig-dev`.
+
+A window with two connected nodes:
+
+```rust
+use gpui::{App, SharedString, WindowOptions, prelude::*};
+use gpui_flow::{Edge, Node, ReactFlow, ReactFlowProps, XYPosition};
+
+fn main() {
+    gpui_platform::application().run(|cx: &mut App| {
+        let props = ReactFlowProps::<SharedString> {
+            default_nodes: Some(vec![
+                Node::new("1", XYPosition { x: 0.0, y: 0.0 }, "Hello".into()),
+                Node::new("2", XYPosition { x: 100.0, y: 100.0 }, "World".into()),
+            ]),
+            default_edges: Some(vec![Edge::new("1-2", "1", "2")]),
+            fit_view: true,
+            ..ReactFlowProps::default()
+        };
+        cx.open_window(WindowOptions::default(), |_, cx| {
+            cx.new(|cx| ReactFlow::new(props, cx))
+        })
+        .detach_and_log_err(cx);
+    });
+}
+```
+
+## Crates
+
 - `crates/gpui-flow-core`: the UI independent part (types, changesets, graph helpers, edge paths, sub flows), ported from `packages/system` of xyflow (`@xyflow/system` 1.0.2, commit `69efc8e`).
 - `crates/gpui-flow`: the `ReactFlow` entity for gpui 0.3.0, ported from `packages/react`. It has nodes, edges, pan and zoom, dragging, selecting and connecting.
 - `crates/gpui-flow-demo`: the examples on a web page. It is not published to crates.io.
+
+## Examples
 
 ```sh
 cargo run -p gpui-flow --example basic
@@ -17,7 +63,7 @@ cargo run -p gpui-flow --example workflow
 
 The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flow/>, with WebGPU or WebGL2. To run that page locally, install [Trunk](https://trunkrs.dev) and the `wasm32-unknown-unknown` target, then run `trunk serve` in `crates/gpui-flow-demo`.
 
-What differs from the original:
+## Differences from React Flow
 
 - `on*` callbacks are `FlowEvent`s, listen with `cx.subscribe`. The methods of `useReactFlow()` are on the entity.
 - For a controlled viewport, set `ReactFlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
