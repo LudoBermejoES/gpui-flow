@@ -1,421 +1,421 @@
-# Đối chiếu API với React Flow
+# API parity with React Flow
 
-So với `@xyflow/react` 13.1.0, commit [`69efc8e`](https://github.com/xyflow/xyflow/tree/69efc8ec49fd8521326898377a568ece0870da7b).
-Danh sách API lấy từ các export của `packages/react/src/index.ts`, nên không bỏ sót tên nào.
+Compared with `@xyflow/react` 13.1.0, commit [`69efc8e`](https://github.com/xyflow/xyflow/tree/69efc8ec49fd8521326898377a568ece0870da7b).
+The list of APIs comes from the exports of `packages/react/src/index.ts`, so no name is missing.
 
-- **đã port**: có trong repo này và dùng được.
-- **chưa port**: có nghĩa trong gpui nhưng chưa làm.
-- **không áp dụng**: chỉ có nghĩa với React, DOM hoặc TypeScript.
+- **ported**: in this repository and usable.
+- **not ported**: makes sense in gpui, but is not done yet.
+- **not applicable**: only makes sense for React, the DOM or TypeScript.
 
-| Nhóm | đã port | chưa port | không áp dụng |
+| Group | ported | not ported | not applicable |
 |---|---|---|---|
-| Component | 20 | 1 | 1 |
-| Hook | 15 | 4 | 12 |
-| Hàm tiện ích | 13 | 0 | 2 |
-| Kiểu dữ liệu | 125 | 12 | 16 |
-| Prop của `ReactFlow` | 97 | 15 | 9 |
-| Phương thức của `ReactFlowInstance` | 32 | 0 | 0 |
+| Components | 20 | 1 | 1 |
+| Hooks | 15 | 4 | 12 |
+| Utility functions | 13 | 0 | 2 |
+| Types | 125 | 12 | 16 |
+| Props of `ReactFlow` | 97 | 15 | 9 |
+| Methods of `ReactFlowInstance` | 32 | 0 | 0 |
 
-## Component
+## Components
 
-| API gốc | Trạng thái | Rust / ghi chú |
+| Original API | Status | Rust / notes |
 |---|---|---|
-| `Background` | đã port | `Background` |
-| `BaseEdge` | đã port | `BaseEdge` |
-| `BezierEdge` | đã port | `r#type`: `"default"` |
-| `ControlButton` | đã port | `ControlButton` |
-| `Controls` | đã port | `Controls` |
-| `EdgeLabelRenderer` | đã port | `EdgeLabelRenderer`, đặt trong `BaseEdge::label_renderers` |
-| `EdgeText` | đã port | `EdgeText`, đặt trong `BaseEdge::label` |
-| `EdgeToolbar` | đã port | `EdgeToolbar`, đặt trong `layers`; luôn nằm trên node |
-| `Handle` | đã port | `Handle` |
-| `MiniMap` | đã port | `MiniMap` |
-| `MiniMapNode` | đã port | `MiniMapNodeRenderer`, nhận `MiniMapNodeProps` |
-| `NodeResizeControl` | đã port | `NodeResizeControl`, đặt trong `layers` và nhận id của node |
-| `NodeResizer` | đã port | `NodeResizer`, đặt trong `layers` và nhận id của node |
-| `NodeToolbar` | đã port | `NodeToolbar`, đặt trong `layers` và nhận id của node |
-| `Panel` | đã port | `Panel` |
-| `ReactFlow` | đã port | `ReactFlow` |
-| `ReactFlowProvider` | không áp dụng | Chia sẻ `Entity` thay cho React context |
-| `SimpleBezierEdge` | đã port | `r#type`: `"simplebezier"` |
-| `SmoothStepEdge` | đã port | `r#type`: `"smoothstep"` |
-| `StepEdge` | đã port | `r#type`: `"step"` |
-| `StraightEdge` | đã port | `r#type`: `"straight"` |
-| `ViewportPortal` | chưa port | hiện có `layers`, nhưng tọa độ theo pixel màn hình và không tự phóng to |
+| `Background` | ported | `Background` |
+| `BaseEdge` | ported | `BaseEdge` |
+| `BezierEdge` | ported | `r#type`: `"default"` |
+| `ControlButton` | ported | `ControlButton` |
+| `Controls` | ported | `Controls` |
+| `EdgeLabelRenderer` | ported | `EdgeLabelRenderer`, goes into `BaseEdge::label_renderers` |
+| `EdgeText` | ported | `EdgeText`, goes into `BaseEdge::label` |
+| `EdgeToolbar` | ported | `EdgeToolbar`, goes into `layers`; always above the nodes |
+| `Handle` | ported | `Handle` |
+| `MiniMap` | ported | `MiniMap` |
+| `MiniMapNode` | ported | `MiniMapNodeRenderer`, takes `MiniMapNodeProps` |
+| `NodeResizeControl` | ported | `NodeResizeControl`, goes into `layers` and takes the id of the node |
+| `NodeResizer` | ported | `NodeResizer`, goes into `layers` and takes the id of the node |
+| `NodeToolbar` | ported | `NodeToolbar`, goes into `layers` and takes the id of the node |
+| `Panel` | ported | `Panel` |
+| `ReactFlow` | ported | `ReactFlow` |
+| `ReactFlowProvider` | not applicable | Share the `Entity` instead of a React context |
+| `SimpleBezierEdge` | ported | `r#type`: `"simplebezier"` |
+| `SmoothStepEdge` | ported | `r#type`: `"smoothstep"` |
+| `StepEdge` | ported | `r#type`: `"step"` |
+| `StraightEdge` | ported | `r#type`: `"straight"` |
+| `ViewportPortal` | not ported | there is `layers`, but its coordinates are screen pixels and it does not zoom by itself |
 
-## Hook
+## Hooks
 
-| API gốc | Trạng thái | Rust / ghi chú |
+| Original API | Status | Rust / notes |
 |---|---|---|
-| `experimental_useOnEdgesChangeMiddleware` | chưa port |  |
-| `experimental_useOnNodesChangeMiddleware` | chưa port |  |
-| `useConnection` | đã port | `flow.connection()` |
-| `useConnectionStore` | không áp dụng | Đọc thẳng từ `Entity`, không cần hook selector |
-| `useEdge` | đã port | `flow.edge_lookup()` |
-| `useEdges` | đã port | `flow.edges()` |
-| `useEdgesData` | đã port | `flow.edge_lookup()` |
-| `useEdgesState` | không áp dụng | State nằm trong `Entity` của ứng dụng |
-| `useEdgesStore` | không áp dụng | Đọc thẳng từ `Entity`, không cần hook selector |
-| `useEqualSelector` | không áp dụng | Tối ưu re-render của React |
-| `useInternalNode` | đã port | `flow.node_lookup()` |
-| `useInternalNodes` | đã port | `flow.node_lookup()` |
-| `useKeyPress` | không áp dụng | Dùng sự kiện phím và action của gpui |
-| `useNode` | đã port | `flow.node_lookup()` |
-| `useNodeConnections` | đã port | `flow.get_node_connections()` |
-| `useNodeId` | đã port | `NodeProps::node` |
-| `useNodes` | đã port | `flow.nodes()` |
-| `useNodesData` | đã port | `flow.node_lookup()` |
-| `useNodesInitialized` | chưa port |  |
-| `useNodesState` | không áp dụng | State nằm trong `Entity` của ứng dụng |
-| `useNodesStore` | không áp dụng | Đọc thẳng từ `Entity`, không cần hook selector |
-| `useOnSelectionChange` | chưa port |  |
-| `useOnViewportChange` | đã port | `FlowEvent::MoveStart`, `Move`, `MoveEnd` |
-| `useOptionsStore` | không áp dụng | Đọc thẳng từ `Entity`, không cần hook selector |
-| `useReactFlow` | đã port | phương thức của `Entity<ReactFlow>` |
-| `useReactFlowStoreApi` | không áp dụng | Đọc thẳng từ `Entity`, không cần hook selector |
-| `useSelectionStore` | không áp dụng | Đọc thẳng từ `Entity`, không cần hook selector |
-| `useShallow` | không áp dụng | Tối ưu re-render của React |
-| `useUpdateNodeInternals` | đã port | `flow.update_node_internals()` |
-| `useViewport` | đã port | `flow.viewport()` |
-| `useViewportStore` | không áp dụng | Đọc thẳng từ `Entity`, không cần hook selector |
+| `experimental_useOnEdgesChangeMiddleware` | not ported |  |
+| `experimental_useOnNodesChangeMiddleware` | not ported |  |
+| `useConnection` | ported | `flow.connection()` |
+| `useConnectionStore` | not applicable | Read it from the `Entity`, no selector hook needed |
+| `useEdge` | ported | `flow.edge_lookup()` |
+| `useEdges` | ported | `flow.edges()` |
+| `useEdgesData` | ported | `flow.edge_lookup()` |
+| `useEdgesState` | not applicable | The state lives in an `Entity` of the app |
+| `useEdgesStore` | not applicable | Read it from the `Entity`, no selector hook needed |
+| `useEqualSelector` | not applicable | Optimizes React re-renders |
+| `useInternalNode` | ported | `flow.node_lookup()` |
+| `useInternalNodes` | ported | `flow.node_lookup()` |
+| `useKeyPress` | not applicable | Use the key events and actions of gpui |
+| `useNode` | ported | `flow.node_lookup()` |
+| `useNodeConnections` | ported | `flow.get_node_connections()` |
+| `useNodeId` | ported | `NodeProps::node` |
+| `useNodes` | ported | `flow.nodes()` |
+| `useNodesData` | ported | `flow.node_lookup()` |
+| `useNodesInitialized` | not ported |  |
+| `useNodesState` | not applicable | The state lives in an `Entity` of the app |
+| `useNodesStore` | not applicable | Read it from the `Entity`, no selector hook needed |
+| `useOnSelectionChange` | not ported |  |
+| `useOnViewportChange` | ported | `FlowEvent::MoveStart`, `Move`, `MoveEnd` |
+| `useOptionsStore` | not applicable | Read it from the `Entity`, no selector hook needed |
+| `useReactFlow` | ported | methods of `Entity<ReactFlow>` |
+| `useReactFlowStoreApi` | not applicable | Read it from the `Entity`, no selector hook needed |
+| `useSelectionStore` | not applicable | Read it from the `Entity`, no selector hook needed |
+| `useShallow` | not applicable | Optimizes React re-renders |
+| `useUpdateNodeInternals` | ported | `flow.update_node_internals()` |
+| `useViewport` | ported | `flow.viewport()` |
+| `useViewportStore` | not applicable | Read it from the `Entity`, no selector hook needed |
 
-## Hàm tiện ích
+## Utility functions
 
-| API gốc | Trạng thái | Rust / ghi chú |
+| Original API | Status | Rust / notes |
 |---|---|---|
-| `addEdge` | đã port | `add_edge` |
-| `getBezierEdgeCenter` | đã port | `get_bezier_edge_center` |
-| `getBezierPath` | đã port | `get_bezier_path` |
-| `getConnectedEdges` | đã port | `get_connected_edges` |
-| `getEdgeCenter` | đã port | `get_edge_center` |
-| `getIncomers` | đã port | `get_incomers` |
-| `getNodesBounds` | đã port | `get_nodes_bounds` |
-| `getOutgoers` | đã port | `get_outgoers` |
-| `getSimpleBezierPath` | đã port | `get_simple_bezier_path` |
-| `getSmoothStepPath` | đã port | `get_smooth_step_path` |
-| `getStraightPath` | đã port | `get_straight_path` |
-| `getViewportForBounds` | đã port | `get_viewport_for_bounds` |
-| `isEdge` | không áp dụng | Rust đã phân biệt bằng kiểu |
-| `isNode` | không áp dụng | Rust đã phân biệt bằng kiểu |
-| `reconnectEdge` | đã port | `reconnect_edge` |
+| `addEdge` | ported | `add_edge` |
+| `getBezierEdgeCenter` | ported | `get_bezier_edge_center` |
+| `getBezierPath` | ported | `get_bezier_path` |
+| `getConnectedEdges` | ported | `get_connected_edges` |
+| `getEdgeCenter` | ported | `get_edge_center` |
+| `getIncomers` | ported | `get_incomers` |
+| `getNodesBounds` | ported | `get_nodes_bounds` |
+| `getOutgoers` | ported | `get_outgoers` |
+| `getSimpleBezierPath` | ported | `get_simple_bezier_path` |
+| `getSmoothStepPath` | ported | `get_smooth_step_path` |
+| `getStraightPath` | ported | `get_straight_path` |
+| `getViewportForBounds` | ported | `get_viewport_for_bounds` |
+| `isEdge` | not applicable | Rust tells them apart by type |
+| `isNode` | not applicable | Rust tells them apart by type |
+| `reconnectEdge` | ported | `reconnect_edge` |
 
-## Kiểu dữ liệu
+## Types
 
-| API gốc | Trạng thái | Rust / ghi chú |
+| Original API | Status | Rust / notes |
 |---|---|---|
-| `AddChange` | đã port | `AddChange` |
-| `Align` | đã port | `Align` |
-| `AriaLabelConfig` | chưa port |  |
-| `BackgroundProps` | đã port | trường của `Background` |
-| `BackgroundVariant` | đã port | `BackgroundVariant` |
-| `BaseEdgeProps` | đã port | trường của `BaseEdge` |
-| `BezierEdgeProps` | đã port | `EdgeProps` |
-| `BezierPathOptions` | chưa port | Cạnh có sẵn dùng giá trị mặc định; loại cạnh riêng tự truyền được |
-| `Box` | đã port | `BoundingBox` |
-| `BuiltInEdge` | không áp dụng | Union kiểu của TypeScript |
-| `BuiltInNode` | không áp dụng | Union kiểu của TypeScript |
-| `ColorMode` | đã port | `FlowTheme::light()` và `dark()` |
-| `Connection` | đã port | `Connection` |
-| `ConnectionInProgress` | đã port | `ConnectionInProgress` |
-| `ConnectionLineComponent` | chưa port |  |
-| `ConnectionLineComponentProps` | chưa port |  |
-| `ConnectionLineType` | đã port | `ConnectionLineType` |
-| `ConnectionMode` | đã port | `ConnectionMode` |
-| `ConnectionState` | đã port | `ConnectionState` |
-| `ConnectionStore` | không áp dụng | Kiểu nội bộ của store zustand |
-| `ControlButtonProps` | đã port | trường của `ControlButton` |
-| `ControlLinePosition` | đã port | gộp vào `ControlPosition`, xem `XY_RESIZER_LINE_POSITIONS` |
-| `ControlPosition` | đã port | `ControlPosition` |
-| `ControlProps` | đã port | trường của `Controls` |
-| `CoordinateExtent` | đã port | `CoordinateExtent` |
-| `DefaultEdgeOptions` | đã port | `DefaultEdgeOptions` |
-| `DeleteElementsOptions` | đã port | tham số của `delete_elements` |
-| `DimensionChange` | đã port | `DimensionChange` |
-| `Dimensions` | đã port | `Dimensions` |
-| `Edge` | đã port | `Edge` |
-| `EdgeChange` | đã port | `EdgeChange` |
-| `EdgeChangeset` | đã port | `EdgeChangeset` |
-| `EdgeComponentProps` | đã port | `EdgeProps` |
-| `EdgeComponentWithPathOptions` | không áp dụng | Kiểu hỗ trợ TypeScript |
-| `EdgeLabelOptions` | đã port | các trường `label*` của `Edge` và `EdgeText`; style đặt qua `EdgeText` trong loại cạnh riêng |
-| `EdgeLabelRendererProps` | đã port | `EdgeLabelRenderer` |
-| `EdgeMarker` | đã port | `EdgeMarker` |
-| `EdgeMarkerType` | đã port | `EdgeMarkerType` |
-| `EdgeMouseHandler` | đã port | `FlowEvent::Edge*` |
-| `EdgeProps` | đã port | `EdgeProps` |
-| `EdgeTextProps` | đã port | `EdgeText` |
-| `EdgeToolbarProps` | đã port | trường của `EdgeToolbar` |
-| `EdgeTypes` | đã port | `EdgeTypes` |
-| `EdgeWrapperProps` | không áp dụng | Prop nội bộ của component React |
-| `EdgesStore` | không áp dụng | Kiểu nội bộ của store zustand |
-| `FinalConnectionState` | đã port | `FinalConnectionState` |
-| `FitBounds` | đã port | `ReactFlow::fit_bounds` |
-| `FitBoundsOptions` | đã port | tham số của `fit_bounds` |
-| `FitView` | đã port | `ReactFlow::fit_view` |
-| `FitViewOptions` | đã port | `FitViewOptionsBase` |
-| `FitViewParams` | đã port | tham số của `fit_viewport` |
-| `GeneralHelpers` | đã port | phương thức của `ReactFlow` |
-| `GetBezierPathParams` | đã port | `GetBezierPathParams` |
-| `GetMiniMapNodeAttribute` | đã port | `NodeColor` |
-| `GetSmoothStepPathParams` | đã port | `GetSmoothStepPathParams` |
-| `GetStraightPathParams` | đã port | `GetStraightPathParams` |
-| `HandleBounds` | đã port | `HandleBounds` |
-| `HandleProps` | đã port | trường của `Handle` |
-| `HandleType` | đã port | `HandleType` |
-| `InternalNode` | đã port | `InternalNodeBase` |
-| `IsValidConnection` | đã port | `IsValidConnection` |
-| `KeyCode` | đã port | `SharedString` hoặc `Modifiers` |
-| `MarkerType` | đã port | `MarkerType` |
-| `MiniMapNodeProps` | đã port | `MiniMapNodeProps` |
-| `MiniMapNodes` | đã port | `MiniMapNodeRenderer` |
-| `MiniMapProps` | đã port | trường của `MiniMap` |
-| `NoConnection` | đã port | `Option::None` |
-| `Node` | đã port | `Node` |
-| `NodeChange` | đã port | `NodeChange` |
-| `NodeChangeset` | đã port | `NodeChangeset` |
-| `NodeConnection` | đã port | `NodeConnection` |
-| `NodeHandle` | đã port | `NodeHandle` |
-| `NodeMouseHandler` | đã port | `FlowEvent::Node*` |
-| `NodeOrigin` | đã port | `NodeOrigin` |
-| `NodeProps` | đã port | `NodeProps` |
-| `NodeResizerProps` | đã port | trường của `NodeResizer` |
-| `NodeToolbarProps` | đã port | trường của `NodeToolbar` |
-| `NodeTypes` | đã port | `NodeTypes` |
-| `NodeWrapperProps` | không áp dụng | Prop nội bộ của component React |
-| `NodesStore` | không áp dụng | Kiểu nội bộ của store zustand |
-| `OnBeforeDelete` | đã port | `OnBeforeDelete` |
-| `OnConnect` | đã port | `FlowEvent::Connect` |
-| `OnConnectEnd` | đã port | `FlowEvent::ConnectEnd` |
-| `OnConnectStart` | đã port | `FlowEvent::ConnectStart` |
-| `OnConnectStartParams` | đã port | `HandleRef` |
-| `OnDelete` | đã port | `FlowEvent::Delete` |
-| `OnEdgesChange` | đã port | `FlowEvent::EdgesChange` |
-| `OnEdgesDelete` | đã port | `FlowEvent::Delete` |
-| `OnError` | đã port | `OnError` |
-| `OnInit` | không áp dụng | `ReactFlow::new` trả về flow ngay |
-| `OnMove` | đã port | `FlowEvent::Move` |
-| `OnMoveEnd` | đã port | `FlowEvent::MoveEnd` |
-| `OnMoveStart` | đã port | `FlowEvent::MoveStart` |
-| `OnNodeDrag` | đã port | `FlowEvent::NodeDrag*` |
-| `OnNodesChange` | đã port | `FlowEvent::NodesChange` |
-| `OnNodesDelete` | đã port | `FlowEvent::Delete` |
-| `OnReconnect` | đã port | `FlowEvent::Reconnect` |
-| `OnResize` | đã port | `OnResize` |
-| `OnResizeEnd` | đã port | `OnResizeParams` |
-| `OnResizeStart` | đã port | `OnResizeParams` |
-| `OnSelectionChangeFunc` | chưa port |  |
-| `OnSelectionChangeParams` | chưa port |  |
-| `OnSelectionDrag` | đã port | `FlowEvent::SelectionDrag*` |
-| `PanOnScrollMode` | đã port | `PanOnScrollMode` |
-| `PanelPosition` | đã port | `PanelPosition` |
-| `PanelProps` | đã port | trường của `Panel` |
-| `Position` | đã port | `Position` |
-| `PositionChange` | đã port | `PositionChange` |
-| `ProOptions` | chưa port |  |
-| `ReactFlowActions` | không áp dụng | Kiểu nội bộ của store zustand |
-| `ReactFlowInstance` | đã port | phương thức của `ReactFlow` |
-| `ReactFlowJsonObject` | đã port | `nodes()`, `edges()` và `viewport()`, chưa có serde |
-| `ReactFlowProps` | đã port | `ReactFlowProps` |
-| `ReactFlowState` | không áp dụng | Kiểu nội bộ của store zustand |
-| `ReactFlowStore` | không áp dụng | Kiểu nội bộ của store zustand |
-| `ReactFlowStoreApi` | không áp dụng | Kiểu nội bộ của store zustand |
-| `Rect` | đã port | `Rect` |
-| `RemoveChange` | đã port | `RemoveChange` |
-| `ReplaceChange` | đã port | `ReplaceChange` |
-| `ResizeControlLineProps` | đã port | trường của `NodeResizeControl` |
-| `ResizeControlProps` | đã port | trường của `NodeResizeControl` |
-| `ResizeControlVariant` | đã port | `ResizeControlVariant` |
-| `ResizeDragEvent` | không áp dụng | Bọc sự kiện của d3-drag |
-| `ResizeParams` | đã port | `ResizeParams` |
-| `ResizeParamsWithDirection` | đã port | `ResizeParams` và `[i8; 2]` |
-| `SelectionChange` | đã port | `SelectionChange` |
-| `SelectionDragHandler` | đã port | `FlowEvent::SelectionDrag*` |
-| `SelectionMode` | đã port | `SelectionMode` |
-| `SelectionRect` | đã port | `SelectionRect` |
-| `SelectionStore` | không áp dụng | Kiểu nội bộ của store zustand |
-| `SetCenter` | đã port | `ReactFlow::set_center` |
-| `SetCenterOptions` | đã port | tham số của `set_center` |
-| `SetViewport` | đã port | `ReactFlow::set_viewport` |
-| `ShouldResize` | đã port | `ShouldResize` |
-| `SimpleBezierEdgeProps` | đã port | `EdgeProps` |
-| `SmoothStepEdgeProps` | đã port | `EdgeProps` |
-| `SmoothStepPathOptions` | chưa port | Cạnh có sẵn dùng giá trị mặc định; loại cạnh riêng tự truyền được |
-| `SnapGrid` | đã port | `SnapGrid` |
-| `StepEdgeProps` | đã port | `EdgeProps` |
-| `StraightEdgeProps` | đã port | `EdgeProps` |
-| `Transform` | đã port | `Transform` |
-| `UnselectNodesAndEdgesParams` | chưa port |  |
-| `UseNodeConnectionsParams` | đã port | tham số của `get_node_connections` |
-| `UseNodesInitializedOptions` | chưa port |  |
-| `UseOnSelectionChangeOptions` | chưa port |  |
-| `UseOnViewportChangeOptions` | đã port | `FlowEvent::Move*` |
-| `Viewport` | đã port | `Viewport` |
-| `ViewportHelperFunctionOptions` | đã port | `TransitionOptions` |
-| `ViewportHelperFunctions` | đã port | phương thức của `ReactFlow` |
-| `ViewportStore` | không áp dụng | Kiểu nội bộ của store zustand |
-| `XYPosition` | đã port | `XYPosition` |
-| `XYZPosition` | chưa port |  |
-| `ZIndexMode` | đã port | `ZIndexMode` |
+| `AddChange` | ported | `AddChange` |
+| `Align` | ported | `Align` |
+| `AriaLabelConfig` | not ported |  |
+| `BackgroundProps` | ported | fields of `Background` |
+| `BackgroundVariant` | ported | `BackgroundVariant` |
+| `BaseEdgeProps` | ported | fields of `BaseEdge` |
+| `BezierEdgeProps` | ported | `EdgeProps` |
+| `BezierPathOptions` | not ported | Built-in edges use the defaults; a custom edge type can pass its own |
+| `Box` | ported | `BoundingBox` |
+| `BuiltInEdge` | not applicable | TypeScript union type |
+| `BuiltInNode` | not applicable | TypeScript union type |
+| `ColorMode` | ported | `FlowTheme::light()` and `dark()` |
+| `Connection` | ported | `Connection` |
+| `ConnectionInProgress` | ported | `ConnectionInProgress` |
+| `ConnectionLineComponent` | not ported |  |
+| `ConnectionLineComponentProps` | not ported |  |
+| `ConnectionLineType` | ported | `ConnectionLineType` |
+| `ConnectionMode` | ported | `ConnectionMode` |
+| `ConnectionState` | ported | `ConnectionState` |
+| `ConnectionStore` | not applicable | Internal type of the zustand store |
+| `ControlButtonProps` | ported | fields of `ControlButton` |
+| `ControlLinePosition` | ported | merged into `ControlPosition`, see `XY_RESIZER_LINE_POSITIONS` |
+| `ControlPosition` | ported | `ControlPosition` |
+| `ControlProps` | ported | fields of `Controls` |
+| `CoordinateExtent` | ported | `CoordinateExtent` |
+| `DefaultEdgeOptions` | ported | `DefaultEdgeOptions` |
+| `DeleteElementsOptions` | ported | parameters of `delete_elements` |
+| `DimensionChange` | ported | `DimensionChange` |
+| `Dimensions` | ported | `Dimensions` |
+| `Edge` | ported | `Edge` |
+| `EdgeChange` | ported | `EdgeChange` |
+| `EdgeChangeset` | ported | `EdgeChangeset` |
+| `EdgeComponentProps` | ported | `EdgeProps` |
+| `EdgeComponentWithPathOptions` | not applicable | TypeScript helper type |
+| `EdgeLabelOptions` | ported | the `label*` fields of `Edge`, and `EdgeText`; styles are set with `EdgeText` in a custom edge type |
+| `EdgeLabelRendererProps` | ported | `EdgeLabelRenderer` |
+| `EdgeMarker` | ported | `EdgeMarker` |
+| `EdgeMarkerType` | ported | `EdgeMarkerType` |
+| `EdgeMouseHandler` | ported | `FlowEvent::Edge*` |
+| `EdgeProps` | ported | `EdgeProps` |
+| `EdgeTextProps` | ported | `EdgeText` |
+| `EdgeToolbarProps` | ported | fields of `EdgeToolbar` |
+| `EdgeTypes` | ported | `EdgeTypes` |
+| `EdgeWrapperProps` | not applicable | Internal props of a React component |
+| `EdgesStore` | not applicable | Internal type of the zustand store |
+| `FinalConnectionState` | ported | `FinalConnectionState` |
+| `FitBounds` | ported | `ReactFlow::fit_bounds` |
+| `FitBoundsOptions` | ported | parameters of `fit_bounds` |
+| `FitView` | ported | `ReactFlow::fit_view` |
+| `FitViewOptions` | ported | `FitViewOptionsBase` |
+| `FitViewParams` | ported | parameters of `fit_viewport` |
+| `GeneralHelpers` | ported | methods of `ReactFlow` |
+| `GetBezierPathParams` | ported | `GetBezierPathParams` |
+| `GetMiniMapNodeAttribute` | ported | `NodeColor` |
+| `GetSmoothStepPathParams` | ported | `GetSmoothStepPathParams` |
+| `GetStraightPathParams` | ported | `GetStraightPathParams` |
+| `HandleBounds` | ported | `HandleBounds` |
+| `HandleProps` | ported | fields of `Handle` |
+| `HandleType` | ported | `HandleType` |
+| `InternalNode` | ported | `InternalNodeBase` |
+| `IsValidConnection` | ported | `IsValidConnection` |
+| `KeyCode` | ported | `SharedString` or `Modifiers` |
+| `MarkerType` | ported | `MarkerType` |
+| `MiniMapNodeProps` | ported | `MiniMapNodeProps` |
+| `MiniMapNodes` | ported | `MiniMapNodeRenderer` |
+| `MiniMapProps` | ported | fields of `MiniMap` |
+| `NoConnection` | ported | `Option::None` |
+| `Node` | ported | `Node` |
+| `NodeChange` | ported | `NodeChange` |
+| `NodeChangeset` | ported | `NodeChangeset` |
+| `NodeConnection` | ported | `NodeConnection` |
+| `NodeHandle` | ported | `NodeHandle` |
+| `NodeMouseHandler` | ported | `FlowEvent::Node*` |
+| `NodeOrigin` | ported | `NodeOrigin` |
+| `NodeProps` | ported | `NodeProps` |
+| `NodeResizerProps` | ported | fields of `NodeResizer` |
+| `NodeToolbarProps` | ported | fields of `NodeToolbar` |
+| `NodeTypes` | ported | `NodeTypes` |
+| `NodeWrapperProps` | not applicable | Internal props of a React component |
+| `NodesStore` | not applicable | Internal type of the zustand store |
+| `OnBeforeDelete` | ported | `OnBeforeDelete` |
+| `OnConnect` | ported | `FlowEvent::Connect` |
+| `OnConnectEnd` | ported | `FlowEvent::ConnectEnd` |
+| `OnConnectStart` | ported | `FlowEvent::ConnectStart` |
+| `OnConnectStartParams` | ported | `HandleRef` |
+| `OnDelete` | ported | `FlowEvent::Delete` |
+| `OnEdgesChange` | ported | `FlowEvent::EdgesChange` |
+| `OnEdgesDelete` | ported | `FlowEvent::Delete` |
+| `OnError` | ported | `OnError` |
+| `OnInit` | not applicable | `ReactFlow::new` returns the flow right away |
+| `OnMove` | ported | `FlowEvent::Move` |
+| `OnMoveEnd` | ported | `FlowEvent::MoveEnd` |
+| `OnMoveStart` | ported | `FlowEvent::MoveStart` |
+| `OnNodeDrag` | ported | `FlowEvent::NodeDrag*` |
+| `OnNodesChange` | ported | `FlowEvent::NodesChange` |
+| `OnNodesDelete` | ported | `FlowEvent::Delete` |
+| `OnReconnect` | ported | `FlowEvent::Reconnect` |
+| `OnResize` | ported | `OnResize` |
+| `OnResizeEnd` | ported | `OnResizeParams` |
+| `OnResizeStart` | ported | `OnResizeParams` |
+| `OnSelectionChangeFunc` | not ported |  |
+| `OnSelectionChangeParams` | not ported |  |
+| `OnSelectionDrag` | ported | `FlowEvent::SelectionDrag*` |
+| `PanOnScrollMode` | ported | `PanOnScrollMode` |
+| `PanelPosition` | ported | `PanelPosition` |
+| `PanelProps` | ported | fields of `Panel` |
+| `Position` | ported | `Position` |
+| `PositionChange` | ported | `PositionChange` |
+| `ProOptions` | not ported |  |
+| `ReactFlowActions` | not applicable | Internal type of the zustand store |
+| `ReactFlowInstance` | ported | methods of `ReactFlow` |
+| `ReactFlowJsonObject` | ported | `nodes()`, `edges()` and `viewport()`, no serde yet |
+| `ReactFlowProps` | ported | `ReactFlowProps` |
+| `ReactFlowState` | not applicable | Internal type of the zustand store |
+| `ReactFlowStore` | not applicable | Internal type of the zustand store |
+| `ReactFlowStoreApi` | not applicable | Internal type of the zustand store |
+| `Rect` | ported | `Rect` |
+| `RemoveChange` | ported | `RemoveChange` |
+| `ReplaceChange` | ported | `ReplaceChange` |
+| `ResizeControlLineProps` | ported | fields of `NodeResizeControl` |
+| `ResizeControlProps` | ported | fields of `NodeResizeControl` |
+| `ResizeControlVariant` | ported | `ResizeControlVariant` |
+| `ResizeDragEvent` | not applicable | Wraps the d3-drag event |
+| `ResizeParams` | ported | `ResizeParams` |
+| `ResizeParamsWithDirection` | ported | `ResizeParams` and `[i8; 2]` |
+| `SelectionChange` | ported | `SelectionChange` |
+| `SelectionDragHandler` | ported | `FlowEvent::SelectionDrag*` |
+| `SelectionMode` | ported | `SelectionMode` |
+| `SelectionRect` | ported | `SelectionRect` |
+| `SelectionStore` | not applicable | Internal type of the zustand store |
+| `SetCenter` | ported | `ReactFlow::set_center` |
+| `SetCenterOptions` | ported | parameters of `set_center` |
+| `SetViewport` | ported | `ReactFlow::set_viewport` |
+| `ShouldResize` | ported | `ShouldResize` |
+| `SimpleBezierEdgeProps` | ported | `EdgeProps` |
+| `SmoothStepEdgeProps` | ported | `EdgeProps` |
+| `SmoothStepPathOptions` | not ported | Built-in edges use the defaults; a custom edge type can pass its own |
+| `SnapGrid` | ported | `SnapGrid` |
+| `StepEdgeProps` | ported | `EdgeProps` |
+| `StraightEdgeProps` | ported | `EdgeProps` |
+| `Transform` | ported | `Transform` |
+| `UnselectNodesAndEdgesParams` | not ported |  |
+| `UseNodeConnectionsParams` | ported | parameters of `get_node_connections` |
+| `UseNodesInitializedOptions` | not ported |  |
+| `UseOnSelectionChangeOptions` | not ported |  |
+| `UseOnViewportChangeOptions` | ported | `FlowEvent::Move*` |
+| `Viewport` | ported | `Viewport` |
+| `ViewportHelperFunctionOptions` | ported | `TransitionOptions` |
+| `ViewportHelperFunctions` | ported | methods of `ReactFlow` |
+| `ViewportStore` | not applicable | Internal type of the zustand store |
+| `XYPosition` | ported | `XYPosition` |
+| `XYZPosition` | not ported |  |
+| `ZIndexMode` | ported | `ZIndexMode` |
 
-## Prop của `ReactFlow`
+## Props of `ReactFlow`
 
-| API gốc | Trạng thái | Rust / ghi chú |
+| Original API | Status | Rust / notes |
 |---|---|---|
-| `nodes` | đã port | `nodes` |
-| `edges` | đã port | `edges` |
-| `defaultNodes` | đã port | `default_nodes` |
-| `defaultEdges` | đã port | `default_edges` |
-| `defaultEdgeOptions` | đã port | `default_edge_options` |
-| `onNodeClick` | đã port | `FlowEvent::NodeClick` |
-| `onNodeDoubleClick` | đã port | `FlowEvent::NodeDoubleClick` |
-| `onNodeMouseEnter` | đã port | `FlowEvent::NodeMouseEnter` |
-| `onNodeMouseMove` | chưa port |  |
-| `onNodeMouseLeave` | đã port | `FlowEvent::NodeMouseLeave` |
-| `onNodeContextMenu` | đã port | `FlowEvent::NodeContextMenu` |
-| `onNodeDragStart` | đã port | `FlowEvent::NodeDragStart` |
-| `onNodeDrag` | đã port | `FlowEvent::NodeDrag` |
-| `onNodeDragStop` | đã port | `FlowEvent::NodeDragStop` |
-| `onEdgeClick` | đã port | `FlowEvent::EdgeClick` |
-| `onEdgeContextMenu` | đã port | `FlowEvent::EdgeContextMenu` |
-| `onEdgeMouseEnter` | đã port | `FlowEvent::EdgeMouseEnter` |
-| `onEdgeMouseMove` | chưa port |  |
-| `onEdgeMouseLeave` | đã port | `FlowEvent::EdgeMouseLeave` |
-| `onEdgeDoubleClick` | đã port | `FlowEvent::EdgeDoubleClick` |
-| `onReconnect` | đã port | `FlowEvent::Reconnect` |
-| `onReconnectStart` | đã port | `FlowEvent::ReconnectStart` |
-| `onReconnectEnd` | đã port | `FlowEvent::ReconnectEnd` |
-| `onNodesChange` | đã port | `FlowEvent::NodesChange` |
-| `onEdgesChange` | đã port | `FlowEvent::EdgesChange` |
-| `onNodesDelete` | đã port | `FlowEvent::Delete` |
-| `onEdgesDelete` | đã port | `FlowEvent::Delete` |
-| `onDelete` | đã port | `FlowEvent::Delete` |
-| `onSelectionDragStart` | đã port | `FlowEvent::SelectionDragStart` |
-| `onSelectionDrag` | đã port | `FlowEvent::SelectionDrag` |
-| `onSelectionDragStop` | đã port | `FlowEvent::SelectionDragStop` |
-| `onSelectionStart` | đã port | `FlowEvent::SelectionStart` |
-| `onSelectionEnd` | đã port | `FlowEvent::SelectionEnd` |
-| `onSelectionContextMenu` | đã port | `FlowEvent::SelectionContextMenu` |
-| `onConnect` | đã port | `FlowEvent::Connect` |
-| `onConnectStart` | đã port | `FlowEvent::ConnectStart` |
-| `onConnectEnd` | đã port | `FlowEvent::ConnectEnd` |
-| `onClickConnectStart` | đã port | `FlowEvent::ClickConnectStart` |
-| `onClickConnectEnd` | đã port | `FlowEvent::ClickConnectEnd` |
-| `onInit` | không áp dụng | `ReactFlow::new` trả về flow ngay |
-| `onMove` | đã port | `FlowEvent::Move` |
-| `onMoveStart` | đã port | `FlowEvent::MoveStart` |
-| `onMoveEnd` | đã port | `FlowEvent::MoveEnd` |
-| `onSelectionChange` | chưa port |  |
-| `onPaneScroll` | chưa port |  |
-| `onPaneClick` | đã port | `FlowEvent::PaneClick` |
-| `onPaneContextMenu` | đã port | `FlowEvent::PaneContextMenu` |
-| `onPaneMouseEnter` | chưa port |  |
-| `onPaneMouseMove` | chưa port |  |
-| `onPaneMouseLeave` | chưa port |  |
-| `paneDragThreshold` | đã port | `pan_zoom.pane_drag_threshold` |
-| `onBeforeDelete` | đã port | `on_before_delete` |
-| `nodeTypes` | đã port | `node_types` |
-| `edgeTypes` | đã port | `edge_types` |
-| `connectionLineType` | đã port | `connection_line_type` |
-| `connectionLineStyle` | đã port | `FlowTheme::connection_line`, chỉ có màu |
-| `connectionLineComponent` | chưa port |  |
-| `connectionLineContainerStyle` | không áp dụng | Không có thẻ svg bao ngoài |
-| `connectionMode` | đã port | `connection_mode` |
-| `deleteKeyCode` | đã port | `delete_key` |
-| `selectionKeyCode` | đã port | `selection_key` |
-| `selectionOnDrag` | đã port | `selection_on_drag` |
-| `selectionMode` | đã port | `selection_mode` |
-| `panActivationKeyCode` | đã port | `pan_activation_key` |
-| `multiSelectionKeyCode` | đã port | `multi_selection_key` |
-| `zoomActivationKeyCode` | đã port | `zoom_activation_key` |
-| `snapToGrid` | đã port | `snap_to_grid` |
-| `snapGrid` | đã port | `snap_grid` |
-| `onlyRenderVisibleElements` | đã port | `only_render_visible_elements` |
-| `nodesDraggable` | đã port | `nodes_draggable` |
-| `autoPanOnNodeFocus` | chưa port |  |
-| `nodesConnectable` | đã port | `nodes_connectable` |
-| `nodesFocusable` | chưa port |  |
-| `nodeOrigin` | đã port | `node_origin` |
-| `edgesFocusable` | chưa port |  |
-| `edgesReconnectable` | đã port | `edges_reconnectable`, mặc định tắt vì event không biết có ai nghe hay không |
-| `elementsSelectable` | đã port | `elements_selectable` |
-| `selectNodesOnDrag` | đã port | `select_nodes_on_drag` |
-| `panOnDrag` | đã port | `pan_zoom.pan_on_drag` |
-| `minZoom` | đã port | `min_zoom` |
-| `maxZoom` | đã port | `max_zoom` |
-| `viewport` | đã port | `viewport` |
-| `defaultViewport` | đã port | `default_viewport` |
-| `onViewportChange` | đã port | `FlowEvent::ViewportChange` |
-| `translateExtent` | đã port | `translate_extent` |
-| `preventScrolling` | không áp dụng | Không có trang web để cuộn |
-| `nodeExtent` | đã port | `node_extent` |
-| `defaultMarkerColor` | đã port | `default_marker_color` |
-| `zoomOnScroll` | đã port | `pan_zoom.zoom_on_scroll` |
-| `zoomOnPinch` | đã port | `pan_zoom.zoom_on_pinch` |
-| `panOnScroll` | đã port | `pan_zoom.pan_on_scroll` |
-| `panOnScrollSpeed` | đã port | `pan_zoom.pan_on_scroll_speed` |
-| `panOnScrollMode` | đã port | `pan_zoom.pan_on_scroll_mode` |
-| `zoomOnDoubleClick` | đã port | `pan_zoom.zoom_on_double_click` |
-| `reconnectRadius` | đã port | `reconnect_radius` |
-| `noDragClassName` | không áp dụng | gpui không có class CSS; phần tử con tự chặn sự kiện |
-| `noWheelClassName` | không áp dụng | như trên |
-| `noPanClassName` | không áp dụng | như trên |
-| `fitView` | đã port | `fit_view` |
-| `fitViewOptions` | đã port | `fit_view_options` |
-| `connectOnClick` | đã port | `connect_on_click` |
-| `attributionPosition` | chưa port |  |
-| `proOptions` | chưa port |  |
-| `elevateNodesOnSelect` | đã port | `elevate_nodes_on_select` |
-| `elevateEdgesOnSelect` | đã port | `elevate_edges_on_select` |
-| `disableKeyboardA11y` | đã port | `disable_keyboard_a11y` |
-| `autoPanOnNodeDrag` | đã port | `auto_pan_on_node_drag` |
-| `autoPanOnConnect` | đã port | `auto_pan_on_connect` |
-| `autoPanOnSelection` | đã port | `auto_pan_on_selection` |
-| `autoPanSpeed` | đã port | `auto_pan_speed` |
-| `connectionRadius` | đã port | `connection_radius` |
-| `onError` | chưa port |  |
-| `isValidConnection` | đã port | `is_valid_connection` |
-| `nodeDragThreshold` | đã port | `node_drag_threshold` |
-| `connectionDragThreshold` | đã port | `connection_drag_threshold` |
-| `width` | không áp dụng | Kích thước theo phần tử cha trong gpui |
-| `height` | không áp dụng | như trên |
-| `forceColorMode` | đã port | `theme`, `FlowTheme::light()` và `dark()` |
-| `debug` | không áp dụng | Dùng crate `log` |
-| `ariaLabelConfig` | chưa port |  |
-| `zIndexMode` | đã port | `z_index_mode` |
+| `nodes` | ported | `nodes` |
+| `edges` | ported | `edges` |
+| `defaultNodes` | ported | `default_nodes` |
+| `defaultEdges` | ported | `default_edges` |
+| `defaultEdgeOptions` | ported | `default_edge_options` |
+| `onNodeClick` | ported | `FlowEvent::NodeClick` |
+| `onNodeDoubleClick` | ported | `FlowEvent::NodeDoubleClick` |
+| `onNodeMouseEnter` | ported | `FlowEvent::NodeMouseEnter` |
+| `onNodeMouseMove` | not ported |  |
+| `onNodeMouseLeave` | ported | `FlowEvent::NodeMouseLeave` |
+| `onNodeContextMenu` | ported | `FlowEvent::NodeContextMenu` |
+| `onNodeDragStart` | ported | `FlowEvent::NodeDragStart` |
+| `onNodeDrag` | ported | `FlowEvent::NodeDrag` |
+| `onNodeDragStop` | ported | `FlowEvent::NodeDragStop` |
+| `onEdgeClick` | ported | `FlowEvent::EdgeClick` |
+| `onEdgeContextMenu` | ported | `FlowEvent::EdgeContextMenu` |
+| `onEdgeMouseEnter` | ported | `FlowEvent::EdgeMouseEnter` |
+| `onEdgeMouseMove` | not ported |  |
+| `onEdgeMouseLeave` | ported | `FlowEvent::EdgeMouseLeave` |
+| `onEdgeDoubleClick` | ported | `FlowEvent::EdgeDoubleClick` |
+| `onReconnect` | ported | `FlowEvent::Reconnect` |
+| `onReconnectStart` | ported | `FlowEvent::ReconnectStart` |
+| `onReconnectEnd` | ported | `FlowEvent::ReconnectEnd` |
+| `onNodesChange` | ported | `FlowEvent::NodesChange` |
+| `onEdgesChange` | ported | `FlowEvent::EdgesChange` |
+| `onNodesDelete` | ported | `FlowEvent::Delete` |
+| `onEdgesDelete` | ported | `FlowEvent::Delete` |
+| `onDelete` | ported | `FlowEvent::Delete` |
+| `onSelectionDragStart` | ported | `FlowEvent::SelectionDragStart` |
+| `onSelectionDrag` | ported | `FlowEvent::SelectionDrag` |
+| `onSelectionDragStop` | ported | `FlowEvent::SelectionDragStop` |
+| `onSelectionStart` | ported | `FlowEvent::SelectionStart` |
+| `onSelectionEnd` | ported | `FlowEvent::SelectionEnd` |
+| `onSelectionContextMenu` | ported | `FlowEvent::SelectionContextMenu` |
+| `onConnect` | ported | `FlowEvent::Connect` |
+| `onConnectStart` | ported | `FlowEvent::ConnectStart` |
+| `onConnectEnd` | ported | `FlowEvent::ConnectEnd` |
+| `onClickConnectStart` | ported | `FlowEvent::ClickConnectStart` |
+| `onClickConnectEnd` | ported | `FlowEvent::ClickConnectEnd` |
+| `onInit` | not applicable | `ReactFlow::new` returns the flow right away |
+| `onMove` | ported | `FlowEvent::Move` |
+| `onMoveStart` | ported | `FlowEvent::MoveStart` |
+| `onMoveEnd` | ported | `FlowEvent::MoveEnd` |
+| `onSelectionChange` | not ported |  |
+| `onPaneScroll` | not ported |  |
+| `onPaneClick` | ported | `FlowEvent::PaneClick` |
+| `onPaneContextMenu` | ported | `FlowEvent::PaneContextMenu` |
+| `onPaneMouseEnter` | not ported |  |
+| `onPaneMouseMove` | not ported |  |
+| `onPaneMouseLeave` | not ported |  |
+| `paneDragThreshold` | ported | `pan_zoom.pane_drag_threshold` |
+| `onBeforeDelete` | ported | `on_before_delete` |
+| `nodeTypes` | ported | `node_types` |
+| `edgeTypes` | ported | `edge_types` |
+| `connectionLineType` | ported | `connection_line_type` |
+| `connectionLineStyle` | ported | `FlowTheme::connection_line`, color only |
+| `connectionLineComponent` | not ported |  |
+| `connectionLineContainerStyle` | not applicable | There is no svg element around it |
+| `connectionMode` | ported | `connection_mode` |
+| `deleteKeyCode` | ported | `delete_key` |
+| `selectionKeyCode` | ported | `selection_key` |
+| `selectionOnDrag` | ported | `selection_on_drag` |
+| `selectionMode` | ported | `selection_mode` |
+| `panActivationKeyCode` | ported | `pan_activation_key` |
+| `multiSelectionKeyCode` | ported | `multi_selection_key` |
+| `zoomActivationKeyCode` | ported | `zoom_activation_key` |
+| `snapToGrid` | ported | `snap_to_grid` |
+| `snapGrid` | ported | `snap_grid` |
+| `onlyRenderVisibleElements` | ported | `only_render_visible_elements` |
+| `nodesDraggable` | ported | `nodes_draggable` |
+| `autoPanOnNodeFocus` | not ported |  |
+| `nodesConnectable` | ported | `nodes_connectable` |
+| `nodesFocusable` | not ported |  |
+| `nodeOrigin` | ported | `node_origin` |
+| `edgesFocusable` | not ported |  |
+| `edgesReconnectable` | ported | `edges_reconnectable`, off by default, because an event cannot tell whether anyone listens |
+| `elementsSelectable` | ported | `elements_selectable` |
+| `selectNodesOnDrag` | ported | `select_nodes_on_drag` |
+| `panOnDrag` | ported | `pan_zoom.pan_on_drag` |
+| `minZoom` | ported | `min_zoom` |
+| `maxZoom` | ported | `max_zoom` |
+| `viewport` | ported | `viewport` |
+| `defaultViewport` | ported | `default_viewport` |
+| `onViewportChange` | ported | `FlowEvent::ViewportChange` |
+| `translateExtent` | ported | `translate_extent` |
+| `preventScrolling` | not applicable | There is no web page to scroll |
+| `nodeExtent` | ported | `node_extent` |
+| `defaultMarkerColor` | ported | `default_marker_color` |
+| `zoomOnScroll` | ported | `pan_zoom.zoom_on_scroll` |
+| `zoomOnPinch` | ported | `pan_zoom.zoom_on_pinch` |
+| `panOnScroll` | ported | `pan_zoom.pan_on_scroll` |
+| `panOnScrollSpeed` | ported | `pan_zoom.pan_on_scroll_speed` |
+| `panOnScrollMode` | ported | `pan_zoom.pan_on_scroll_mode` |
+| `zoomOnDoubleClick` | ported | `pan_zoom.zoom_on_double_click` |
+| `reconnectRadius` | ported | `reconnect_radius` |
+| `noDragClassName` | not applicable | gpui has no CSS classes; child elements block the events themselves |
+| `noWheelClassName` | not applicable | same as above |
+| `noPanClassName` | not applicable | same as above |
+| `fitView` | ported | `fit_view` |
+| `fitViewOptions` | ported | `fit_view_options` |
+| `connectOnClick` | ported | `connect_on_click` |
+| `attributionPosition` | not ported |  |
+| `proOptions` | not ported |  |
+| `elevateNodesOnSelect` | ported | `elevate_nodes_on_select` |
+| `elevateEdgesOnSelect` | ported | `elevate_edges_on_select` |
+| `disableKeyboardA11y` | ported | `disable_keyboard_a11y` |
+| `autoPanOnNodeDrag` | ported | `auto_pan_on_node_drag` |
+| `autoPanOnConnect` | ported | `auto_pan_on_connect` |
+| `autoPanOnSelection` | ported | `auto_pan_on_selection` |
+| `autoPanSpeed` | ported | `auto_pan_speed` |
+| `connectionRadius` | ported | `connection_radius` |
+| `onError` | not ported |  |
+| `isValidConnection` | ported | `is_valid_connection` |
+| `nodeDragThreshold` | ported | `node_drag_threshold` |
+| `connectionDragThreshold` | ported | `connection_drag_threshold` |
+| `width` | not applicable | The size follows the parent element in gpui |
+| `height` | not applicable | same as above |
+| `forceColorMode` | ported | `theme`, `FlowTheme::light()` and `dark()` |
+| `debug` | not applicable | Use the `log` crate |
+| `ariaLabelConfig` | not ported |  |
+| `zIndexMode` | ported | `z_index_mode` |
 
-## Phương thức của `ReactFlowInstance`
+## Methods of `ReactFlowInstance`
 
-| API gốc | Trạng thái | Rust / ghi chú |
+| Original API | Status | Rust / notes |
 |---|---|---|
-| `getNodes` | đã port | `nodes()` |
-| `setNodes` | đã port | `set_nodes()` |
-| `addNodes` | đã port | `add_nodes()` |
-| `getNode` | đã port | `node_lookup()` |
-| `getInternalNode` | đã port | `node_lookup()` |
-| `getEdges` | đã port | `edges()` |
-| `setEdges` | đã port | `set_edges()` |
-| `addEdges` | đã port | `add_edges()` |
-| `getEdge` | đã port | `edge_lookup()` |
-| `toObject` | đã port | `nodes()`, `edges()` và `viewport()` |
-| `deleteElements` | đã port | `delete_elements()` |
-| `getIntersectingNodes` | đã port | `get_intersecting_nodes()` |
-| `isNodeIntersecting` | đã port | `is_node_intersecting()` |
-| `updateNode` | đã port | `update_node()` |
-| `updateNodeData` | đã port | `update_node_data()` |
-| `changeParent` | đã port | `change_parent()` |
-| `updateEdge` | đã port | `update_edge()` |
-| `updateEdgeData` | đã port | `update_edge_data()` |
-| `getNodesBounds` | đã port | `get_nodes_bounds` |
-| `getNodeConnections` | đã port | `get_node_connections()` |
-| `fitView` | đã port | `fit_view()` |
-| `zoomIn` | đã port | `zoom_in()` |
-| `zoomOut` | đã port | `zoom_out()` |
-| `zoomTo` | đã port | `zoom_to()` |
-| `getZoom` | đã port | `viewport().zoom` |
-| `setViewport` | đã port | `set_viewport()` |
-| `getViewport` | đã port | `viewport()` |
-| `setCenter` | đã port | `set_center()` |
-| `fitBounds` | đã port | `fit_bounds()` |
-| `screenToFlowPosition` | đã port | `screen_to_flow_position()` |
-| `flowToScreenPosition` | đã port | `flow_to_screen_position()` |
-| `viewportInitialized` | đã port | `dimensions()` khác 0 |
+| `getNodes` | ported | `nodes()` |
+| `setNodes` | ported | `set_nodes()` |
+| `addNodes` | ported | `add_nodes()` |
+| `getNode` | ported | `node_lookup()` |
+| `getInternalNode` | ported | `node_lookup()` |
+| `getEdges` | ported | `edges()` |
+| `setEdges` | ported | `set_edges()` |
+| `addEdges` | ported | `add_edges()` |
+| `getEdge` | ported | `edge_lookup()` |
+| `toObject` | ported | `nodes()`, `edges()` and `viewport()` |
+| `deleteElements` | ported | `delete_elements()` |
+| `getIntersectingNodes` | ported | `get_intersecting_nodes()` |
+| `isNodeIntersecting` | ported | `is_node_intersecting()` |
+| `updateNode` | ported | `update_node()` |
+| `updateNodeData` | ported | `update_node_data()` |
+| `changeParent` | ported | `change_parent()` |
+| `updateEdge` | ported | `update_edge()` |
+| `updateEdgeData` | ported | `update_edge_data()` |
+| `getNodesBounds` | ported | `get_nodes_bounds` |
+| `getNodeConnections` | ported | `get_node_connections()` |
+| `fitView` | ported | `fit_view()` |
+| `zoomIn` | ported | `zoom_in()` |
+| `zoomOut` | ported | `zoom_out()` |
+| `zoomTo` | ported | `zoom_to()` |
+| `getZoom` | ported | `viewport().zoom` |
+| `setViewport` | ported | `set_viewport()` |
+| `getViewport` | ported | `viewport()` |
+| `setCenter` | ported | `set_center()` |
+| `fitBounds` | ported | `fit_bounds()` |
+| `screenToFlowPosition` | ported | `screen_to_flow_position()` |
+| `flowToScreenPosition` | ported | `flow_to_screen_position()` |
+| `viewportInitialized` | ported | `dimensions()` is not 0 |
