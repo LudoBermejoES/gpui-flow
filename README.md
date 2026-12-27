@@ -31,6 +31,10 @@ What differs from the original:
 
 Not ported yet: focus and tab order of single nodes and edges, touch. [docs/api-parity.md](docs/api-parity.md) lists every API.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 MIT. This is a derivative work of xyflow, Copyright (c) 2019-2025 webkid GmbH. See [LICENSE](LICENSE).

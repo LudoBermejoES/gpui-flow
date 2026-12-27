@@ -1,0 +1,32 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: If React Flow behaves differently, say how. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The name of an example, or the smallest code that shows the bug.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: gpui-flow version or commit
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system and GPU, or the browser for the web demo.
+      placeholder: Windows 11, NVIDIA RTX 3060
+    validations:
+      required: true

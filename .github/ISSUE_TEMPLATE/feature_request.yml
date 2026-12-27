@@ -1,0 +1,15 @@
+name: Feature request
+description: A missing React Flow API, or an idea
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you want to build, and what is missing?
+    validations:
+      required: true
+  - type: input
+    id: upstream
+    attributes:
+      label: Link to the React Flow API or example, if there is one
+      placeholder: https://reactflow.dev/api-reference/...
