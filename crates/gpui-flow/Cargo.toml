@@ -26,3 +26,7 @@ test = true
 [[example]]
 name = "flowchart"
 test = true
+
+[[example]]
+name = "workflow"
+test = true
