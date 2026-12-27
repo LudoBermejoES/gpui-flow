@@ -11,6 +11,7 @@ cargo run -p gpui-flow --example basic
 cargo run -p gpui-flow --example components
 cargo run -p gpui-flow --example edges
 cargo run -p gpui-flow --example erd
+cargo run -p gpui-flow --example workflow
 ```
 
 The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flow/>, with WebGPU or WebGL2. To run that page locally, install [Trunk](https://trunkrs.dev) and the `wasm32-unknown-unknown` target, then run `trunk serve` in `crates/gpui-flow-demo`.

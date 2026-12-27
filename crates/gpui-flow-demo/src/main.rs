@@ -8,11 +8,12 @@ mod examples {
     pub mod components;
     pub mod edges;
     pub mod erd;
+    pub mod workflow;
 }
 
 #[cfg(target_family = "wasm")]
 fn main() {
-    use examples::{basic, components, edges, erd};
+    use examples::{basic, components, edges, erd, workflow};
 
     gpui_platform::web_init();
     let search = web_sys::window()
@@ -23,6 +24,7 @@ fn main() {
         "?example=components" => components::open,
         "?example=edges" => edges::open,
         "?example=erd" => erd::open,
+        "?example=workflow" => workflow::open,
         _ => basic::open,
     };
     gpui_platform::single_threaded_web().run(move |cx| {
