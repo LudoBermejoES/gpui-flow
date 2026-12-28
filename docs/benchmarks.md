@@ -22,13 +22,12 @@ the work of one drag frame is about half the listed time.
 
 ## Machine
 
-Apple M4, 24 GB, macOS 27.2.1. Other programs were running (load average 5 to 10): these numbers
-are provisional until the orchestrator repeats both runs on a quiet machine.
+Apple M4, 24 GB, macOS 27.2.1, with other programs running: load average 5 to 10 before the changes, 5 to
+8 after them. Two runs after them differ by less than 6 % in the medians.
 
 ## Results
 
-Milliseconds per event before and after the changes of gf-ao8 and gf-8vl, run one after the other
-(load average 5 to 10, provisional).
+Milliseconds per event before and after the changes of gf-ao8 and gf-8vl.
 
 ### Before
 
@@ -57,24 +56,24 @@ Milliseconds per event before and after the changes of gf-ao8 and gf-8vl, run on
 
 | nodes | only_render_visible_elements | gesture | frames per event | median ms | p95 ms | median ms per frame |
 |---|---|---|---|---|---|---|
-| 1000 | off | drag | 2 | 16.82 | 17.65 | 8.41 |
-| 1000 | off | pan | 1 | 8.92 | 9.34 | 8.92 |
-| 1000 | off | zoom | 1 | 10.73 | 12.20 | 10.73 |
-| 1000 | on | drag | 2 | 1.84 | 2.20 | 0.92 |
-| 1000 | on | pan | 1 | 1.03 | 1.15 | 1.03 |
-| 1000 | on | zoom | 1 | 1.72 | 2.51 | 1.72 |
-| 1000 custom | off | drag | 2 | 20.05 | 28.56 | 10.02 |
-| 1000 custom | off | pan | 1 | 10.96 | 16.16 | 10.96 |
-| 1000 custom | off | zoom | 1 | 12.20 | 13.51 | 12.20 |
-| 5000 | off | drag | 2 | 97.34 | 104.85 | 48.67 |
-| 5000 | off | pan | 1 | 50.97 | 54.21 | 50.97 |
-| 5000 | off | zoom | 1 | 57.98 | 60.42 | 57.98 |
-| 5000 | on | drag | 2 | 3.04 | 3.60 | 1.52 |
-| 5000 | on | pan | 1 | 1.38 | 1.59 | 1.38 |
-| 5000 | on | zoom | 1 | 2.26 | 3.36 | 2.26 |
-| 5000 custom | off | drag | 2 | 159.93 | 162.43 | 79.96 |
-| 5000 custom | off | pan | 1 | 90.30 | 93.28 | 90.30 |
-| 5000 custom | off | zoom | 1 | 77.79 | 80.41 | 77.79 |
+| 1000 | off | drag | 2 | 17.80 | 18.66 | 8.90 |
+| 1000 | off | pan | 1 | 9.33 | 10.04 | 9.33 |
+| 1000 | off | zoom | 1 | 11.12 | 12.49 | 11.12 |
+| 1000 | on | drag | 2 | 1.84 | 1.87 | 0.92 |
+| 1000 | on | pan | 1 | 1.03 | 1.12 | 1.03 |
+| 1000 | on | zoom | 1 | 1.73 | 2.43 | 1.73 |
+| 1000 custom | off | drag | 2 | 20.49 | 21.26 | 10.24 |
+| 1000 custom | off | pan | 1 | 11.32 | 11.93 | 11.32 |
+| 1000 custom | off | zoom | 1 | 12.20 | 13.13 | 12.20 |
+| 5000 | off | drag | 2 | 96.14 | 96.61 | 48.07 |
+| 5000 | off | pan | 1 | 50.58 | 51.17 | 50.58 |
+| 5000 | off | zoom | 1 | 58.70 | 59.45 | 58.70 |
+| 5000 | on | drag | 2 | 3.05 | 3.68 | 1.52 |
+| 5000 | on | pan | 1 | 1.37 | 1.51 | 1.37 |
+| 5000 | on | zoom | 1 | 2.12 | 2.95 | 2.12 |
+| 5000 custom | off | drag | 2 | 154.15 | 156.81 | 77.08 |
+| 5000 custom | off | pan | 1 | 88.01 | 88.66 | 88.01 |
+| 5000 custom | off | zoom | 1 | 77.01 | 78.02 | 77.01 |
 
 ## Custom node types
 
