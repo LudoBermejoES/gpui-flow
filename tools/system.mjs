@@ -6,7 +6,10 @@
 // Needs the built reference in `.ref/xyflow`, see CLAUDE.md. The seed is fixed, so two runs write
 // the same bytes.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import * as xy from '../.ref/xyflow/packages/system/dist/index.js';
+import { pathToFileURL } from 'node:url';
+import { reference } from './reference.mjs';
+
+const xy = await import(pathToFileURL(`${reference()}/packages/system/dist/index.js`));
 
 const folder = new URL('../crates/gpui-flow-core/tests/recorded/', import.meta.url);
 

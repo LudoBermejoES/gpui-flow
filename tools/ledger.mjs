@@ -3,13 +3,14 @@
 //   docs/test-ledger.tsv  unit tests and end-to-end tests of React Flow
 // A status is `pending`, `exists:<Rust name>` (in the port, nothing compares it with xyflow yet),
 // `ported:<file>::<test fn>`, `recorded:<case file>` or `n/a:<reason>`.
-// Usage: node tools/ledger.mjs [xyflow checkout]   (default .ref/xyflow, installed and built)
+// Usage: node tools/ledger.mjs [xyflow checkout]   (default .ref/xyflow of the main checkout, installed and built)
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
+import { reference } from './reference.mjs'
 
-const ref = resolve(process.argv[2] ?? process.env.XYFLOW_REF ?? '.ref/xyflow')
+const ref = process.argv[2] ? resolve(process.argv[2]) : reference()
 const ts = createRequire(join(ref, 'package.json'))('typescript')
 
 function write(file, header, rows, statusOf = () => 'pending') {
