@@ -185,46 +185,46 @@ e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view resolv
 e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > set center resolves with false when a scroll interrupts it	pending
 e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > zoom in resolves with false when a scroll interrupts it	pending
 e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > zoom to resolves with false when a scroll interrupts it	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset adds a node/edge	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset adds multiple nodes/edges	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset deselects a node/edge	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset removes a node/edge without mutating the input	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset removes multiple nodes/edges without mutating the input	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset replaces nodes/edges	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset selects a node/edge	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node dimensions	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node position	pending
-unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node position and dimensions	pending
-unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots detects an edge reversing direction while keeping its id and handles	pending
-unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots keeps a replacement edge with the same endpoints and reports its new id	pending
-unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots preserves previous node, type and handle snapshots when adding or removing a connection	pending
-unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots removes all old connections before reconnecting edges to each other's endpoints	pending
-unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots reuses all connection maps for data, style and selection changes	pending
-unit	packages/system/src/utils/edges/general.test.ts	addEdge adds an edge	pending
-unit	packages/system/src/utils/edges/general.test.ts	addEdge does not add an edge for an existing connection	pending
-unit	packages/system/src/utils/edges/general.test.ts	addEdge reports an error and returns the edges unchanged when source or target is missing	pending
-unit	packages/system/src/utils/graph.test.ts	calculateNodePosition clamps a child with extent 'parent' to a parent that has an intrinsic size but is not measured yet	pending
-unit	packages/system/src/utils/graph.test.ts	fitViewport fits the given nodes	pending
-unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when an empty nodes array is passed	pending
-unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when hidden nodes only is passed	pending
-unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when ids that do not exist is passed	pending
-unit	packages/system/src/utils/graph.test.ts	getElementsToRemove passes the complete unordered subtree to onBeforeDelete and respects a veto	pending
-unit	packages/system/src/utils/graph.test.ts	getElementsToRemove preserves protected subtrees but allows explicitly selected descendants to be removed	pending
-unit	packages/system/src/utils/graph.test.ts	getElementsToRemove removes the full subtree in input order: {"id":"child","data":{},"position":{"x":0,"y":0},"parentId":"parent"}, {"id":"parent","data":{},"position":{"x":0,"y":0}}, {"id":"grandchild","data":{},"position":{"x":0,"y":0},"parentId":"child"}	pending
-unit	packages/system/src/utils/graph.test.ts	getElementsToRemove removes the full subtree in input order: {"id":"parent","data":{},"position":{"x":0,"y":0}}, {"id":"grandchild","data":{},"position":{"x":0,"y":0},"parentId":"child"}, {"id":"child","data":{},"position":{"x":0,"y":0},"parentId":"parent"}	pending
-unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a node with child nodes	pending
-unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a single node	pending
-unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a single node at (-x, -y)	pending
-unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of child nodes only	pending
-unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of multiple nodes	pending
-unit	packages/system/src/utils/graph.test.ts	getNodesBounds ignores unresolvable ids instead of stretching the bounds to the origin	pending
-unit	packages/system/src/utils/graph.test.ts	graph helpers getIncomers returns the sources of a node	pending
-unit	packages/system/src/utils/graph.test.ts	graph helpers getOutgoers returns the targets of a node	pending
-unit	packages/system/src/utils/graph.test.ts	graph helpers isNodeBase / isEdgeBase distinguish nodes and edges	pending
-unit	packages/system/src/utils/store.test.ts	adoptUserNodes builds the node lookup	pending
-unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow	pending
-unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow with nodeExtent	pending
-unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow with nodeOrigin	pending
-unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute with nodeExtent	pending
-unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute with nodeOrigin	pending
-unit	packages/system/src/utils/store.test.ts	updateNodeInternals does not crash when a node parent is absent from nodeLookup	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset adds a node/edge	ported:crates/gpui-flow-core/tests/changeset.rs::adds_a_node_or_edge
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset adds multiple nodes/edges	ported:crates/gpui-flow-core/tests/changeset.rs::adds_multiple_nodes_or_edges
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset deselects a node/edge	ported:crates/gpui-flow-core/tests/changeset.rs::deselects_a_node_or_edge
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset removes a node/edge without mutating the input	ported:crates/gpui-flow-core/tests/changeset.rs::removes_a_node_or_edge
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset removes multiple nodes/edges without mutating the input	ported:crates/gpui-flow-core/tests/changeset.rs::removes_multiple_nodes_or_edges
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset replaces nodes/edges	ported:crates/gpui-flow-core/tests/changeset.rs::replaces_nodes_or_edges
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset selects a node/edge	ported:crates/gpui-flow-core/tests/changeset.rs::selects_a_node_or_edge
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node dimensions	ported:crates/gpui-flow-core/tests/changeset.rs::updates_node_dimensions
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node position	ported:crates/gpui-flow-core/tests/changeset.rs::updates_node_position
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node position and dimensions	ported:crates/gpui-flow-core/tests/changeset.rs::updates_node_position_and_dimensions
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots detects an edge reversing direction while keeping its id and handles	ported:crates/gpui-flow-core/tests/connections.rs::detects_an_edge_reversing_direction_while_keeping_its_id_and_handles
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots keeps a replacement edge with the same endpoints and reports its new id	ported:crates/gpui-flow-core/tests/connections.rs::keeps_a_replacement_edge_with_the_same_endpoints_and_reports_its_new_id
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots preserves previous node, type and handle snapshots when adding or removing a connection	ported:crates/gpui-flow-core/tests/connections.rs::preserves_previous_snapshots_when_adding_or_removing_a_connection
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots removes all old connections before reconnecting edges to each other's endpoints	ported:crates/gpui-flow-core/tests/connections.rs::removes_all_old_connections_before_reconnecting_edges_to_each_others_endpoints
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots reuses all connection maps for data, style and selection changes	ported:crates/gpui-flow-core/tests/connections.rs::reuses_all_connection_maps_for_data_style_and_selection_changes
+unit	packages/system/src/utils/edges/general.test.ts	addEdge adds an edge	ported:crates/gpui-flow-core/tests/edges.rs::adds_an_edge
+unit	packages/system/src/utils/edges/general.test.ts	addEdge does not add an edge for an existing connection	ported:crates/gpui-flow-core/tests/edges.rs::does_not_add_an_edge_for_an_existing_connection
+unit	packages/system/src/utils/edges/general.test.ts	addEdge reports an error and returns the edges unchanged when source or target is missing	ported:crates/gpui-flow-core/tests/edges.rs::reports_an_error_and_returns_the_edges_unchanged_when_source_or_target_is_missing
+unit	packages/system/src/utils/graph.test.ts	calculateNodePosition clamps a child with extent 'parent' to a parent that has an intrinsic size but is not measured yet	ported:crates/gpui-flow-core/tests/graph.rs::calculate_node_position_clamps_a_child_to_a_parent_that_is_not_measured_yet
+unit	packages/system/src/utils/graph.test.ts	fitViewport fits the given nodes	ported:crates/gpui-flow-core/tests/graph.rs::fits_the_given_nodes
+unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when an empty nodes array is passed	ported:crates/gpui-flow-core/tests/graph.rs::keeps_the_current_viewport_when_there_is_nothing_to_fit
+unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when hidden nodes only is passed	ported:crates/gpui-flow-core/tests/graph.rs::keeps_the_current_viewport_when_there_is_nothing_to_fit
+unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when ids that do not exist is passed	ported:crates/gpui-flow-core/tests/graph.rs::keeps_the_current_viewport_when_there_is_nothing_to_fit
+unit	packages/system/src/utils/graph.test.ts	getElementsToRemove passes the complete unordered subtree to onBeforeDelete and respects a veto	ported:crates/gpui-flow-core/tests/graph.rs::passes_the_complete_unordered_subtree_to_on_before_delete_and_respects_a_veto
+unit	packages/system/src/utils/graph.test.ts	getElementsToRemove preserves protected subtrees but allows explicitly selected descendants to be removed	ported:crates/gpui-flow-core/tests/graph.rs::preserves_protected_subtrees_but_allows_explicitly_selected_descendants_to_be_removed
+unit	packages/system/src/utils/graph.test.ts	getElementsToRemove removes the full subtree in input order: {"id":"child","data":{},"position":{"x":0,"y":0},"parentId":"parent"}, {"id":"parent","data":{},"position":{"x":0,"y":0}}, {"id":"grandchild","data":{},"position":{"x":0,"y":0},"parentId":"child"}	ported:crates/gpui-flow-core/tests/graph.rs::removes_the_full_subtree_in_input_order
+unit	packages/system/src/utils/graph.test.ts	getElementsToRemove removes the full subtree in input order: {"id":"parent","data":{},"position":{"x":0,"y":0}}, {"id":"grandchild","data":{},"position":{"x":0,"y":0},"parentId":"child"}, {"id":"child","data":{},"position":{"x":0,"y":0},"parentId":"parent"}	ported:crates/gpui-flow-core/tests/graph.rs::removes_the_full_subtree_in_input_order
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a node with child nodes	ported:crates/gpui-flow-core/tests/graph.rs::calculates_the_bounds
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a single node	ported:crates/gpui-flow-core/tests/graph.rs::calculates_the_bounds
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a single node at (-x, -y)	ported:crates/gpui-flow-core/tests/graph.rs::calculates_the_bounds
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of child nodes only	ported:crates/gpui-flow-core/tests/graph.rs::calculates_the_bounds_of_child_nodes_only
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of multiple nodes	ported:crates/gpui-flow-core/tests/graph.rs::calculates_the_bounds
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds ignores unresolvable ids instead of stretching the bounds to the origin	ported:crates/gpui-flow-core/tests/graph.rs::ignores_unresolvable_ids_instead_of_stretching_the_bounds_to_the_origin
+unit	packages/system/src/utils/graph.test.ts	graph helpers getIncomers returns the sources of a node	ported:crates/gpui-flow-core/tests/graph.rs::get_incomers_returns_the_sources_of_a_node
+unit	packages/system/src/utils/graph.test.ts	graph helpers getOutgoers returns the targets of a node	ported:crates/gpui-flow-core/tests/graph.rs::get_outgoers_returns_the_targets_of_a_node
+unit	packages/system/src/utils/graph.test.ts	graph helpers isNodeBase / isEdgeBase distinguish nodes and edges	n/a:nodes and edges are different types
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes builds the node lookup	ported:crates/gpui-flow-core/tests/store.rs::builds_the_node_lookup
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow	ported:crates/gpui-flow-core/tests/store.rs::calculates_position_absolute_for_a_sub_flow
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow with nodeExtent	ported:crates/gpui-flow-core/tests/store.rs::calculates_position_absolute_for_a_sub_flow_with_node_extent
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow with nodeOrigin	ported:crates/gpui-flow-core/tests/store.rs::calculates_position_absolute_for_a_sub_flow_with_node_origin
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute with nodeExtent	ported:crates/gpui-flow-core/tests/store.rs::calculates_position_absolute_with_node_extent
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute with nodeOrigin	ported:crates/gpui-flow-core/tests/store.rs::calculates_position_absolute_with_node_origin
+unit	packages/system/src/utils/store.test.ts	updateNodeInternals does not crash when a node parent is absent from nodeLookup	ported:crates/gpui-flow-core/tests/store.rs::update_node_internals_does_not_crash_when_a_node_parent_is_absent_from_the_lookup
