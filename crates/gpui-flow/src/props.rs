@@ -398,7 +398,8 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     /// Whether Tab reaches the nodes, [`Node::focusable`] wins. With
     /// `only_render_visible_elements` only the drawn nodes and edges take the focus. An input in a
     /// node comes after all nodes and edges, not after its node as in React Flow: gpui would sort
-    /// a tab group of both behind the tab stops of the app.
+    /// a tab group of both behind the tab stops of the app. A node takes no key while something in it
+    /// has the focus; in React Flow only an input keeps its keys.
     pub nodes_focusable: bool,
     /// Whether Tab reaches the edges, [`Edge::focusable`] wins.
     pub edges_focusable: bool,

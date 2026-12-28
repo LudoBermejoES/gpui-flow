@@ -265,3 +265,31 @@ fn the_style_of_a_node_wins_over_the_theme(cx: &mut TestAppContext) {
     assert_eq!(seen.borrow()["a"], Some(red().into()));
     assert_eq!(seen.borrow()["b"], Some(FlowTheme::light().node.into()));
 }
+
+/// `.selectable:focus` of `style.css`: only a selectable node shows the focus.
+#[gpui::test]
+fn a_focused_node_looks_selected(cx: &mut TestAppContext) {
+    let seen = Rc::new(RefCell::new(HashMap::new()));
+    let log = seen.clone();
+    let renderer = move |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let (id, focused) = (props.id.clone(), props.focused);
+        let node = BuiltInNode::new("default", props);
+        let border = node.look().border_color;
+        log.borrow_mut().insert(id, (focused, border));
+        node.into_any_element()
+    };
+    let mut fixed = node("b", 100.0, 300.0);
+    fixed.selectable = Some(false);
+    let props = FlowProps {
+        node_types: [("default".to_string(), Rc::new(renderer) as _)].into(),
+        default_nodes: Some(vec![node("a", 100.0, 100.0), fixed]),
+        ..FlowProps::default()
+    };
+    let mut test = Test::new(props, cx);
+    let theme = FlowTheme::light();
+    test.type_keys("tab");
+    assert_eq!(seen.borrow()["a"], (true, Some(theme.node_selected_border)));
+    test.type_keys("tab");
+    assert_eq!(seen.borrow()["a"], (false, Some(theme.node_border)));
+    assert_eq!(seen.borrow()["b"], (true, Some(theme.node_border)));
+}

@@ -7,7 +7,7 @@ A flow can be used with the keyboard and a screen reader.
 ## ADDED Requirements
 
 ### Requirement: Focus
-Focusable nodes and edges SHALL be tab stops in the order in which they are drawn.
+Focusable nodes and edges SHALL be tab stops, the edges first and then the nodes, each in the order of their list.
 
 #### Scenario: Select with the keyboard
 - **WHEN** a focused node gets Enter or Space

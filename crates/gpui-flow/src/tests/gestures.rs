@@ -1150,6 +1150,22 @@ fn tab_after_deleting_the_only_element_keeps_the_focus_in_the_flow(cx: &mut Test
 }
 
 #[gpui::test]
+fn tab_starts_again_when_the_focus_comes_back(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    cx.update(|window, _| window.activate_window());
+    // selected and unselected, the focus goes to the flow and Tab would go on from `a`
+    cx.simulate_keystrokes("tab tab enter escape");
+    cx.run_until_parked();
+    cx.update(|window, cx| window.blur(cx));
+    cx.run_until_parked();
+    cx.update(|window, cx| window.focus(&flow.focus_handle(cx), cx));
+    cx.simulate_keystrokes("tab");
+    let focused = cx.update(|window, cx| flow.read(cx).focused_element(window));
+    assert_eq!(focused, Some(Target::Edge("a-b".into())));
+}
+
+#[gpui::test]
 fn escape_on_an_element_that_is_not_selectable_unselects_the_others(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];
     let mut props = flow_props(&case["flow"], false);

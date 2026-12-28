@@ -1132,6 +1132,7 @@ impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
             let focus = self.focus_handle.clone();
             self.focus_out = Some(cx.on_focus_out(&focus, window, |this, _, _, cx| {
                 this.lose_keys(cx);
+                this.tab_from = None;
             }));
         }
         self.keep_focus(window, cx);

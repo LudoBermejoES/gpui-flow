@@ -1601,6 +1601,8 @@ const focusing = [
     flow: triple(),
     steps: [...tabs(1), ...holding('Shift', click(150, 320)), ...tab],
   },
+  { name: 'a press on a handle focuses its node', flow: flow(), steps: [...drag([150, 141], [400, 400]), ...tab] },
+  { name: 'a press on the end of an edge focuses the edge', flow: reconnectable(), steps: [...drag([150, 291], [400, 400]), ...tab] },
 ];
 
 const areas = {
