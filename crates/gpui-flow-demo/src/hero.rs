@@ -12,8 +12,8 @@ use gpui::{
     prelude::*, px, rgb, svg,
 };
 use gpui_flow::{
-    Background, Controls, Edge, FitViewOptionsBase, FlowTheme, HandleType, LayerPosition, NodeData,
-    NodeProps, Padding, PaddingWithUnit, PanelPosition, Position, ReactFlow, ReactFlowProps,
+    Background, Controls, Edge, FitViewOptionsBase, Flow, FlowProps, FlowTheme, HandleType,
+    LayerPosition, NodeData, NodeProps, Padding, PaddingWithUnit, PanelPosition, Position,
     ThemeTokens, TransitionOptions, XYPosition,
 };
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -111,7 +111,7 @@ fn fit_view_options() -> FitViewOptionsBase {
 }
 
 struct Hero {
-    flow: Entity<ReactFlow<Job>>,
+    flow: Entity<Flow<Job>>,
 }
 
 impl Hero {
@@ -132,7 +132,7 @@ impl Hero {
         };
         let edge =
             |source: &str, target: &str| Edge::new(format!("{source}-{target}"), source, target);
-        let props = ReactFlowProps {
+        let props = FlowProps {
             theme: cx.global::<Page>().theme.into(),
             default_nodes: Some(vec![
                 node(
@@ -206,9 +206,9 @@ impl Hero {
             ],
             fit_view: true,
             fit_view_options: fit_view_options(),
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         cx.observe_global::<Page>(|this, cx| {
             let theme = FlowTheme::from(cx.global::<Page>().theme);
             this.flow.update(cx, |flow, cx| {

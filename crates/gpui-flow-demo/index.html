@@ -201,21 +201,21 @@ gpui-flow = { git = "https://github.com/alexnguyen03/gpui-flow" }</code></pre>
           <div class="copyable">
             <h3>main.rs</h3>
             <pre tabindex="0"><code>use gpui::{App, SharedString, WindowOptions, prelude::*};
-use gpui_flow::{Edge, Node, ReactFlow, ReactFlowProps, XYPosition};
+use gpui_flow::{Edge, Flow, FlowProps, Node, XYPosition};
 
 fn main() {
     gpui_platform::application().run(|cx: &amp;mut App| {
-        let props = ReactFlowProps::&lt;SharedString&gt; {
+        let props = FlowProps::&lt;SharedString&gt; {
             default_nodes: Some(vec![
                 Node::new("1", XYPosition { x: 0.0, y: 0.0 }, "Hello".into()),
                 Node::new("2", XYPosition { x: 100.0, y: 100.0 }, "World".into()),
             ]),
             default_edges: Some(vec![Edge::new("1-2", "1", "2")]),
             fit_view: true,
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
         cx.open_window(WindowOptions::default(), |_, cx| {
-            cx.new(|cx| ReactFlow::new(props, cx))
+            cx.new(|cx| Flow::new(props, cx))
         })
         .detach_and_log_err(cx);
     });
