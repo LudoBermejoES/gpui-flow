@@ -148,14 +148,17 @@ Props and defaults:
 - `BaseEdge::interaction_width` of a custom edge falls back to the width of the edge, then of `default_edge_options`, then 20. In React Flow it is 20 unless the custom edge passes the width on.
 - There are no CSS classes. `style` of a node is a gpui `StyleRefinement` whose pixels are flow units: the built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for. `style` and `className` in JSON are written back, not applied.
 - The flow does not follow the light or dark scheme by itself: the app sets `FlowProps::theme`.
-- Without a counterpart: `domAttributes` (JSON keeps them), `connectionLineContainerStyle`, `width` and `height` for server rendering, and CSS length strings for the size of the minimap, `MiniMap::width` and `height` are numbers.
+- Without a counterpart: `domAttributes` (JSON keeps them), `connectionLineContainerStyle`, `width` and `height` for server rendering, and CSS length strings for the size of the minimap. `MiniMap::width` and `height` are numbers.
+- The `label` of an edge is a `String`, not an element. A custom edge adds elements with `BaseEdge::label_renderers`.
+- The fit of `FlowProps::fit_view` and of the button of `Controls` is never animated: their `fit_view_options` have no `duration`, `ease` or `interpolate`. To animate, pass `TransitionOptions` to `Flow::fit_view`.
 - Nodes render at the current zoom, gpui cannot scale an element tree. In a custom node, use lengths in rem or `NodeProps::px`.
 
 Events and methods:
 
+- A `FlowEvent` carries no mouse, touch or wheel event: `NodeContextMenu`, `PaneClick`, `PaneScroll` and the others have no position, button, modifiers or wheel delta. A listener that has the window, from `cx.subscribe_in`, reads `window.mouse_position()` and `window.modifiers()`.
 - `Connect` and `Handle::on_connect` get the connection without `default_edge_options`.
 - `ClickConnectEnd` holds `None`, where React Flow hands out a state with every field null.
-- The change middleware runs on every change that is reported, of nodes and edges. React Flow runs it on drags, `setNodes` and `updateNode` only, and on no edge. `set_nodes`, `set_edges` and the edge that an uncontrolled flow adds on connect report no change and skip it.
+- The change middleware runs on every change that is reported, of nodes and edges. React Flow runs it on drags and on the methods that change nodes, not on selection, measuring or deletion, and on no edge. `set_nodes`, `set_edges` and the edge that an uncontrolled flow adds on connect report no change and skip it.
 - `delete_elements` returns nothing, what was deleted comes as `FlowEvent::Delete`. `get_intersecting_nodes` returns ids, not nodes.
 - `observe_nodes_data` and `observe_edges_data` compare data with `PartialEq`, React Flow with `Object.is`.
 - `FlowEvent::Error` has the ids and texts of the [errors of React Flow](https://reactflow.dev/error). Errors that only a browser or React can cause (001, 002, 004, 010, 013, 014) do not happen. An error is reported when it appears, not on every render, and always logged with `log::warn!` too. An unknown node type (003) is reported before an unknown edge type (011), in React Flow after it.

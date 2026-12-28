@@ -64,7 +64,7 @@ The others:
 
 ### Events
 
-Listen with `cx.subscribe(&flow, ..)`; each handler is a variant of `FlowEvent`.
+Listen with `cx.subscribe(&flow, ..)`; each handler is a variant of `FlowEvent`. No variant has the mouse, touch or wheel event of the handler: see [the differences](../README.md#differences-from-react-flow) for where to read the pointer.
 
 | Handlers | Variants |
 |---|---|
@@ -109,7 +109,7 @@ Listen with `cx.subscribe(&flow, ..)`; each handler is a variant of `FlowEvent`.
 | `screenToFlowPosition`, `flowToScreenPosition` | `screen_to_flow_position` (`screen_to_flow_position_with` for `snapToGrid` and `snapGrid`), `flow_to_screen_position`; screen means window pixels |
 | `viewportInitialized` | `viewport_initialized()` |
 
-The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionOptions`. The other `FitViewOptions` (`padding`, `includeHiddenNodes`, `minZoom`, `maxZoom`, `nodes`) are `FitViewOptionsBase`.
+The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionOptions`. The other `FitViewOptions` (`padding`, `includeHiddenNodes`, `minZoom`, `maxZoom`, `nodes`) are `FitViewOptionsBase`. The `fit_view_options` fields of `FlowProps` and `Controls` take only `FitViewOptionsBase`, so those fits are not animated.
 
 ## Hooks
 
@@ -121,7 +121,7 @@ The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionO
 | `useNodes`, `useEdges` | `nodes()`, `edges()` |
 | `useNode`, `useInternalNode`, `useInternalNodes` | `node_lookup()` |
 | `useEdge` | `edge_lookup()` |
-| `useNodesState`, `useEdgesState` | `default_nodes` and `default_edges`, or your own list: apply `NodesChange` with `apply_node_changes` (edges: `apply_edge_changes`) and hand it to `set_nodes` |
+| `useNodesState`, `useEdgesState` | `default_nodes` and `default_edges`, or your own list: apply the `Vec` of `NodesChange` with `NodeChangeset::new(changes).apply_to(&nodes)` (edges: `EdgeChangeset`) and hand the result to `set_nodes` |
 | `useNodesData`, `useEdgesData` | `get_nodes_data`, `get_edges_data`; `Flow::observe_nodes_data`, `Flow::observe_edges_data` |
 | `useNodeConnections` | `get_node_connections`, `Flow::observe_node_connections` |
 | `useNodesInitialized` | `nodes_initialized(include_hidden)` |
@@ -147,7 +147,7 @@ The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionO
 | `getConnectedEdges`, `getIncomers`, `getOutgoers` | `get_connected_edges`, `get_incomers`, `get_outgoers` |
 | `getNodesBounds`, `getViewportForBounds` | `get_nodes_bounds`, `get_viewport_for_bounds` |
 | `isNode`, `isEdge` | none, `Node` and `Edge` are types |
-| `NodeChangeset.applyTo`, `EdgeChangeset.applyTo` | `NodeChangeset::new(changes).apply_to(nodes)`, the same for edges |
+| `NodeChangeset.applyTo`, `EdgeChangeset.applyTo` | `NodeChangeset::new(changes).apply_to(&nodes)`, the same for edges; `changes` is the `Vec` that `FlowEvent::NodesChange` holds |
 
 ## Types
 
@@ -165,7 +165,7 @@ Same names in `snake_case`: `id`, `position`, `data`, `type`, `sourcePosition`, 
 
 `DefaultEdgeOptions` has all of these except `id`, `source`, `target`, `sourceHandle`, `targetHandle` and `selected`.
 
-Same names in `snake_case`: `id`, `type`, `source`, `target`, `sourceHandle`, `targetHandle`, `animated`, `hidden`, `deletable`, `selectable`, `selected`, `focusable`, `reconnectable`, `data`, `zIndex`, `style`, `interactionWidth`, `ariaLabel`, `ariaRole`, `markerStart`, `markerEnd`, `pathOptions`, `label`, `labelStyle`, `labelShowBg`, `labelBgStyle`, `labelBgPadding`, `labelBgBorderRadius`. `style` is an `EdgeStyle`, the label styles are a gpui `StyleRefinement`.
+Same names in `snake_case`: `id`, `type`, `source`, `target`, `sourceHandle`, `targetHandle`, `animated`, `hidden`, `deletable`, `selectable`, `selected`, `focusable`, `reconnectable`, `data`, `zIndex`, `style`, `interactionWidth`, `ariaLabel`, `ariaRole`, `markerStart`, `markerEnd`, `pathOptions`, `label`, `labelStyle`, `labelShowBg`, `labelBgStyle`, `labelBgPadding`, `labelBgBorderRadius`. `style` is an `EdgeStyle`, the label styles are a gpui `StyleRefinement`. `label` is a `String`; an element goes into `BaseEdge::label_renderers` of a custom edge.
 
 `className` and `domAttributes`: none.
 
@@ -173,7 +173,7 @@ Same names in `snake_case`: `id`, `type`, `source`, `target`, `sourceHandle`, `t
 
 ### Connection state and `AriaLabelConfig`
 
-`ConnectionInProgress` and `FinalConnectionState` have the same fields in `snake_case`: `from`, `fromHandle`, `fromNode`, `fromPosition`, `to`, `toHandle`, `toNode`, `toPosition`, `isValid`, `pointer`. Instead of `inProgress`, `connection()` returns `Some` while a connection is dragged.
+`ConnectionInProgress` and `FinalConnectionState` have the same fields in `snake_case`: `from`, `fromHandle`, `fromNode`, `fromPosition`, `to`, `toHandle`, `toNode`, `toPosition`, `isValid`, `pointer`. `from_handle` of `FinalConnectionState` is a `HandleRef`, with only `node_id`, `id` and `type`. Instead of `inProgress`, `connection()` returns `Some` while a connection is dragged.
 
 The keys of `AriaLabelConfig` become fields with `_` for `.`: `node_a11y_description_default`, `node_a11y_description_keyboard_disabled`, `node_a11y_description_aria_live_message`, `edge_a11y_description_default`, `controls_aria_label`, `controls_zoom_in_aria_label`, `controls_zoom_out_aria_label`, `controls_fit_view_aria_label`, `controls_interactive_aria_label`, `minimap_aria_label`, `handle_aria_label`.
 
@@ -229,7 +229,7 @@ Props are fields of the same name in `snake_case`, set with `Background { gap: [
 |---|---|---|
 | `Background` | `variant`, `gap`, `size`, `offset`, `lineWidth`, `color`, `bgColor` | `style`: `Styled`. `id`, `className`, `patternClassName`: none |
 | `Controls` | `showZoom`, `showFitView`, `showInteractive`, `fitViewOptions`, `onZoomIn`, `onZoomOut`, `onFitView`, `onInteractiveChange`, `position`, `orientation`, `aria-label` | `children`: `buttons`. `style`: `Styled`. `className`: none |
-| `MiniMap` | `nodeColor`, `nodeStrokeColor`, `nodeBorderRadius`, `nodeStrokeWidth`, `nodeComponent`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `position`, `onClick`, `onNodeClick`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `width`, `height`, `ariaLabel` | `width`, `height`: numbers. `style`: `Styled`. `nodeClassName`: none |
+| `MiniMap` | `nodeColor`, `nodeStrokeColor`, `nodeBorderRadius`, `nodeStrokeWidth`, `nodeComponent`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `position`, `onClick`, `onNodeClick`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `ariaLabel` | `width`, `height`: numbers. `nodeColor`, `nodeStrokeColor`: only a function, no string. `style`: `Styled`. `nodeClassName`: none |
 | `Panel` | | `position`: the argument of `Panel::new` |
 
 `MiniMap::node_component` gets `MiniMapNodeProps`: `borderRadius`, `color`, `selected`, `strokeColor` and `strokeWidth` are its fields; `x`, `y`, `width` and `height` are `bounds`, in window pixels; `id` and `style` are in `node`; `onClick` is `MiniMap::on_node_click`; `className` and `shapeRendering`: none.
