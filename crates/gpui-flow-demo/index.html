@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>gpui-flow: React Flow for GPUI</title>
+    <title>gpui-flow: node editors for GPUI</title>
     <meta
       name="description"
-      content="A port of React Flow to GPUI. Build node editors, diagrams and pipelines in native Rust apps, and try the examples in your browser."
+      content="A Rust library for node editors, diagrams and pipelines in GPUI apps. Try the examples in your browser."
     />
-    <meta property="og:title" content="gpui-flow: React Flow for GPUI" />
+    <meta property="og:title" content="gpui-flow: node editors for GPUI" />
     <meta
       property="og:description"
-      content="Build node editors, diagrams and pipelines in native Rust apps. Try the examples in your browser."
+      content="A Rust library for node editors, diagrams and pipelines in GPUI apps. Try the examples in your browser."
     />
     <meta property="og:url" content="https://alexnguyen03.github.io/gpui-flow/" />
     <meta
@@ -71,10 +71,10 @@
     <main>
       <section class="hero">
         <div class="intro">
-          <h1>React Flow for GPUI</h1>
+          <h1>Node editors for GPUI</h1>
           <p class="lead">
-            Build node editors, diagrams and pipelines in native Rust apps. gpui-flow brings the
-            nodes, edges, handles and events of React Flow to GPUI, the UI framework of Zed.
+            gpui-flow is a Rust library for flows that people can edit: nodes to drag, edges to connect,
+            pan, zoom and selection. It is made for GPUI, the UI framework of Zed.
           </p>
           <div class="copyable install">
             <pre tabindex="0"><code>cargo add gpui-flow --git https://github.com/alexnguyen03/gpui-flow</code></pre>
@@ -223,14 +223,9 @@ fn main() {
           </div>
         </div>
         <p>
-          Coming from React Flow? See
-          <a href="https://github.com/alexnguyen03/gpui-flow#differences-from-react-flow"
-            >what is different</a
-          >
-          and
-          <a href="https://github.com/alexnguyen03/gpui-flow/blob/main/docs/api-parity.md"
-            >which APIs are ported</a
-          >.
+          The
+          <a href="https://github.com/alexnguyen03/gpui-flow#your-own-look">README</a> lists what
+          you can restyle and replace.
         </p>
       </section>
 
@@ -245,8 +240,8 @@ fn main() {
 
     <footer class="band">
       <p>
-        A derivative work of <a href="https://github.com/xyflow/xyflow">React Flow</a> by webkid
-        GmbH, made for <a href="https://github.com/zed-industries/gpui">GPUI</a>. Icons by
+        Made for <a href="https://github.com/zed-industries/gpui">GPUI</a>. Released under the
+        <a href="https://github.com/alexnguyen03/gpui-flow/blob/main/LICENSE">MIT license</a>. Icons by
         <a href="https://lucide.dev">Lucide</a>.
       </p>
       <p>
