@@ -29,7 +29,13 @@ fn replay(file: &str, run: impl Fn(&str, &Args) -> Value) {
     for case in cases {
         let args = Args(case.args);
         let result = run(&case.r#fn, &args);
-        if !same(&case.result, &result) {
+        // rounded and snapped values have no last bits to differ in
+        let exact = match &*case.r#fn {
+            "snapPosition" | "selectionDrag" => true,
+            "pointToRendererPoint" => args.0[2] == true,
+            _ => false,
+        };
+        if !same(&case.result, &result, if exact { 0.0 } else { 1e-9 }) {
             let (count, _) = failed.entry(case.r#fn).or_insert_with(|| {
                 let args = Value::Array(args.0);
                 (
@@ -49,14 +55,14 @@ fn replay(file: &str, run: impl Fn(&str, &Args) -> Value) {
 
 /// Numbers may differ in the last bits. A field that is `null` is the same as a missing one,
 /// because `undefined` and `null` both become `None`.
-fn same(a: &Value, b: &Value) -> bool {
+fn same(a: &Value, b: &Value, tolerance: f64) -> bool {
     match (a, b) {
         (Value::Number(a), Value::Number(b)) => {
             let (a, b) = (a.as_f64().unwrap(), b.as_f64().unwrap());
-            (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1.0)
+            (a - b).abs() <= tolerance * a.abs().max(b.abs()).max(1.0)
         }
         (Value::Array(a), Value::Array(b)) => {
-            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b))
+            a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b, tolerance))
         }
         (Value::Object(a), Value::Object(b)) => {
             let missing = |a: &Map<_, _>, b: &Map<_, _>| {
@@ -65,7 +71,7 @@ fn same(a: &Value, b: &Value) -> bool {
             };
             !missing(b, a)
                 && a.iter()
-                    .all(|(key, value)| same(value, b.get(key).unwrap_or(&Value::Null)))
+                    .all(|(key, value)| same(value, b.get(key).unwrap_or(&Value::Null), tolerance))
         }
         _ => a == b,
     }
@@ -73,8 +79,9 @@ fn same(a: &Value, b: &Value) -> bool {
 
 #[test]
 fn different_results_are_noticed() {
-    assert!(same(&json!({"a": 1, "b": null}), &json!({"a": 1.0})));
-    assert!(same(&json!([0.1]), &json!([0.1 + 1e-12])));
+    assert!(same(&json!({"a": 1, "b": null}), &json!({"a": 1.0}), 0.0));
+    assert!(same(&json!([0.1]), &json!([0.1 + 1e-12]), 1e-9));
+    assert!(!same(&json!([0.1]), &json!([0.1 + 1e-12]), 0.0));
     for (a, b) in [
         (json!({"a": 1}), json!({"a": 2})),
         (json!({"a": 1}), json!({})),
@@ -84,7 +91,7 @@ fn different_results_are_noticed() {
         (json!(1.0), json!(1.0001)),
         (json!("a"), json!(null)),
     ] {
-        assert!(!same(&a, &b), "{a} {b}");
+        assert!(!same(&a, &b, 1e-9), "{a} {b}");
     }
 }
 
