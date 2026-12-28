@@ -61,7 +61,7 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     nodes: Vec<Arc<Node<N>>>,
     pub(crate) node_lookup: NodeLookup<N>,
     pub(crate) parent_lookup: ParentLookup,
-    has_default_nodes: bool,
+    pub(crate) has_default_nodes: bool,
     edges: Vec<Arc<Edge<E>>>,
     pub(crate) edge_lookup: EdgeLookup<E>,
     pub(crate) connection_lookup: ConnectionLookup,

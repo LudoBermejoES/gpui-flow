@@ -1171,6 +1171,11 @@ const selection = [
     ],
   },
   {
+    name: 'drag of the selection rectangle',
+    flow: square(),
+    steps: [...holding('Shift', ...drag([80, 80], [420, 170])), move(250, 120), down(250, 120), move(290, 160), move(300, 180), up(300, 180)],
+  },
+  {
     name: 'not selectable node',
     flow: square({ defaultNodes: [with__('a', 100, 100, { selectable: false }), node('b', 300, 100), node('c', 100, 300), node('d', 300, 300)] }),
     steps: [...click(130, 120), ...holding('Shift', ...drag([80, 80], [420, 170]))],
@@ -1376,6 +1381,7 @@ function app() {
     to,
     toHandle: toHandle && { ...handleRef(toHandle), x: toHandle.x, y: toHandle.y },
   });
+  // `onConnect` also gets `defaultEdgeOptions`, which the port leaves out on purpose, see `FlowEvent::Connect`
   on('Connect', (connection) => ({ connection: connectionOf(connection) }));
   on('ConnectStart', (_, handle) => ({ handle: { nodeId: handle.nodeId, id: handle.handleId, type: handle.handleType } }));
   on('ConnectEnd', (_, end) => ({ state: state(end) }));
@@ -1542,8 +1548,13 @@ const check = process.argv.includes('--check');
 mkdirSync(folder, { recursive: true });
 let differs = false;
 for (const [area, cases] of Object.entries(areas)) {
+  // every case has its own page and clock
   const recorded = [];
-  for (const one of cases) recorded.push(await record(one));
+  const queue = cases.entries();
+  const worker = async () => {
+    for (const [index, one] of queue) recorded[index] = await record(one);
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
   const text = `${JSON.stringify(recorded, null, 1)}\n`;
   const file = new URL(`${area}.json`, folder);
   if (!check) writeFileSync(file, text);

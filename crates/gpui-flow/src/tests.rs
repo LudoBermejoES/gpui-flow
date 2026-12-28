@@ -429,6 +429,28 @@ fn a_controlled_flow_only_reports_changes(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_controlled_flow_leaves_the_nodes_where_they_are_on_arrow_keys(cx: &mut TestAppContext) {
+    let selected = Node {
+        selected: Some(true),
+        ..node("a", 100.0, 100.0)
+    };
+    let mut test = Test::new(
+        FlowProps {
+            nodes: vec![selected],
+            ..FlowProps::default()
+        },
+        cx,
+    );
+    // takes the focus; the owner ignores what the click selects
+    test.click(at(150.0, 120.0), NONE);
+    test.take_events();
+    test.cx.simulate_keystrokes("right");
+    assert!(test.take_events().contains(&"NodesChange".to_string()));
+    let drawn = test.update(|flow, _| flow.node_lookup["a"].internals.position_absolute);
+    assert_eq!((drawn.x, drawn.y), (100.0, 100.0));
+}
+
+#[gpui::test]
 fn elements_in_a_custom_node_can_keep_the_pointer(cx: &mut TestAppContext) {
     fn render(props: NodeProps<()>, _: &mut Window, _: &mut App) -> AnyElement {
         div()

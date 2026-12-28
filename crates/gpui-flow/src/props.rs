@@ -552,7 +552,7 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     EdgeMouseEnter(Arc<Edge<E>>),
     EdgeMouseLeave(Arc<Edge<E>>),
 
-    /// Emitted when dragging the box around a selection, `on_node_drag` is not in that case.
+    /// Emitted when dragging the box around a selection, each after its `NodeDrag` event.
     SelectionDragStart(Vec<Arc<Node<N>>>),
     SelectionDrag(Vec<Arc<Node<N>>>),
     SelectionDragStop(Vec<Arc<Node<N>>>),

@@ -347,12 +347,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     // --- mouse ---
 
-    pub(crate) fn on_mouse_down(
-        &mut self,
-        event: &MouseDownEvent,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    pub(crate) fn on_mouse_down(&mut self, event: &MouseDownEvent, cx: &mut Context<Self>) {
         self.modifiers = event.modifiers;
         // a second button does not interrupt a running gesture
         if !matches!(self.gesture, Gesture::None) {
@@ -427,12 +422,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 let can_drag =
                     draggable.is_some_and(|node| self.is_drag_handle(node, event.position));
                 if can_drag && button == 0 {
-                    self.start_drag(Some(id), at, window, cx);
+                    self.start_drag(Some(id), at, cx);
                     return;
                 }
             }
             Target::NodesSelection if button == 0 => {
-                self.start_drag(None, at, window, cx);
+                self.start_drag(None, at, cx);
                 return;
             }
             _ => {}
@@ -481,12 +476,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
     }
 
-    pub(crate) fn on_mouse_move(
-        &mut self,
-        event: &MouseMoveEvent,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    pub(crate) fn on_mouse_move(&mut self, event: &MouseMoveEvent, cx: &mut Context<Self>) {
         self.modifiers = event.modifiers;
         let at = self.window_to_pane(event.position);
         if event.pressed_button.is_none() && !matches!(self.gesture, Gesture::None) {
@@ -525,7 +515,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     let first = drag.started && !drag.auto_panning;
                     drag.auto_panning |= drag.started;
                     if !drag.started && drag.passes_threshold(at, threshold) {
-                        self.begin_drag(&mut drag, window, cx);
+                        self.begin_drag(&mut drag, cx);
                     }
                     drag.pointer = mouse;
                     // the first event after the start pans for the old pointer, and only then
@@ -752,10 +742,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     self.update_node_positions(&drag.items, false, cx);
                 }
                 if let Some((node, nodes)) = event {
-                    cx.emit(match drag.node_id {
-                        Some(_) => FlowEvent::NodeDragStop { node, nodes },
-                        None => FlowEvent::SelectionDragStop(nodes),
-                    });
+                    let selection = drag.node_id.is_none().then(|| nodes.clone());
+                    cx.emit(FlowEvent::NodeDragStop { node, nodes });
+                    if let Some(nodes) = selection {
+                        cx.emit(FlowEvent::SelectionDragStop(nodes));
+                    }
                 }
                 drag.moved
             }
@@ -927,22 +918,16 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
     }
 
-    fn start_drag(
-        &mut self,
-        node_id: Option<String>,
-        at: XYPosition,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn start_drag(&mut self, node_id: Option<String>, at: XYPosition, cx: &mut Context<Self>) {
         let mut drag = NodeDrag::new(node_id, at);
         if self.props.node_drag_threshold == 0.0 {
-            self.begin_drag(&mut drag, window, cx);
+            self.begin_drag(&mut drag, cx);
         }
         self.gesture = Gesture::Drag(drag);
     }
 
     /// `startDrag`
-    fn begin_drag(&mut self, drag: &mut NodeDrag, _: &mut Window, cx: &mut Context<Self>) {
+    fn begin_drag(&mut self, drag: &mut NodeDrag, cx: &mut Context<Self>) {
         let multi = self.multi_selection_active();
         if let Some(id) = drag.node_id.clone()
             && let Some(node) = self.node_lookup.get(&id)
@@ -958,10 +943,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let position = self.pane_to_flow(drag.pointer);
         drag.start(position, multi, self.drag_context());
         if let Some((node, nodes)) = drag.event_nodes(&self.node_lookup, true) {
-            cx.emit(match drag.node_id {
-                Some(_) => FlowEvent::NodeDragStart { node, nodes },
-                None => FlowEvent::SelectionDragStart(nodes),
-            });
+            let selection = drag.node_id.is_none().then(|| nodes.clone());
+            cx.emit(FlowEvent::NodeDragStart { node, nodes });
+            if let Some(nodes) = selection {
+                cx.emit(FlowEvent::SelectionDragStart(nodes));
+            }
         }
     }
 
@@ -976,10 +962,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
         self.update_node_positions(&drag.items, true, cx);
         if let Some((node, nodes)) = drag.event_nodes(&self.node_lookup, true) {
-            cx.emit(match drag.node_id {
-                Some(_) => FlowEvent::NodeDrag { node, nodes },
-                None => FlowEvent::SelectionDrag(nodes),
-            });
+            let selection = drag.node_id.is_none().then(|| nodes.clone());
+            cx.emit(FlowEvent::NodeDrag { node, nodes });
+            if let Some(nodes) = selection {
+                cx.emit(FlowEvent::SelectionDrag(nodes));
+            }
         }
     }
 
@@ -1551,6 +1538,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             x: direction.0 * x * factor,
             y: direction.1 * y * factor,
         };
+        let before: Vec<_> = self
+            .node_lookup
+            .iter()
+            .filter(|(_, node)| node.selected == Some(true))
+            .map(|(id, node)| (id.clone(), node.internals.position_absolute))
+            .collect();
         let items = move_selected_nodes(
             &mut self.node_lookup,
             by,
@@ -1561,6 +1554,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             None,
         );
         self.update_node_positions(&items, false, cx);
+        if !self.has_default_nodes {
+            // the owner decides whether the nodes move
+            for (id, position) in before {
+                if let Some(node) = self.node_lookup.get_mut(&id) {
+                    node.internals.position_absolute = position;
+                }
+            }
+        }
         !items.is_empty()
     }
 }

@@ -328,7 +328,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         let (flow, pane) = (self.flow.clone(), hitbox.clone());
         window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
             if phase == DispatchPhase::Bubble && pane.is_hovered(window) {
-                flow.update(cx, |flow, cx| flow.on_mouse_down(event, window, cx));
+                flow.update(cx, |flow, cx| flow.on_mouse_down(event, cx));
             }
         });
         // moves and releases are captured, a gesture goes on outside of the pane
@@ -341,7 +341,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     let at = flow.window_to_pane(event.position);
                     let target = hovered.then(|| flow.target_at(at));
                     flow.update_hovered(target, cx);
-                    flow.on_mouse_move(event, window, cx);
+                    flow.on_mouse_move(event, cx);
                 });
             }
         });
