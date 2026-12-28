@@ -177,7 +177,7 @@ impl log::Log for Logger {
     fn flush(&self) {}
 }
 
-/// `triggerNodeChanges` and `triggerEdgeChanges` of React Flow log the changes with `debug`.
+/// `emitNodeChanges` and `emitEdgeChanges` of React Flow log the changes with `debug`.
 #[gpui::test]
 fn debug_logs_the_changes(cx: &mut TestAppContext) {
     log::set_logger(&Logger).unwrap();
@@ -191,7 +191,7 @@ fn debug_logs_the_changes(cx: &mut TestAppContext) {
     test.click(at(150.0, 220.0), NONE);
     assert_eq!(
         logged(),
-        "React Flow: trigger edge changes a-b Select\nReact Flow: trigger node changes a Select"
+        "React Flow: queue edge changes a-b Select\nReact Flow: queue node changes a Select"
     );
 }
 

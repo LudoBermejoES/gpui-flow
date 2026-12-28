@@ -316,6 +316,8 @@ impl LabelInput {
     fn on_mouse_down(&mut self, event: &MouseDownEvent, _: &mut Window, cx: &mut Context<Self>) {
         let (Ok(caret) | Err(caret)) = self.layout.index_for_position(event.position);
         self.move_to(caret.min(self.text.len()), event.modifiers.shift, cx);
+        // else the flow reports a double click on the node, which opens a new editor
+        cx.stop_propagation();
     }
 
     /// Not a view of its own, because a node is laid out twice when it has to be measured.
@@ -892,6 +894,20 @@ mod tests {
         let elsewhere = center_of(&chart, "end", cx);
         cx.simulate_click(elsewhere, Modifiers::default());
         assert_eq!(label(&chart, "open", cx), "x");
+    }
+
+    #[gpui::test]
+    fn a_double_click_in_the_editor_keeps_the_typed_text(cx: &mut TestAppContext) {
+        let (chart, cx) = cx.add_window_view(Flowchart::new);
+        cx.update(|window, _| window.activate_window());
+        cx.run_until_parked();
+        let at = center_of(&chart, "error", cx);
+
+        double_click(at, cx);
+        cx.simulate_input("typed");
+        double_click(at, cx);
+        cx.simulate_keystrokes("end enter");
+        assert_eq!(label(&chart, "error", cx), "typed");
     }
 
     #[gpui::test]
