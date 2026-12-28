@@ -395,6 +395,13 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     pub edges_reconnectable: bool,
     /// Radius in flow units of the area that reconnects an edge.
     pub reconnect_radius: f64,
+    /// Whether Tab reaches the nodes, [`Node::focusable`] wins. With
+    /// `only_render_visible_elements` only the drawn nodes and edges take the focus. An input in a
+    /// node comes after all nodes and edges, not after its node as in React Flow: gpui would sort
+    /// a tab group of both behind the tab stops of the app.
+    pub nodes_focusable: bool,
+    /// Whether Tab reaches the edges, [`Edge::focusable`] wins.
+    pub edges_focusable: bool,
     pub elements_selectable: bool,
     pub select_nodes_on_drag: bool,
     pub node_drag_threshold: f64,
@@ -488,6 +495,8 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             nodes_connectable: true,
             edges_reconnectable: false,
             reconnect_radius: 10.0,
+            nodes_focusable: true,
+            edges_focusable: true,
             elements_selectable: true,
             select_nodes_on_drag: true,
             node_drag_threshold: 1.0,

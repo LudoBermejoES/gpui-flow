@@ -9,6 +9,7 @@ mod components;
 mod drag;
 mod edges;
 mod flow;
+mod focus;
 mod handle;
 mod instance;
 mod interaction;

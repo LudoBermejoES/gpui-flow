@@ -33,7 +33,7 @@ pub struct SnapOptions {
 }
 
 /// What the pointer is over.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Target {
     Pane,
     Node(String),
@@ -68,6 +68,17 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     /// Call `cx.notify()` after changing these.
     pub props: FlowProps<N, E>,
     pub(crate) focus_handle: FocusHandle,
+    /// The tab stops of the drawn nodes and edges, by `Target::Node` and `Target::Edge`.
+    pub(crate) focus_stops: HashMap<Target, FocusHandle>,
+    /// The one that had the focus at the last draw.
+    pub(crate) focused: Option<Target>,
+    /// Gives the focus back to the flow at the next draw: a click unselected it.
+    pub(crate) blur: Option<Target>,
+    /// Where Tab goes on from after a blur, as the browser does: the stop that had the focus and
+    /// those before it, so that its place is known once its element is gone.
+    pub(crate) tab_from: Option<(FocusHandle, Vec<FocusHandle>)>,
+    /// The stops of the last draw in their order.
+    pub(crate) stop_order: Vec<FocusHandle>,
 
     nodes: Vec<Arc<Node<N>>>,
     pub(crate) node_lookup: NodeLookup<N>,
@@ -106,6 +117,8 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) press: Option<Press<N>>,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
+    /// The box around the selection is new, the next draw gives the flow the focus.
+    pub(crate) focus_selection: bool,
     /// Ids of the nodes and edges in the last selection box. React Flow keeps them for the next
     /// box, which reports nothing while it holds the same ones.
     pub(crate) box_selection: (HashSet<String>, HashSet<String>),
@@ -154,6 +167,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let mut this = Self {
             props,
             focus_handle: cx.focus_handle(),
+            focus_stops: HashMap::new(),
+            focused: None,
+            blur: None,
+            tab_from: None,
+            stop_order: Vec::new(),
             nodes: Vec::new(),
             node_lookup: NodeLookup::new(),
             parent_lookup: ParentLookup::new(),
@@ -181,6 +199,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             press: None,
             hovered: None,
             nodes_selection_active: false,
+            focus_selection: false,
             box_selection: Default::default(),
             connection_click_start: None,
             wheel_end: None,
@@ -1115,6 +1134,7 @@ impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
                 this.lose_keys(cx);
             }));
         }
+        self.keep_focus(window, cx);
         let mut pane = div()
             .size_full()
             .overflow_hidden()

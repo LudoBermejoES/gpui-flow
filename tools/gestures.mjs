@@ -66,7 +66,7 @@ const press = (name) => [key(name, true), key(name, false)];
 /** A keydown whose keyup never comes, so the following events do not report its modifiers. */
 const lost = (key, code, modifiers) => ({ type: 'lost', key, code, modifiers });
 const wait = (ms) => ({ type: 'wait', ms });
-/** React Flow moves with the arrow keys from a focused node; the replay has the flow focused. */
+/** React Flow moves with the arrow keys from a focused node. */
 const focus = (node) => ({ type: 'focus', node });
 /**
  * Steps of a transition. d3 and the port do not take the same frames, so the replay only compares
@@ -759,6 +759,14 @@ const keyboardMove = [
       ),
       ...press('ArrowRight')
     ),
+  },
+  {
+    name: 'arrow key on a node that is not selected',
+    ...arrows(only(node('a', 100, 100), selected('b', 100, 300)), ...press('ArrowRight')),
+  },
+  {
+    name: 'arrow key on a selected node that is not draggable',
+    ...arrows(only(selected('a', 100, 100, { draggable: false }), selected('b', 100, 300)), ...press('ArrowRight')),
   },
 ];
 
@@ -1496,7 +1504,107 @@ const keys = [
   },
 ];
 
+/** Tab, Enter, Space and Escape on nodes and edges. A step also records which of them has the focus. */
+const tab = press('Tab');
+const tabs = (count) => Array(count).fill(tab);
+const backTab = holding('Shift', tab);
+const multi = (fields) => with_({ multiSelectionKeyCode: 'Alt', ...fields });
+const focusing = [
+  // edges come before nodes, and selecting raises a node without moving it in the order
+  { name: 'tab and shift tab', flow: flow(), steps: [...tabs(3), ...backTab, ...backTab, ...tab, ...press('Enter'), ...tab] },
+  { name: 'Enter and Escape on a node', flow: flow(), steps: [...tabs(2), ...press('Enter'), ...press('Enter'), ...press('Escape'), ...tab] },
+  { name: 'Space on a node', flow: flow(), steps: [...tabs(2), ...press(' '), ...press(' ')] },
+  { name: 'Escape on an unselected node', flow: flow(), steps: [...tabs(2), ...press('Escape')] },
+  { name: 'Enter and Escape on an edge', flow: flow(), steps: [...tab, ...press('Enter'), ...press('Escape'), ...tab] },
+  { name: 'Escape on an unselected edge', flow: flow(), steps: [...tab, ...press('Escape'), ...tab] },
+  {
+    name: 'Escape on an edge also unselects the nodes',
+    flow: multi(),
+    steps: [...click(150, 120), ...holding('Alt', click(150, 220)), ...press('Escape')],
+  },
+  {
+    name: 'Enter with the multi selection key unselects',
+    flow: multi(),
+    steps: [...tabs(2), ...press('Enter'), ...holding('Alt', press('Enter')), ...tab],
+  },
+  {
+    name: 'only one node is focusable',
+    flow: with_({
+      nodesFocusable: false,
+      edgesFocusable: false,
+      defaultNodes: [node('a', 100, 100), with__('b', 100, 300, { focusable: true })],
+    }),
+    steps: [...tab, ...press('Enter'), ...click(150, 120)],
+  },
+  {
+    name: 'a node and an edge that are not focusable',
+    flow: with_({
+      defaultNodes: [with__('a', 100, 100, { focusable: false }), node('b', 100, 300)],
+      defaultEdges: [{ id: 'a-b', source: 'a', target: 'b', focusable: false }],
+    }),
+    steps: [...tab, ...press('Enter')],
+  },
+  { name: 'default edge options that are not focusable', flow: with_({ defaultEdgeOptions: { focusable: false } }), steps: [...tab] },
+  {
+    name: 'elements that are not selectable',
+    flow: with_({ elementsSelectable: false }),
+    steps: [...tab, ...press('Enter'), ...tab, ...press(' '), ...press('Escape'), ...tab],
+  },
+  {
+    name: 'no keyboard accessibility',
+    flow: with_({ disableKeyboardA11y: true }),
+    steps: [...tab, ...press('Enter'), ...tab, ...press(' '), ...press('Enter'), ...press('Escape'), ...tab],
+  },
+  {
+    name: 'a click focuses',
+    flow: flow(),
+    steps: [...click(150, 120), ...tab, ...click(150, 220), ...press('Escape'), ...click(150, 320), ...click(600, 100), ...tab],
+  },
+  {
+    name: 'a multi selection click that unselects takes the focus away',
+    flow: multi(),
+    steps: [...click(150, 120), ...holding('Alt', click(150, 120)), ...tab],
+  },
+  {
+    name: 'deleting the focused node',
+    flow: with_({ deleteKeyCode: 'd' }),
+    steps: [...click(150, 120), ...press('d'), ...tab, ...press('Enter'), ...press('d')],
+  },
+  {
+    name: 'deleting the focused node in the middle',
+    flow: triple({ deleteKeyCode: 'd' }),
+    steps: [...click(150, 320), ...press('d'), ...tab],
+  },
+  {
+    name: 'shift tab after deleting the focused node in the middle',
+    flow: triple({ deleteKeyCode: 'd' }),
+    steps: [...click(150, 320), ...press('d'), ...backTab],
+  },
+  // the box is not a press on the node: React Flow focuses its selection rectangle instead
+  {
+    name: 'a selection box that starts on a node',
+    flow: triple(),
+    steps: [...holding('Shift', drag([150, 120], [520, 360])), ...press('ArrowRight'), ...press('Enter')],
+  },
+  {
+    name: 'a selection box that starts on the focused node takes the focus from it',
+    flow: triple(),
+    steps: [...tabs(1), ...holding('Shift', drag([150, 120], [520, 360])), ...press('ArrowRight'), ...press(' ')],
+  },
+  {
+    name: 'a selection box from the pane while a node has the focus',
+    flow: triple(),
+    steps: [...click(150, 120), ...holding('Shift', drag([80, 260], [520, 360])), ...press('ArrowRight')],
+  },
+  {
+    name: 'a click with the selection key leaves the focus where it is',
+    flow: triple(),
+    steps: [...tabs(1), ...holding('Shift', click(150, 320)), ...tab],
+  },
+];
+
 const areas = {
+  focus: focusing.map((one) => ({ ...one, focus: true })),
   keys,
   selection,
   connect,
@@ -1748,7 +1856,7 @@ async function until(page, name, what, condition, arg) {
   }
 }
 
-async function record({ name, flow, os, cover, steps }) {
+async function record({ name, flow, os, cover, focus, steps }) {
   const page = await browser.newPage({ viewport: WINDOW, userAgent: AGENTS[os ?? 'linux'] });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
@@ -1831,10 +1939,13 @@ async function record({ name, flow, os, cover, steps }) {
       await page.clock.runFor(input.ms);
     }
     if (input.type !== 'wait') await page.clock.runFor(FRAME);
-    const result = await page.evaluate(() => ({
+    const result = await page.evaluate((focus) => ({
       events: window.log.splice(0),
       viewport: window.instance.getViewport(),
-    }));
+      ...(focus && {
+        focused: document.activeElement?.closest('.react-flow__node, .react-flow__edge')?.dataset.id ?? null,
+      }),
+    }), focus);
     const after = await edgesNow();
     const changed = JSON.stringify(after) !== edges;
     edges = JSON.stringify(after);
