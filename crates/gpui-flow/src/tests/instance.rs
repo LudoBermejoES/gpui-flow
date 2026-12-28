@@ -51,3 +51,19 @@ fn queries_and_updates(cx: &mut TestAppContext) {
     let center = test.read(|flow| flow.flow_to_screen_position(XYPosition::new(125.0, 100.0)));
     assert_eq!(center, at(400.0, 300.0));
 }
+
+/// `toObject` has the measured nodes, the edges and the viewport as they are now.
+#[gpui::test]
+fn to_object_gives_the_flow_as_it_is(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    test.drag(at(150.0, 120.0), at(180.0, 160.0), NONE);
+    test.drag(at(600.0, 100.0), at(610.0, 90.0), NONE);
+    let flow = test.read(|flow| flow.to_object());
+    let ids: Vec<_> = flow.nodes.iter().map(|node| node.id.as_str()).collect();
+    assert_eq!(ids, ["a", "b", "c"]);
+    assert_eq!(flow.nodes[0].position, XYPosition { x: 130.0, y: 140.0 });
+    let measured = flow.nodes[1].measured.unwrap();
+    assert_eq!((measured.width, measured.height), (Some(100.0), Some(40.0)));
+    assert_eq!(flow.edges[0].id, "a-b");
+    assert_eq!((flow.viewport.x, flow.viewport.y), (12.0, -10.0), "panned");
+}

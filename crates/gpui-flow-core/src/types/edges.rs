@@ -2,6 +2,8 @@ use std::sync::Arc;
 
 use indexmap::IndexMap;
 
+#[cfg(feature = "serde")]
+use super::ExtraFields;
 use super::{Connection, Element, HandleType, Position};
 
 /// The edge data structure provided by the user. `D` is the custom data of the edge.
@@ -10,9 +12,15 @@ use super::{Connection, Element, HandleType, Position};
     feature = "serde",
     serde_with::skip_serializing_none,
     derive(serde::Serialize, serde::Deserialize),
-    serde(rename_all = "camelCase")
+    serde(remote = "Self", rename_all = "camelCase")
 )]
 pub struct EdgeBase<D = ()> {
+    /// What the JSON of a saved edge has beyond these fields, like `style` and `className`, which
+    /// the flow does not apply.
+    // first, so that a field that is set wins over a `null` that was read
+    #[cfg(feature = "serde")]
+    #[cfg_attr(feature = "serde", serde(flatten))]
+    pub extra: ExtraFields,
     /// Unique id of an edge.
     pub id: String,
     /// Type of edge defined in the edge types.

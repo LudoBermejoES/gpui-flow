@@ -2,6 +2,9 @@ use std::{ops::Deref, sync::Arc};
 
 use indexmap::{IndexMap, IndexSet};
 
+#[cfg(feature = "serde")]
+use super::{ExtraFields, read_extent};
+
 use super::{
     CoordinateExtent, Dimensions, Element, HandleBounds, HandleType, Position, XYPosition,
 };
@@ -12,9 +15,15 @@ use super::{
     feature = "serde",
     serde_with::skip_serializing_none,
     derive(serde::Serialize, serde::Deserialize),
-    serde(rename_all = "camelCase")
+    serde(remote = "Self", rename_all = "camelCase")
 )]
 pub struct NodeBase<D = ()> {
+    /// What the JSON of a saved node has beyond these fields, like `style` and `className`, which
+    /// the flow does not apply.
+    // first, so that a field that is set wins over a `null` that was read
+    #[cfg(feature = "serde")]
+    #[cfg_attr(feature = "serde", serde(flatten))]
+    pub extra: ExtraFields,
     /// Unique id of a node.
     pub id: String,
     /// Position of a node on the pane, relative to its parent if it has one.
@@ -98,6 +107,8 @@ impl<D> NodeBase<D> {
             handles: None,
             measured: None,
             resizing: None,
+            #[cfg(feature = "serde")]
+            extra: ExtraFields::new(),
             #[cfg(feature = "gpui")]
             style: gpui::StyleRefinement::default(),
         }
@@ -123,7 +134,9 @@ impl<D> Element for NodeBase<D> {
 pub enum NodeExtent {
     Parent,
     #[cfg_attr(feature = "serde", serde(untagged))]
-    Coordinate(CoordinateExtent),
+    Coordinate(
+        #[cfg_attr(feature = "serde", serde(deserialize_with = "read_extent"))] CoordinateExtent,
+    ),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -249,9 +262,14 @@ pub type NodeOrigin = [f64; 2];
 #[cfg_attr(
     feature = "serde",
     serde_with::skip_serializing_none,
-    derive(serde::Serialize, serde::Deserialize)
+    derive(serde::Serialize, serde::Deserialize),
+    serde(remote = "Self")
 )]
 pub struct NodeHandle {
+    /// What the JSON of a saved handle has beyond these fields, or as `null`.
+    #[cfg(feature = "serde")]
+    #[cfg_attr(feature = "serde", serde(flatten))]
+    pub extra: ExtraFields,
     pub id: Option<String>,
     pub x: f64,
     pub y: f64,
@@ -259,6 +277,24 @@ pub struct NodeHandle {
     pub r#type: HandleType,
     pub width: Option<f64>,
     pub height: Option<f64>,
+}
+
+impl NodeHandle {
+    /// A handle at `at` relative to its node. A literal would not compile both with and without
+    /// the `serde` feature.
+    pub fn new(r#type: HandleType, position: Position, at: XYPosition) -> Self {
+        Self {
+            id: None,
+            x: at.x,
+            y: at.y,
+            position,
+            r#type,
+            width: None,
+            height: None,
+            #[cfg(feature = "serde")]
+            extra: ExtraFields::new(),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

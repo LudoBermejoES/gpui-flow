@@ -7,6 +7,10 @@ edition.workspace = true
 license = "MIT AND ISC"
 repository.workspace = true
 
+[features]
+# saves and reads a flow as the JSON of xyflow
+serde = ["gpui-flow-core/serde"]
+
 [dependencies]
 # tells a caller how its transition ended
 futures-channel = "0.3"

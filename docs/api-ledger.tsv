@@ -419,7 +419,7 @@ method	ReactFlowInstance	setCenter	ported:crates/gpui-flow/src/tests/promises.rs
 method	ReactFlowInstance	setEdges	exists:Flow::set_edges
 method	ReactFlowInstance	setNodes	exists:Flow::set_nodes
 method	ReactFlowInstance	setViewport	ported:crates/gpui-flow/src/tests/promises.rs::a_viewport_change_cancels_a_transition_before_it_starts
-method	ReactFlowInstance	toObject	pending
+method	ReactFlowInstance	toObject	recorded:crates/gpui-flow-core/tests/recorded/to-object.json
 method	ReactFlowInstance	updateEdge	exists:Flow::update_edge
 method	ReactFlowInstance	updateEdgeData	exists:Flow::update_edge_data
 method	ReactFlowInstance	updateNode	exists:Flow::update_node

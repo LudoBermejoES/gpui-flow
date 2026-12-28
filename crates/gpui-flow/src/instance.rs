@@ -39,6 +39,16 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.emit_edge_changes(vec![change], cx);
     }
 
+    /// The flow as it is, to save it. With the `serde` feature its JSON is that of React Flow.
+    /// Restore it with [`Self::set_nodes`], [`Self::set_edges`] and [`Self::set_viewport`].
+    pub fn to_object(&self) -> FlowJsonObject<N, E> {
+        FlowJsonObject {
+            nodes: self.nodes().to_vec(),
+            edges: self.edges().to_vec(),
+            viewport: self.viewport(),
+        }
+    }
+
     /// Moves a node into another parent, or out of its parent. It stays where it is on the pane.
     pub fn change_parent(&mut self, id: &str, parent_id: Option<&str>, cx: &mut Context<Self>) {
         let origin = self.props.node_origin;

@@ -6,17 +6,17 @@ use serde_json::{Value, json};
 #[test]
 fn nodes_and_edges_are_written_back_unchanged() {
     let node = json!({
-        "id": "1", "type": "input", "position": {"x": 1.5, "y": -2.0}, "data": {"label": "a"},
+        "id": "1", "type": "input", "position": {"x": 1.5, "y": -2}, "data": {"label": "a"},
         "parentId": "p", "extent": "parent", "sourcePosition": "right", "zIndex": 3,
-        "origin": [0.5, 0.5], "measured": {"width": 10.0, "height": 20.0},
-        "handles": [{"id": "h", "type": "source", "position": "top", "x": 1.0, "y": 2.0}],
+        "origin": [0.5, 0.5], "measured": {"width": 10, "height": 20},
+        "handles": [{"id": "h", "type": "source", "position": "top", "x": 1, "y": 2}],
     });
     let read: NodeBase<Value> = serde_json::from_value(node.clone()).unwrap();
     assert_eq!(read.extent, Some(NodeExtent::Parent));
     assert_eq!(serde_json::to_value(read).unwrap(), node);
 
     for (field, value) in [
-        ("extent", json!([[0.0, 0.0], [5.0, 5.0]])),
+        ("extent", json!([[0, 0], [5, 5]])),
         ("dragHandle", json!(".handle")),
     ] {
         let mut node = node.clone();
@@ -27,7 +27,7 @@ fn nodes_and_edges_are_written_back_unchanged() {
 
     for (reconnectable, marker) in [
         (json!(true), json!("my-marker")),
-        (json!(false), json!({"type": "arrow", "strokeWidth": 2.0})),
+        (json!(false), json!({"type": "arrow", "strokeWidth": 2})),
         (
             json!("target"),
             json!({"type": "arrowclosed", "markerUnits": "userSpaceOnUse"}),
@@ -35,8 +35,8 @@ fn nodes_and_edges_are_written_back_unchanged() {
     ] {
         let edge = json!({
             "id": "e", "source": "1", "target": "2", "sourceHandle": "a", "data": {"x": 1},
-            "reconnectable": reconnectable, "markerEnd": marker, "labelBgPadding": [2.0, 4.0],
-            "pathOptions": {"curvature": 0.25, "offset": 5.0, "borderRadius": 0.0, "stepPosition": 0.5},
+            "reconnectable": reconnectable, "markerEnd": marker, "labelBgPadding": [2, 4],
+            "pathOptions": {"curvature": 0.25, "offset": 5, "borderRadius": 0, "stepPosition": 0.5},
         });
         let read: EdgeBase<Value> = serde_json::from_value(edge.clone()).unwrap();
         assert_eq!(serde_json::to_value(read).unwrap(), edge);
@@ -50,4 +50,54 @@ fn paddings_have_units() {
     assert_eq!(read(json!("5px")), Some(PaddingWithUnit::Px(5.0)));
     assert_eq!(read(json!("5%")), Some(PaddingWithUnit::Percent(5.0)));
     assert_eq!(read(json!("5em")), None);
+}
+
+/// The JSON of `toObject`, recorded by `tools/to-object.mjs`.
+const SAVED: &str = include_str!("recorded/to-object.json");
+
+fn saved() -> (Value, FlowJsonObject<Value, Value>) {
+    let json = serde_json::from_str(SAVED).unwrap();
+    (json, serde_json::from_str(SAVED).unwrap())
+}
+
+#[test]
+fn a_saved_flow_is_written_back_unchanged() {
+    let (json, flow) = saved();
+    assert_eq!(serde_json::to_value(&flow).unwrap(), json);
+    // no key is written twice
+    let text = serde_json::to_string(&flow).unwrap();
+    serde_json::from_str::<FlowJsonObject<Value, Value>>(&text).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&text).unwrap(), json);
+}
+
+#[test]
+fn what_a_saved_flow_says_is_read() {
+    let (_, flow) = saved();
+    let [group, child, free, half] = &flow.nodes[..] else {
+        panic!("four nodes");
+    };
+    // kept, not applied
+    assert_eq!(group.extra["className"], "dark");
+    assert_eq!(group.extra["style"]["opacity"], 0.5);
+    assert_eq!(child.extent, Some(NodeExtent::Parent));
+    assert_eq!(child.extra["owner"]["since"], 2026);
+    let inf = f64::INFINITY;
+    let any = [[-inf, -inf], [inf, inf]];
+    assert_eq!(free.extent, Some(NodeExtent::Coordinate(any)));
+    let half_open = [[0.0, -inf], [inf, 900.0]];
+    assert_eq!(half.extent, Some(NodeExtent::Coordinate(half_open)));
+    assert_eq!(flow.edges[0].data, Value::Null);
+    assert_eq!(flow.edges[1].data["weight"], 2);
+    assert_eq!(flow.viewport.y, -20.5);
+}
+
+#[test]
+fn a_value_that_was_null_can_be_set() {
+    let (_, flow) = saved();
+    let mut edge = (*flow.edges[1]).clone();
+    edge.source_handle = Some("a".into());
+    let text = serde_json::to_string(&edge).unwrap();
+    assert_eq!(text.matches("sourceHandle").count(), 1, "{text}");
+    let read: EdgeBase<Value> = serde_json::from_str(&text).unwrap();
+    assert_eq!(read.source_handle.as_deref(), Some("a"));
 }

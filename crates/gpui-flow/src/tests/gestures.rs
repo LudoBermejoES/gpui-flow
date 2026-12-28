@@ -39,24 +39,25 @@ fn number(value: &Value) -> f64 {
 }
 
 fn flow_node(value: &Value) -> Node<()> {
-    let handle = |handle: &Value| NodeHandle {
-        id: handle["id"].as_str().map(String::from),
-        x: number(&handle["x"]),
-        y: number(&handle["y"]),
-        position: match text(&handle["position"]) {
+    let handle = |handle: &Value| {
+        let position = match text(&handle["position"]) {
             "top" => Position::Top,
             "bottom" => Position::Bottom,
             "left" => Position::Left,
             "right" => Position::Right,
             other => panic!("unknown position {other}"),
-        },
-        r#type: match text(&handle["type"]) {
+        };
+        let r#type = match text(&handle["type"]) {
             "source" => HandleType::Source,
             "target" => HandleType::Target,
             other => panic!("unknown handle type {other}"),
-        },
-        width: handle["width"].as_f64(),
-        height: handle["height"].as_f64(),
+        };
+        let at = XYPosition::new(number(&handle["x"]), number(&handle["y"]));
+        let mut read = NodeHandle::new(r#type, position, at);
+        read.id = handle["id"].as_str().map(String::from);
+        read.width = handle["width"].as_f64();
+        read.height = handle["height"].as_f64();
+        read
     };
     for key in value.as_object().unwrap().keys() {
         let known = [
