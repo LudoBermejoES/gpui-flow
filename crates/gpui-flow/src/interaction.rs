@@ -21,6 +21,8 @@ use crate::{
 };
 
 const FRAME: f64 = 1.0 / 60.0;
+/// Long enough that it is not at once, short enough to be before the next frame.
+const NEXT_TASK: Duration = Duration::from_millis(1);
 /// How long after the last wheel event its move ends.
 const WHEEL_IDLE: Duration = Duration::from_millis(150);
 
@@ -478,11 +480,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             Gesture::Drag(mut drag) => {
                 drag.pointer = at;
-                if drag.nodes_removed(&self.node_lookup) {
+                drag.aborted |= drag.nodes_removed(&self.node_lookup);
+                if drag.aborted {
                     self.press = None;
-                    self.update_node_positions(&drag.items, false, cx);
+                    drag.auto_panning = false;
+                    self.gesture = Gesture::Drag(drag);
                 } else {
                     let threshold = self.props.node_drag_threshold;
+                    drag.auto_panning |= drag.started;
                     if !drag.started && drag.passes_threshold(at, threshold) {
                         self.begin_drag(&mut drag, window, cx);
                     }
@@ -589,9 +594,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             return;
         };
-        let suppress_click = self.finish_gesture(cx);
         let at = self.window_to_pane(event.position);
-        if suppress_click || self.target_at(at) != press.target {
+        let released = self.target_at(at);
+        // d3-drag also suppresses the click when the pointer left the node without moving it
+        let left_drag = matches!(self.gesture, Gesture::Drag(_)) && released != press.target;
+        if self.finish_gesture(cx) || left_drag {
+            return;
+        }
+        if released != press.target {
+            // the browser clicks what holds both ends, which is the pane if one end is on it
+            if button == 0 && (released == Target::Pane || press.target == Target::Pane) {
+                self.click_pane(cx);
+            }
             return;
         }
         if button == 2 && press.target == Target::Pane {
@@ -626,6 +640,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             Gesture::Drag(drag) => {
                 if !drag.started || drag.items.is_empty() {
                     return false;
+                }
+                if drag.aborted || drag.nodes_removed(&self.node_lookup) {
+                    self.update_node_positions(&drag.items, false, cx);
+                    return drag.moved;
                 }
                 let event = drag.event_nodes(&self.node_lookup, false);
                 if drag.moved {
@@ -1063,22 +1081,33 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// `onPanZoomEnd`. It waits while the wheel pans, so that a scroll has one end.
     pub(crate) fn end_move(&mut self, cx: &mut Context<Self>) {
-        let viewport = self.pan_zoom.viewport();
-        if !(self.props.pan_zoom.pan_on_scroll || self.pan_key_pressed) {
-            cx.emit(FlowEvent::MoveEnd(viewport));
+        if !self.wheel_pans() {
+            cx.emit(FlowEvent::MoveEnd(self.pan_zoom.viewport()));
             return;
         }
-        self.move_end = Some(Self::after_wheel_idle(cx, move |_, cx| {
+        self.end_move_after(WHEEL_IDLE, cx);
+    }
+
+    fn wheel_pans(&self) -> bool {
+        self.props.pan_zoom.pan_on_scroll || self.pan_key_pressed
+    }
+
+    /// Replaces a `MoveEnd` that still waits. While the wheel pans, it waits longer.
+    fn end_move_after(&mut self, delay: Duration, cx: &mut Context<Self>) {
+        let delay = if self.wheel_pans() { WHEEL_IDLE } else { delay };
+        let viewport = self.pan_zoom.viewport();
+        self.move_end = Some(Self::after(delay, cx, move |_, cx| {
             cx.emit(FlowEvent::MoveEnd(viewport));
         }));
     }
 
-    fn after_wheel_idle(
+    fn after(
+        delay: Duration,
         cx: &mut Context<Self>,
         then: impl FnOnce(&mut Self, &mut Context<Self>) + 'static,
     ) -> Task<()> {
         cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(WHEEL_IDLE).await;
+            cx.background_executor().timer(delay).await;
             this.update(cx, then).ok();
         })
     }
@@ -1141,7 +1170,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     None => FlowEvent::MoveStart(viewport),
                     Some(_) => FlowEvent::Move(viewport),
                 });
-                self.pan_scroll_end = Some(Self::after_wheel_idle(cx, move |this, cx| {
+                self.pan_scroll_end = Some(Self::after(WHEEL_IDLE, cx, move |this, cx| {
                     this.pan_scroll_end = None;
                     cx.emit(FlowEvent::MoveEnd(viewport));
                 }));
@@ -1185,7 +1214,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             cx.emit(FlowEvent::MoveStart(before));
         }
         // Wheel events have no end, so the move ends when none arrived for a while.
-        self.wheel_end = Some(Self::after_wheel_idle(cx, |this, cx| {
+        self.wheel_end = Some(Self::after(WHEEL_IDLE, cx, |this, cx| {
             this.wheel_end = None;
             this.end_move(cx);
         }));
@@ -1199,7 +1228,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     fn auto_pan(&self) -> XYPosition {
         let speed = self.props.auto_pan_speed;
         let pointer = match &self.gesture {
-            Gesture::Drag(drag) if drag.started && self.props.auto_pan_on_node_drag => {
+            Gesture::Drag(drag) if drag.auto_panning && self.props.auto_pan_on_node_drag => {
                 return drag.auto_pan(self.dimensions(), speed, self.drag_context());
             }
             Gesture::Connect(drag) if drag.state.is_some() && self.props.auto_pan_on_connect => {
@@ -1230,6 +1259,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     /// Advances transitions and auto panning.
     pub(crate) fn tick(&mut self, cx: &mut Context<Self>) {
         let now = cx.background_executor().now();
+        let first = self.last_tick.is_none();
         let elapsed = self
             .last_tick
             .map_or(Duration::from_secs_f64(FRAME), |last| now - last)
@@ -1247,13 +1277,25 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             return;
         }
         let XYPosition { x, y } = self.auto_pan();
-        let frames = elapsed.as_secs_f64() / FRAME;
+        // the first frame is one 60th, without what a `Duration` rounds away
+        let frames = if first {
+            1.0
+        } else {
+            elapsed.as_secs_f64() / FRAME
+        };
         let moved = self.pan_zoom.pan_by(XYPosition {
             x: x * frames,
             y: y * frames,
         });
         if !moved {
             return;
+        }
+        // the viewport first, then the nodes that follow it
+        let changed = self.pan_zoom.viewport() != before;
+        self.viewport_changed(before, cx);
+        if changed {
+            // `panBy` is a transform of d3-zoom, which ends its move in the next task
+            self.end_move_after(NEXT_TASK, cx);
         }
         if self.props.viewport.is_none()
             && let Gesture::Drag(drag) = &mut self.gesture
@@ -1269,7 +1311,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 self.gesture = Gesture::Drag(drag);
             }
         }
-        self.viewport_changed(before, cx);
     }
 
     // --- keyboard ---

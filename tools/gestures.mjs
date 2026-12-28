@@ -268,6 +268,245 @@ const panZoom = [
   },
 ];
 
+/** A node with other fields. */
+const with__ = (id, x, y, fields) => ({ ...node(id, x, y), ...fields });
+/** A parent without handles, as the built-in group. */
+const group = (id, x, y, width, height) => ({ id, type: 'group', position: { x, y }, data: {}, width, height });
+const only = (...defaultNodes) => ({ defaultNodes });
+/** Held while `steps` happen. */
+const holding = (name, ...steps) => [key(name, true), ...steps.flat(), key(name, false)];
+/** Meta, because Chromium on macOS opens the context menu for a click with Control. */
+const multiSelect = { multiSelectionKeyCode: 'Meta' };
+/**
+ * A drag that stays at `to` while frames pass. It takes a second move there to start the auto pan.
+ */
+const rest = (from, to, ...frames) => {
+  const [x, y] = to;
+  return [move(...from), down(...from), move(x, y), move(x, y + 1), ...frames, up(x, y + 1)];
+};
+
+const autoPanNodes = () => only(node('dragged', 100, 100), node('remaining', 350, 250));
+/** The nodes of `nodes/parent-extent-autopan` of the examples of xyflow. */
+const childInParent = () =>
+  only(
+    group('parent', 80, 60, 320, 1000),
+    with__('child', 60, 50, { parentId: 'parent', extent: 'parent', width: 80, height: 50, handles: [] })
+  );
+
+const nodeDrag = [
+  {
+    name: 'node drag threshold 10',
+    flow: with_({ nodeDragThreshold: 10 }),
+    steps: [
+      ...drag([150, 120], [156, 128]),
+      ...drag([150, 120], [156, 129]),
+      move(200, 170),
+    ],
+  },
+  {
+    name: 'node drag threshold 0',
+    flow: with_({ nodeDragThreshold: 0 }),
+    steps: [...click(150, 120), ...drag([150, 320], [170, 330]), ...click(170, 330)],
+  },
+  {
+    name: 'no selection on drag',
+    flow: with_({ selectNodesOnDrag: false }),
+    steps: [...click(150, 320), ...drag([150, 120], [190, 150]), ...click(190, 150)],
+  },
+  {
+    name: 'several nodes',
+    flow: { ...multiSelect, ...only(node('a', 100, 100), node('b', 100, 300), node('c', 400, 300)) },
+    steps: [
+      ...click(150, 120),
+      ...holding('Meta', ...click(150, 320)),
+      ...drag([150, 120], [190, 150]),
+      // a node outside of the selection moves alone
+      ...drag([450, 320], [480, 360]),
+    ],
+  },
+  {
+    name: 'snap to grid off the grid',
+    flow: { ...multiSelect, snapToGrid: true, snapGrid: [20, 20], ...only(node('a', 103, 107), node('b', 251, 333)) },
+    steps: [
+      move(150, 120),
+      down(150, 120),
+      move(153, 121),
+      move(154, 122),
+      move(171, 137),
+      up(171, 137),
+      ...holding('Meta', ...click(300, 350)),
+      move(310, 350),
+      down(310, 350),
+      move(319, 362),
+      move(347, 391),
+      up(347, 391),
+    ],
+  },
+  {
+    name: 'selection at the node extent',
+    flow: {
+      nodeExtent: [
+        [0, 0],
+        [500, 400],
+      ],
+      ...only(
+        with__('a', 100, 100, { selected: true }),
+        with__('b', 250, 200, { selected: true }),
+        with__('c', 20, 300, {
+          extent: [
+            [0, 0],
+            [200, 400],
+          ],
+        })
+      ),
+    },
+    steps: [
+      ...drag([150, 120], [700, 500]),
+      ...drag([350, 340], [10, 10]),
+      // its own extent wins over the one of the flow
+      ...drag([70, 320], [600, 580]),
+    ],
+  },
+  {
+    name: 'sub flow',
+    flow: {
+      ...multiSelect,
+      ...only(
+        group('p', 50, 50, 400, 300),
+        with__('inside', 20, 30, { parentId: 'p', extent: 'parent' }),
+        with__('free', 200, 150, { parentId: 'p' })
+      ),
+    },
+    steps: [
+      ...drag([120, 100], [600, 500]),
+      ...drag([300, 220], [600, 500]),
+      // the parent takes its children along
+      ...drag([80, 330], [100, 345]),
+      // and a selected child stays with its selected parent
+      ...holding('Meta', ...click(580, 500)),
+      ...drag([100, 330], [130, 340]),
+    ],
+  },
+  {
+    name: 'expand parent',
+    flow: only(
+      group('p', 100, 100, 300, 200),
+      with__('child', 20, 30, { parentId: 'p', expandParent: true }),
+      with__('sibling', 150, 120, { parentId: 'p' })
+    ),
+    steps: [
+      move(170, 150),
+      down(170, 150),
+      move(200, 175),
+      move(500, 400),
+      up(500, 400),
+      move(500, 390),
+      down(500, 390),
+      move(490, 380),
+      move(80, 90),
+      up(80, 90),
+    ],
+  },
+  {
+    name: 'not draggable',
+    flow: {
+      defaultNodes: [with__('a', 100, 100, { draggable: false }), node('b', 100, 300)],
+    },
+    steps: [...drag([150, 120], [190, 150]), ...click(190, 150)],
+  },
+  {
+    name: 'drag handle',
+    flow: only(with__('a', 100, 100, { type: 'handled', dragHandle: '.drag-handle', handles: [] })),
+    steps: [...drag([180, 130], [220, 160]), ...drag([110, 110], [150, 145])],
+  },
+  {
+    name: 'auto pan',
+    flow: autoPanNodes(),
+    steps: [
+      ...click(150, 120),
+      ...rest([150, 120], [796, 300], wait(64), wait(64)),
+      ...rest([400, 300], [20, 20], wait(96)),
+      wait(100),
+    ],
+  },
+  {
+    name: 'no auto pan',
+    flow: { ...autoPanNodes(), autoPanOnNodeDrag: false },
+    steps: [...rest([150, 120], [796, 300], wait(96))],
+  },
+  {
+    name: 'auto pan speed',
+    flow: { ...autoPanNodes(), autoPanSpeed: 30 },
+    steps: [...rest([150, 120], [790, 590], wait(96))],
+  },
+  {
+    name: 'deleted while dragged',
+    flow: autoPanNodes(),
+    steps: [
+      ...click(150, 120),
+      move(150, 120),
+      down(150, 120),
+      move(400, 300),
+      move(796, 300),
+      wait(64),
+      ...press('Backspace'),
+      wait(160),
+      move(796, 301),
+      wait(96),
+      up(796, 301),
+      wait(96),
+    ],
+  },
+  {
+    name: 'auto pan with a child at the side of its parent',
+    flow: childInParent(),
+    steps: [...rest([180, 135], [795, 595], wait(96))],
+  },
+  {
+    name: 'auto pan with a child at a corner of its parent',
+    flow: childInParent(),
+    steps: [...rest([180, 135], [5, 5], wait(96))],
+  },
+  {
+    name: 'auto pan with the parent',
+    flow: childInParent(),
+    steps: [...rest([100, 80], [795, 80], wait(96))],
+  },
+  {
+    name: 'out of the pane',
+    flow: { ...autoPanNodes(), autoPanOnNodeDrag: false },
+    steps: [
+      move(150, 120),
+      down(150, 120),
+      move(400, 300),
+      move(900, 300),
+      move(910, 310),
+      move(600, 300),
+      up(600, 300),
+      // and without a drag
+      move(900, 300),
+      move(600, 300),
+    ],
+  },
+  {
+    name: 'onto an element over the pane',
+    flow: { ...autoPanNodes(), autoPanOnNodeDrag: false },
+    cover: { x: 500, y: 100, width: 200, height: 400 },
+    steps: [
+      move(150, 120),
+      down(150, 120),
+      move(400, 300),
+      move(600, 300),
+      move(610, 310),
+      move(450, 300),
+      up(450, 300),
+      // and without a drag
+      move(600, 300),
+      move(450, 300),
+    ],
+  },
+];
+
 /** A step, so that what was reported while React Flow mounted ends here. */
 const look = [wait(400)];
 
@@ -406,6 +645,7 @@ const areas = {
         up(252, 201),
       ],
     },
+    ...nodeDrag,
   ],
 };
 
@@ -447,9 +687,22 @@ function app() {
   for (const name of ['MoveStart', 'Move', 'MoveEnd']) on(name, (_, viewport) => ({ viewport }));
   on('ViewportChange', (viewport) => ({ viewport }));
 
+  on('Delete', ({ nodes, edges }) => ({
+    nodes: nodes.map(({ id }) => id),
+    edges: edges.map(({ id }) => id),
+  }));
+
+  // a node that only its drag handle drags
+  const fill = (className, width, height) =>
+    React.createElement('div', { className, style: { width, height } });
+  const handled = () =>
+    React.createElement('div', { style: { width: '100%', height: '100%' } }, fill('drag-handle', 20, 20));
+  const nodeTypes = { handled };
+
   window.mount = (flow) =>
     createRoot(document.getElementById('root')).render(
       React.createElement(ReactFlow, {
+        nodeTypes,
         ...flow,
         ...callbacks,
         onInit: (instance) => (window.instance = instance),
@@ -484,7 +737,7 @@ async function until(page, name, what, condition, arg) {
   }
 }
 
-async function record({ name, flow, os, steps }) {
+async function record({ name, flow, os, cover, steps }) {
   const page = await browser.newPage({ viewport: WINDOW, userAgent: AGENTS[os ?? 'linux'] });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
@@ -493,6 +746,12 @@ async function record({ name, flow, os, steps }) {
     `<style>${style} body { margin: 0 } #root { width: ${PANE.width}px; height: ${PANE.height}px }</style><div id="root"></div>`
   );
   await page.addScriptTag({ content: script });
+  if (cover) {
+    await page.evaluate(({ x, y, width, height }) => {
+      const element = document.body.appendChild(document.createElement('div'));
+      element.style.cssText = `position: fixed; left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; z-index: 10`;
+    }, cover);
+  }
   await page.evaluate((flow) => window.mount(flow), flow);
   await page.locator('.react-flow__node').first().waitFor();
   await page.clock.pauseAt(10_000);
@@ -544,7 +803,7 @@ async function record({ name, flow, os, steps }) {
   }
   await page.close();
   if (errors.length) throw errors[0];
-  return { name, flow, ...(os && { os }), steps: recorded };
+  return { name, flow, ...(os && { os }), ...(cover && { cover }), steps: recorded };
 }
 
 const check = process.argv.includes('--check');

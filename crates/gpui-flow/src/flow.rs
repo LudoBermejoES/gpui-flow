@@ -425,11 +425,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let mut changes = Vec::with_capacity(items.len());
         let mut expand = Vec::new();
         for (id, item) in items {
-            let Some(node) = self.node_lookup.get(id) else {
-                continue;
-            };
+            // a node that was deleted while dragged is still reported
+            let node = self.node_lookup.get(id);
             let mut position = item.position;
-            if let (Some(true), Some(parent_id)) = (node.expand_parent, &node.parent_id) {
+            if let Some(node) = node
+                && let (Some(true), Some(parent_id)) = (node.expand_parent, &node.parent_id)
+            {
                 position = XYPosition {
                     x: position.x.max(0.0),
                     y: position.y.max(0.0),

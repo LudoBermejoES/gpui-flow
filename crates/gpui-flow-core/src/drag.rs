@@ -150,6 +150,10 @@ pub struct NodeDrag {
     initial_pointer: XYPosition,
     last_position: XYPosition,
     pub started: bool,
+    /// Set by the first move after the one that started the drag.
+    pub auto_panning: bool,
+    /// The dragged nodes were deleted. Nothing moves any more, the release still reports them.
+    pub aborted: bool,
     /// Whether the drag changed any position. If not, releasing the pointer is a click.
     pub moved: bool,
 }
@@ -163,6 +167,8 @@ impl NodeDrag {
             initial_pointer: pointer,
             last_position: XYPosition::default(),
             started: false,
+            auto_panning: false,
+            aborted: false,
             moved: false,
         }
     }

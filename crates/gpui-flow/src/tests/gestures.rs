@@ -4,7 +4,8 @@
 // the JSON of gpui, so that the tests need no dependency of their own
 use gpui::private::serde_json::{Value, json};
 use gpui_flow_core::{
-    CoordinateExtent, EdgeChange, HandleType, NodeChange, NodeHandle, PanOnScrollMode, Position,
+    CoordinateExtent, Dimensions, EdgeChange, HandleType, NodeChange, NodeChangeset, NodeExtent,
+    NodeHandle, PanOnScrollMode, Position,
 };
 
 use super::*;
@@ -55,15 +56,43 @@ fn flow_node(value: &Value) -> Node<()> {
         height: handle["height"].as_f64(),
     };
     for key in value.as_object().unwrap().keys() {
-        let known = ["id", "position", "data", "width", "height", "handles"];
+        let known = [
+            "id",
+            "position",
+            "data",
+            "width",
+            "height",
+            "handles",
+            "type",
+            "selected",
+            "draggable",
+            "parentId",
+            "extent",
+            "expandParent",
+            "dragHandle",
+        ];
         assert!(known.contains(&key.as_str()), "unknown node field {key}");
     }
+    let node_extent = value.get("extent").map(|value| match value.as_str() {
+        Some("parent") => NodeExtent::Parent,
+        _ => NodeExtent::Coordinate(extent(value)),
+    });
     let handles = value.get("handles");
     let position = &value["position"];
     Node {
         width: value["width"].as_f64(),
         height: value["height"].as_f64(),
         handles: handles.map(|handles| list(handles).iter().map(handle).collect()),
+        r#type: value["type"].as_str().map(String::from),
+        selected: value["selected"].as_bool(),
+        draggable: value["draggable"].as_bool(),
+        parent_id: value["parentId"].as_str().map(String::from),
+        extent: node_extent,
+        expand_parent: value["expandParent"].as_bool(),
+        // a CSS selector there, a name here
+        drag_handle: value["dragHandle"]
+            .as_str()
+            .map(|selector| selector.trim_start_matches('.').into()),
         ..Node::new(
             text(&value["id"]),
             XYPosition {
@@ -116,7 +145,13 @@ fn edge(value: &Value) -> Edge<()> {
 fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
     // where React Flow runs decides on these, not where the test runs
     let secondary = modifier(&json!(if mac { "Meta" } else { "Control" }));
+    let handled = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let grip = div().relative().w(px(20.0)).h(px(20.0));
+        let grip = grip.child(props.drag_handle("drag-handle"));
+        div().size_full().child(grip).into_any_element()
+    };
     let mut props = FlowProps {
+        node_types: [("handled".into(), Rc::new(handled) as _)].into(),
         multi_selection_key: secondary,
         zoom_activation_key: secondary,
         ..FlowProps::default()
@@ -145,7 +180,12 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             "zoomOnDoubleClick" => props.pan_zoom.zoom_on_double_click = flag(),
             "preventScrolling" => props.pan_zoom.prevent_scrolling = flag(),
             "zoomActivationKeyCode" => props.zoom_activation_key = modifier(value),
+            "multiSelectionKeyCode" => props.multi_selection_key = modifier(value),
             "nodesDraggable" => props.nodes_draggable = flag(),
+            "nodeDragThreshold" => props.node_drag_threshold = number(value),
+            "selectNodesOnDrag" => props.select_nodes_on_drag = flag(),
+            "autoPanOnNodeDrag" => props.auto_pan_on_node_drag = flag(),
+            "autoPanSpeed" => props.auto_pan_speed = number(value),
             "minZoom" => props.min_zoom = number(value),
             "maxZoom" => props.max_zoom = number(value),
             "translateExtent" => props.translate_extent = extent(value),
@@ -176,25 +216,31 @@ struct Page {
     flow: Entity<Flow>,
     /// Wheel events that the flow let through to what it is in.
     scrolled: Rc<Cell<usize>>,
+    /// An element over the pane: x, y, width and height.
+    cover: Option<[f32; 4]>,
 }
 
 impl Render for Page {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let scrolled = self.scrolled.clone();
-        div().size_full().child(
-            div()
-                .w(px(800.0))
-                .h(px(600.0))
-                .on_scroll(move |_, _, _| scrolled.set(scrolled.get() + 1))
-                .child(self.flow.clone()),
-        )
+        let pane = div()
+            .w(px(800.0))
+            .h(px(600.0))
+            .on_scroll(move |_, _, _| scrolled.set(scrolled.get() + 1))
+            .child(self.flow.clone());
+        let cover = self.cover.map(|[x, y, width, height]| {
+            let cover = div().absolute().occlude();
+            cover.left(px(x)).top(px(y)).w(px(width)).h(px(height))
+        });
+        div().size_full().child(pane).children(cover)
     }
 }
 
-fn open<'a>(
+fn open(
     props: FlowProps<()>,
-    cx: &'a mut TestAppContext,
-) -> (Entity<Flow>, Rc<Cell<usize>>, &'a mut VisualTestContext) {
+    cover: Option<[f32; 4]>,
+    cx: &mut TestAppContext,
+) -> (Entity<Flow>, Rc<Cell<usize>>, &mut VisualTestContext) {
     let scrolled = Rc::new(Cell::new(0));
     let count = scrolled.clone();
     let (page, cx) = cx.add_window_view(|window, cx| {
@@ -203,6 +249,7 @@ fn open<'a>(
         Page {
             flow,
             scrolled: count,
+            cover,
         }
     });
     let flow = page.read_with(cx, |page, _| page.flow.clone());
@@ -252,10 +299,15 @@ fn event_json(event: &FlowEvent<()>) -> Value {
                 EdgeChange::Select(change) => {
                     json!({ "type": "select", "id": change.id, "selected": change.selected })
                 }
+                EdgeChange::Remove(change) => json!({ "type": "remove", "id": change.id }),
                 other => json!({ "unknown": format!("{other:?}") }),
             };
             json!({ "changes": changes.iter().map(change).collect::<Vec<_>>() })
         }
+        Delete { nodes, edges } => json!({
+            "nodes": nodes.iter().map(|node| &node.id).collect::<Vec<_>>(),
+            "edges": edges.iter().map(|edge| &edge.id).collect::<Vec<_>>(),
+        }),
         NodesChange(changes) => {
             let change = |change: &NodeChange<()>| match change {
                 NodeChange::Select(change) => {
@@ -267,8 +319,20 @@ fn event_json(event: &FlowEvent<()>) -> Value {
                     "position": change.position.map(|XYPosition { x, y }| json!({ "x": x, "y": y })),
                     "dragging": change.dragging,
                 }),
+                NodeChange::Remove(change) => json!({ "type": "remove", "id": change.id }),
+                NodeChange::Dimensions(change) => json!({
+                    "type": "dimensions",
+                    "id": change.id,
+                    "dimensions": change.dimensions.map(|Dimensions { width, height }| {
+                        json!({ "width": width, "height": height })
+                    }),
+                    "resizing": change.resizing,
+                    "setAttributes": change.set_attributes.map(|_| true),
+                }),
                 other => json!({ "unknown": format!("{other:?}") }),
             };
+            // React Flow hands out a `Changeset`, which has the changes of an element together
+            let changes = NodeChangeset::new(changes.iter().cloned());
             json!({ "changes": changes.iter().map(change).collect::<Vec<_>>() })
         }
         NodeClick(node)
@@ -353,7 +417,10 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
         if case.get("os").is_some() && mac != cfg!(target_os = "macos") {
             continue;
         }
-        let (flow, scrolled, cx) = open(flow_props(&case["flow"], mac), cx);
+        let cover = case
+            .get("cover")
+            .map(|cover| ["x", "y", "width", "height"].map(|side| number(&cover[side]) as f32));
+        let (flow, scrolled, cx) = open(flow_props(&case["flow"], mac), cover, cx);
         let log = Rc::new(RefCell::new(Vec::new()));
         let events = log.clone();
         cx.update(|_, cx| {
