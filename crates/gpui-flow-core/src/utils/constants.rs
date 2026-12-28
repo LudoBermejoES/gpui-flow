@@ -31,6 +31,10 @@ pub mod error_messages {
         )
     }
 
+    pub fn error009(marker_type: &str) -> String {
+        format!("Marker type \"{marker_type}\" doesn't exist.")
+    }
+
     pub fn error011(edge_type: &str) -> String {
         format!("Edge type \"{edge_type}\" not found. Using fallback type \"default\".")
     }

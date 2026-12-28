@@ -175,3 +175,23 @@ fn reports_016_for_an_edge_that_was_deleted_before_the_click(cx: &mut TestAppCon
     );
     assert_eq!(errors.take(), [expected]);
 }
+
+// xyflow takes a string marker for the id of an SVG and says nothing; here the flow knows the ids
+#[gpui::test]
+fn reports_009_for_a_marker_that_is_not_registered(cx: &mut TestAppContext) {
+    let edge = |marker: &str| Edge {
+        marker_end: Some(EdgeMarkerType::Custom(marker.into())),
+        ..Edge::new("a-b", "a", "b")
+    };
+    let props = FlowProps {
+        default_edges: Some(vec![edge("nope")]),
+        markers: Rc::new([("known".into(), CustomMarker::new(Path(Vec::new())))].into()),
+        ..abc()
+    };
+    let (mut test, errors) = open(props, cx);
+    let expected = error("009", "Marker type \"nope\" doesn't exist.");
+    assert_eq!(errors.take(), [expected]);
+    test.update(|_, cx| cx.notify());
+    test.update(|flow, cx| flow.set_edges(vec![Arc::new(edge("known"))], cx));
+    assert_eq!(errors.take(), []);
+}

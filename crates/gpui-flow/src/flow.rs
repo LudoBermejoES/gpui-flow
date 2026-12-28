@@ -253,7 +253,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.draw_error("011", error_messages::error011(edge_type));
             edge_type = "default";
         }
-        Some(match self.props.edge_types.get(edge_type) {
+        let base = match self.props.edge_types.get(edge_type) {
             Some(renderer) => {
                 let props = EdgeProps {
                     edge: edge.clone(),
@@ -267,7 +267,16 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 let options = edge.path_options.unwrap_or_default();
                 BaseEdge::from_edge(edge, edge_path_with(line_type, position, options))
             }
-        })
+        };
+        for marker in [&base.marker_start, &base.marker_end] {
+            // a string marker of xyflow is the id of any SVG, here the flow has to know it
+            if let Some(EdgeMarkerType::Custom(id)) = marker
+                && !self.props.markers.contains_key(id)
+            {
+                self.draw_error("009", error_messages::error009(id));
+            }
+        }
+        Some(base)
     }
 
     // --- errors ---
