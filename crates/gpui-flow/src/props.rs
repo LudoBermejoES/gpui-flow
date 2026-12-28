@@ -15,7 +15,7 @@ use gpui_flow_core::{
 };
 
 use crate::{
-    Flow, HandleRef, PanZoomOptions,
+    Flow, HandleRef, PanZoomOptions, TransitionOptions,
     edges::{BaseEdge, ConnectionLineProps, CustomMarker, EdgeProps},
     nodes::NodeProps,
 };
@@ -383,6 +383,8 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     pub translate_extent: CoordinateExtent,
     pub fit_view: bool,
     pub fit_view_options: FitViewOptionsBase,
+    /// `duration`, `ease` and `interpolate` of `fitViewOptions`.
+    pub fit_view_transition: TransitionOptions,
     /// `panOnDrag`, `panOnScroll`, `zoomOnScroll`, `paneDragThreshold` and so on.
     pub pan_zoom: PanZoomOptions,
     pub only_render_visible_elements: bool,
@@ -494,6 +496,7 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             translate_extent: INFINITE_EXTENT,
             fit_view: false,
             fit_view_options: FitViewOptionsBase::default(),
+            fit_view_transition: TransitionOptions::default(),
             pan_zoom: PanZoomOptions::default(),
             only_render_visible_elements: false,
             nodes_draggable: true,
