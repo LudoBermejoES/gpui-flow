@@ -898,23 +898,28 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.props.max_zoom,
             &options,
         );
-        if let Some(viewport) = viewport {
-            let before = self.viewport_before_change(cx);
-            self.pan_zoom.set_viewport(viewport, transition);
-            self.viewport_changed(before, cx);
-            Self::notify_after_draw(cx);
-        }
+        let Some(viewport) = viewport else {
+            // nothing to fit, a running transition stays with who started it
+            self.fit_view_running = None;
+            self.end_fit(true);
+            return;
+        };
+        let before = self.viewport_before_change(cx);
+        self.pan_zoom.set_viewport(viewport, transition);
+        self.viewport_changed(before, cx);
+        Self::notify_after_draw(cx);
         // replacing the task forgets the fit that this one interrupted
         let finished = self.pan_zoom.finished();
         self.fit_view_running = Some(cx.spawn(async move |this, cx| {
             let ended = finished.await.unwrap_or(false);
-            this.update(cx, |this, _| {
-                for waiter in this.fit_view_waiters.drain(..) {
-                    waiter.send(ended).ok();
-                }
-            })
-            .ok();
+            this.update(cx, |this, _| this.end_fit(ended)).ok();
         }));
+    }
+
+    fn end_fit(&mut self, ended: bool) {
+        for waiter in self.fit_view_waiters.drain(..) {
+            waiter.send(ended).ok();
+        }
     }
 }
 

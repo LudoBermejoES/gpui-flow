@@ -57,6 +57,8 @@ function app() {
   ];
   const edges = [
     { id: 'bare', source: 'child', target: 'free' },
+    // a label and marker fields that the types of the port do not hold
+    { id: 'loose', source: 'child', target: 'half', label: 3, markerStart: { type: 'arrow', color: null, meta: 1 } },
     {
       id: 'full',
       source: 'free',

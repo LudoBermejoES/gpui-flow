@@ -210,3 +210,21 @@ fn pan_by_reports_whether_the_viewport_moved(cx: &mut TestAppContext) {
     assert!(!pan(10.0, 10.0), "already at the extent");
     assert!(pan(-10.0, 0.0));
 }
+
+/// A fit without nodes to fit ends at once and leaves the running transition to its caller.
+#[gpui::test]
+fn fit_view_without_nodes_to_fit_leaves_a_transition_alone(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    let brief = TransitionOptions::duration(Duration::from_millis(200));
+    let zoom = start(&mut test, |flow, cx| flow.zoom_to(2.0, brief, cx));
+    let fit = start(&mut test, |flow, cx| {
+        let options = FitViewOptionsBase {
+            nodes: Some(vec!["missing".into()]),
+            ..FitViewOptionsBase::default()
+        };
+        flow.fit_view(options, TransitionOptions::default(), cx)
+    });
+    assert_eq!((zoom.get(), fit.get()), (None, Some(true)));
+    frames(&mut test, 6);
+    assert_eq!(zoom.get(), Some(true));
+}

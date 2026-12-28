@@ -87,17 +87,31 @@ fn what_a_saved_flow_says_is_read() {
     let half_open = [[0.0, -inf], [inf, 900.0]];
     assert_eq!(half.extent, Some(NodeExtent::Coordinate(half_open)));
     assert_eq!(flow.edges[0].data, Value::Null);
-    assert_eq!(flow.edges[1].data["weight"], 2);
+    // kept, not applied
+    assert_eq!(flow.edges[1].label, None);
+    assert_eq!(flow.edges[2].data["weight"], 2);
     assert_eq!(flow.viewport.y, -20.5);
 }
 
 #[test]
 fn a_value_that_was_null_can_be_set() {
     let (_, flow) = saved();
-    let mut edge = (*flow.edges[1]).clone();
+    let mut edge = (*flow.edges[2]).clone();
     edge.source_handle = Some("a".into());
     let text = serde_json::to_string(&edge).unwrap();
     assert_eq!(text.matches("sourceHandle").count(), 1, "{text}");
     let read: EdgeBase<Value> = serde_json::from_str(&text).unwrap();
     assert_eq!(read.source_handle.as_deref(), Some("a"));
+}
+
+/// Without the feature to tell them apart, `()` is the data of most nodes.
+#[test]
+fn nodes_without_data_of_their_own_are_read_back() {
+    let node = NodeBase::new("a", XYPosition::default(), ());
+    let text = serde_json::to_string(&node).unwrap();
+    serde_json::from_str::<NodeBase>(&text).unwrap();
+    let edge: EdgeBase = EdgeBase::new("e", "a", "a");
+    let text = serde_json::to_string(&edge).unwrap();
+    assert!(!text.contains("data"), "{text}");
+    serde_json::from_str::<EdgeBase>(&text).unwrap();
 }

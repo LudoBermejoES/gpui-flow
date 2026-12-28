@@ -3,7 +3,7 @@
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error};
 use serde_json::{Map, Value};
 
-use super::{CoordinateExtent, EdgeBase, NodeBase, NodeHandle};
+use super::{CoordinateExtent, EdgeBase, EdgeMarker, NodeBase, NodeHandle};
 
 /// Fields of the JSON that a type does not have.
 pub type ExtraFields = Map<String, Value>;
@@ -46,17 +46,20 @@ pub(super) fn read_extent<'de, D: Deserializer<'de>>(
 }
 
 /// The derived code of a type with `extra` fields, plus what it cannot do: a field that was
-/// `null` stays one, and an edge without data gets none.
+/// `null` stays one, and with `without_data` no data stays none.
 macro_rules! object {
-    ($name:ident $(<$data:ident $(: $default:ident)?>)?) => {
+    ($name:ident $(<$data:ident $(: $default:ident)?>)? $(, $without_data:ident)?) => {
         impl<$($data: Serialize)?> Serialize for $name $(<$data>)? {
             fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
                 let mut value = $name::serialize(self, serde_json::value::Serializer)
                     .map_err(serde::ser::Error::custom)?;
                 if let Value::Object(fields) = &mut value {
-                    if fields.get("data") == Some(&Value::Null) {
-                        fields.remove("data");
-                    }
+                    $(
+                        let $without_data = "data";
+                        if fields.get($without_data) == Some(&Value::Null) {
+                            fields.remove($without_data);
+                        }
+                    )?
                     for (key, _) in self.extra.iter().filter(|(_, value)| value.is_null()) {
                         fields.entry(key.clone()).or_insert(Value::Null);
                     }
@@ -68,16 +71,20 @@ macro_rules! object {
 
         impl<'de, $($data: Deserialize<'de> $(+ $default)?)?> Deserialize<'de> for $name $(<$data>)? {
             fn deserialize<De: Deserializer<'de>>(deserializer: De) -> Result<Self, De::Error> {
-                let value = Value::deserialize(deserializer)?;
-                let nulls: Vec<String> = value
-                    .as_object()
-                    .into_iter()
-                    .flatten()
-                    .filter(|(_, value)| value.is_null())
-                    .map(|(key, _)| key.clone())
-                    .collect();
+                let mut value = Value::deserialize(deserializer)?;
+                let mut kept = ExtraFields::new();
+                if let Some(fields) = value.as_object_mut() {
+                    let nulls = fields.iter().filter(|(_, value)| value.is_null());
+                    kept.extend(nulls.map(|(key, value)| (key.clone(), value.clone())));
+                    // a `label` of React can be a number, which is kept but not shown
+                    if fields.get("label").is_some_and(|label| !label.is_string())
+                        && let Some(label) = fields.remove("label")
+                    {
+                        kept.insert("label".into(), label);
+                    }
+                }
                 let mut object = $name::deserialize(value).map_err(De::Error::custom)?;
-                object.extra.extend(nulls.into_iter().map(|key| (key, Value::Null)));
+                object.extra.extend(kept);
                 Ok(object)
             }
         }
@@ -85,5 +92,6 @@ macro_rules! object {
 }
 
 object!(NodeBase<D>);
-object!(EdgeBase<D: Default>);
+object!(EdgeBase<D: Default>, without_data);
 object!(NodeHandle);
+object!(EdgeMarker);

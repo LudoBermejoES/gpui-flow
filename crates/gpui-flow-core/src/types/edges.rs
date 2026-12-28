@@ -37,7 +37,8 @@ pub struct EdgeBase<D = ()> {
     pub hidden: Option<bool>,
     pub deletable: Option<bool>,
     pub selectable: Option<bool>,
-    /// Arbitrary data passed to an edge.
+    /// Arbitrary data passed to an edge. An edge saved without it stays without it if `D` writes
+    /// `null` then, as `()`, `Option` and `serde_json::Value` do; a struct writes its default.
     #[cfg_attr(feature = "serde", serde(default))]
     pub data: D,
     pub selected: Option<bool>,
@@ -305,9 +306,13 @@ pub enum MarkerType {
     feature = "serde",
     serde_with::skip_serializing_none,
     derive(serde::Serialize, serde::Deserialize),
-    serde(rename_all = "camelCase")
+    serde(remote = "Self", rename_all = "camelCase")
 )]
 pub struct EdgeMarker {
+    /// What the JSON of a saved marker has beyond these fields, or as `null`.
+    #[cfg(feature = "serde")]
+    #[cfg_attr(feature = "serde", serde(flatten))]
+    pub extra: ExtraFields,
     pub r#type: MarkerType,
     pub color: Option<String>,
     /// Defaults to 12.5, like the height.
@@ -331,6 +336,8 @@ impl EdgeMarker {
             marker_units: None,
             orient: None,
             stroke_width: None,
+            #[cfg(feature = "serde")]
+            extra: ExtraFields::new(),
         }
     }
 }
