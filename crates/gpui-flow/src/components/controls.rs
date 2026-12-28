@@ -27,6 +27,8 @@ pub struct Controls<N: NodeData, E: EdgeData = ()> {
     pub show_fit_view: bool,
     pub show_interactive: bool,
     pub fit_view_options: FitViewOptionsBase,
+    /// `duration`, `ease` and `interpolate` of `fitViewOptions`.
+    pub fit_view_transition: TransitionOptions,
     /// Called in addition to the default behavior, like the other callbacks.
     pub on_zoom_in: Option<Callback>,
     pub on_zoom_out: Option<Callback>,
@@ -54,6 +56,7 @@ impl<N: NodeData, E: EdgeData> Controls<N, E> {
             show_fit_view: true,
             show_interactive: true,
             fit_view_options: FitViewOptionsBase::default(),
+            fit_view_transition: TransitionOptions::default(),
             on_zoom_in: None,
             on_zoom_out: None,
             on_fit_view: None,
@@ -243,15 +246,13 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
         }
         if self.show_fit_view {
             let options = self.fit_view_options;
+            let transition = self.fit_view_transition;
             buttons.push(ControlButton::built_in(
                 "Fit View",
                 labels.controls_fit_view_aria_label,
                 FIT_VIEW,
                 &self.flow,
-                move |flow, cx| {
-                    flow.fit_view(options.clone(), TransitionOptions::default(), cx)
-                        .detach()
-                },
+                move |flow, cx| flow.fit_view(options.clone(), transition, cx).detach(),
                 self.on_fit_view,
             ));
         }
