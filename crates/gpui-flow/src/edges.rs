@@ -20,6 +20,9 @@ pub struct EdgeProps<E> {
     pub edge: Arc<Edge<E>>,
     pub position: EdgePosition,
     pub selected: bool,
+    /// `selectable` of the edge, its defaults and the flow.
+    pub selectable: bool,
+    pub deletable: bool,
 }
 
 /// Props of the renderer in `connection_line_component`. Positions are in flow coordinates.

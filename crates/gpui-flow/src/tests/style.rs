@@ -1,5 +1,7 @@
 //! Own looks for everything the flow draws.
 
+use std::collections::HashMap;
+
 use gpui::{StyleRefinement, red};
 
 use super::*;
@@ -240,4 +242,26 @@ fn the_theme_can_change_while_running(cx: &mut TestAppContext) {
     let theme = seen.take().unwrap();
     assert_eq!(theme, FlowTheme::from(tokens));
     assert_eq!((theme.edge_selected, theme.node_radius), (red(), px(6.0)));
+}
+
+/// `Node-1` of `nodes.spec.ts` has a red background.
+#[gpui::test]
+fn the_style_of_a_node_wins_over_the_theme(cx: &mut TestAppContext) {
+    let seen = Rc::new(RefCell::new(HashMap::new()));
+    let log = seen.clone();
+    let renderer = move |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let id = props.id.clone();
+        let node = BuiltInNode::new("default", props);
+        log.borrow_mut().insert(id, node.look().background);
+        node.into_any_element()
+    };
+    let styled = node("a", 100.0, 100.0).bg(red());
+    let props = FlowProps {
+        node_types: [("default".to_string(), Rc::new(renderer) as _)].into(),
+        default_nodes: Some(vec![styled, node("b", 100.0, 300.0)]),
+        ..FlowProps::default()
+    };
+    Test::new(props, cx);
+    assert_eq!(seen.borrow()["a"], Some(red().into()));
+    assert_eq!(seen.borrow()["b"], Some(FlowTheme::light().node.into()));
 }

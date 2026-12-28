@@ -403,6 +403,8 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     pub snap_grid: SnapGrid,
     pub elevate_nodes_on_select: bool,
     pub elevate_edges_on_select: bool,
+    /// Logs the node and edge changes with `log::info!`.
+    pub debug: bool,
     pub z_index_mode: ZIndexMode,
 
     pub connection_mode: ConnectionMode,
@@ -498,6 +500,7 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             snap_grid: [15.0, 15.0],
             elevate_nodes_on_select: true,
             elevate_edges_on_select: true,
+            debug: false,
             z_index_mode: ZIndexMode::Basic,
             connection_mode: ConnectionMode::Strict,
             connection_line_type: ConnectionLineType::Bezier,

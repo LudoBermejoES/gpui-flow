@@ -47,7 +47,7 @@ export	react	isEdge	n/a:tells JavaScript values apart
 export	react	isNode	n/a:tells JavaScript values apart
 export	react	reconnectEdge	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	svelte	EdgeLabel	exists:EdgeLabelRenderer
-export	svelte	EdgeReconnectAnchor	pending
+export	svelte	EdgeReconnectAnchor	n/a:Svelte component; React Flow has none, a reconnectable edge has its anchors at both ends
 export	svelte	SvelteFlow	n/a:Svelte binding
 export	svelte	SvelteFlowProvider	n/a:Svelte binding
 export	svelte	arrowKeyDiffs	n/a:internal table
@@ -176,12 +176,12 @@ export	vue	VueFlow	n/a:Vue binding
 export	vue	VueFlowError	exists:FlowEvent::Error
 export	vue	VueFlowInjection	n/a:Vue binding
 export	vue	VueFlowProvider	n/a:Vue binding
-export	vue	connectionExists	pending
+export	vue	connectionExists	n/a:Vue export; add_edge leaves out an edge that is there
 export	vue	connectionLineProps	n/a:Vue binding
 export	vue	defaultEdgeTypes	n/a:Vue binding
 export	vue	defaultNodeTypes	n/a:Vue binding
 export	vue	edgeProps	n/a:Vue binding
-export	vue	isErrorOfType	pending
+export	vue	isErrorOfType	n/a:TypeScript type guard; match on the id of FlowEvent::Error
 export	vue	isInternalNode	n/a:Vue binding
 export	vue	nodeProps	n/a:Vue binding
 export	vue	setupVueFlow	n/a:Vue binding
@@ -482,7 +482,7 @@ prop	ControlProps	style	exists:Controls::style
 prop	EdgeLabelRendererProps	children	exists:EdgeLabelRenderer::render
 prop	EdgeProps	animated	exists:EdgeProps::edge
 prop	EdgeProps	data	exists:EdgeProps::edge
-prop	EdgeProps	deletable	pending
+prop	EdgeProps	deletable	ported:crates/gpui-flow/src/tests/options.rs::a_custom_edge_knows_if_it_can_be_selected_and_deleted
 prop	EdgeProps	id	exists:EdgeProps::edge
 prop	EdgeProps	interactionWidth	exists:EdgeProps::edge
 prop	EdgeProps	label	exists:EdgeProps::edge
@@ -494,7 +494,7 @@ prop	EdgeProps	labelStyle	exists:EdgeProps::edge
 prop	EdgeProps	markerEnd	exists:EdgeProps::edge
 prop	EdgeProps	markerStart	exists:EdgeProps::edge
 prop	EdgeProps	pathOptions	ported:crates/gpui-flow/src/tests/edges.rs::path_options_shape_the_built_in_edges
-prop	EdgeProps	selectable	pending
+prop	EdgeProps	selectable	ported:crates/gpui-flow/src/tests/options.rs::a_custom_edge_knows_if_it_can_be_selected_and_deleted
 prop	EdgeProps	selected	exists:EdgeProps::selected
 prop	EdgeProps	source	exists:EdgeProps::edge
 prop	EdgeProps	sourceHandleId	exists:EdgeProps::edge
@@ -622,7 +622,7 @@ prop	ReactFlowProps	connectionLineStyle	exists:FlowProps::connection_line_style
 prop	ReactFlowProps	connectionLineType	exists:FlowProps::connection_line_type
 prop	ReactFlowProps	connectionMode	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	connectionRadius	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-prop	ReactFlowProps	debug	pending
+prop	ReactFlowProps	debug	ported:crates/gpui-flow/src/tests/options.rs::debug_logs_the_changes
 prop	ReactFlowProps	defaultEdgeOptions	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	defaultEdges	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	defaultMarkerColor	exists:FlowProps::default_marker_color

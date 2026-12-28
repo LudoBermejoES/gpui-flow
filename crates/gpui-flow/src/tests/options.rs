@@ -157,3 +157,102 @@ fn on_before_delete_can_wait_cancel_and_change(cx: &mut TestAppContext) {
     assert_eq!(wait(&mut test), (2, 0));
     assert!(test.take_events().contains(&"Delete".to_string()));
 }
+
+thread_local! {
+    static LOGGED: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Keeps what the thread of a test logs.
+struct Logger;
+
+impl log::Log for Logger {
+    fn enabled(&self, _: &log::Metadata) -> bool {
+        true
+    }
+
+    fn log(&self, record: &log::Record) {
+        LOGGED.with_borrow_mut(|lines| lines.push(record.args().to_string()));
+    }
+
+    fn flush(&self) {}
+}
+
+/// `triggerNodeChanges` and `triggerEdgeChanges` of React Flow log the changes with `debug`.
+#[gpui::test]
+fn debug_logs_the_changes(cx: &mut TestAppContext) {
+    log::set_logger(&Logger).unwrap();
+    log::set_max_level(log::LevelFilter::Info);
+    let mut test = Test::new(abc(), cx);
+    let logged = || LOGGED.take().join("\n");
+    logged();
+    test.click(at(150.0, 120.0), NONE);
+    assert_eq!(logged(), "");
+    test.update(|flow, _| flow.props.debug = true);
+    test.click(at(150.0, 220.0), NONE);
+    assert_eq!(
+        logged(),
+        "React Flow: trigger edge changes a-b Select\nReact Flow: trigger node changes a Select"
+    );
+}
+
+/// `EdgeWrapper` passes on whether the edge can be selected and deleted, with the defaults.
+#[gpui::test]
+fn a_custom_edge_knows_if_it_can_be_selected_and_deleted(cx: &mut TestAppContext) {
+    let seen = Rc::new(RefCell::new(None));
+    let log = seen.clone();
+    let renderer: EdgeRenderer<()> = Rc::new(move |props, _| {
+        *log.borrow_mut() = Some((props.selectable, props.deletable));
+        BaseEdge::new(get_edge_path(ConnectionLineType::Bezier, props.position))
+    });
+    let mut edges = abc().default_edges.unwrap();
+    edges[0].r#type = Some("seen".into());
+    let props = FlowProps {
+        default_edges: Some(edges.clone()),
+        edge_types: [("seen".to_string(), renderer)].into(),
+        ..abc()
+    };
+    let mut test = Test::new(props, cx);
+    let mut props_of = |selectable, deletable, elements_selectable, defaults| {
+        let mut edge = Edge::clone(&edges[0]);
+        (edge.selectable, edge.deletable) = (selectable, deletable);
+        test.update(|flow, cx| {
+            flow.props.elements_selectable = elements_selectable;
+            flow.props.default_edge_options = defaults;
+            flow.set_edges(vec![Arc::new(edge)], cx);
+        });
+        seen.take().unwrap()
+    };
+    assert_eq!(props_of(None, None, true, None), (true, true));
+    assert_eq!(props_of(None, None, false, None), (false, true));
+    assert_eq!(
+        props_of(Some(true), Some(false), false, None),
+        (true, false)
+    );
+    let defaults = DefaultEdgeOptions {
+        selectable: Some(false),
+        deletable: Some(false),
+        ..DefaultEdgeOptions::default()
+    };
+    assert_eq!(props_of(None, None, true, Some(defaults)), (false, false));
+}
+
+#[gpui::test]
+fn a_hidden_node_is_not_drawn(cx: &mut TestAppContext) {
+    let mut props = abc();
+    props.default_nodes.as_mut().unwrap()[0].hidden = Some(true);
+    let mut test = Test::new(props, cx);
+    let drawn = test.read(|flow| {
+        let drawn = flow.rendered.iter().filter_map(|item| match item {
+            crate::flow::RenderedItem::Node { id } => Some(id.clone()),
+            _ => None,
+        });
+        drawn.collect::<Vec<_>>()
+    });
+    assert_eq!(drawn, ["b", "c"]);
+    // where it would be is the pane
+    test.take_events();
+    test.click(at(150.0, 120.0), NONE);
+    let events = test.take_events();
+    assert!(events.contains(&"PaneClick".to_string()), "{events:?}");
+    assert!(!events.contains(&"NodeClick".to_string()), "{events:?}");
+}
