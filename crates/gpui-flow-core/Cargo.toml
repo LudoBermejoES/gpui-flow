@@ -9,9 +9,21 @@ repository.workspace = true
 [features]
 # `style` fields of nodes and edges with the types of gpui
 gpui = ["dep:gpui"]
+# reads and writes nodes, edges and viewports as the JSON of xyflow
+serde = ["dep:serde", "dep:serde_with"]
 
 [dependencies]
 gpui = { version = "0.3.0", optional = true }
 # lookups keep the order of insertion
 indexmap = "2.15"
 log = "0.4"
+serde = { version = "1", features = ["derive"], optional = true }
+serde_with = { version = "3", default-features = false, features = ["macros"], optional = true }
+
+[dev-dependencies]
+# with the feature on, `cargo test` can't skip the tests that need it
+gpui-flow-core = { path = ".", features = ["serde"] }
+indexmap = { version = "2.15", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+# without this, the last bit of a recorded number can be wrong
+serde_json = { version = "1", features = ["float_roundtrip"] }

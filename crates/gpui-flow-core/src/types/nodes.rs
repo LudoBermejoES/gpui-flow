@@ -8,6 +8,12 @@ use super::{
 
 /// The node data structure provided by the user. `D` is the custom data of the node.
 #[derive(Clone, Debug, Default, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct NodeBase<D = ()> {
     /// Unique id of a node.
     pub id: String,
@@ -51,6 +57,7 @@ pub struct NodeBase<D = ()> {
     /// Look of this node, wins over the defaults of its type. Lengths are in flow units, they scale
     /// with the zoom. The methods of [`gpui::Styled`] set it: `Node::new(..).bg(color).rounded_lg()`.
     #[cfg(feature = "gpui")]
+    #[cfg_attr(feature = "serde", serde(skip))]
     pub style: gpui::StyleRefinement,
 }
 
@@ -108,12 +115,23 @@ impl<D> Element for NodeBase<D> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum NodeExtent {
     Parent,
+    #[cfg_attr(feature = "serde", serde(untagged))]
     Coordinate(CoordinateExtent),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize)
+)]
 pub struct Measured {
     pub width: Option<f64>,
     pub height: Option<f64>,
@@ -190,6 +208,7 @@ impl<D> Element for InternalNodeBase<D> {
 
 /// Measured handle bounds of a node, grouped by handle type.
 #[derive(Clone, Debug, Default, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct NodeHandleBounds {
     pub source: Vec<HandleBounds>,
     pub target: Vec<HandleBounds>,
@@ -227,6 +246,11 @@ pub type NodeOrigin = [f64; 2];
 
 /// Handle layout declared by the user on [`NodeBase::handles`].
 #[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize)
+)]
 pub struct NodeHandle {
     pub id: Option<String>,
     pub x: f64,
@@ -238,6 +262,11 @@ pub struct NodeHandle {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum Align {
     #[default]
     Center,

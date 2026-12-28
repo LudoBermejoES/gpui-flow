@@ -6,6 +6,12 @@ use super::{EdgeBase, HandleBounds, InternalNodeBase, NodeBase, Position, XYPosi
 
 /// The minimal description of an edge between two nodes.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct Connection {
     pub source: String,
     pub target: String,
@@ -15,6 +21,12 @@ pub struct Connection {
 
 /// A [`Connection`] that includes the id of its edge.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct NodeConnection {
     pub edge_id: String,
     pub source: String,
@@ -24,6 +36,11 @@ pub struct NodeConnection {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum ConnectionMode {
     /// Only allows source to target edges.
     #[default]
@@ -34,6 +51,7 @@ pub enum ConnectionMode {
 
 /// Tells where in the flow the user currently is and how zoomed in or out it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Viewport {
     pub x: f64,
     pub y: f64,
@@ -51,12 +69,61 @@ impl Default for Viewport {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(try_from = "PaddingJson", into = "PaddingJson")
+)]
 pub enum PaddingWithUnit {
     Px(f64),
     Percent(f64),
 }
 
+/// `number | "10px" | "10%"`
+#[cfg(feature = "serde")]
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+enum PaddingJson {
+    Px(f64),
+    Text(String),
+}
+
+#[cfg(feature = "serde")]
+impl TryFrom<PaddingJson> for PaddingWithUnit {
+    type Error = String;
+
+    fn try_from(json: PaddingJson) -> Result<Self, String> {
+        let text = match json {
+            PaddingJson::Px(value) => return Ok(Self::Px(value)),
+            PaddingJson::Text(text) => text,
+        };
+        let (number, unit): (_, fn(f64) -> Self) = match text.strip_suffix('%') {
+            Some(number) => (number, Self::Percent),
+            None => (text.strip_suffix("px").unwrap_or(""), Self::Px),
+        };
+        match number.trim().parse() {
+            Ok(number) => Ok(unit(number)),
+            Err(_) => Err(format!("the padding {text:?} is not a number, px or %")),
+        }
+    }
+}
+
+#[cfg(feature = "serde")]
+impl From<PaddingWithUnit> for PaddingJson {
+    fn from(padding: PaddingWithUnit) -> Self {
+        match padding {
+            PaddingWithUnit::Px(value) => Self::Px(value),
+            PaddingWithUnit::Percent(value) => Self::Text(format!("{value}%")),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(untagged)
+)]
 pub enum Padding {
     All(PaddingWithUnit),
     /// `top`, `right`, `bottom` and `left` win over `x` and `y`.
@@ -64,6 +131,12 @@ pub enum Padding {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize),
+    serde(default)
+)]
 pub struct PaddingSides {
     pub top: Option<PaddingWithUnit>,
     pub right: Option<PaddingWithUnit>,
@@ -88,6 +161,11 @@ pub struct FitViewOptionsBase {
 pub type SnapGrid = [f64; 2];
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum PanOnScrollMode {
     #[default]
     Free,
@@ -96,6 +174,11 @@ pub enum PanOnScrollMode {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "kebab-case")
+)]
 pub enum PanelPosition {
     TopLeft,
     TopCenter,
@@ -108,6 +191,11 @@ pub enum PanelPosition {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum SelectionMode {
     Partial,
     #[default]
@@ -171,6 +259,11 @@ pub struct DeleteElements<N = (), E = ()> {
 
 /// How z-indexing is calculated for nodes and edges.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum ZIndexMode {
     /// Manages z-indexing for selections and sub flows.
     Auto,

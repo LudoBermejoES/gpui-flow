@@ -6,6 +6,12 @@ use super::{Connection, Element, HandleType, Position};
 
 /// The edge data structure provided by the user. `D` is the custom data of the edge.
 #[derive(Clone, Debug, Default, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct EdgeBase<D = ()> {
     /// Unique id of an edge.
     pub id: String,
@@ -24,6 +30,7 @@ pub struct EdgeBase<D = ()> {
     pub deletable: Option<bool>,
     pub selectable: Option<bool>,
     /// Arbitrary data passed to an edge.
+    #[cfg_attr(feature = "serde", serde(default))]
     pub data: D,
     pub selected: Option<bool>,
     pub marker_start: Option<EdgeMarkerType>,
@@ -45,16 +52,24 @@ pub struct EdgeBase<D = ()> {
     pub reconnectable: Option<Reconnectable>,
     /// Look of the line.
     #[cfg(feature = "gpui")]
+    #[cfg_attr(feature = "serde", serde(skip))]
     pub style: Option<super::EdgeStyle>,
     /// Look of the label's text. Lengths are in flow units, like in `label_bg_style`.
     #[cfg(feature = "gpui")]
+    #[cfg_attr(feature = "serde", serde(skip))]
     pub label_style: Option<gpui::StyleRefinement>,
     #[cfg(feature = "gpui")]
+    #[cfg_attr(feature = "serde", serde(skip))]
     pub label_bg_style: Option<gpui::StyleRefinement>,
 }
 
 /// Which ends of an edge can be dragged to another handle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(from = "ReconnectableJson", into = "ReconnectableJson")
+)]
 pub enum Reconnectable {
     /// `true`
     Both,
@@ -62,6 +77,37 @@ pub enum Reconnectable {
     Neither,
     /// Only the source or the target end.
     Only(HandleType),
+}
+
+/// `boolean | HandleType`
+#[cfg(feature = "serde")]
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+enum ReconnectableJson {
+    Ends(bool),
+    Only(HandleType),
+}
+
+#[cfg(feature = "serde")]
+impl From<ReconnectableJson> for Reconnectable {
+    fn from(json: ReconnectableJson) -> Self {
+        match json {
+            ReconnectableJson::Ends(true) => Self::Both,
+            ReconnectableJson::Ends(false) => Self::Neither,
+            ReconnectableJson::Only(end) => Self::Only(end),
+        }
+    }
+}
+
+#[cfg(feature = "serde")]
+impl From<Reconnectable> for ReconnectableJson {
+    fn from(reconnectable: Reconnectable) -> Self {
+        match reconnectable {
+            Reconnectable::Both => Self::Ends(true),
+            Reconnectable::Neither => Self::Ends(false),
+            Reconnectable::Only(end) => Self::Only(end),
+        }
+    }
 }
 
 impl<D: Default> EdgeBase<D> {
@@ -198,9 +244,15 @@ impl<D> Element for EdgeBase<D> {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum ConnectionLineType {
     /// The type `"default"`.
     #[default]
+    #[cfg_attr(feature = "serde", serde(rename = "default"))]
     Bezier,
     Straight,
     Step,
@@ -209,12 +261,23 @@ pub enum ConnectionLineType {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum MarkerType {
     Arrow,
     ArrowClosed,
 }
 
 #[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct EdgeMarker {
     pub r#type: MarkerType,
     pub color: Option<String>,
@@ -244,6 +307,11 @@ impl EdgeMarker {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(untagged)
+)]
 pub enum EdgeMarkerType {
     /// Id of a custom marker.
     Custom(String),

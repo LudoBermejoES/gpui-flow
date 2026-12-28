@@ -1,6 +1,11 @@
 use super::Position;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum HandleType {
     Source,
     Target,
@@ -17,6 +22,11 @@ impl HandleType {
 
 /// Measured position and size of a handle relative to the node.
 #[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
 pub struct HandleBounds {
     pub id: Option<String>,
     pub node_id: String,
