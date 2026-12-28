@@ -152,6 +152,9 @@ fn intersections_follow_the_node_origin(cx: &mut TestAppContext) {
         assert_eq!(explicit, ["root"]);
         let implicit = flow.get_intersecting_nodes(NodeOrRect::Rect(area), true, None);
         assert_eq!(implicit, ["root"]);
+        // `rootObject`: the node as an object is its rect
+        let object = NodeOrRect::Rect(rect(50.0, 50.0, 100.0));
+        assert!(flow.is_node_intersecting(object, area, true));
         let own = NodeOrRect::Node("own-origin");
         assert!(!flow.is_node_intersecting(own, rect(295.0, 295.0, 2.0), true));
         let child = NodeOrRect::Node("child");
@@ -371,4 +374,32 @@ fn the_first_layout_of_an_empty_flow_is_observed(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     assert!(*seen.borrow());
+}
+
+/// `updateNode` finds no difference for an unknown id, so `onNodesChange` is not called.
+#[gpui::test]
+fn an_unknown_id_reports_no_change(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    test.take_events();
+    test.update(|flow, cx| {
+        flow.update_node("missing", |node| node.position.x = 1.0, cx);
+        flow.update_node_data("missing", |_| {}, cx);
+        flow.replace_node("missing", node("missing", 0.0, 0.0), cx);
+        flow.replace_node_data("missing", (), cx);
+        flow.update_edge("missing", |edge| edge.animated = Some(true), cx);
+        flow.update_edge_data("missing", |_| {}, cx);
+        flow.replace_edge("missing", Edge::new("missing", "a", "b"), cx);
+        flow.replace_edge_data("missing", (), cx);
+    });
+    let events = test.take_events();
+    assert!(
+        !events.iter().any(|name| name.ends_with("Change")),
+        "{events:?}"
+    );
+    // one that was just added is known
+    test.update(|flow, cx| {
+        flow.add_nodes(vec![node("d", 0.0, 0.0)], cx);
+        flow.update_node("d", |node| node.position.x = 7.0, cx);
+    });
+    assert_eq!(test.position("d").0, 7.0);
 }

@@ -228,3 +228,51 @@ fn fit_view_without_nodes_to_fit_leaves_a_transition_alone(cx: &mut TestAppConte
     frames(&mut test, 6);
     assert_eq!(zoom.get(), Some(true));
 }
+
+/// Without a `panZoom` React Flow resolves with false and changes nothing.
+#[gpui::test]
+async fn viewport_calls_before_the_first_layout_do_nothing(cx: &mut TestAppContext) {
+    let flow = cx.new(|cx| Flow::new(abc(), cx));
+    let instant = TransitionOptions::default;
+    // `fitView` waits for the layout instead
+    for (name, call) in calls().into_iter().skip(1) {
+        let task = flow.update(cx, |flow, cx| call(flow, instant(), cx));
+        assert!(!task.await, "{name}");
+    }
+    let viewport = Viewport {
+        x: 5.0,
+        y: 6.0,
+        zoom: 2.0,
+    };
+    let task = flow.update(cx, |flow, cx| flow.set_viewport(viewport, instant(), cx));
+    assert!(!task.await);
+    let moved = flow.update(cx, |flow, cx| flow.pan_by(XYPosition::new(5.0, 5.0), cx));
+    assert!(!moved);
+    flow.read_with(cx, |flow, _| {
+        assert_eq!(flow.viewport(), Viewport::default())
+    });
+}
+
+/// A collapsed panel: nothing to initialize, so nothing to draw again.
+#[gpui::test]
+fn a_pane_without_a_size_settles(cx: &mut TestAppContext) {
+    struct Collapsed(Entity<Flow>);
+    impl Render for Collapsed {
+        fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+            div().w(px(0.0)).h(px(0.0)).child(self.0.clone())
+        }
+    }
+    let notified = Rc::new(Cell::new(0));
+    let count = notified.clone();
+    let (_, cx) = cx.add_window_view(|_, cx| {
+        let flow = cx.new(|cx| Flow::new(FlowProps::default(), cx));
+        cx.observe(&flow, move |_, _, _| {
+            count.set(count.get() + 1);
+            assert!(count.get() < 50, "draws without end");
+        })
+        .detach();
+        Collapsed(flow)
+    });
+    cx.run_until_parked();
+    assert_eq!(notified.get(), 0);
+}

@@ -45,8 +45,10 @@ pub(super) fn read_extent<'de, D: Deserializer<'de>>(
     ])
 }
 
-/// The fields of `pathOptions`, all numbers.
+/// The fields of the typed objects in a field, all numbers.
 const PATH_OPTIONS: [&str; 4] = ["curvature", "offset", "borderRadius", "stepPosition"];
+const POSITION: [&str; 2] = ["x", "y"];
+const MEASURED: [&str; 2] = ["width", "height"];
 
 type Fits = fn(&Value) -> bool;
 
@@ -67,50 +69,63 @@ fn set_aside(fields: &mut ExtraFields, kept: &mut ExtraFields) {
     }
 }
 
-/// What an edge has of its own: data that can be `null`, and `pathOptions`.
-fn set_aside_of_edge(fields: &mut ExtraFields, kept: &mut ExtraFields) {
-    // `data: null` reads as the default, a struct has no other way to take it
-    if fields.get("data") == Some(&Value::Null) {
-        fields.remove("data");
-    }
-    if let Some(Value::Object(options)) = fields.get_mut("pathOptions") {
+/// Moves what the typed object of `field` cannot hold to `kept`.
+fn set_aside_in(fields: &mut ExtraFields, kept: &mut ExtraFields, field: &str, known: &[&str]) {
+    if let Some(Value::Object(object)) = fields.get_mut(field) {
         let mut rest = ExtraFields::new();
-        options.retain(|key, value| {
-            let fits = PATH_OPTIONS.contains(&key.as_str()) && value.is_number();
+        object.retain(|key, value| {
+            let fits = known.contains(&key.as_str()) && value.is_number();
             if !fits {
                 rest.insert(key.clone(), value.take());
             }
             fits
         });
         if !rest.is_empty() {
-            kept.insert("pathOptions".into(), rest.into());
+            kept.insert(field.into(), rest.into());
         }
     }
 }
 
+/// What a node has of its own: `position`, `measured` and data that can be left out.
+fn set_aside_of_node(fields: &mut ExtraFields, kept: &mut ExtraFields) {
+    set_aside_in(fields, kept, "position", &POSITION);
+    set_aside_in(fields, kept, "measured", &MEASURED);
+    // `JSON.stringify` drops `data: undefined`
+    fields.entry("data").or_insert(Value::Null);
+}
+
+/// What an edge has of its own: data that can be `null`, and `pathOptions`.
+fn set_aside_of_edge(fields: &mut ExtraFields, kept: &mut ExtraFields) {
+    // `data: null` reads as the default, a struct has no other way to take it
+    if fields.get("data") == Some(&Value::Null) {
+        fields.remove("data");
+    }
+    set_aside_in(fields, kept, "pathOptions", &PATH_OPTIONS);
+}
+
 /// The derived code of a type with `extra` fields, plus what it cannot do: a field that was
-/// `null` stays one, and in an `edge` no data stays none.
+/// `null` stays one, and in a node or an edge no data stays none.
 macro_rules! object {
-    ($name:ident $(<$data:ident $(: $default:ident)?>)? $(, $edge:ident)?) => {
+    ($name:ident $(<$data:ident $(: $default:ident)?>)? $(, $set_aside_own:ident)?) => {
         impl<$($data: Serialize)?> Serialize for $name $(<$data>)? {
             fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
                 let mut value = $name::serialize(self, serde_json::value::Serializer)
                     .map_err(serde::ser::Error::custom)?;
                 if let Value::Object(fields) = &mut value {
-                    $(
-                        let $edge = "data";
-                        if fields.get($edge) == Some(&Value::Null) {
-                            fields.remove($edge);
-                        }
-                        // what was set aside goes back under the fields that are set
-                        if let Some(Value::Object(rest)) = self.extra.get("pathOptions")
-                            && let Some(Value::Object(options)) = fields.get_mut("pathOptions")
+                    // `NodeHandle` and `EdgeMarker` have neither `data` nor typed objects
+                    if fields.get("data") == Some(&Value::Null) {
+                        fields.remove("data");
+                    }
+                    // what was set aside goes back under the fields that are set
+                    for field in ["pathOptions", "position", "measured"] {
+                        if let Some(Value::Object(rest)) = self.extra.get(field)
+                            && let Some(Value::Object(object)) = fields.get_mut(field)
                         {
                             for (key, value) in rest {
-                                options.entry(key.clone()).or_insert_with(|| value.clone());
+                                object.entry(key.clone()).or_insert_with(|| value.clone());
                             }
                         }
-                    )?
+                    }
                     for (key, _) in self.extra.iter().filter(|(_, value)| value.is_null()) {
                         fields.entry(key.clone()).or_insert(Value::Null);
                     }
@@ -128,10 +143,7 @@ macro_rules! object {
                     let nulls = fields.iter().filter(|(_, value)| value.is_null());
                     kept.extend(nulls.map(|(key, value)| (key.clone(), value.clone())));
                     set_aside(fields, &mut kept);
-                    $(
-                        let $edge = set_aside_of_edge;
-                        $edge(fields, &mut kept);
-                    )?
+                    $($set_aside_own(fields, &mut kept);)?
                 }
                 let mut object = $name::deserialize(value).map_err(De::Error::custom)?;
                 object.extra.extend(kept);
@@ -141,7 +153,7 @@ macro_rules! object {
     };
 }
 
-object!(NodeBase<D>);
-object!(EdgeBase<D: Default>, edge);
+object!(NodeBase<D>, set_aside_of_node);
+object!(EdgeBase<D: Default>, set_aside_of_edge);
 object!(NodeHandle);
 object!(EdgeMarker);

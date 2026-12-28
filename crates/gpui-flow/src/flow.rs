@@ -337,12 +337,17 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.emit_edge_changes(changes.collect(), cx);
     }
 
+    /// An unknown id reports nothing. A flow whose owner applies the changes knows an added node
+    /// only once the owner has set it.
     pub fn update_node(
         &mut self,
         id: &str,
         update: impl Fn(&mut Node<N>) + Send + Sync + 'static,
         cx: &mut Context<Self>,
     ) {
+        if !self.node_lookup.contains_key(id) {
+            return;
+        }
         let change = NodeChange::Update(UpdateChange {
             id: id.into(),
             item: Patch::new(update),
@@ -356,6 +361,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         update: impl Fn(&mut N) + Send + Sync + 'static,
         cx: &mut Context<Self>,
     ) {
+        if !self.node_lookup.contains_key(id) {
+            return;
+        }
         let change = NodeChange::Data(DataChange {
             id: id.into(),
             data: DataUpdate::Merge(Patch::new(update)),
@@ -636,12 +644,17 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         Dimensions { width, height }
     }
 
+    /// Like the zoom calls, `set_center` and `fit_bounds`: resolves with `false` and changes
+    /// nothing before the pane has a size, start with `default_viewport` instead.
     pub fn set_viewport(
         &mut self,
         viewport: Viewport,
         options: TransitionOptions,
         cx: &mut Context<Self>,
     ) -> Task<bool> {
+        if !self.viewport_initialized() {
+            return Task::ready(false);
+        }
         let before = self.viewport_before_change(cx);
         self.pan_zoom.set_viewport(viewport, options);
         self.finish(before, cx)
@@ -656,6 +669,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// `panBy` in pixels
     pub fn pan_by(&mut self, delta: XYPosition, cx: &mut Context<Self>) -> bool {
+        if !self.viewport_initialized() {
+            return false;
+        }
         let before = self.viewport_before_change(cx);
         let moved = self.pan_zoom.pan_by(delta);
         self.viewport_changed(before, cx);
@@ -677,6 +693,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         options: TransitionOptions,
         cx: &mut Context<Self>,
     ) -> Task<bool> {
+        if !self.viewport_initialized() {
+            return Task::ready(false);
+        }
         let before = self.viewport_before_change(cx);
         self.pan_zoom.scale_by(factor, options);
         self.finish(before, cx)
@@ -689,6 +708,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         options: TransitionOptions,
         cx: &mut Context<Self>,
     ) -> Task<bool> {
+        if !self.viewport_initialized() {
+            return Task::ready(false);
+        }
         let before = self.viewport_before_change(cx);
         self.pan_zoom.scale_to(zoom, options);
         self.finish(before, cx)
@@ -807,8 +829,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             .set_translate_extent(self.props.translate_extent);
         if first {
             self.pan_zoom.set_viewport_constrained(self.viewport());
-            // `viewport_initialized` turns true, with no nodes nothing else notifies
-            Self::notify_after_draw(cx);
+            // `viewport_initialized` turns true, with no nodes nothing else notifies.
+            // A pane without a size stays `first`, notifying would draw it again without end.
+            if self.viewport_initialized() {
+                Self::notify_after_draw(cx);
+            }
         }
         self.sync_viewport(cx);
     }

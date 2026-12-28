@@ -19,7 +19,8 @@ use super::{
 )]
 pub struct NodeBase<D = ()> {
     /// What the JSON of a saved node has beyond these fields, like `style` and `className`, which
-    /// the flow does not apply.
+    /// the flow does not apply. `extra["position"]` and `extra["measured"]` hold what those two had
+    /// beyond their numbers.
     // first, so that a field that is set wins over a `null` that was read
     #[cfg(feature = "serde")]
     #[cfg_attr(feature = "serde", serde(flatten))]
@@ -28,7 +29,9 @@ pub struct NodeBase<D = ()> {
     pub id: String,
     /// Position of a node on the pane, relative to its parent if it has one.
     pub position: XYPosition,
-    /// Arbitrary data passed to a node.
+    /// Arbitrary data passed to a node. A saved node without it reads it as `null`, which only
+    /// `()`, `Option` and `serde_json::Value` take: use `Option<D>` for a struct. Data that writes
+    /// `null` is left out.
     pub data: D,
     /// Type of node defined in the node types.
     pub r#type: Option<String>,

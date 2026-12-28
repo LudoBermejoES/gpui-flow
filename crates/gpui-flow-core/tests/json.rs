@@ -165,3 +165,31 @@ fn nodes_without_data_of_their_own_are_read_back() {
     assert!(!text.contains("data"), "{text}");
     serde_json::from_str::<EdgeBase>(&text).unwrap();
 }
+
+/// `JSON.stringify` leaves `data: undefined` out.
+#[test]
+fn a_node_without_data_stays_without_it() {
+    let node = json!({"id": "1", "position": {"x": 0, "y": 0}});
+    let read: NodeBase<Value> = serde_json::from_value(node.clone()).unwrap();
+    assert_eq!(read.data, Value::Null);
+    assert_eq!(serde_json::to_value(read).unwrap(), node);
+    let read: NodeBase = serde_json::from_value(node.clone()).unwrap();
+    assert_eq!(serde_json::to_value(read).unwrap(), node);
+    let read: NodeBase<Option<u32>> = serde_json::from_value(node.clone()).unwrap();
+    assert_eq!(serde_json::to_value(read).unwrap(), node);
+}
+
+#[test]
+fn unknown_keys_of_position_and_measured_are_written_back() {
+    let node = json!({"id": "1", "position": {"x": 1, "y": 2, "z": 3, "by": null}, "data": {},
+        "measured": {"width": 10, "height": 20, "depth": {"n": 1}}});
+    let mut read: NodeBase<Value> = serde_json::from_value(node.clone()).unwrap();
+    assert_eq!(serde_json::to_value(&read).unwrap(), node);
+    // what is set wins
+    read.position.x = 9.0;
+    let written = serde_json::to_value(&read).unwrap();
+    assert_eq!(
+        written["position"],
+        json!({"x": 9, "y": 2, "z": 3, "by": null})
+    );
+}

@@ -23,8 +23,7 @@ pub use style::*;
 use std::sync::Arc;
 
 /// `ReactFlowJsonObject`, what `toObject` gives. With the `serde` feature its JSON is that of
-/// xyflow. Unknown keys of `position`, `measured` and `viewport`, which xyflow does not type as
-/// open, are dropped.
+/// xyflow. Unknown keys of `viewport`, which `toObject` builds itself, are dropped.
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct FlowJsonObject<N = (), E = ()> {

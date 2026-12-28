@@ -15,7 +15,8 @@ pub struct ElementData<D> {
     pub data: D,
 }
 
-/// A node by its id, or an area in flow coordinates.
+/// A node by its id, or an area in flow coordinates. For a node object, which xyflow also takes,
+/// give its rect.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum NodeOrRect<'a> {
     Node(&'a str),
@@ -140,6 +141,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         update: impl Fn(&mut Edge<E>) + Send + Sync + 'static,
         cx: &mut Context<Self>,
     ) {
+        if !self.edge_lookup.contains_key(id) {
+            return;
+        }
         let change = EdgeChange::Update(UpdateChange {
             id: id.into(),
             item: Patch::new(update),
@@ -153,6 +157,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         update: impl Fn(&mut E) + Send + Sync + 'static,
         cx: &mut Context<Self>,
     ) {
+        if !self.edge_lookup.contains_key(id) {
+            return;
+        }
         let change = EdgeChange::Data(DataChange {
             id: id.into(),
             data: DataUpdate::Merge(Patch::new(update)),
@@ -161,7 +168,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     /// The flow as it is, to save it. With the `serde` feature its JSON is that of React Flow.
-    /// Restore it with [`Self::set_nodes`], [`Self::set_edges`] and [`Self::set_viewport`].
+    /// Restore it with [`Self::set_nodes`], [`Self::set_edges`] and [`Self::set_viewport`], before
+    /// the first layout with `default_viewport`.
     pub fn to_object(&self) -> FlowJsonObject<N, E> {
         FlowJsonObject {
             nodes: self.nodes().to_vec(),
@@ -188,6 +196,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub fn replace_edge(&mut self, id: &str, edge: Edge<E>, cx: &mut Context<Self>) {
+        if !self.edge_lookup.contains_key(id) {
+            return;
+        }
         let change = EdgeChange::Replace(ReplaceChange {
             id: id.into(),
             item: Arc::new(edge),
@@ -196,6 +207,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub fn replace_edge_data(&mut self, id: &str, data: E, cx: &mut Context<Self>) {
+        if !self.edge_lookup.contains_key(id) {
+            return;
+        }
         let change = EdgeChange::Data(DataChange {
             id: id.into(),
             data: DataUpdate::Replace(data),
@@ -204,6 +218,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub fn replace_node(&mut self, id: &str, node: Node<N>, cx: &mut Context<Self>) {
+        if !self.node_lookup.contains_key(id) {
+            return;
+        }
         let change = NodeChange::Replace(ReplaceChange {
             id: id.into(),
             item: Arc::new(node),
@@ -212,6 +229,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub fn replace_node_data(&mut self, id: &str, data: N, cx: &mut Context<Self>) {
+        if !self.node_lookup.contains_key(id) {
+            return;
+        }
         let change = NodeChange::Data(DataChange {
             id: id.into(),
             data: DataUpdate::Replace(data),

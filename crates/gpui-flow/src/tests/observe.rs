@@ -411,6 +411,46 @@ fn data_stays_without_the_owner(cx: &mut TestAppContext) {
     assert!(seen.borrow().is_empty());
 }
 
+/// The edges of the app, which it updates with the changes, or does not.
+#[gpui::test]
+fn the_owner_of_the_edges_decides(cx: &mut TestAppContext) {
+    for apply in [true, false] {
+        let mut props = values();
+        props.edges = props.default_edges.take().unwrap();
+        let flow: Entity<ValueFlow> = cx.new(|cx| crate::Flow::new(props, cx));
+        if apply {
+            cx.update(|cx| {
+                cx.subscribe(&flow, |flow, event, cx| {
+                    if let FlowEvent::EdgesChange(changes) = event {
+                        let changes = EdgeChangeset::new(changes.iter().cloned());
+                        flow.update(cx, |flow, cx| {
+                            flow.set_edges(apply_edge_changes(flow.edges(), &changes), cx)
+                        });
+                    }
+                })
+                .detach();
+            });
+        }
+        let seen = Seen::default();
+        let log = seen.clone();
+        let _probe = probe(cx, |cx| {
+            ValueFlow::observe_edges_data(&flow, &["a-b"], cx, move |_, data, _| {
+                log.borrow_mut().push(pairs(&data))
+            })
+        });
+        flow.update(cx, |flow, cx| {
+            flow.update_edge_data("a-b", |data| data.0 = 3, cx)
+        });
+        cx.run_until_parked();
+        let value = if apply { 3 } else { 0 };
+        flow.read_with(cx, |flow, _| {
+            assert_eq!(pairs(&flow.get_edges_data(&["a-b"])), [entry("a-b", value)]);
+        });
+        let expected = apply.then(|| vec![entry("a-b", 3)]);
+        assert_eq!(seen.take(), Vec::from_iter(expected));
+    }
+}
+
 /// `measurement-race.spec.ts`: the app hands over nodes without measurements after they were
 /// measured, with and without declared sizes.
 #[gpui::test]
