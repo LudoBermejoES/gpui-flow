@@ -16,7 +16,7 @@ pub struct ElementData<D> {
 }
 
 /// A node by its id, or an area in flow coordinates. For a node object, which xyflow also takes,
-/// give its rect.
+/// give its rect; `get_intersecting_nodes` then also returns the node itself.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum NodeOrRect<'a> {
     Node(&'a str),
