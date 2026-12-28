@@ -102,9 +102,11 @@ fn reports_005_for_a_parent_extent_without_a_parent(cx: &mut TestAppContext) {
         ..node("a", 100.0, 100.0)
     };
     let (mut test, errors) = open(nodes(vec![child]), cx);
+    assert_eq!(errors.take(), []);
     test.drag(at(150.0, 120.0), at(200.0, 160.0), NONE);
+    // once, when the node moves after the start of the drag: `node-drag.json`
     let expected = error("005", "Only child nodes can use a parent extent.");
-    assert!(errors.borrow().contains(&expected), "{errors:?}");
+    assert_eq!(errors.take(), [expected]);
 }
 
 #[gpui::test]
@@ -142,21 +144,60 @@ fn reports_006_for_a_connection_without_a_source(cx: &mut TestAppContext) {
     assert!(test.edges().is_empty());
 }
 
-#[gpui::test]
-fn reports_012_for_a_node_that_was_deleted_before_it_is_selected(cx: &mut TestAppContext) {
-    let (mut test, errors) = open(abc(), cx);
+/// Presses `a`, drags it by `by`, then deletes it and releases in one update, so that it is still
+/// drawn. Returns the errors and the clicked nodes in their order.
+fn click_a_deleted_node(props: FlowProps<()>, by: f32, cx: &mut TestAppContext) -> Vec<String> {
+    let log = Rc::new(RefCell::new(Vec::new()));
+    let seen = log.clone();
+    let mut test = Test::with_subscriber(props, cx, move |event| match event {
+        FlowEvent::Error { id, message } => seen.borrow_mut().push(format!("{id}: {message}")),
+        FlowEvent::NodeClick(node) => seen.borrow_mut().push(format!("click {}", node.id)),
+        _ => {}
+    });
+    let to = at(150.0 + by, 120.0);
     test.press(at(150.0, 120.0), NONE);
-    let release = release(at(150.0, 120.0));
-    // in one update, so that the node is still drawn
+    if by != 0.0 {
+        test.move_to(at(152.0, 120.0), NONE);
+        test.move_to(to, NONE);
+    }
+    let release = release(to);
     test.update(|flow, cx| {
         flow.delete_elements(&["a"], &[], cx);
         flow.on_mouse_up(&release, true, cx);
     });
-    let expected = error(
-        "012",
-        "Node with id \"a\" does not exist, it may have been removed. This can happen when a node is deleted before the \"onNodeClick\" handler is called.",
-    );
-    assert_eq!(errors.take(), [expected]);
+    log.take()
+}
+
+const DELETED: &str = "012: Node with id \"a\" does not exist, it may have been removed. This can happen when a node is deleted before the \"onNodeClick\" handler is called.";
+
+/// `onSelectNodeHandler`: `onClick` runs after `handleNodeClick`.
+#[gpui::test]
+fn reports_012_for_a_node_that_was_deleted_before_it_is_selected(cx: &mut TestAppContext) {
+    assert_eq!(click_a_deleted_node(abc(), 0.0, cx), [DELETED, "click a"]);
+}
+
+/// With a drag threshold of 0 the press selected the node, so the click does not look for it.
+#[gpui::test]
+fn a_click_that_does_not_select_reports_no_012(cx: &mut TestAppContext) {
+    let props = FlowProps {
+        node_drag_threshold: 0.0,
+        ..abc()
+    };
+    assert_eq!(click_a_deleted_node(props, 0.0, cx), ["click a"]);
+}
+
+#[gpui::test]
+fn a_node_that_cannot_be_selected_reports_no_012(cx: &mut TestAppContext) {
+    let props = FlowProps {
+        elements_selectable: false,
+        ..abc()
+    };
+    assert_eq!(click_a_deleted_node(props, 0.0, cx), ["click a"]);
+}
+
+#[gpui::test]
+fn a_drag_of_a_deleted_node_is_not_a_click(cx: &mut TestAppContext) {
+    assert_eq!(click_a_deleted_node(abc(), 40.0, cx), [""; 0]);
 }
 
 #[gpui::test]
@@ -194,4 +235,93 @@ fn reports_009_for_a_marker_that_is_not_registered(cx: &mut TestAppContext) {
     test.update(|_, cx| cx.notify());
     test.update(|flow, cx| flow.set_edges(vec![Arc::new(edge("known"))], cx));
     assert_eq!(errors.take(), []);
+}
+
+fn missing_handle(hidden: bool) -> Edge<()> {
+    Edge {
+        r#type: Some("nope".into()),
+        source_handle: Some("x".into()),
+        hidden: Some(hidden),
+        ..Edge::new("a-b", "a", "b")
+    }
+}
+
+const NO_EDGE_TYPE: &str = "Edge type \"nope\" not found. Using fallback type \"default\".";
+
+/// `EdgeWrapper` looks for the type, then for the handles, then whether the edge is hidden.
+#[gpui::test]
+fn reports_011_before_008_also_for_a_hidden_edge(cx: &mut TestAppContext) {
+    for hidden in [false, true] {
+        let props = FlowProps {
+            default_edges: Some(vec![missing_handle(hidden)]),
+            ..abc()
+        };
+        let (mut test, errors) = open(props, cx);
+        let expected = [
+            error("011", NO_EDGE_TYPE),
+            error(
+                "008",
+                "Couldn't create edge for source handle id: \"x\", edge id: a-b.",
+            ),
+        ];
+        assert_eq!(errors.take(), expected, "hidden: {hidden}");
+        test.update(|_, cx| cx.notify());
+        assert_eq!(errors.take(), []);
+    }
+}
+
+/// `NodeWrapper` looks for the type before whether the node is hidden.
+#[gpui::test]
+fn reports_003_for_a_hidden_node(cx: &mut TestAppContext) {
+    let hidden = Node {
+        r#type: Some("nope".into()),
+        hidden: Some(true),
+        ..node("a", 100.0, 100.0)
+    };
+    // `getNodesInside` leaves hidden nodes out, they have no wrapper then
+    for (only_visible, reported) in [(false, 1), (true, 0)] {
+        let props = FlowProps {
+            only_render_visible_elements: only_visible,
+            ..nodes(vec![hidden.clone()])
+        };
+        let (_, errors) = open(props, cx);
+        assert_eq!(errors.borrow().len(), reported, "{errors:?}");
+    }
+}
+
+/// An edge without its source node has a wrapper too.
+#[gpui::test]
+fn reports_011_for_an_edge_without_a_node(cx: &mut TestAppContext) {
+    let props = FlowProps {
+        default_edges: Some(vec![Edge {
+            r#type: Some("nope".into()),
+            ..Edge::new("x-b", "x", "b")
+        }]),
+        ..abc()
+    };
+    let (_, errors) = open(props, cx);
+    assert_eq!(errors.take(), [error("011", NO_EDGE_TYPE)]);
+}
+
+/// `node.type || 'default'` and `edge.type || 'default'`.
+#[gpui::test]
+fn an_empty_type_is_the_default_one(cx: &mut TestAppContext) {
+    let empty = Node {
+        r#type: Some(String::new()),
+        ..Node::new("a", XYPosition { x: 100.0, y: 100.0 }, ())
+    };
+    let props = FlowProps {
+        default_nodes: Some(vec![empty, node("b", 100.0, 300.0)]),
+        default_edges: Some(vec![Edge {
+            r#type: Some(String::new()),
+            ..Edge::new("a-b", "a", "b")
+        }]),
+        ..FlowProps::default()
+    };
+    let (mut test, errors) = open(props, cx);
+    assert_eq!(errors.take(), []);
+    // the default node is 150 wide
+    test.read(|flow| {
+        assert_eq!(flow.node_lookup()["a"].measured.width, Some(150.0));
+    });
 }

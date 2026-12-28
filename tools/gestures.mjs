@@ -288,7 +288,7 @@ const panZoom = [
   {
     name: 'no zoom on double click',
     flow: with_({ zoomOnDoubleClick: false }),
-    steps: [...doubleClick(500, 100), wait(400)],
+    steps: [...doubleClick(500, 100), wait(400), ...doubleClick(150, 220), wait(400)],
   },
   {
     name: 'press while a double click zooms',
@@ -349,6 +349,12 @@ const panZoom = [
       key(' ', false),
       ...scroll(190, 160, 100),
     ],
+  },
+  {
+    // the pane does not select while the key is held, so it reports the pointer
+    name: 'pan activation key with selection on drag',
+    flow: with_({ selectionOnDrag: true, panOnDrag: [1, 2] }),
+    steps: [move(900, 100), key(' ', true), move(500, 100), move(510, 110), key(' ', false), move(520, 100), move(900, 100)],
   },
 ];
 
@@ -627,6 +633,11 @@ const nodeDrag = [
       move(600, 300),
       move(450, 300),
     ],
+  },
+  {
+    name: 'parent extent without a parent',
+    flow: only(with__('a', 100, 100, { extent: 'parent' })),
+    steps: [move(150, 120), down(150, 120), move(152, 120), move(202, 160), up(202, 160)],
   },
 ];
 
@@ -1391,6 +1402,7 @@ function app() {
     callbacks[`on${name}`] = (...args) => report(name, payload(...args));
   };
 
+  on('Error', (id) => ({ id }));
   on('NodesChange', (changes) => ({ changes: changes.toArray() }));
   on('EdgesChange', (changes) => ({ changes: changes.toArray() }));
   for (const name of ['PaneMouseEnter', 'PaneMouseMove', 'PaneMouseLeave', 'PaneScroll']) on(name);

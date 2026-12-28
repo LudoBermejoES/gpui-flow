@@ -101,7 +101,7 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) modifiers: Modifiers,
     pub(crate) pan_key_pressed: bool,
     pub(crate) gesture: Gesture<N, E>,
-    pub(crate) press: Option<Press>,
+    pub(crate) press: Option<Press<N>>,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
     /// Ids of the nodes and edges in the last selection box. React Flow keeps them for the next
@@ -246,16 +246,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     /// Path and style of an edge as its type renders it. `None` until its nodes are measured and
     /// while it is being reconnected.
     pub fn base_edge(&self, edge: &Arc<Edge<E>>) -> Option<BaseEdge> {
+        let edge = &self.resolve_edge(edge);
+        let (edge_type, position) = self.check_edge(edge);
         if self.reconnecting_edge() == Some(&edge.id) {
             return None;
         }
-        let edge = &self.resolve_edge(edge);
-        let position = self.edge_position(edge)?;
-        let mut edge_type = edge.r#type.as_deref().unwrap_or("default");
-        if !self.props.edge_types.contains_key(edge_type) && built_in_type(edge_type).is_none() {
-            self.draw_error("011", error_messages::error011(edge_type));
-            edge_type = "default";
-        }
+        let position = position?;
         let base = match self.props.edge_types.get(edge_type) {
             Some(renderer) => {
                 let props = EdgeProps {
@@ -283,6 +279,21 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     // --- errors ---
+
+    /// What `EdgeWrapper` does before it knows whether the edge is drawn: the type it is drawn as
+    /// and where it goes, with their errors.
+    pub(crate) fn check_edge<'a>(&self, edge: &'a Edge<E>) -> (&'a str, Option<EdgePosition>) {
+        // `edge.type || 'default'`
+        let mut edge_type = edge.r#type.as_deref().filter(|name| !name.is_empty());
+        if let Some(name) = edge_type
+            && !self.props.edge_types.contains_key(name)
+            && built_in_type(name).is_none()
+        {
+            self.draw_error("011", error_messages::error011(name));
+            edge_type = None;
+        }
+        (edge_type.unwrap_or("default"), self.edge_position(edge))
+    }
 
     /// gpui cannot tell whether anything subscribes, so every error is also logged.
     pub(crate) fn report_error(&self, id: &str, message: String, cx: &mut Context<Self>) {

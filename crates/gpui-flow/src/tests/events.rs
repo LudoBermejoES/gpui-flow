@@ -23,9 +23,8 @@ fn open(props: FlowProps<()>, cx: &mut TestAppContext) -> (Test<'_>, Rc<RefCell<
 fn init_and_the_first_selection_are_reported_once(cx: &mut TestAppContext) {
     let (mut test, seen) = open(abc(), cx);
     test.update(|_, cx| cx.notify());
-    let mut seen = seen.take();
-    seen.sort();
-    assert_eq!(seen, ["", "init"]);
+    // `SelectionListener` reports in an effect, `useOnInitHandler` after a timeout
+    assert_eq!(seen.take(), ["", "init"]);
 }
 
 #[gpui::test]

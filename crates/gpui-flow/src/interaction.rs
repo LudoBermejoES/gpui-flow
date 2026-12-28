@@ -13,7 +13,7 @@ use gpui_flow_core::*;
 
 use crate::{
     DragContext, Edge, EdgeData, FinalConnectionState, Flow, FlowEvent, GestureState, HandleRef,
-    NodeData, NodeDrag, PanMove, Target, WheelAction, WheelUnit,
+    Node, NodeData, NodeDrag, PanMove, Target, WheelAction, WheelUnit,
     flow::{RenderedItem, key_pressed},
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
@@ -30,9 +30,12 @@ const WHEEL_IDLE: Duration = Duration::from_millis(150);
 
 /// A press that turns into a click if it is released on the same element.
 #[derive(Clone, Debug)]
-pub(crate) struct Press {
+pub(crate) struct Press<N> {
     target: Target,
     button: u8,
+    /// Of a press on a node, in case it is deleted before the release: the node, and whether the
+    /// click selects it.
+    node: Option<(Arc<Node<N>>, bool)>,
 }
 
 /// The state of a connection that is being dragged.
@@ -369,9 +372,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let at = self.window_to_pane(event.position);
         let target = self.target_at(at);
         let button = button_number(event.button);
+        let node = match &target {
+            Target::Node(id) => self.node_lookup.get(id),
+            _ => None,
+        };
+        let node = node.map(|node| {
+            let selects = self.click_selects(node);
+            (node.internals.user_node.clone(), selects)
+        });
         self.press = Some(Press {
             target: target.clone(),
             button,
+            node,
         });
         let state = self.gesture_state();
         cx.notify();
@@ -665,7 +677,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// Whether the pane is set up to draw a selection: `isSelecting` of React Flow.
     fn is_selecting(&self) -> bool {
-        let drags = self.props.selection_on_drag && !self.props.pan_zoom.pan_on_drag.allows(0);
+        // the pan activation key pans with every button
+        let drags = self.props.selection_on_drag
+            && !self.pan_key_pressed
+            && !self.props.pan_zoom.pan_on_drag.allows(0);
         self.props.elements_selectable
             && (key_pressed(self.props.selection_key, self.modifiers)
                 || matches!(self.gesture, Gesture::Select(_))
@@ -732,18 +747,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             return;
         }
         // deleted, but still drawn: the browser would click it
-        if button == 0
-            && let Target::Node(id) = &press.target
-            && !self.node_lookup.contains_key(id)
-            && self
-                .rendered
-                .iter()
-                .any(|item| matches!(item, RenderedItem::Node { id: drawn } if drawn == id))
-        {
-            self.finish_gesture(cx);
-            self.report_error("012", error_messages::error012(id), cx);
-            return;
-        }
+        let deleted = match &press.target {
+            Target::Node(id)
+                if button == 0
+                    && !self.node_lookup.contains_key(id)
+                    && self.rendered.iter().any(
+                        |item| matches!(item, RenderedItem::Node { id: drawn } if drawn == id),
+                    ) =>
+            {
+                press.node
+            }
+            _ => None,
+        };
         let at = self.window_to_pane(event.position);
         let released = self.target_at(at);
         // a connection does not take the click: down and up on one node click that node
@@ -756,9 +771,19 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let pressed = node_of(&press.target);
         let same_node = pressed.is_some() && pressed == node_of(&released);
         // d3-drag also suppresses the click when the pointer left the node without moving it
-        let left_drag =
-            matches!(self.gesture, Gesture::Drag(_)) && released != press.target && !same_node;
+        let left_drag = deleted.is_none()
+            && matches!(self.gesture, Gesture::Drag(_))
+            && released != press.target
+            && !same_node;
         if (self.finish_gesture(cx) && !(connected && same_node)) || left_drag {
+            return;
+        }
+        // `onSelectNodeHandler`: `handleNodeClick` misses the node, `onClick` runs anyway
+        if let Some((node, selects)) = deleted {
+            if selects {
+                self.report_error("012", error_messages::error012(&node.id), cx);
+            }
+            cx.emit(FlowEvent::NodeClick(node));
             return;
         }
         if released != press.target && !same_node {
@@ -905,11 +930,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             return;
         };
         let user_node = node.internals.user_node.clone();
-        // otherwise the node was already selected when the drag started
-        let select_on_click = !self.props.select_nodes_on_drag
-            || !self.is_node_draggable(node)
-            || self.props.node_drag_threshold > 0.0;
-        if self.is_node_selectable(node) && select_on_click {
+        if self.click_selects(node) {
             self.select_clicked_node(&node_id, cx);
         }
         cx.emit(FlowEvent::NodeClick(user_node.clone()));
@@ -938,6 +959,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.emit(FlowEvent::MoveStart(before));
         self.pan_zoom.double_click_zoom(at, modifiers.shift);
         true
+    }
+
+    /// Otherwise the node cannot be selected, or was when its drag started.
+    fn click_selects(&self, node: &InternalNodeBase<N>) -> bool {
+        self.is_node_selectable(node)
+            && (!self.props.select_nodes_on_drag
+                || !self.is_node_draggable(node)
+                || self.props.node_drag_threshold > 0.0)
     }
 
     /// `handleNodeClick`
