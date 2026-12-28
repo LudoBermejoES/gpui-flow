@@ -277,8 +277,15 @@ fn minimap_takes_its_width_and_height(cx: &mut TestAppContext) {
     // the bottom right corner of a panel, 15 pixels from the one of the window
     let inside = at(800.0 - 15.0 - 239.0, 600.0 - 15.0 - 179.0);
     let outside = at(800.0 - 15.0 - 242.0, 600.0 - 15.0 - 179.0);
-    test.press(outside, NONE);
-    test.cx.simulate_mouse_up(outside, MouseButton::Left, NONE);
+    test.drag(outside, outside - at(20.0, 0.0), NONE);
+    assert_ne!(
+        test.viewport(),
+        Viewport::default(),
+        "beside it is the pane"
+    );
+    test.update(|flow, cx| {
+        flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+    });
     test.drag(inside, inside + at(20.0, 20.0), NONE);
     assert_eq!(
         test.viewport(),
@@ -291,11 +298,13 @@ fn minimap_takes_its_width_and_height(cx: &mut TestAppContext) {
 #[gpui::test]
 fn controls_lock_the_flow_and_disable_zoom(cx: &mut TestAppContext) {
     let zooms = Rc::new(Cell::new(0));
-    let log = zooms.clone();
+    let zooms_out = Rc::new(Cell::new(0));
+    let (log, log_out) = (zooms.clone(), zooms_out.clone());
     let controls = move |flow: &Entity<Flow>| {
-        let log = log.clone();
+        let (log, log_out) = (log.clone(), log_out.clone());
         Controls {
             on_zoom_in: Some(Rc::new(move |_, _| log.set(log.get() + 1))),
+            on_zoom_out: Some(Rc::new(move |_, _| log_out.set(log_out.get() + 1))),
             ..Controls::new(flow)
         }
     };
@@ -324,7 +333,7 @@ fn controls_lock_the_flow_and_disable_zoom(cx: &mut TestAppContext) {
     assert_eq!((zooms.get(), test.viewport().zoom), (0, 2.0));
     test.update(|flow, cx| flow.zoom_to(0.5, TransitionOptions::default(), cx));
     test.click(button(1.0), NONE);
-    assert_eq!(test.viewport().zoom, 0.5);
+    assert_eq!((zooms_out.get(), test.viewport().zoom), (0, 0.5));
     test.click(button(0.0), NONE);
     assert_eq!(zooms.get(), 1);
 }
