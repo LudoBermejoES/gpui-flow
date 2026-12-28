@@ -2,6 +2,8 @@ use std::sync::Arc;
 
 use indexmap::IndexMap;
 
+#[cfg(feature = "serde")]
+use super::ExtraFields;
 use super::{Connection, Element, HandleType, Position};
 
 /// The edge data structure provided by the user. `D` is the custom data of the edge.
@@ -10,9 +12,15 @@ use super::{Connection, Element, HandleType, Position};
     feature = "serde",
     serde_with::skip_serializing_none,
     derive(serde::Serialize, serde::Deserialize),
-    serde(rename_all = "camelCase")
+    serde(remote = "Self", rename_all = "camelCase")
 )]
 pub struct EdgeBase<D = ()> {
+    /// What the JSON of a saved edge has beyond these fields, like `style` and `className`, which
+    /// the flow does not apply.
+    // first, so that a field that is set wins over a `null` that was read
+    #[cfg(feature = "serde")]
+    #[cfg_attr(feature = "serde", serde(flatten))]
+    pub extra: ExtraFields,
     /// Unique id of an edge.
     pub id: String,
     /// Type of edge defined in the edge types.
@@ -29,7 +37,9 @@ pub struct EdgeBase<D = ()> {
     pub hidden: Option<bool>,
     pub deletable: Option<bool>,
     pub selectable: Option<bool>,
-    /// Arbitrary data passed to an edge.
+    /// Arbitrary data passed to an edge. An edge saved without it stays without it if `D` writes
+    /// `null` then, as `()`, `Option` and `serde_json::Value` do. A struct reads none and `null`
+    /// as its default and writes that: use `Option<D>` to tell them apart.
     #[cfg_attr(feature = "serde", serde(default))]
     pub data: D,
     pub selected: Option<bool>,
@@ -67,6 +77,8 @@ pub struct EdgeBase<D = ()> {
 
 /// `pathOptions`. A built-in type reads what its path takes: `default` the curvature,
 /// `smoothstep` everything else, `step` the offset. `None` is the default of the path function.
+/// What a saved `pathOptions` has beyond these numbers, as that of a custom edge can, is in
+/// `extra["pathOptions"]` of the edge.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[cfg_attr(
     feature = "serde",
@@ -297,9 +309,13 @@ pub enum MarkerType {
     feature = "serde",
     serde_with::skip_serializing_none,
     derive(serde::Serialize, serde::Deserialize),
-    serde(rename_all = "camelCase")
+    serde(remote = "Self", rename_all = "camelCase")
 )]
 pub struct EdgeMarker {
+    /// What the JSON of a saved marker has beyond these fields, or as `null`.
+    #[cfg(feature = "serde")]
+    #[cfg_attr(feature = "serde", serde(flatten))]
+    pub extra: ExtraFields,
     pub r#type: MarkerType,
     pub color: Option<String>,
     /// Defaults to 12.5, like the height.
@@ -323,6 +339,8 @@ impl EdgeMarker {
             marker_units: None,
             orient: None,
             stroke_width: None,
+            #[cfg(feature = "serde")]
+            extra: ExtraFields::new(),
         }
     }
 }

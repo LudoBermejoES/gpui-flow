@@ -81,7 +81,7 @@ fn minimap(flow: &Entity<Flow>, _: &App) -> impl IntoElement + use<> {
                     nodes: Some(vec![node.id.clone()]),
                     ..Default::default()
                 };
-                flow.fit_view(options, Default::default(), cx);
+                flow.fit_view(options, Default::default(), cx).detach();
             });
         })),
         ..MiniMap::new(flow)

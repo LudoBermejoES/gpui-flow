@@ -221,7 +221,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
                     "Zoom In",
                     PLUS,
                     &self.flow,
-                    |flow, cx| flow.zoom_in(TransitionOptions::default(), cx),
+                    |flow, cx| flow.zoom_in(TransitionOptions::default(), cx).detach(),
                     self.on_zoom_in,
                 )
             });
@@ -231,7 +231,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
                     "Zoom Out",
                     MINUS,
                     &self.flow,
-                    |flow, cx| flow.zoom_out(TransitionOptions::default(), cx),
+                    |flow, cx| flow.zoom_out(TransitionOptions::default(), cx).detach(),
                     self.on_zoom_out,
                 )
             });
@@ -242,7 +242,10 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
                 "Fit View",
                 FIT_VIEW,
                 &self.flow,
-                move |flow, cx| flow.fit_view(options.clone(), TransitionOptions::default(), cx),
+                move |flow, cx| {
+                    flow.fit_view(options.clone(), TransitionOptions::default(), cx)
+                        .detach()
+                },
                 self.on_fit_view,
             ));
         }

@@ -5,6 +5,7 @@ use std::{
     sync::Arc,
 };
 
+use futures_channel::oneshot;
 use gpui::{
     Bounds, Context, EventEmitter, FocusHandle, Focusable, IntoElement, Modifiers, Pixels, Point,
     Render, Task, Window, div, point, prelude::*, px,
@@ -21,6 +22,13 @@ use crate::{
     interaction::{Gesture, Press},
     nodes::RenderedDragHandle,
 };
+
+/// How [`Flow::screen_to_flow_position_with`] snaps. `None` follows the props of the flow.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SnapOptions {
+    pub snap_to_grid: Option<bool>,
+    pub snap_grid: Option<SnapGrid>,
+}
 
 /// What the pointer is over.
 #[derive(Clone, Debug, PartialEq)]
@@ -73,6 +81,9 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     /// `props.viewport` when `pan_zoom` last took it over.
     synced_viewport: Option<Viewport>,
     fit_view_queued: Option<(FitViewOptionsBase, TransitionOptions)>,
+    /// The calls of `fit_view` share one result, which the last fit gives.
+    fit_view_waiters: Vec<oneshot::Sender<bool>>,
+    fit_view_running: Option<Task<()>>,
 
     /// The user node each measurement belongs to. A node is measured again when it changes.
     measured_nodes: HashMap<String, Arc<Node<N>>>,
@@ -141,6 +152,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             origin: Point::default(),
             synced_viewport: None,
             fit_view_queued,
+            fit_view_waiters: Vec::new(),
+            fit_view_running: None,
             measured_nodes: HashMap::new(),
             measured_rem_size: Pixels::ZERO,
             connectable_handles: ConnectableHandles::new(),
@@ -324,12 +337,17 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.emit_edge_changes(changes.collect(), cx);
     }
 
+    /// An unknown id reports nothing. A flow whose owner applies the changes knows an added node
+    /// only once the owner has set it.
     pub fn update_node(
         &mut self,
         id: &str,
         update: impl Fn(&mut Node<N>) + Send + Sync + 'static,
         cx: &mut Context<Self>,
     ) {
+        if !self.node_lookup.contains_key(id) {
+            return;
+        }
         let change = NodeChange::Update(UpdateChange {
             id: id.into(),
             item: Patch::new(update),
@@ -343,6 +361,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         update: impl Fn(&mut N) + Send + Sync + 'static,
         cx: &mut Context<Self>,
     ) {
+        if !self.node_lookup.contains_key(id) {
+            return;
+        }
         let change = NodeChange::Data(DataChange {
             id: id.into(),
             data: DataUpdate::Merge(Patch::new(update)),
@@ -379,12 +400,37 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let edge_changes = edges
             .iter()
             .map(|edge| EdgeChange::Remove(remove(&edge.id)));
-        self.emit_edge_changes(edge_changes.collect(), cx);
+        let removed_edges: HashSet<String> = self
+            .apply_edge_change_list(edge_changes.collect(), cx)
+            .into_iter()
+            .filter_map(|change| match change {
+                EdgeChange::Remove(change) => Some(change.id),
+                _ => None,
+            })
+            .collect();
         let node_changes = nodes
             .iter()
             .map(|node| NodeChange::Remove(remove(&node.id)));
-        self.emit_node_changes(node_changes.collect(), cx);
-        cx.emit(FlowEvent::Delete { nodes, edges });
+        let removed_nodes: HashSet<String> = self
+            .apply_node_change_list(node_changes.collect(), cx)
+            .into_iter()
+            .filter_map(|change| match change {
+                NodeChange::Remove(change) => Some(change.id),
+                _ => None,
+            })
+            .collect();
+        // without what a middleware kept
+        let nodes: Vec<_> = nodes
+            .into_iter()
+            .filter(|node| removed_nodes.contains(&node.id))
+            .collect();
+        let edges: Vec<_> = edges
+            .into_iter()
+            .filter(|edge| removed_edges.contains(&edge.id))
+            .collect();
+        if !nodes.is_empty() || !edges.is_empty() {
+            cx.emit(FlowEvent::Delete { nodes, edges });
+        }
     }
 
     pub fn delete_selected_elements(&mut self, cx: &mut Context<Self>) {
@@ -398,27 +444,52 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// Applies changes in an uncontrolled flow and tells listeners about them.
     pub fn emit_node_changes(&mut self, changes: Vec<NodeChange<N>>, cx: &mut Context<Self>) {
+        self.apply_node_change_list(changes, cx);
+    }
+
+    /// Returns what the middlewares let through.
+    fn apply_node_change_list(
+        &mut self,
+        mut changes: Vec<NodeChange<N>>,
+        cx: &mut Context<Self>,
+    ) -> Vec<NodeChange<N>> {
+        for middleware in &self.props.on_nodes_change_middleware {
+            changes = middleware(changes);
+        }
         if changes.is_empty() {
-            return;
+            return changes;
         }
         if self.has_default_nodes {
             let nodes =
                 apply_node_changes(&self.nodes, &NodeChangeset::new(changes.iter().cloned()));
             self.set_nodes(nodes, cx);
         }
-        cx.emit(FlowEvent::NodesChange(changes));
+        cx.emit(FlowEvent::NodesChange(changes.clone()));
+        changes
     }
 
     pub fn emit_edge_changes(&mut self, changes: Vec<EdgeChange<E>>, cx: &mut Context<Self>) {
+        self.apply_edge_change_list(changes, cx);
+    }
+
+    fn apply_edge_change_list(
+        &mut self,
+        mut changes: Vec<EdgeChange<E>>,
+        cx: &mut Context<Self>,
+    ) -> Vec<EdgeChange<E>> {
+        for middleware in &self.props.on_edges_change_middleware {
+            changes = middleware(changes);
+        }
         if changes.is_empty() {
-            return;
+            return changes;
         }
         if self.has_default_edges {
             let edges =
                 apply_edge_changes(&self.edges, &EdgeChangeset::new(changes.iter().cloned()));
             self.set_edges(edges, cx);
         }
-        cx.emit(FlowEvent::EdgesChange(changes));
+        cx.emit(FlowEvent::EdgesChange(changes.clone()));
+        changes
     }
 
     /// `updateNodePositions`
@@ -573,15 +644,20 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         Dimensions { width, height }
     }
 
+    /// Like the zoom calls, `set_center` and `fit_bounds`: resolves with `false` and changes
+    /// nothing before the pane has a size, start with `default_viewport` instead.
     pub fn set_viewport(
         &mut self,
         viewport: Viewport,
         options: TransitionOptions,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Task<bool> {
+        if !self.viewport_initialized() {
+            return Task::ready(false);
+        }
         let before = self.viewport_before_change(cx);
         self.pan_zoom.set_viewport(viewport, options);
-        self.viewport_changed(before, cx);
+        self.finish(before, cx)
     }
 
     /// `setViewportConstrained`: applies `translate_extent`.
@@ -593,32 +669,51 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// `panBy` in pixels
     pub fn pan_by(&mut self, delta: XYPosition, cx: &mut Context<Self>) -> bool {
+        if !self.viewport_initialized() {
+            return false;
+        }
         let before = self.viewport_before_change(cx);
         let moved = self.pan_zoom.pan_by(delta);
         self.viewport_changed(before, cx);
         moved
     }
 
-    pub fn zoom_in(&mut self, options: TransitionOptions, cx: &mut Context<Self>) {
-        self.zoom_by(1.2, options, cx);
+    pub fn zoom_in(&mut self, options: TransitionOptions, cx: &mut Context<Self>) -> Task<bool> {
+        self.zoom_by(1.2, options, cx)
     }
 
-    pub fn zoom_out(&mut self, options: TransitionOptions, cx: &mut Context<Self>) {
-        self.zoom_by(1.0 / 1.2, options, cx);
+    pub fn zoom_out(&mut self, options: TransitionOptions, cx: &mut Context<Self>) -> Task<bool> {
+        self.zoom_by(1.0 / 1.2, options, cx)
     }
 
     /// `scaleBy`
-    pub fn zoom_by(&mut self, factor: f64, options: TransitionOptions, cx: &mut Context<Self>) {
+    pub fn zoom_by(
+        &mut self,
+        factor: f64,
+        options: TransitionOptions,
+        cx: &mut Context<Self>,
+    ) -> Task<bool> {
+        if !self.viewport_initialized() {
+            return Task::ready(false);
+        }
         let before = self.viewport_before_change(cx);
         self.pan_zoom.scale_by(factor, options);
-        self.viewport_changed(before, cx);
+        self.finish(before, cx)
     }
 
     /// `scaleTo`
-    pub fn zoom_to(&mut self, zoom: f64, options: TransitionOptions, cx: &mut Context<Self>) {
+    pub fn zoom_to(
+        &mut self,
+        zoom: f64,
+        options: TransitionOptions,
+        cx: &mut Context<Self>,
+    ) -> Task<bool> {
+        if !self.viewport_initialized() {
+            return Task::ready(false);
+        }
         let before = self.viewport_before_change(cx);
         self.pan_zoom.scale_to(zoom, options);
-        self.viewport_changed(before, cx);
+        self.finish(before, cx)
     }
 
     /// Centers a flow position. `zoom` defaults to `max_zoom`.
@@ -628,7 +723,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         zoom: Option<f64>,
         options: TransitionOptions,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Task<bool> {
         let zoom = zoom.unwrap_or(self.props.max_zoom);
         let Dimensions { width, height } = self.dimensions();
         let viewport = Viewport {
@@ -636,7 +731,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             y: height / 2.0 - center.y * zoom,
             zoom,
         };
-        self.set_viewport(viewport, options, cx);
+        self.set_viewport(viewport, options, cx)
     }
 
     /// Fits the nodes into the pane with the next frame, when new nodes have been measured.
@@ -645,14 +740,43 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         options: FitViewOptionsBase,
         transition: TransitionOptions,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Task<bool> {
+        let (done, finished) = oneshot::channel();
+        self.fit_view_waiters.push(done);
         self.fit_view_queued = Some((options, transition));
         cx.notify();
+        Self::report(finished, cx)
     }
 
-    /// Converts a window position to a flow position.
+    /// The end of a call that changes the viewport.
+    fn finish(&mut self, before: Viewport, cx: &mut Context<Self>) -> Task<bool> {
+        let finished = self.pan_zoom.finished();
+        self.viewport_changed(before, cx);
+        Self::report(finished, cx)
+    }
+
+    /// Dropping the task does not stop the transition.
+    fn report(finished: oneshot::Receiver<bool>, cx: &mut Context<Self>) -> Task<bool> {
+        cx.foreground_executor()
+            .spawn(async move { finished.await.unwrap_or(false) })
+    }
+
+    /// Converts a window position to a flow position, on the grid if `snap_to_grid` is set.
     pub fn screen_to_flow_position(&self, position: Point<Pixels>) -> XYPosition {
-        self.pane_to_flow(self.window_to_pane(position))
+        self.screen_to_flow_position_with(position, SnapOptions::default())
+    }
+
+    pub fn screen_to_flow_position_with(
+        &self,
+        position: Point<Pixels>,
+        options: SnapOptions,
+    ) -> XYPosition {
+        let position = self.pane_to_flow(self.window_to_pane(position));
+        if options.snap_to_grid.unwrap_or(self.props.snap_to_grid) {
+            snap_position(position, options.snap_grid.unwrap_or(self.props.snap_grid))
+        } else {
+            position
+        }
     }
 
     /// Converts a flow position to a window position.
@@ -705,6 +829,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             .set_translate_extent(self.props.translate_extent);
         if first {
             self.pan_zoom.set_viewport_constrained(self.viewport());
+            // `viewport_initialized` turns true, with no nodes nothing else notifies.
+            // A pane without a size stays `first`, notifying would draw it again without end.
+            if self.viewport_initialized() {
+                Self::notify_after_draw(cx);
+            }
         }
         self.sync_viewport(cx);
     }
@@ -765,6 +894,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.props.z_index_mode,
         );
         self.emit_node_changes(result.changes, cx);
+        Self::notify_after_draw(cx);
+    }
+
+    /// gpui drops the notification of a change made while it draws, which `cx.observe` then
+    /// never sees.
+    fn notify_after_draw(cx: &mut Context<Self>) {
+        let this = cx.entity();
+        cx.defer(move |cx| this.update(cx, |_, cx| cx.notify()));
     }
 
     /// Runs a queued `fit_view` once all nodes have a size.
@@ -788,10 +925,27 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.props.max_zoom,
             &options,
         );
-        if let Some(viewport) = viewport {
-            let before = self.viewport_before_change(cx);
-            self.pan_zoom.set_viewport(viewport, transition);
-            self.viewport_changed(before, cx);
+        let Some(viewport) = viewport else {
+            // nothing to fit, a running transition stays with who started it
+            self.fit_view_running = None;
+            self.end_fit(true);
+            return;
+        };
+        let before = self.viewport_before_change(cx);
+        self.pan_zoom.set_viewport(viewport, transition);
+        self.viewport_changed(before, cx);
+        Self::notify_after_draw(cx);
+        // replacing the task forgets the fit that this one interrupted
+        let finished = self.pan_zoom.finished();
+        self.fit_view_running = Some(cx.spawn(async move |this, cx| {
+            let ended = finished.await.unwrap_or(false);
+            this.update(cx, |this, _| this.end_fit(ended)).ok();
+        }));
+    }
+
+    fn end_fit(&mut self, ended: bool) {
+        for waiter in self.fit_view_waiters.drain(..) {
+            waiter.send(ended).ok();
         }
     }
 }

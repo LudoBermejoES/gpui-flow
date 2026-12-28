@@ -27,13 +27,13 @@ pub use edges::{
     BaseEdge, ConnectionLineProps, CustomMarker, EdgeLabelRenderer, EdgePaintProps, EdgePainter,
     EdgeProps, EdgeText, MarkerPaint, RenderEdgeLabel, get_edge_path, get_simple_bezier_path,
 };
-pub use flow::{Flow, Target};
+pub use flow::{Flow, SnapOptions, Target};
 pub use gpui_flow_core::*;
 pub use handle::{
     ConnectableHandles, HandleConnectable, HandleRef, HandleValidation, get_closest_handle,
     get_handle, handle_at, is_connection_valid, is_valid_handle,
 };
-pub use instance::NodeOrRect;
+pub use instance::{ElementData, NodeOrRect};
 pub use nodes::{BuiltInNode, Handle, NodeProps};
 pub use pan_zoom::*;
 pub use props::*;

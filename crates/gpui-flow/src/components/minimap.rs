@@ -297,7 +297,8 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
                 // gpui scrolls up with positive deltas, the zoom with negative ones
                 let delta = wheel_delta(-f64::from(delta), unit, pinch_on_mac) * this.zoom_step;
                 this.flow.update(cx, |flow, cx| {
-                    flow.zoom_by(delta.exp2(), TransitionOptions::default(), cx);
+                    flow.zoom_by(delta.exp2(), TransitionOptions::default(), cx)
+                        .detach();
                 });
                 cx.stop_propagation();
             });

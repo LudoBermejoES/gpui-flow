@@ -56,7 +56,7 @@ export	svelte	portal	n/a:Svelte binding
 export	svelte	toPxString	n/a:Svelte binding
 export	svelte	useSvelteFlow	n/a:Svelte binding
 export	svelte	useSvelteFlowStore	n/a:Svelte binding
-export	svelte	useViewportInitialized	pending
+export	svelte	useViewportInitialized	ported:crates/gpui-flow/src/tests/instance.rs::tells_when_viewport_and_nodes_are_initialized
 export	system	Changeset	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	XYDrag	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
 export	system	XYHandle	recorded:crates/gpui-flow/src/tests/recorded/connect.json
@@ -99,7 +99,7 @@ export	system	getDimensions	n/a:reads offsetWidth and offsetHeight of a DOM elem
 export	system	getEdgeId	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEdgePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEdgeToolbarTransform	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	getElementsData	pending
+export	system	getElementsData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
 export	system	getElementsToRemove	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getElevatedEdgeZIndex	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEventPosition	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
@@ -149,7 +149,7 @@ export	system	nodeHasDimensions	recorded:crates/gpui-flow-core/tests/recorded/ex
 export	system	nodeToBox	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	nodeToRect	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	oppositePosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	panBy	exists:pan_by
+export	system	panBy	ported:crates/gpui-flow/src/tests/promises.rs::pan_by_reports_whether_the_viewport_moved
 export	system	parseKeyCombination	pending
 export	system	parsePixelValue	n/a:reads CSS length strings; sizes are numbers here
 export	system	pointToRendererPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
@@ -162,8 +162,8 @@ export	system	removeChange	recorded:crates/gpui-flow-core/tests/recorded/exports
 export	system	rendererPointToPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	replaceChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	selectionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
-export	system	shallowElementData	pending
-export	system	shallowNodeData	pending
+export	system	shallowElementData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
+export	system	shallowNodeData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
 export	system	snapPosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	updateAbsolutePositions	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	updateChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
@@ -365,13 +365,13 @@ field	ProOptions	hideAttribution	ported:crates/gpui-flow/src/tests/components.rs
 field	ViewportHelperFunctionOptions	duration	exists:TransitionOptions::duration
 field	ViewportHelperFunctionOptions	ease	exists:TransitionOptions::ease
 field	ViewportHelperFunctionOptions	interpolate	exists:TransitionOptions::interpolate
-hook	react	experimental_useOnEdgesChangeMiddleware	pending
-hook	react	experimental_useOnNodesChangeMiddleware	pending
+hook	react	experimental_useOnEdgesChangeMiddleware	ported:crates/gpui-flow/src/tests/middleware.rs::edge_changes_go_through_their_own_middleware
+hook	react	experimental_useOnNodesChangeMiddleware	ported:crates/gpui-flow/src/tests/middleware.rs::changes_a_change_before_it_is_applied_and_reported
 hook	react	useConnection	exists:Flow::connection
 hook	react	useConnectionStore	n/a:React store subscription; read the Flow entity
 hook	react	useEdge	exists:Flow::edge_lookup
-hook	react	useEdges	exists:Flow::edges
-hook	react	useEdgesData	exists:Flow::edge_lookup
+hook	react	useEdges	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+hook	react	useEdgesData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_edges
 hook	react	useEdgesState	exists:Flow::set_edges
 hook	react	useEdgesStore	n/a:React store subscription; read the Flow entity
 hook	react	useEqualSelector	n/a:React store subscription; read the Flow entity
@@ -381,53 +381,53 @@ hook	react	useKeyPress	pending
 hook	react	useNode	exists:Flow::node_lookup
 hook	react	useNodeConnections	pending
 hook	react	useNodeId	exists:NodeProps::id
-hook	react	useNodes	exists:Flow::nodes
-hook	react	useNodesData	exists:Flow::node_lookup
-hook	react	useNodesInitialized	pending
+hook	react	useNodes	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+hook	react	useNodesData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
+hook	react	useNodesInitialized	ported:crates/gpui-flow/src/tests/instance.rs::tells_when_viewport_and_nodes_are_initialized
 hook	react	useNodesState	exists:Flow::set_nodes
 hook	react	useNodesStore	n/a:React store subscription; read the Flow entity
 hook	react	useOnSelectionChange	pending
-hook	react	useOnViewportChange	exists:FlowEvent::MoveStart
+hook	react	useOnViewportChange	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
 hook	react	useOptionsStore	n/a:React store subscription; read the Flow entity
 hook	react	useReactFlow	exists:Flow
 hook	react	useReactFlowStoreApi	n/a:React store subscription; read the Flow entity
 hook	react	useSelectionStore	n/a:React store subscription; read the Flow entity
 hook	react	useShallow	n/a:React store subscription; read the Flow entity
 hook	react	useUpdateNodeInternals	exists:Flow::update_node_internals
-hook	react	useViewport	exists:Flow::viewport
+hook	react	useViewport	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_viewport
 hook	react	useViewportStore	n/a:React store subscription; read the Flow entity
 method	ReactFlowInstance	addEdges	exists:Flow::add_edges
 method	ReactFlowInstance	addNodes	exists:Flow::add_nodes
 method	ReactFlowInstance	changeParent	exists:Flow::change_parent
 method	ReactFlowInstance	deleteElements	exists:Flow::delete_elements
-method	ReactFlowInstance	fitBounds	exists:Flow::fit_bounds
-method	ReactFlowInstance	fitView	exists:Flow::fit_view
+method	ReactFlowInstance	fitBounds	ported:crates/gpui-flow/src/tests/promises.rs::a_scroll_interrupts_a_transition
+method	ReactFlowInstance	fitView	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
 method	ReactFlowInstance	flowToScreenPosition	exists:Flow::flow_to_screen_position
 method	ReactFlowInstance	getEdge	exists:Flow::edge_lookup
 method	ReactFlowInstance	getEdges	exists:Flow::edges
 method	ReactFlowInstance	getInternalNode	exists:Flow::node_lookup
-method	ReactFlowInstance	getIntersectingNodes	exists:Flow::get_intersecting_nodes
+method	ReactFlowInstance	getIntersectingNodes	ported:crates/gpui-flow/src/tests/instance.rs::intersects_with_the_given_nodes
 method	ReactFlowInstance	getNode	exists:Flow::node_lookup
 method	ReactFlowInstance	getNodeConnections	exists:Flow::get_node_connections
 method	ReactFlowInstance	getNodes	exists:Flow::nodes
-method	ReactFlowInstance	getNodesBounds	exists:get_nodes_bounds
+method	ReactFlowInstance	getNodesBounds	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
 method	ReactFlowInstance	getViewport	exists:Flow::viewport
 method	ReactFlowInstance	getZoom	exists:Flow::viewport
-method	ReactFlowInstance	isNodeIntersecting	exists:Flow::is_node_intersecting
-method	ReactFlowInstance	screenToFlowPosition	exists:Flow::screen_to_flow_position
-method	ReactFlowInstance	setCenter	exists:Flow::set_center
+method	ReactFlowInstance	isNodeIntersecting	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
+method	ReactFlowInstance	screenToFlowPosition	ported:crates/gpui-flow/src/tests/instance.rs::screen_positions_snap
+method	ReactFlowInstance	setCenter	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
 method	ReactFlowInstance	setEdges	exists:Flow::set_edges
 method	ReactFlowInstance	setNodes	exists:Flow::set_nodes
-method	ReactFlowInstance	setViewport	exists:Flow::set_viewport
-method	ReactFlowInstance	toObject	pending
-method	ReactFlowInstance	updateEdge	exists:Flow::update_edge
-method	ReactFlowInstance	updateEdgeData	exists:Flow::update_edge_data
-method	ReactFlowInstance	updateNode	exists:Flow::update_node
-method	ReactFlowInstance	updateNodeData	exists:Flow::update_node_data
-method	ReactFlowInstance	viewportInitialized	pending
-method	ReactFlowInstance	zoomIn	exists:Flow::zoom_in
-method	ReactFlowInstance	zoomOut	exists:Flow::zoom_out
-method	ReactFlowInstance	zoomTo	exists:Flow::zoom_to
+method	ReactFlowInstance	setViewport	ported:crates/gpui-flow/src/tests/promises.rs::a_viewport_change_cancels_a_transition_before_it_starts
+method	ReactFlowInstance	toObject	recorded:crates/gpui-flow-core/tests/recorded/to-object.json
+method	ReactFlowInstance	updateEdge	ported:crates/gpui-flow/src/tests/instance.rs::updates_can_replace
+method	ReactFlowInstance	updateEdgeData	ported:crates/gpui-flow/src/tests/instance.rs::updates_can_replace
+method	ReactFlowInstance	updateNode	ported:crates/gpui-flow/src/tests/instance.rs::updates_can_replace
+method	ReactFlowInstance	updateNodeData	ported:crates/gpui-flow/src/tests/instance.rs::updates_can_replace
+method	ReactFlowInstance	viewportInitialized	ported:crates/gpui-flow/src/tests/instance.rs::tells_when_viewport_and_nodes_are_initialized
+method	ReactFlowInstance	zoomIn	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
+method	ReactFlowInstance	zoomOut	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
+method	ReactFlowInstance	zoomTo	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
 prop	BackgroundProps	bgColor	exists:Background::bg_color
 prop	BackgroundProps	className	n/a:CSS class; gpui styles elements directly
 prop	BackgroundProps	color	exists:Background::color

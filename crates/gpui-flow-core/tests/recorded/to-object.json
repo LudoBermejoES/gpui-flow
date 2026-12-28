@@ -1,0 +1,197 @@
+{
+ "nodes": [
+  {
+   "id": "group",
+   "type": "group",
+   "position": {
+    "x": 0,
+    "y": 0
+   },
+   "data": {},
+   "width": 400,
+   "height": 300,
+   "style": {
+    "backgroundColor": "red",
+    "width": 400,
+    "opacity": 0.5
+   },
+   "className": "dark",
+   "measured": {
+    "width": 400,
+    "height": 300
+   }
+  },
+  {
+   "id": "child",
+   "position": {
+    "x": 10.5,
+    "y": 20
+   },
+   "data": {
+    "label": "a",
+    "nested": {
+     "list": [
+      1,
+      2.5,
+      null,
+      true
+     ],
+     "empty": {}
+    }
+   },
+   "parentId": "group",
+   "extent": "parent",
+   "selected": false,
+   "owner": {
+    "name": "custom field",
+    "since": 2026
+   },
+   "handles": [
+    {
+     "id": null,
+     "type": "source",
+     "position": "bottom",
+     "x": 47,
+     "y": 37,
+     "width": 6,
+     "height": 6
+    }
+   ],
+   "measured": {
+    "width": 150,
+    "height": 36
+   }
+  },
+  {
+   "id": "free",
+   "position": {
+    "x": -5,
+    "y": 500
+   },
+   "data": {},
+   "extent": [
+    [
+     null,
+     null
+    ],
+    [
+     null,
+     null
+    ]
+   ],
+   "zIndex": 3,
+   "origin": [
+    0.5,
+    0.5
+   ],
+   "measured": {
+    "width": 150,
+    "height": 22
+   }
+  },
+  {
+   "id": "half",
+   "position": {
+    "x": 200,
+    "y": 500
+   },
+   "data": {},
+   "extent": [
+    [
+     0,
+     null
+    ],
+    [
+     null,
+     900
+    ]
+   ],
+   "ariaRole": "button",
+   "focusable": false,
+   "zIndex": 1.5,
+   "measured": {
+    "width": 150,
+    "height": 22
+   }
+  }
+ ],
+ "edges": [
+  {
+   "id": "bare",
+   "source": "child",
+   "target": "free"
+  },
+  {
+   "id": "loose",
+   "source": "child",
+   "target": "half",
+   "label": 3,
+   "markerStart": {
+    "type": "arrow",
+    "color": null,
+    "meta": 1
+   }
+  },
+  {
+   "id": "full",
+   "source": "free",
+   "target": "half",
+   "sourceHandle": null,
+   "targetHandle": null,
+   "data": {
+    "weight": 2,
+    "tags": [
+     "x"
+    ]
+   },
+   "style": {
+    "stroke": "#f00",
+    "strokeWidth": 3
+   },
+   "className": "thick",
+   "label": "to",
+   "labelStyle": {
+    "fill": "blue"
+   },
+   "markerEnd": {
+    "type": "arrowclosed",
+    "color": "#f00",
+    "width": 20
+   },
+   "reconnectable": "target",
+   "pathOptions": {
+    "curvature": 0.5
+   },
+   "animated": true,
+   "meta": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "routed",
+   "type": "routed",
+   "source": "child",
+   "target": "free",
+   "data": null,
+   "zIndex": 2.5,
+   "pathOptions": {
+    "curvature": null,
+    "offset": "10%",
+    "borderRadius": 4,
+    "points": [
+     [
+      1,
+      2.5
+     ]
+    ],
+    "via": null
+   }
+  }
+ ],
+ "viewport": {
+  "x": 10,
+  "y": -20.5,
+  "zoom": 1.5
+ }
+}

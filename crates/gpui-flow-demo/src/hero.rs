@@ -219,7 +219,8 @@ impl Hero {
         .detach();
         cx.observe_window_bounds(window, |this, _, cx| {
             this.flow.update(cx, |flow, cx| {
-                flow.fit_view(fit_view_options(), TransitionOptions::default(), cx);
+                flow.fit_view(fit_view_options(), TransitionOptions::default(), cx)
+                    .detach();
             });
         })
         .detach();

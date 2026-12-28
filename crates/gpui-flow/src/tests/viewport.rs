@@ -58,10 +58,13 @@ fn an_app_that_accepts_changes_gets_the_uncontrolled_behavior(cx: &mut TestAppCo
         viewports.push(test.viewport());
         test.drag(at(600.0, 200.0), at(650.0, 170.0), NONE);
         viewports.push(test.viewport());
-        test.update(|flow, cx| flow.fit_view(FitViewOptionsBase::default(), slow(), cx));
+        test.update(|flow, cx| {
+            flow.fit_view(FitViewOptionsBase::default(), slow(), cx)
+                .detach()
+        });
         finish_transition(&mut test);
         viewports.push(test.viewport());
-        test.update(|flow, cx| flow.zoom_out(TransitionOptions::default(), cx));
+        test.update(|flow, cx| flow.zoom_out(TransitionOptions::default(), cx).detach());
         viewports.push(test.viewport());
         viewports
     };
@@ -92,7 +95,10 @@ fn an_app_can_reject_changes(cx: &mut TestAppContext) {
 
     test.drag(at(600.0, 200.0), at(650.0, 170.0), NONE);
     test.take_events();
-    test.update(|flow, cx| flow.fit_view(FitViewOptionsBase::default(), slow(), cx));
+    test.update(|flow, cx| {
+        flow.fit_view(FitViewOptionsBase::default(), slow(), cx)
+            .detach()
+    });
     finish_transition(&mut test);
     let events = test.take_events();
     assert!(events.contains(&"ViewportChange".to_string()));
@@ -126,7 +132,7 @@ fn an_app_can_limit_changes(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_app_can_move_the_viewport_itself(cx: &mut TestAppContext) {
     let mut test = controlled(cx, Some);
-    test.update(|flow, cx| flow.zoom_to(2.0, slow(), cx));
+    test.update(|flow, cx| flow.zoom_to(2.0, slow(), cx).detach());
     test.take_events();
     let viewport = Viewport {
         x: 30.0,
@@ -179,6 +185,9 @@ fn only_visible_nodes_are_rendered(cx: &mut TestAppContext) {
         zoom: 0.5,
         ..Viewport::default()
     };
-    test.update(|flow, cx| flow.set_viewport(zoomed_out, TransitionOptions::default(), cx));
+    test.update(|flow, cx| {
+        flow.set_viewport(zoomed_out, TransitionOptions::default(), cx)
+            .detach()
+    });
     assert_eq!(test.read(|flow| flow.rendered.len()), 2);
 }

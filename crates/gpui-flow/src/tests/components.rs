@@ -136,7 +136,8 @@ fn node_toolbar_keeps_its_size_when_zoomed(cx: &mut TestAppContext) {
             y: 20.0,
             zoom: 0.5,
         };
-        flow.set_viewport(viewport, TransitionOptions::default(), cx);
+        flow.set_viewport(viewport, TransitionOptions::default(), cx)
+            .detach();
     });
     // right of 200 and ending at 340, the bounds of both nodes
     let expected = Bounds::new(at(120.0, 170.0), size(px(60.0), px(20.0)));
@@ -246,7 +247,7 @@ fn minimap_shows_the_visible_nodes_and_viewport(cx: &mut TestAppContext) {
     test.cx
         .simulate_mouse_up(at(800.0, 550.0), MouseButton::Left, NONE);
     assert_eq!(visible(&mut test), rect(-100.0, -50.0, 800.0, 600.0));
-    test.update(|flow, cx| flow.zoom_to(2.0, TransitionOptions::default(), cx));
+    test.update(|flow, cx| flow.zoom_to(2.0, TransitionOptions::default(), cx).detach());
     // zoomed around the center of the pane
     assert_eq!(visible(&mut test), rect(100.0, 100.0, 400.0, 300.0));
 }
@@ -285,6 +286,7 @@ fn minimap_takes_its_width_and_height(cx: &mut TestAppContext) {
     );
     test.update(|flow, cx| {
         flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+            .detach()
     });
     test.drag(inside, inside + at(20.0, 20.0), NONE);
     assert_eq!(
@@ -320,6 +322,7 @@ fn controls_lock_the_flow_and_disable_zoom(cx: &mut TestAppContext) {
     // the drag panned the pane instead
     test.update(|flow, cx| {
         flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+            .detach()
     });
 
     test.click(button(3.0), NONE);
@@ -328,10 +331,10 @@ fn controls_lock_the_flow_and_disable_zoom(cx: &mut TestAppContext) {
     test.drag(node, node + at(100.0, 100.0), NONE);
     assert_eq!(test.position("a"), (200.0, 200.0));
 
-    test.update(|flow, cx| flow.zoom_to(2.0, TransitionOptions::default(), cx));
+    test.update(|flow, cx| flow.zoom_to(2.0, TransitionOptions::default(), cx).detach());
     test.click(button(0.0), NONE);
     assert_eq!((zooms.get(), test.viewport().zoom), (0, 2.0));
-    test.update(|flow, cx| flow.zoom_to(0.5, TransitionOptions::default(), cx));
+    test.update(|flow, cx| flow.zoom_to(0.5, TransitionOptions::default(), cx).detach());
     test.click(button(1.0), NONE);
     assert_eq!((zooms_out.get(), test.viewport().zoom), (0, 0.5));
     test.click(button(0.0), NONE);

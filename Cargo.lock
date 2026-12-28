@@ -2003,6 +2003,7 @@ dependencies = [
 name = "gpui-flow"
 version = "0.1.0"
 dependencies = [
+ "futures-channel",
  "gpui",
  "gpui-flow-core",
  "gpui_platform",
