@@ -62,7 +62,7 @@ export	system	XYDrag	recorded:crates/gpui-flow-core/tests/recorded/interaction.j
 export	system	XYHandle	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 export	system	XYMinimap	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
 export	system	XYPanZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-export	system	XYResizer	exists:XYResizer
+export	system	XYResizer	ported:crates/gpui-flow/src/tests/components.rs::a_child_resized_past_the_edge_grows_its_parent
 export	system	XY_RESIZER_HANDLE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	XY_RESIZER_LINE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	addChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
@@ -95,7 +95,7 @@ export	system	getConnectionLookupKey	recorded:crates/gpui-flow-core/tests/record
 export	system	getConnectionStatus	pending
 export	system	getConnectionsFromLookup	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getDeselectionChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
-export	system	getDimensions	exists:Flow::dimensions
+export	system	getDimensions	n/a:reads offsetWidth and offsetHeight of a DOM element
 export	system	getEdgeId	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEdgePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEdgeToolbarTransform	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
