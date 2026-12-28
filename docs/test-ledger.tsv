@@ -19,14 +19,14 @@ e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms in	pending
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms out	pending
 e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > returns null for an unknown edge id	pending
 e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > skips selection renders but updates for changed data	pending
-e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > animated=true add "animated" class	n/a:CSS classes
-e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > aria-lable is working	n/a:DOM aria attribute
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > animated=true add "animated" class	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > aria-lable is working	pending
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > classes get applied	n/a:CSS classes
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > deletable=false prevents deleting of edges	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > deleting edges is possible	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > hidden=true hides edge	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > interactionWidth is working	recorded:crates/gpui-flow/src/tests/recorded/selection.json
-e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > marker-start, marker-end set markers	n/a:SVG marker url attributes
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > marker-start, marker-end set markers	ported:crates/gpui-flow/src/edges.rs::arrows_point_away_from_the_edge
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > selectable=false prevents selecting of edges	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > styles get applied	ported:crates/gpui-flow/src/tests/style.rs::edges_take_the_style_of_the_edge_then_of_the_defaults
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > sub flow: child node to child node, z-index	recorded:crates/gpui-flow/src/tests/recorded/selection.json

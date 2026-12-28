@@ -997,6 +997,12 @@ const selection = [
   // the default width of 20 ends 10 from the path
   { name: 'interaction width', flow: oneEdge(), steps: [...click(165, 220), ...click(158, 220)] },
   { name: 'interaction width 40', flow: oneEdge({ interactionWidth: 40 }), steps: click(165, 220) },
+  // the stroke of the edge, which is above its nodes, ends with its path
+  {
+    name: 'beyond the end of an edge',
+    flow: oneEdge({ zIndex: 10, interactionWidth: 40 }),
+    steps: click(150, 132),
+  },
   {
     name: 'edges above a parent',
     flow: {

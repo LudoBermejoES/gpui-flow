@@ -471,20 +471,23 @@ pub(crate) fn distance_to_path(path: &EdgePath, position: XYPosition) -> f64 {
         .flat_map(|line| line.windows(2))
         .filter(|pair| pair[0] != pair[1])
         .collect();
-    let mut closest = f64::INFINITY;
+    let mut closest = (f64::INFINITY, false);
     for (index, pair) in segments.iter().enumerate() {
         let (a, b) = (pair[0], pair[1]);
         let (dx, dy) = (b.x - a.x, b.y - a.y);
         let t = ((position.x - a.x) * dx + (position.y - a.y) * dy) / (dx * dx + dy * dy);
-        // the stroke has butt caps in the browser: nothing beyond its ends is hit
-        if (index == 0 && t < 0.0) || (index + 1 == segments.len() && t > 1.0) {
-            continue;
-        }
+        let beyond = (index == 0 && t < 0.0) || (index + 1 == segments.len() && t > 1.0);
         let t = t.clamp(0.0, 1.0);
         let distance = (position.x - a.x - t * dx).hypot(position.y - a.y - t * dy);
-        closest = closest.min(distance);
+        if distance < closest.0 {
+            closest = (distance, beyond);
+        }
     }
-    closest
+    // the stroke has butt caps in the browser: nothing beyond its ends is hit
+    match closest {
+        (_, true) => f64::INFINITY,
+        (distance, false) => distance,
+    }
 }
 
 /// Paints a path. `origin` is the window position of the pane.
@@ -805,7 +808,13 @@ mod tests {
                 assert!(distance_to_path(&path, pos(x, y)) < 1e-6, "{line_type:?}");
             }
             // the stroke ends with the path
-            assert!(distance_to_path(&path, pos(0.0, -10.0)) > 9.0);
+            for (x, y) in [(0.0, -1.0), (100.0, 101.0)] {
+                assert_eq!(
+                    distance_to_path(&path, pos(x, y)),
+                    f64::INFINITY,
+                    "{line_type:?}"
+                );
+            }
             assert!(distance_to_path(&path, pos(100.0, 0.0)) > 40.0);
         }
     }
