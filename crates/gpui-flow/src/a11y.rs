@@ -15,28 +15,75 @@ use crate::{EdgeData, Flow, NodeData, Target, handle::HandleRef};
 /// stop if it can take the focus.
 pub(crate) type FocusStop = (Option<Target>, Option<FocusHandle>);
 
-/// The role of an ARIA name.
+/// The role of an ARIA name. `none` and `presentation` have none, like an unknown name.
 fn role_of(name: &str) -> Option<Role> {
     Some(match name {
+        "alert" => Role::Alert,
+        "alertdialog" => Role::AlertDialog,
         "application" => Role::Application,
         "article" => Role::Article,
+        "banner" => Role::Banner,
         "button" => Role::Button,
+        "cell" => Role::Cell,
         "checkbox" => Role::CheckBox,
+        "columnheader" => Role::ColumnHeader,
+        "combobox" => Role::ComboBox,
+        "complementary" => Role::Complementary,
+        "contentinfo" => Role::ContentInfo,
+        "definition" => Role::Definition,
+        "dialog" => Role::Dialog,
+        "directory" => Role::List,
+        "document" => Role::Document,
+        "feed" => Role::Feed,
         "figure" => Role::Figure,
+        "form" => Role::Form,
+        "grid" => Role::Grid,
         "gridcell" => Role::GridCell,
         "group" => Role::Group,
         "heading" => Role::Heading,
         "img" => Role::Image,
         "link" => Role::Link,
+        "list" => Role::List,
+        "listbox" => Role::ListBox,
         "listitem" => Role::ListItem,
+        "log" => Role::Log,
+        "main" => Role::Main,
+        "marquee" => Role::Marquee,
+        "math" => Role::Math,
+        "menu" => Role::Menu,
+        "menubar" => Role::MenuBar,
         "menuitem" => Role::MenuItem,
+        "menuitemcheckbox" => Role::MenuItemCheckBox,
+        "menuitemradio" => Role::MenuItemRadio,
+        "navigation" => Role::Navigation,
         "note" => Role::Note,
         "option" => Role::ListBoxOption,
+        "progressbar" => Role::ProgressIndicator,
+        "radio" => Role::RadioButton,
+        "radiogroup" => Role::RadioGroup,
         "region" => Role::Region,
+        "row" => Role::Row,
+        "rowgroup" => Role::RowGroup,
+        "rowheader" => Role::RowHeader,
+        "scrollbar" => Role::ScrollBar,
+        "search" => Role::Search,
+        "searchbox" => Role::SearchInput,
+        "separator" => Role::Splitter,
+        "slider" => Role::Slider,
+        "spinbutton" => Role::SpinButton,
         "status" => Role::Status,
         "switch" => Role::Switch,
         "tab" => Role::Tab,
+        "table" => Role::Table,
+        "tablist" => Role::TabList,
+        "tabpanel" => Role::TabPanel,
+        "term" => Role::Term,
+        "textbox" => Role::TextInput,
+        "timer" => Role::Timer,
+        "toolbar" => Role::Toolbar,
         "tooltip" => Role::Tooltip,
+        "tree" => Role::Tree,
+        "treegrid" => Role::TreeGrid,
         "treeitem" => Role::TreeItem,
         _ => return None,
     })
@@ -199,5 +246,28 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             elements.push(live.into_any_element());
         }
         elements
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `AriaRole` of React, without `none` and `presentation`.
+    #[test]
+    fn every_role_of_aria_has_one_of_gpui() {
+        let names = "alert alertdialog application article banner button cell checkbox \
+            columnheader combobox complementary contentinfo definition dialog directory document \
+            feed figure form grid gridcell group heading img \
+            link list listbox listitem log main marquee math \
+            menu menubar menuitem menuitemcheckbox menuitemradio navigation note option \
+            progressbar radio radiogroup region row rowgroup rowheader scrollbar \
+            search searchbox separator slider spinbutton status switch tab \
+            table tablist tabpanel term textbox timer toolbar tooltip \
+            tree treegrid treeitem";
+        for name in names.split_whitespace() {
+            assert!(role_of(name).is_some(), "{name}");
+        }
+        assert_eq!(role_of("presentation"), None);
     }
 }

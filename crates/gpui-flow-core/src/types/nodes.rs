@@ -65,6 +65,7 @@ pub struct NodeBase<D = ()> {
     /// The name for screen readers.
     pub aria_label: Option<String>,
     /// Role for screen readers, a name of ARIA like `"button"`.
+    /// An unknown name counts as none.
     pub aria_role: Option<String>,
     /// Origin of the node relative to its position.
     pub origin: Option<NodeOrigin>,
