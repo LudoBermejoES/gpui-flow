@@ -166,7 +166,7 @@ impl ControlButton {
                     .on_click(move |_, window, cx| on_click(window, cx))
                     .tooltip(move |window, cx| match &tooltip {
                         Some(tooltip) => tooltip(title.clone(), window, cx),
-                        None => cx.new(|_| Tooltip(title.clone())).into(),
+                        None => cx.new(|_| Tooltip(title.clone(), theme)).into(),
                     })
             })
             .into_any_element()
@@ -183,7 +183,7 @@ struct ButtonLook {
     tooltip: Option<RenderTooltip>,
 }
 
-struct Tooltip(SharedString);
+struct Tooltip(SharedString, FlowTheme);
 
 impl Render for Tooltip {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -191,8 +191,8 @@ impl Render for Tooltip {
             .px_1p5()
             .py_0p5()
             .rounded_sm()
-            .bg(gpui::rgb(0x333333))
-            .text_color(gpui::white())
+            .bg(self.1.tooltip)
+            .text_color(self.1.tooltip_text)
             .text_xs()
             .child(self.0.clone())
     }
@@ -266,7 +266,8 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
         buttons.extend(self.buttons);
 
         let orientation = self.orientation;
-        let mut style = self.style;
+        let mut style = StyleRefinement::default().rounded(theme.panel_radius);
+        style.refine(&self.style);
         let look = ButtonLook {
             theme,
             orientation,
@@ -289,7 +290,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
             .flex()
             .when(orientation == Orientation::Vertical, |this| this.flex_col())
             .shadow(vec![gpui::BoxShadow {
-                color: gpui::black().opacity(0.08),
+                color: theme.shadow,
                 offset: gpui::Point::default(),
                 blur_radius: px(2.0),
                 spread_radius: px(1.0),

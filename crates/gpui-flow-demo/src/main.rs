@@ -10,12 +10,13 @@ mod examples {
     pub mod edges;
     pub mod erd;
     pub mod flowchart;
+    pub mod themes;
     pub mod workflow;
 }
 
 #[cfg(target_family = "wasm")]
 fn main() {
-    use examples::{basic, components, custom, edges, erd, flowchart, workflow};
+    use examples::{basic, components, custom, edges, erd, flowchart, themes, workflow};
 
     gpui_platform::web_init();
     let search = web_sys::window()
@@ -28,6 +29,7 @@ fn main() {
         "?example=edges" => edges::open,
         "?example=erd" => erd::open,
         "?example=flowchart" => flowchart::open,
+        "?example=themes" => themes::open,
         "?example=workflow" => workflow::open,
         _ => basic::open,
     };

@@ -655,7 +655,7 @@ pub(crate) fn paint_marker(
                 markers.theme.edge
             }
         },
-        None => markers.default_color.unwrap_or(markers.theme.edge),
+        None => markers.default_color.unwrap_or(edge_color),
     };
     let points = points.map(|position| to_window(position, origin, viewport));
     let closed = marker.r#type == MarkerType::ArrowClosed;

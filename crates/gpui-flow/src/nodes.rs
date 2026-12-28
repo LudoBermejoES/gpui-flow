@@ -300,16 +300,20 @@ impl<N: NodeData, E: EdgeData> RenderOnce for BuiltInNode<N, E> {
             spread_radius: props.px(spread),
             inset: false,
         };
-        let hover_shadow = shadow(gpui::black().opacity(0.08), 4.0, 1.0, 1.0);
+        let hover_shadow = shadow(theme.shadow, 4.0, 1.0, 1.0);
         let is_group = node_type == "group";
         let has_own_shadow = style.box_shadow.is_some();
         let full_height = props.measured.is_some() || props.node.height.is_some();
 
         let mut look = StyleRefinement::default()
             .p(props.px(10.0))
-            .rounded(props.px(3.0))
+            .rounded(theme.node_radius * props.zoom)
             .border(props.px(1.0))
-            .border_color(theme.node_border)
+            .border_color(if props.selectable && props.selected {
+                theme.node_selected_border
+            } else {
+                theme.node_border
+            })
             .bg(if is_group {
                 theme.node_group
             } else {

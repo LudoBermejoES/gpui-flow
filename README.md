@@ -44,6 +44,28 @@ fn main() {
 }
 ```
 
+## Follow the theme of your app
+
+Map the tokens of your theme to `ThemeTokens`, and everything the flow draws follows it: nodes, edges, labels, selection, controls, minimap and resizer.
+
+[![The themes example](docs/themes.png)](https://alexnguyen03.github.io/gpui-flow/?example=themes)
+
+```rust
+let theme = FlowTheme::from(ThemeTokens {
+    background: my_theme.background,
+    surface: my_theme.panel,
+    border: my_theme.border,
+    text: my_theme.foreground,
+    muted: my_theme.muted_foreground,
+    accent: my_theme.primary,
+    radius: my_theme.radius,
+});
+// any part can still have its own color
+let theme = FlowTheme { edge_selected: my_theme.warning, ..theme };
+```
+
+Set it as `ReactFlowProps::theme`. When the theme of your app changes, set `flow.props.theme` again and call `cx.notify()`, as the [themes example](crates/gpui-flow/examples/themes.rs) does. Fonts come from the elements around the flow. Custom nodes read the same colors from `NodeProps::theme`.
+
 ## Your own look
 
 Everything the flow draws can be restyled or replaced. What you leave alone keeps the look of React Flow. The [custom look example](crates/gpui-flow/examples/custom.rs) uses most of it.
@@ -52,7 +74,7 @@ Everything the flow draws can be restyled or replaced. What you leave alone keep
 
 | What | Restyle it | Replace it |
 |---|---|---|
-| All colors | `ReactFlowProps::theme` | |
+| All colors | `ReactFlowProps::theme`, from `ThemeTokens` | |
 | Pane | `style`, `cursors` | `layers` below, between and above nodes and edges |
 | One node | `Node::new(..).bg(color).rounded_lg()`, any method of `gpui::Styled` | `node_types` |
 | All nodes of a built-in type | `node_types` with `BuiltInNode` | `node_types` with the name of the type |
@@ -91,6 +113,7 @@ cargo run -p gpui-flow --example custom
 cargo run -p gpui-flow --example edges
 cargo run -p gpui-flow --example erd
 cargo run -p gpui-flow --example flowchart
+cargo run -p gpui-flow --example themes
 cargo run -p gpui-flow --example workflow
 ```
 
@@ -101,6 +124,7 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 - `on*` callbacks are `FlowEvent`s, listen with `cx.subscribe`. The methods of `useReactFlow()` are on the entity.
 - For a controlled viewport, set `ReactFlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
 - gpui cannot scale an element tree, so nodes render at the current zoom. In a custom node, use lengths in rem or `NodeProps::px`.
+- Markers have the color of their edge, unless they or `default_marker_color` set one. The original draws them gray.
 - `style` of a node is a gpui `StyleRefinement` whose pixels are flow units. The built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for.
 - A connection line component returns a `BaseEdge`, like a custom edge.
 - `nodrag`, `nopan` and `nowheel` are `.occlude()` on the element.

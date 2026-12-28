@@ -161,7 +161,8 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
         };
         let viewport = flow.viewport();
         let rect = node_rect(node);
-        let color = self.color.unwrap_or(flow.props.theme.resize_control);
+        let theme = flow.props.theme;
+        let color = self.color.unwrap_or(theme.resize_control);
         let scaled = |length: f64| px((length * viewport.zoom) as f32);
         let left = scaled(rect.x) + px(viewport.x as f32);
         let top = scaled(rect.y) + px(viewport.y as f32);
@@ -200,7 +201,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
                     .flex_none()
                     .size(size)
                     .border(px(scale))
-                    .border_color(gpui::white())
+                    .border_color(theme.resize_control_border)
                     .rounded(px(scale))
                     .bg(color)
             }

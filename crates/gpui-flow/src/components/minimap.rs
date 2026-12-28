@@ -363,12 +363,13 @@ impl<N: NodeData, E: EdgeData> Styled for MiniMap<N, E> {
 }
 
 impl<N: NodeData, E: EdgeData> RenderOnce for MiniMap<N, E> {
-    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let press = window.use_keyed_state("minimap-press", cx, |_, _| None);
         let (width, height) = (px(self.width as f32), px(self.height as f32));
         let label = self.aria_label.clone();
         let theme = self.flow.read(cx).props.theme;
-        let mut style = std::mem::take(&mut self.style);
+        let mut style = StyleRefinement::default().rounded(theme.panel_radius);
+        style.refine(&self.style);
         let mut panel = Panel::new(self.position);
         panel.style().margin = std::mem::take(&mut style.margin);
         // above the content and without taking up space, so that `width` and `height` stay right

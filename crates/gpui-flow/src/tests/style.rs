@@ -209,3 +209,35 @@ fn controls_take_styles(cx: &mut TestAppContext) {
     test.click(at(38.0, 600.0 - 160.0 + 42.0), NONE);
     assert!((test.viewport().zoom - 1.0 / 1.2).abs() < 1e-9);
 }
+
+#[gpui::test]
+fn the_theme_can_change_while_running(cx: &mut TestAppContext) {
+    let tokens = ThemeTokens {
+        background: gpui::white(),
+        surface: gpui::white(),
+        border: gpui::black(),
+        text: gpui::black(),
+        muted: gpui::black(),
+        accent: red(),
+        radius: px(6.0),
+    };
+    let seen = Rc::new(RefCell::new(None));
+    let log = seen.clone();
+    let renderer = move |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        *log.borrow_mut() = Some(props.theme);
+        BuiltInNode::new("default", props).into_any_element()
+    };
+    let props = ReactFlowProps {
+        node_types: [("default".to_string(), Rc::new(renderer) as _)].into(),
+        ..abc()
+    };
+    let mut test = Test::new(props, cx);
+    assert_eq!(seen.take(), Some(FlowTheme::light()));
+    test.update(|flow, cx| {
+        flow.props.theme = tokens.into();
+        cx.notify();
+    });
+    let theme = seen.take().unwrap();
+    assert_eq!(theme, FlowTheme::from(tokens));
+    assert_eq!((theme.edge_selected, theme.node_radius), (red(), px(6.0)));
+}

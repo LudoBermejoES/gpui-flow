@@ -3,8 +3,8 @@
 use std::{collections::HashMap, rc::Rc, sync::Arc};
 
 use gpui::{
-    AnyElement, App, CursorStyle, Entity, Hsla, Modifiers, SharedString, StyleRefinement, Task,
-    Window, rgb, rgba,
+    AnyElement, App, CursorStyle, Entity, Hsla, Modifiers, Pixels, SharedString, StyleRefinement,
+    Task, Window, px, rgb, rgba,
 };
 use gpui_flow_core::{
     Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, DefaultEdgeOptions,
@@ -78,15 +78,107 @@ pub enum LayerPosition {
 pub type LayerRenderer<N, E> =
     Rc<dyn Fn(&Entity<ReactFlow<N, E>>, &mut Window, &mut App) -> AnyElement>;
 
-/// Colors of the built-in elements, the CSS variables of `style.css`.
+/// The few tokens that most themes have. [`FlowTheme::from`] makes a theme for the whole flow out
+/// of them, so that it looks like the rest of an app:
+///
+/// ```
+/// # use gpui::{px, rgb};
+/// # use gpui_flow::{FlowTheme, ThemeTokens};
+/// let solarized_light = ThemeTokens {
+///     background: rgb(0xfdf6e3).into(),
+///     surface: rgb(0xeee8d5).into(),
+///     border: rgb(0x93a1a1).into(),
+///     text: rgb(0x586e75).into(),
+///     muted: rgb(0x839496).into(),
+///     accent: rgb(0x268bd2).into(),
+///     radius: px(6.0),
+/// };
+/// let theme = FlowTheme {
+///     // any part can still have its own color
+///     edge_selected: rgb(0xd33682).into(),
+///     ..FlowTheme::from(solarized_light)
+/// };
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ThemeTokens {
+    /// Of the pane.
+    pub background: Hsla,
+    /// Of what lies on the pane: nodes, controls and the minimap.
+    pub surface: Hsla,
+    pub border: Hsla,
+    pub text: Hsla,
+    /// Edges and handles. Has to be visible on `background` and `surface`.
+    pub muted: Hsla,
+    /// What is selected or being changed.
+    pub accent: Hsla,
+    /// Of the corners of nodes, controls and the minimap.
+    pub radius: Pixels,
+}
+
+impl From<ThemeTokens> for FlowTheme {
+    fn from(tokens: ThemeTokens) -> Self {
+        let ThemeTokens {
+            background,
+            surface,
+            border,
+            text,
+            muted,
+            accent,
+            radius,
+        } = tokens;
+        Self {
+            background,
+            node: surface,
+            node_group: surface.opacity(0.4),
+            node_border: border,
+            node_selected_border: accent,
+            node_text: text,
+            node_selected_shadow: accent,
+            node_radius: radius,
+            handle: muted,
+            handle_border: surface,
+            edge: muted,
+            edge_selected: accent,
+            edge_updating: accent,
+            edge_label: text,
+            edge_label_background: background,
+            connection_line: accent,
+            selection: accent.opacity(0.08),
+            selection_border: accent.opacity(0.8),
+            background_dots: border,
+            background_lines: border.opacity(0.4),
+            background_cross: border.opacity(0.6),
+            minimap: surface,
+            minimap_mask: background.opacity(0.6),
+            minimap_node: muted.opacity(0.5),
+            controls_button: surface,
+            controls_button_hover: surface.blend(text.opacity(0.1)),
+            controls_button_text: text,
+            controls_button_border: border,
+            panel_radius: radius,
+            // text and background always have enough contrast
+            tooltip: text,
+            tooltip_text: background,
+            resize_control: accent,
+            resize_control_border: background,
+            shadow: gpui::black().opacity(0.08),
+        }
+    }
+}
+
+/// Look of the built-in elements, the CSS variables of `style.css`. Make it from the theme of an
+/// app with [`ThemeTokens`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FlowTheme {
     pub background: Hsla,
     pub node: Hsla,
     pub node_group: Hsla,
     pub node_border: Hsla,
+    pub node_selected_border: Hsla,
     pub node_text: Hsla,
     pub node_selected_shadow: Hsla,
+    /// In flow units.
+    pub node_radius: Pixels,
     pub handle: Hsla,
     pub handle_border: Hsla,
     pub edge: Hsla,
@@ -108,7 +200,15 @@ pub struct FlowTheme {
     pub controls_button_hover: Hsla,
     pub controls_button_text: Hsla,
     pub controls_button_border: Hsla,
+    /// Of the corners of `Controls` and `MiniMap`.
+    pub panel_radius: Pixels,
+    /// Of the buttons in `Controls`.
+    pub tooltip: Hsla,
+    pub tooltip_text: Hsla,
     pub resize_control: Hsla,
+    pub resize_control_border: Hsla,
+    /// Below `Controls` and hovered nodes.
+    pub shadow: Hsla,
 }
 
 impl FlowTheme {
@@ -118,8 +218,10 @@ impl FlowTheme {
             node: rgb(0xffffff).into(),
             node_group: rgba(0xf0f0f040).into(),
             node_border: rgb(0x1a192b).into(),
+            node_selected_border: rgb(0x1a192b).into(),
             node_text: rgb(0x222222).into(),
             node_selected_shadow: rgb(0x1a192b).into(),
+            node_radius: px(3.0),
             handle: rgb(0x1a192b).into(),
             handle_border: rgb(0xffffff).into(),
             edge: rgb(0xb1b1b7).into(),
@@ -140,7 +242,12 @@ impl FlowTheme {
             controls_button_hover: rgb(0xf4f4f4).into(),
             controls_button_text: rgb(0x000000).into(),
             controls_button_border: rgb(0xeeeeee).into(),
+            panel_radius: px(0.0),
+            tooltip: rgb(0x333333).into(),
+            tooltip_text: rgb(0xffffff).into(),
             resize_control: rgb(0x3367d9).into(),
+            resize_control_border: rgb(0xffffff).into(),
+            shadow: gpui::black().opacity(0.08),
         }
     }
 
@@ -150,8 +257,10 @@ impl FlowTheme {
             node: rgb(0x1e1e1e).into(),
             node_group: rgba(0xf0f0f040).into(),
             node_border: rgb(0x3c3c3c).into(),
+            node_selected_border: rgb(0x3c3c3c).into(),
             node_text: rgb(0xf8f8f8).into(),
             node_selected_shadow: rgb(0x999999).into(),
+            node_radius: px(3.0),
             handle: rgb(0xbebebe).into(),
             handle_border: rgb(0x1e1e1e).into(),
             edge: rgb(0x3e3e3e).into(),
@@ -172,7 +281,12 @@ impl FlowTheme {
             controls_button_hover: rgb(0x3e3e3e).into(),
             controls_button_text: rgb(0xf8f8f8).into(),
             controls_button_border: rgb(0x5b5b5b).into(),
+            panel_radius: px(0.0),
+            tooltip: rgb(0x333333).into(),
+            tooltip_text: rgb(0xffffff).into(),
             resize_control: rgb(0x3367d9).into(),
+            resize_control_border: rgb(0xffffff).into(),
+            shadow: gpui::black().opacity(0.08),
         }
     }
 }
@@ -236,6 +350,8 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
     pub node_types: NodeTypes<N, E>,
     pub edge_types: EdgeTypes<N, E>,
     pub layers: Vec<(LayerPosition, LayerRenderer<N, E>)>,
+    /// To follow the theme of an app, make it from [`ThemeTokens`], and set it again when the theme
+    /// of the app changes.
     pub theme: FlowTheme,
     /// Look of the whole pane, e.g. its background, border and font.
     pub style: StyleRefinement,
@@ -249,7 +365,7 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
     /// Used for all edges where they do not set an option themselves. `deletable` and `data` only
     /// get into new edges; a controlled flow adds them with [`DefaultEdgeOptions::new_edge`].
     pub default_edge_options: Option<DefaultEdgeOptions<E>>,
-    /// Color of markers without their own, `None` is the edge color of the theme.
+    /// Color of markers without their own. They have the color of their edge if it is `None`.
     pub default_marker_color: Option<Hsla>,
 
     /// Makes the viewport controlled: the flow always shows this one, and pan, zoom and `fit_view`
@@ -346,7 +462,7 @@ impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
             cursors: FlowCursors::default(),
             markers: Rc::default(),
             default_edge_options: None,
-            default_marker_color: Some(rgb(0xb1b1b7).into()),
+            default_marker_color: None,
             viewport: None,
             default_viewport: Viewport::default(),
             min_zoom: 0.5,
