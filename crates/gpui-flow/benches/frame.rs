@@ -118,12 +118,12 @@ fn report(count: usize, only_visible: bool, gesture: &str, times: &Times) {
     let events = &times.events;
     let ms = |percent: usize| events[(events.len() - 1) * percent / 100].as_secs_f64() * 1000.0;
     println!(
-        "| {count} | {} | {gesture} | {:.2} | {:.2} | {:.1} | {} |",
+        "| {count} | {} | {gesture} | {:.0} | {:.2} | {:.2} | {:.2} |",
         if only_visible { "on" } else { "off" },
+        times.frames_per_event,
         ms(50),
         ms(95),
-        times.frames_per_event,
-        events.len()
+        ms(50) / times.frames_per_event,
     );
 }
 
@@ -195,20 +195,17 @@ fn run(count: usize, only_visible: bool) {
     };
     let before = viewport(cx).zoom;
     let times = measure(cx, &frames, zoom);
-    let after = (0..20).map(|step| {
+    let zoomed = (0..20).any(|step| {
         cx.simulate_event(zoom(step + 1));
-        viewport(cx).zoom
+        viewport(cx).zoom != before
     });
-    assert!(
-        after.fold(false, |changed, zoom| changed | (zoom != before)),
-        "the flow did not zoom"
-    );
+    assert!(zoomed, "the flow did not zoom");
     report(count, only_visible, "zoom", &times);
 }
 
 fn main() {
     println!(
-        "| nodes | only_render_visible_elements | gesture | median ms | p95 ms | frames per event | events |"
+        "| nodes | only_render_visible_elements | gesture | frames per event | median ms | p95 ms | median ms per frame |"
     );
     println!("|---|---|---|---|---|---|---|");
     for count in [1000, 5000] {

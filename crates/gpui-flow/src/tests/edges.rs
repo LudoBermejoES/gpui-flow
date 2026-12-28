@@ -211,9 +211,13 @@ fn path_options_shape_the_built_in_edges(cx: &mut TestAppContext) {
         assert_eq!(path(flow, edge("default", Some(options))), bezier);
         assert_eq!(path(flow, edge("smoothstep", Some(options))), smooth);
         assert_eq!(path(flow, edge("step", Some(options))), stepped);
-        for kind in ["straight", "simplebezier"] {
-            let with = path(flow, edge(kind, Some(options)));
-            assert_eq!(with, path(flow, edge(kind, None)), "{kind}");
+        for (kind, built_in) in [
+            ("straight", ConnectionLineType::Straight),
+            ("simplebezier", ConnectionLineType::SimpleBezier),
+        ] {
+            let expected = get_edge_path(built_in, p);
+            assert_eq!(path(flow, edge(kind, Some(options))), expected, "{kind}");
+            assert_eq!(path(flow, edge(kind, None)), expected, "{kind}");
         }
 
         // `{ ...defaultEdgeOptions, ...edge }`: the object of the edge replaces the default one

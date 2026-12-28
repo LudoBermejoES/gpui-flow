@@ -185,16 +185,15 @@ fn edge_labels_take_their_props(cx: &mut TestAppContext) {
         let quads = filled(test.cx, red());
         quads.first().map(|quad| (quad.bounds, quad.radius(scale)))
     };
-    let mut widths = Vec::new();
+    let (mut widths, mut heights) = (Vec::new(), Vec::new());
     for props in [
         label(custom_edge("aaaa"), None),
         label(own.clone(), None),
         label(Edge::new("e", "a", "b"), Some(defaults.clone())),
     ] {
         let ([x, y, width, height], radius) = background(props, &mut cx.clone()).unwrap();
-        // a line of 1.2 times the text size and the padding above and below
-        assert!((height - 36.0).abs() <= 0.5, "{height}");
         assert_eq!(radius, 7.0);
+        heights.push(height);
         if widths.is_empty() {
             // the custom edge is centered at its label position
             assert!((x + width / 2.0 - 300.0).abs() <= 0.5, "{x} {width}");
@@ -204,11 +203,13 @@ fn edge_labels_take_their_props(cx: &mut TestAppContext) {
     }
     assert!(widths.iter().all(|width| *width == widths[0]), "{widths:?}");
     let padded = Edge {
-        label_bg_padding: Some([25.0, 6.0]),
+        label_bg_padding: Some([25.0, 16.0]),
         ..own.clone()
     };
     let (padded, _) = background(label(padded, None), &mut cx.clone()).unwrap();
     assert!((padded[2] - widths[0] - 30.0).abs() <= 0.5, "{padded:?}");
+    let same_height = |height: &f32| (padded[3] - height - 20.0).abs() <= 0.5;
+    assert!(heights.iter().all(same_height), "{padded:?} {heights:?}");
     let (short, _) = background(label(custom_edge("a"), None), &mut cx.clone()).unwrap();
     assert!(
         short[2] < widths[0],

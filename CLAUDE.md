@@ -67,7 +67,7 @@ fork of `alexnguyen03/gpui-flow` (remote `upstream`). `README.md` describes the 
 |---|---|
 | `crates/gpui-flow-core` | types, changes, graph helpers, edge paths; no UI |
 | `crates/gpui-flow` | the `Flow` entity; `cargo run -p gpui-flow --example basic` |
-| `docs/api-ledger.tsv` | every prop, field, method, hook and export of xyflow, with its proof or `pending` |
+| `docs/api-ledger.tsv` | every prop, field, method, hook and export of xyflow, with its proof or the reason why it does not apply |
 | `docs/test-ledger.tsv` | every test of xyflow, with what the port did with it |
 | `tools/*.mjs` | build the ledgers and record what xyflow does, for the Rust tests to replay |
 | `.ref/xyflow` | git-ignored xyflow, built. Setup: `git clone --depth 1 --branch '@xyflow/react@13.1.0' https://github.com/xyflow/xyflow .ref/xyflow && cd .ref/xyflow && pnpm install --frozen-lockfile --ignore-scripts && pnpm --filter @xyflow/system --filter @xyflow/react build` |
