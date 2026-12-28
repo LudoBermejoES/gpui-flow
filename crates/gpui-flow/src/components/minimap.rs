@@ -1,9 +1,10 @@
 use std::{rc::Rc, sync::Arc};
 
 use gpui::{
-    App, Bounds, DispatchPhase, Entity, Hitbox, HitboxBehavior, Hsla, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, Pixels, Point, Role, ScrollDelta, ScrollEvent, SharedString,
-    Window, canvas, div, fill, point, prelude::*, px, size,
+    AbsoluteLength, App, Bounds, Corners, DispatchPhase, Entity, Hitbox, HitboxBehavior, Hsla,
+    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Role, ScrollDelta,
+    ScrollEvent, SharedString, StyleRefinement, Window, canvas, div, fill, point, prelude::*, px,
+    size,
 };
 use gpui_flow_core::{
     InternalNodeBase, MiniMapView, PanelPosition, Rect, XYPosition, get_internal_nodes_bounds,
@@ -35,6 +36,9 @@ pub struct MiniMapNodeProps<N> {
 }
 
 /// `<MiniMap />`: an overview of the flow and of the part that is visible.
+///
+/// Border, corners, shadow and margin are set with the methods of [`Styled`], the size with
+/// `width` and `height`.
 #[derive(IntoElement)]
 pub struct MiniMap<N: NodeData, E: EdgeData = ()> {
     pub node_color: Option<NodeColor<N>>,
@@ -63,6 +67,7 @@ pub struct MiniMap<N: NodeData, E: EdgeData = ()> {
     pub width: f64,
     pub height: f64,
     pub aria_label: SharedString,
+    pub style: StyleRefinement,
     pub flow: Entity<ReactFlow<N, E>>,
 }
 
@@ -89,6 +94,7 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
             width: 200.0,
             height: 150.0,
             aria_label: "Mini Map".into(),
+            style: StyleRefinement::default(),
             flow: flow.clone(),
         }
     }
@@ -118,10 +124,15 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
         )
     }
 
-    fn paint(&self, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App) {
+    /// `corners` are the round corners of the minimap, which gpui does not clip its content to.
+    fn paint(
+        &self,
+        bounds: Bounds<Pixels>,
+        corners: Corners<Pixels>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
         let theme = self.flow.read(cx).props.theme;
-        window.paint_quad(fill(bounds, self.bg_color.unwrap_or(theme.minimap)));
-
         let view = self.view(cx);
         let to_window = |rect: Rect| {
             let rect = view.flow_to_minimap(rect, self.size());
@@ -174,7 +185,24 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
             (point(right, top), point(bounds.right(), bottom)),
             (point(bounds.left(), bottom), bounds.bottom_right()),
         ] {
-            window.paint_quad(fill(Bounds::from_corners(from, to), mask));
+            let part = Bounds::from_corners(from, to);
+            let radius = |corner: Point<Pixels>, of_part: Point<Pixels>, radius| {
+                if corner == of_part { radius } else { px(0.0) }
+            };
+            window.paint_quad(fill(part, mask).corner_radii(Corners {
+                top_left: radius(bounds.origin, part.origin, corners.top_left),
+                top_right: radius(bounds.top_right(), part.top_right(), corners.top_right),
+                bottom_left: radius(
+                    bounds.bottom_left(),
+                    part.bottom_left(),
+                    corners.bottom_left,
+                ),
+                bottom_right: radius(
+                    bounds.bottom_right(),
+                    part.bottom_right(),
+                    corners.bottom_right,
+                ),
+            }));
         }
         if let Some(color) = self.mask_stroke_color {
             // the stroke is given in pixels and scaled by the view upstream
@@ -328,16 +356,40 @@ fn paint_node<N>(node: MiniMapNodeProps<N>, window: &mut Window) {
     }
 }
 
+impl<N: NodeData, E: EdgeData> Styled for MiniMap<N, E> {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl<N: NodeData, E: EdgeData> RenderOnce for MiniMap<N, E> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let press = window.use_keyed_state("minimap-press", cx, |_, _| None);
         let (width, height) = (px(self.width as f32), px(self.height as f32));
         let label = self.aria_label.clone();
-        Panel::new(self.position).child(
-            div()
+        let theme = self.flow.read(cx).props.theme;
+        let mut style = StyleRefinement::default().rounded(theme.panel_radius);
+        style.refine(&self.style);
+        let mut panel = Panel::new(self.position);
+        panel.style().margin = std::mem::take(&mut style.margin);
+        // above the content and without taking up space, so that `width` and `height` stay right
+        let mut border = div().absolute().inset_0();
+        border.style().border_widths = std::mem::take(&mut style.border_widths);
+        border.style().border_color = style.border_color.take();
+        border.style().border_style = style.border_style.take();
+        border.style().corner_radii = style.corner_radii.clone();
+        let corners = Corners::<AbsoluteLength>::default()
+            .refined(style.corner_radii.clone())
+            .to_pixels(window.rem_size());
+
+        let mut minimap = div().bg(self.bg_color.unwrap_or(theme.minimap));
+        minimap.style().refine(&style);
+        panel.child(
+            minimap
                 .id("minimap")
                 .role(Role::Image)
                 .aria_label(label)
+                .relative()
                 .w(width)
                 .h(height)
                 .overflow_hidden()
@@ -345,12 +397,13 @@ impl<N: NodeData, E: EdgeData> RenderOnce for MiniMap<N, E> {
                     canvas(
                         |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
                         move |bounds, hitbox, window, cx| {
-                            self.paint(bounds, window, cx);
+                            self.paint(bounds, corners, window, cx);
                             self.listen(hitbox, press, window);
                         },
                     )
                     .size_full(),
-                ),
+                )
+                .child(border),
         )
     }
 }

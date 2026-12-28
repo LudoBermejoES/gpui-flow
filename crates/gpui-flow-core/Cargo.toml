@@ -6,7 +6,12 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+# `style` fields of nodes and edges with the types of gpui
+gpui = ["dep:gpui"]
+
 [dependencies]
+gpui = { version = "0.3.0", optional = true }
 # lookups rely on the insertion order that JS `Map` guarantees
 indexmap = "2.15"
 log = "0.4"

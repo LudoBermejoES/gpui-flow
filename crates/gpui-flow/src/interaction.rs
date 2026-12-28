@@ -202,7 +202,8 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
     }
 
     /// Bounds of the box around a selection made with a rectangle, in flow coordinates.
-    pub(crate) fn nodes_selection_bounds(&self) -> Option<Rect> {
+    /// The box around the nodes that were selected with a selection rectangle, in flow coordinates.
+    pub fn nodes_selection_bounds(&self) -> Option<Rect> {
         if !self.nodes_selection_active || self.user_selection_rect().is_some() {
             return None;
         }
@@ -235,6 +236,11 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             Gesture::Connect(drag) => drag.state.as_ref(),
             _ => None,
         }
+    }
+
+    /// What the pointer is over. Stays the same during a gesture like a drag.
+    pub fn hovered(&self) -> Option<&Target> {
+        self.hovered.as_ref()
     }
 
     /// Id of the edge whose end is being dragged. The connection line replaces it.

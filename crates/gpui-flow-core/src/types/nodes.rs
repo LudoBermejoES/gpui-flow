@@ -48,6 +48,17 @@ pub struct NodeBase<D = ()> {
     pub handles: Option<Vec<NodeHandle>>,
     pub measured: Option<Measured>,
     pub resizing: Option<bool>,
+    /// Look of this node, wins over the defaults of its type. Lengths are in flow units, they scale
+    /// with the zoom. The methods of [`gpui::Styled`] set it: `Node::new(..).bg(color).rounded_lg()`.
+    #[cfg(feature = "gpui")]
+    pub style: gpui::StyleRefinement,
+}
+
+#[cfg(feature = "gpui")]
+impl<D> gpui::Styled for NodeBase<D> {
+    fn style(&mut self) -> &mut gpui::StyleRefinement {
+        &mut self.style
+    }
 }
 
 impl<D> NodeBase<D> {
@@ -80,6 +91,8 @@ impl<D> NodeBase<D> {
             handles: None,
             measured: None,
             resizing: None,
+            #[cfg(feature = "gpui")]
+            style: gpui::StyleRefinement::default(),
         }
     }
 }

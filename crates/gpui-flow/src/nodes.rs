@@ -3,12 +3,15 @@
 use std::{cell::RefCell, rc::Rc, sync::Arc};
 
 use gpui::{
-    AnyElement, App, Bounds, BoxShadow, IntoElement, ParentElement, Pixels, RenderOnce,
-    StyleRefinement, Styled, Window, canvas, div, point, prelude::*, px, relative,
+    AnyElement, App, Bounds, BoxShadow, Entity, IntoElement, Length, ParentElement, Pixels,
+    RenderOnce, StyleRefinement, Styled, Window, canvas, div, point, prelude::*, px, relative,
 };
 use gpui_flow_core::{Dimensions, HandleType, Position, XYPosition};
 
-use crate::{FlowTheme, HandleConnectable, HandleRef, Node, NodeData};
+use crate::{
+    EdgeData, FlowTheme, HandleConnectable, HandleRef, Node, NodeData, ReactFlow,
+    style::{scaled, take_frame},
+};
 
 /// A handle as it was laid out, in window coordinates.
 pub(crate) struct RenderedHandle {
@@ -39,7 +42,7 @@ pub(crate) type HandleCollector = Rc<RefCell<RenderedHandles>>;
 /// (`text_sm`, `p_2`, `w_40`) scale on their own, use [`NodeProps::px`] for the others
 /// instead of multiplying by `zoom`. Wrap interactive elements like inputs and buttons in an element
 /// with `.occlude()`, otherwise pressing them also drags the node.
-pub struct NodeProps<N> {
+pub struct NodeProps<N: NodeData, E: EdgeData = ()> {
     pub id: String,
     pub node: Arc<Node<N>>,
     pub selected: bool,
@@ -51,15 +54,23 @@ pub struct NodeProps<N> {
     pub z_index: i64,
     pub zoom: f32,
     pub theme: FlowTheme,
+    /// To read anything else, e.g. the connection that is being dragged.
+    pub flow: Entity<ReactFlow<N, E>>,
     /// The size the node has to fill, unknown while it is being measured.
     pub(crate) measured: Option<Dimensions>,
     pub(crate) handles: HandleCollector,
 }
 
-impl<N> NodeProps<N> {
+impl<N: NodeData, E: EdgeData> NodeProps<N, E> {
     /// A length in flow units at the current zoom.
     pub fn px(&self, length: f32) -> Pixels {
         px(length * self.zoom)
+    }
+
+    /// [`Node::style`] at the current zoom. A custom node has to apply it itself, to the element it
+    /// is meant for: `element.style().refine(&props.style())`.
+    pub fn style(&self) -> StyleRefinement {
+        scaled(&self.node.style, self.zoom)
     }
 
     /// Add this to an element to make it a drag handle: a node whose
@@ -105,6 +116,7 @@ impl<N> NodeProps<N> {
             theme: self.theme,
             collector: self.handles.clone(),
             style: StyleRefinement::default(),
+            children: Vec::new(),
         }
     }
 }
@@ -120,6 +132,7 @@ pub struct Handle {
     theme: FlowTheme,
     collector: HandleCollector,
     style: StyleRefinement,
+    children: Vec<AnyElement>,
 }
 
 impl Handle {
@@ -148,6 +161,13 @@ impl Handle {
 impl Styled for Handle {
     fn style(&mut self) -> &mut StyleRefinement {
         &mut self.style
+    }
+}
+
+/// E.g. an icon.
+impl ParentElement for Handle {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
     }
 }
 
@@ -185,7 +205,7 @@ impl RenderOnce for Handle {
             .bg(self.theme.handle);
         element.style().refine(&self.style);
 
-        element.child(
+        element.children(self.children).child(
             canvas(
                 move |bounds, _, _| {
                     collector.borrow_mut().handles.push(RenderedHandle {
@@ -206,73 +226,144 @@ impl RenderOnce for Handle {
     }
 }
 
-/// The built-in `default`, `input`, `output` and `group` node types.
-pub(crate) fn render_built_in<N: NodeData>(node_type: &str, props: NodeProps<N>) -> AnyElement {
-    let theme = props.theme;
-    let border = props.px(1.0);
-    let radius = props.px(3.0);
-    let shadow = |color, blur: f32, spread: f32, y: f32| BoxShadow {
-        color,
-        offset: point(px(0.0), props.px(y)),
-        blur_radius: props.px(blur),
-        spread_radius: props.px(spread),
-        inset: false,
-    };
-    let hover_shadow = shadow(gpui::black().opacity(0.08), 4.0, 1.0, 1.0);
-    let is_group = node_type == "group";
-    let full_height = props.measured.is_some() || props.node.height.is_some();
-    // gpui paints the border of an element above its children, so it is a sibling of the handles
-    let frame = div()
-        .absolute()
-        .inset_0()
-        .rounded(radius)
-        .border(border)
-        .border_color(theme.node_border)
-        .bg(if is_group {
-            theme.node_group
-        } else {
-            theme.node
-        });
-    let mut content = div()
-        .relative()
-        .w_full()
-        .when(full_height, |this| this.h_full())
-        .p(props.px(10.0));
-    if !is_group {
+/// The built-in `default`, `input`, `output` and `group` node types. Return it from a renderer to
+/// change them depending on the state of the node, and use the name of a built-in type for the
+/// renderer to change all nodes of that type:
+///
+/// ```
+/// # use gpui::{prelude::*, *};
+/// # use gpui_flow::*;
+/// fn node(props: NodeProps<SharedString>, _: &mut Window, _: &mut App) -> AnyElement {
+///     let selected = props.selected;
+///     BuiltInNode::new("default", props)
+///         .rounded_lg()
+///         .when(selected, |node| node.border_color(rgb(0xff0072)))
+///         .into_any_element()
+/// }
+/// ```
+///
+/// Children come after the label. Lengths are in flow units. What it sets wins over the
+/// [`style`](Node::style) of the node.
+#[derive(IntoElement)]
+pub struct BuiltInNode<N: NodeData, E: EdgeData = ()> {
+    node_type: String,
+    props: NodeProps<N, E>,
+    style: StyleRefinement,
+    handle_style: StyleRefinement,
+    children: Vec<AnyElement>,
+}
+
+impl<N: NodeData, E: EdgeData> BuiltInNode<N, E> {
+    pub fn new(node_type: impl Into<String>, props: NodeProps<N, E>) -> Self {
+        Self {
+            node_type: node_type.into(),
+            style: props.node.style.clone(),
+            props,
+            handle_style: StyleRefinement::default(),
+            children: Vec::new(),
+        }
+    }
+
+    /// Look of the handles, also in flow units.
+    pub fn handle_style(mut self, style: StyleRefinement) -> Self {
+        self.handle_style = style;
+        self
+    }
+}
+
+impl<N: NodeData, E: EdgeData> Styled for BuiltInNode<N, E> {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
+impl<N: NodeData, E: EdgeData> ParentElement for BuiltInNode<N, E> {
+    fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+        self.children.extend(elements);
+    }
+}
+
+impl<N: NodeData, E: EdgeData> RenderOnce for BuiltInNode<N, E> {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let Self {
+            node_type,
+            props,
+            style,
+            handle_style,
+            children,
+        } = self;
+        let theme = props.theme;
+        let shadow = |color, blur: f32, spread: f32, y: f32| BoxShadow {
+            color,
+            offset: point(px(0.0), props.px(y)),
+            blur_radius: props.px(blur),
+            spread_radius: props.px(spread),
+            inset: false,
+        };
+        let hover_shadow = shadow(theme.shadow, 4.0, 1.0, 1.0);
+        let is_group = node_type == "group";
+        let has_own_shadow = style.box_shadow.is_some();
+        let full_height = props.measured.is_some() || props.node.height.is_some();
+
+        let mut look = StyleRefinement::default()
+            .p(props.px(10.0))
+            .rounded(theme.node_radius * props.zoom)
+            .border(props.px(1.0))
+            .border_color(if props.selectable && props.selected {
+                theme.node_selected_border
+            } else {
+                theme.node_border
+            })
+            .bg(if is_group {
+                theme.node_group
+            } else {
+                theme.node
+            })
+            .text_color(theme.node_text)
+            .text_size(props.px(12.0))
+            .line_height(relative(1.5))
+            .text_center()
+            // text may wrap differently at other zooms, the size must not change with it
+            .w(match (props.measured, props.node.width) {
+                (None, None) => props.px(150.0).into(),
+                _ => Length::from(relative(1.0)),
+            });
+        if full_height {
+            look = look.h_full();
+        }
+        if props.selectable && props.selected {
+            look = look.shadow(vec![shadow(theme.node_selected_shadow, 0.0, 0.5, 0.0)]);
+        }
+        look.refine(&scaled(&style, props.zoom));
+        if props.measured.is_some() {
+            // the measured size already has these
+            look = look.size_full();
+            look.min_size = Default::default();
+            look.max_size = Default::default();
+        }
+        let frame = take_frame(&mut look);
+
+        let handle = |r#type, position| {
+            let mut handle = props.handle(r#type, position);
+            handle.style().refine(&scaled(&handle_style, props.zoom));
+            handle
+        };
         let target = props.node.target_position.unwrap_or(Position::Top);
         let source = props.node.source_position.unwrap_or(Position::Bottom);
-        content = content
-            .when(node_type != "input", |this| {
-                this.child(props.handle(HandleType::Target, target))
-            })
-            .children(props.node.data.label())
-            .when(node_type != "output", |this| {
-                this.child(props.handle(HandleType::Source, source))
-            });
-    }
-    div()
-        .id("node")
-        .relative()
-        // text may wrap differently at other zooms, the size must not change with it
-        .map(|this| match (props.measured, props.node.width) {
-            (None, None) => this.w(props.px(150.0)),
-            _ => this.w_full(),
-        })
-        .when(full_height, |this| this.h_full())
-        .p(border)
-        .rounded(radius)
-        .text_color(theme.node_text)
-        .text_size(props.px(12.0))
-        .line_height(relative(1.5))
-        .text_center()
-        .when(props.selectable, |this| {
-            if props.selected {
-                this.shadow(vec![shadow(theme.node_selected_shadow, 0.0, 0.5, 0.0)])
-            } else {
-                this.hover(|style| style.shadow(vec![hover_shadow]))
-            }
-        })
+        let mut node = div().id("node").relative();
+        node.style().refine(&look);
+        node.when(
+            props.selectable && !props.selected && !has_own_shadow,
+            |this| this.hover(|style| style.shadow(vec![hover_shadow])),
+        )
         .child(frame)
-        .child(content)
-        .into_any_element()
+        .when(!is_group && node_type != "input", |this| {
+            this.child(handle(HandleType::Target, target))
+        })
+        .when(!is_group, |this| this.children(props.node.data.label()))
+        .children(children)
+        .when(!is_group && node_type != "output", |this| {
+            this.child(handle(HandleType::Source, source))
+        })
+    }
 }

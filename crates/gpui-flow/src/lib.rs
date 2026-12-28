@@ -15,6 +15,7 @@ mod interaction;
 mod nodes;
 mod pan_zoom;
 mod props;
+mod style;
 #[cfg(test)]
 mod test_support;
 #[cfg(test)]
@@ -23,8 +24,8 @@ mod tests;
 pub use components::*;
 pub use drag::{DragContext, DragItems, EventNodes, NodeDrag, get_drag_items};
 pub use edges::{
-    BaseEdge, EdgeLabelRenderer, EdgeProps, EdgeText, RenderEdgeLabel, get_edge_path,
-    get_simple_bezier_path,
+    BaseEdge, ConnectionLineProps, CustomMarker, EdgeLabelRenderer, EdgePaintProps, EdgePainter,
+    EdgeProps, EdgeText, MarkerPaint, RenderEdgeLabel, get_edge_path, get_simple_bezier_path,
 };
 pub use flow::{ReactFlow, Target};
 pub use gpui_flow_core::*;
@@ -33,6 +34,6 @@ pub use handle::{
     get_handle, handle_at, is_connection_valid, is_valid_handle,
 };
 pub use instance::NodeOrRect;
-pub use nodes::{Handle, NodeProps};
+pub use nodes::{BuiltInNode, Handle, NodeProps};
 pub use pan_zoom::*;
 pub use props::*;

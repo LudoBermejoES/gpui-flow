@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Context, ElementId, Entity, Role, SharedString, Window, div, prelude::*, px,
-    svg,
+    AbsoluteLength, AnyElement, AnyView, App, Context, ElementId, Entity, Role, SharedString,
+    StyleRefinement, Window, div, prelude::*, px, svg,
 };
 use gpui_flow_core::{FitViewOptionsBase, PanelPosition};
 
@@ -17,6 +17,7 @@ pub enum Orientation {
 }
 
 type Callback = Rc<dyn Fn(&mut Window, &mut App)>;
+type RenderTooltip = Rc<dyn Fn(SharedString, &mut Window, &mut App) -> AnyView>;
 type OnInteractiveChange = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
 /// `<Controls />`: buttons to zoom, fit the view and lock the flow.
@@ -36,6 +37,12 @@ pub struct Controls<N: NodeData, E: EdgeData = ()> {
     pub aria_label: SharedString,
     /// Buttons after the built-in ones, `children` upstream.
     pub buttons: Vec<ControlButton>,
+    /// Look of all buttons, the look of the box around them is set with the methods of [`Styled`].
+    /// For other icons, turn the built-in buttons off and add your own `buttons`.
+    pub button_style: StyleRefinement,
+    /// Renders the title of a button while it is hovered.
+    pub tooltip: Option<RenderTooltip>,
+    pub style: StyleRefinement,
     pub flow: Entity<ReactFlow<N, E>>,
 }
 
@@ -54,8 +61,17 @@ impl<N: NodeData, E: EdgeData> Controls<N, E> {
             orientation: Orientation::default(),
             aria_label: "Control Panel".into(),
             buttons: Vec::new(),
+            button_style: StyleRefinement::default(),
+            tooltip: None,
+            style: StyleRefinement::default(),
             flow: flow.clone(),
         }
+    }
+}
+
+impl<N: NodeData, E: EdgeData> Styled for Controls<N, E> {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
     }
 }
 
@@ -100,10 +116,18 @@ impl ControlButton {
         }
     }
 
-    fn element(self, theme: FlowTheme, orientation: Orientation, last: bool) -> AnyElement {
+    fn element(self, look: &ButtonLook, index: usize, count: usize) -> AnyElement {
         let title = self.title.clone();
-        let color = theme.controls_button_text;
-        div()
+        let ButtonLook {
+            theme,
+            orientation,
+            style,
+            corners,
+            tooltip,
+        } = look.clone();
+        let last = index + 1 == count;
+        let color = style.text.color.unwrap_or(theme.controls_button_text);
+        let mut button = div()
             .id(self.id)
             .role(Role::Button)
             .aria_label(self.title)
@@ -116,7 +140,20 @@ impl ControlButton {
             .when(!last, |this| match orientation {
                 Orientation::Horizontal => this.border_r_1(),
                 Orientation::Vertical => this.border_b_1(),
-            })
+            });
+        // the box cannot clip its children to round corners
+        let first = index == 0;
+        let (top_right, bottom_left) = match orientation {
+            Orientation::Horizontal => (last, first),
+            Orientation::Vertical => (first, last),
+        };
+        let radii = &mut button.style().corner_radii;
+        radii.top_left = corners.top_left.filter(|_| first);
+        radii.top_right = corners.top_right.filter(|_| top_right);
+        radii.bottom_left = corners.bottom_left.filter(|_| bottom_left);
+        radii.bottom_right = corners.bottom_right.filter(|_| last);
+        button.style().refine(&style);
+        button
             .child((self.icon)(if self.disabled {
                 color.opacity(0.4)
             } else {
@@ -127,13 +164,26 @@ impl ControlButton {
                 this.cursor_pointer()
                     .hover(|style| style.bg(theme.controls_button_hover))
                     .on_click(move |_, window, cx| on_click(window, cx))
-                    .tooltip(move |_, cx| cx.new(|_| Tooltip(title.clone())).into())
+                    .tooltip(move |window, cx| match &tooltip {
+                        Some(tooltip) => tooltip(title.clone(), window, cx),
+                        None => cx.new(|_| Tooltip(title.clone(), theme)).into(),
+                    })
             })
             .into_any_element()
     }
 }
 
-struct Tooltip(SharedString);
+#[derive(Clone)]
+struct ButtonLook {
+    theme: FlowTheme,
+    orientation: Orientation,
+    style: StyleRefinement,
+    /// Of the box around the buttons.
+    corners: gpui::CornersRefinement<AbsoluteLength>,
+    tooltip: Option<RenderTooltip>,
+}
+
+struct Tooltip(SharedString, FlowTheme);
 
 impl Render for Tooltip {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
@@ -141,8 +191,8 @@ impl Render for Tooltip {
             .px_1p5()
             .py_0p5()
             .rounded_sm()
-            .bg(gpui::rgb(0x333333))
-            .text_color(gpui::white())
+            .bg(self.1.tooltip)
+            .text_color(self.1.tooltip_text)
             .text_xs()
             .child(self.0.clone())
     }
@@ -215,27 +265,38 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
         }
         buttons.extend(self.buttons);
 
-        let last = buttons.len().saturating_sub(1);
         let orientation = self.orientation;
+        let mut style = StyleRefinement::default().rounded(theme.panel_radius);
+        style.refine(&self.style);
+        let look = ButtonLook {
+            theme,
+            orientation,
+            style: self.button_style,
+            corners: style.corner_radii.clone(),
+            tooltip: self.tooltip,
+        };
+        let count = buttons.len();
         let buttons = buttons
             .into_iter()
             .enumerate()
-            .map(|(index, button)| button.element(theme, orientation, index == last));
-        Panel::new(self.position).child(
-            div()
-                .id("controls")
-                .role(Role::Toolbar)
-                .aria_label(self.aria_label)
-                .flex()
-                .when(orientation == Orientation::Vertical, |this| this.flex_col())
-                .shadow(vec![gpui::BoxShadow {
-                    color: gpui::black().opacity(0.08),
-                    offset: gpui::Point::default(),
-                    blur_radius: px(2.0),
-                    spread_radius: px(1.0),
-                    inset: false,
-                }])
-                .children(buttons),
-        )
+            .map(|(index, button)| button.element(&look, index, count));
+        let mut panel = Panel::new(self.position);
+        // the panel already has a margin, the box would add its own to it
+        panel.style().margin = std::mem::take(&mut style.margin);
+        let mut controls = div()
+            .id("controls")
+            .role(Role::Toolbar)
+            .aria_label(self.aria_label)
+            .flex()
+            .when(orientation == Orientation::Vertical, |this| this.flex_col())
+            .shadow(vec![gpui::BoxShadow {
+                color: theme.shadow,
+                offset: gpui::Point::default(),
+                blur_radius: px(2.0),
+                spread_radius: px(1.0),
+                inset: false,
+            }]);
+        controls.style().refine(&style);
+        panel.child(controls.children(buttons))
     }
 }

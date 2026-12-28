@@ -8,6 +8,8 @@
 //! - `Partial<T>` (`update` and `data` changes) is a [`Patch`].
 //! - Lookups are insertion ordered like JS `Map`s. [`ParentLookup`] holds child ids, not nodes.
 //! - Functions that awaited a callback or a DOM transition return a value for the caller to act on.
+//! - The `style` fields of nodes and edges need the types of gpui, so they are behind the `gpui`
+//!   feature, which the `gpui-flow` crate turns on.
 
 mod changes;
 mod minimap;

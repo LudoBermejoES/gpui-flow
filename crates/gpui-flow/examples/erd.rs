@@ -270,7 +270,11 @@ fn relation(props: &EdgeProps<RelationData>, notation: Notation) -> BaseEdge {
     }
 }
 
-fn table_node(props: NodeProps<TableData>, _: &mut Window, _: &mut App) -> AnyElement {
+fn table_node(
+    props: NodeProps<TableData, RelationData>,
+    _: &mut Window,
+    _: &mut App,
+) -> AnyElement {
     let TableData {
         table,
         foreign_keys,
@@ -500,7 +504,7 @@ impl Erd {
             node_types: [("table".to_string(), Rc::new(table_node) as _)].into(),
             edge_types: [(
                 "relation".to_string(),
-                Rc::new(move |props: &_| relation(props, edge_notation.get())) as _,
+                Rc::new(move |props: &_, _: &_| relation(props, edge_notation.get())) as _,
             )]
             .into(),
             default_edge_options: Some(options),

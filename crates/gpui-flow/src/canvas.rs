@@ -3,22 +3,20 @@
 use std::collections::{HashMap, HashSet};
 
 use gpui::{
-    AnyElement, App, AvailableSpace, BorderStyle, Bounds, ContentMask, CursorStyle, DispatchPhase,
-    Element, ElementId, Entity, GlobalElementId, Hitbox, HitboxBehavior, InspectorElementId,
+    AnyElement, App, AvailableSpace, Bounds, ContentMask, CursorStyle, DispatchPhase, Element,
+    ElementId, Entity, GlobalElementId, Hitbox, HitboxBehavior, Hsla, InspectorElementId,
     IntoElement, LayoutId, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point,
-    ScrollEvent, SharedString, Size, Style, Window, div, point, prelude::*, px, quad, relative,
-    rgb, size,
+    ScrollEvent, SharedString, Size, Style, Window, div, point, prelude::*, px, relative, size,
 };
 use gpui_flow_core::*;
 
 use crate::{
     BaseEdge, EdgeData, LayerPosition, NodeData, NodeProps, ReactFlow, Target,
-    edges::{Dash, PathEnd, Stroke, paint_marker, paint_path},
+    edges::{EdgePaintProps, EdgePainter, Markers, PathEnd, paint_marker},
     flow::RenderedItem,
-    get_edge_path,
     handle::node_rect,
     interaction::Gesture,
-    nodes::{HandleCollector, RenderedHandle, RenderedHandles, render_built_in},
+    nodes::{BuiltInNode, HandleCollector, RenderedHandle, RenderedHandles},
 };
 
 pub(crate) struct FlowCanvas<N: NodeData, E: EdgeData> {
@@ -62,12 +60,13 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             z_index: node.internals.z,
             zoom,
             theme: flow.props.theme,
+            flow: self.flow.clone(),
             measured,
             handles: handles.clone(),
         };
         let content = match renderer {
             Some(renderer) => renderer(props, window, cx),
-            None => render_built_in(&node_type, props),
+            None => BuiltInNode::new(node_type, props).into_any_element(),
         };
         let scaled = |length: f64| px(length as f32 * zoom);
         Some(
@@ -225,7 +224,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         })
     }
 
-    fn edge_stroke(&self, id: &str, base: &BaseEdge, cx: &App) -> Stroke {
+    fn edge_line(&self, id: &str, base: BaseEdge, cx: &App) -> EdgeLine {
         let flow = self.flow.read(cx);
         let edge = flow.edge_lookup.get(id);
         let selected = edge.is_some_and(|edge| edge.selected == Some(true));
@@ -238,52 +237,90 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             &flow.hovered,
             Some(Target::EdgeAnchor { edge_id, .. }) if edge_id == id
         );
-        Stroke {
-            color: base.color.unwrap_or(if updating {
-                rgb(0x777777).into()
-            } else if selected {
-                theme.edge_selected
-            } else {
-                theme.edge
-            }),
-            width: base.stroke_width,
-            // `stroke-dasharray: 5; animation: dashdraw 0.5s linear infinite`
-            dash: animated.then(|| {
-                let elapsed = cx.background_executor().now() - flow.started_at;
-                Dash {
-                    length: 5.0,
-                    offset: 10.0 * (1.0 - (elapsed.as_secs_f64() / 0.5).fract()),
-                }
-            }),
-        }
+        let color = if updating {
+            theme.edge_updating
+        } else if selected {
+            theme.edge_selected
+        } else {
+            theme.edge
+        };
+        let animated =
+            animated.then(|| (cx.background_executor().now() - flow.started_at).as_secs_f64());
+        EdgeLine::new(base, color, animated)
+    }
+
+    /// The text of an edge, and its bounds in flow coordinates.
+    fn edge_text(
+        &self,
+        base: &BaseEdge,
+        rem_size: Pixels,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Option<(AnyElement, Rect)> {
+        let text = base.label.as_ref()?;
+        let flow = self.flow.read(cx);
+        let mut element = text.render(&flow.props.theme, flow.viewport().zoom);
+        let at = XYPosition::new(text.x, text.y);
+        let size = self.prepaint_centered(&mut element, at, rem_size, window, cx);
+        let bounds = Rect {
+            x: at.x - size.width / 2.0,
+            y: at.y - size.height / 2.0,
+            width: size.width,
+            height: size.height,
+        };
+        Some((element, bounds))
+    }
+
+    /// The `label_renderers` of an edge.
+    fn edge_label_elements(
+        &self,
+        id: &str,
+        base: &BaseEdge,
+        rem_size: Pixels,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Vec<AnyElement> {
+        let labels = base.label_renderers.iter().enumerate();
+        labels
+            .map(|(index, label)| {
+                let content =
+                    window.with_rem_size(Some(rem_size), |window| (label.render)(window, cx));
+                let mut element = div()
+                    .id(SharedString::from(format!("edge-label-{id}-{index}")))
+                    .child(content)
+                    .into_any_element();
+                let at = XYPosition::new(label.x, label.y);
+                self.prepaint_centered(&mut element, at, rem_size, window, cx);
+                element
+            })
+            .collect()
     }
 
     fn cursor(&self, cx: &App) -> CursorStyle {
         let flow = self.flow.read(cx);
+        let cursors = &flow.props.cursors;
         match &flow.gesture {
-            Gesture::Pan => return CursorStyle::ClosedHand,
-            Gesture::Drag(drag) if drag.started => return CursorStyle::ClosedHand,
-            Gesture::Connect(_) => return CursorStyle::Crosshair,
-            Gesture::Select(_) => return CursorStyle::PointingHand,
+            Gesture::Pan => return cursors.pane_dragging,
+            Gesture::Drag(drag) if drag.started => return cursors.node_dragging,
+            Gesture::Connect(_) => return cursors.connecting,
+            Gesture::Select(_) => return cursors.selecting,
             _ => {}
         }
         match &flow.hovered {
-            Some(Target::Handle(_)) => CursorStyle::Crosshair,
-            // gpui has no move cursor
-            Some(Target::NodesSelection | Target::EdgeAnchor { .. }) => CursorStyle::OpenHand,
+            Some(Target::Handle(_)) => cursors.handle,
+            Some(Target::NodesSelection) => cursors.nodes_selection,
+            Some(Target::EdgeAnchor { .. }) => cursors.edge_anchor,
             Some(Target::Node(id)) => match flow.node_lookup.get(id) {
-                Some(node) if flow.is_node_draggable(node) => CursorStyle::OpenHand,
-                Some(node) if flow.is_node_selectable(node) => CursorStyle::PointingHand,
-                _ => CursorStyle::Arrow,
+                Some(node) if flow.is_node_draggable(node) => cursors.node,
+                Some(node) if flow.is_node_selectable(node) => cursors.selectable,
+                _ => cursors.default,
             },
             Some(Target::Edge(id)) => match flow.edge_lookup.get(id) {
-                Some(edge) if flow.is_edge_selectable(edge) => CursorStyle::PointingHand,
-                _ => CursorStyle::Arrow,
+                Some(edge) if flow.is_edge_selectable(edge) => cursors.selectable,
+                _ => cursors.default,
             },
-            Some(Target::Pane) if flow.props.pan_zoom.pan_on_drag.allows(0) => {
-                CursorStyle::OpenHand
-            }
-            _ => CursorStyle::Arrow,
+            Some(Target::Pane) if flow.props.pan_zoom.pan_on_drag.allows(0) => cursors.pane,
+            _ => cursors.default,
         }
     }
 
@@ -333,52 +370,90 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         });
     }
 
-    /// The connection line and the selection boxes, which are above all nodes.
-    fn paint_overlays(&self, origin: Point<Pixels>, window: &mut Window, cx: &App) {
+    /// The boxes around selected nodes and while selecting, which are above all nodes.
+    fn selection_boxes(&self, window: &mut Window, cx: &mut App) -> Vec<AnyElement> {
         let flow = self.flow.read(cx);
-        let theme = &flow.props.theme;
-        let viewport = flow.viewport();
-        if let Some(connection) = flow.connection() {
-            let position = EdgePosition {
-                source_x: connection.from.x,
-                source_y: connection.from.y,
-                target_x: connection.to.x,
-                target_y: connection.to.y,
-                source_position: connection.from_position,
-                target_position: connection.to_position,
-            };
-            let path = get_edge_path(flow.props.connection_line_type, position);
-            let stroke = Stroke {
-                color: theme.connection_line,
-                width: 1.0,
-                dash: None,
-            };
-            paint_path(&path.path, stroke, origin, viewport, window);
-        }
-        let mut paint_box = |rect: Rect| {
-            let bounds = Bounds {
-                origin: origin + point(px(rect.x as f32), px(rect.y as f32)),
-                size: size(px(rect.width as f32), px(rect.height as f32)),
-            };
-            window.paint_quad(quad(
-                bounds,
-                px(0.0),
-                theme.selection,
-                px(1.0),
-                theme.selection_border,
-                BorderStyle::Dashed,
-            ));
+        let props = &flow.props;
+        let (origin, viewport) = (flow.origin, flow.viewport());
+        let nodes = flow.nodes_selection_bounds().map(|rect| Rect {
+            x: rect.x * viewport.zoom + viewport.x,
+            y: rect.y * viewport.zoom + viewport.y,
+            width: rect.width * viewport.zoom,
+            height: rect.height * viewport.zoom,
+        });
+        let selecting = flow.user_selection_rect();
+        let boxes = [
+            nodes.map(|rect| (rect, &props.nodes_selection_style)),
+            selecting.map(|rect| (rect, &props.selection_style)),
+        ];
+        let boxes = boxes.into_iter().flatten().map(|(rect, style)| {
+            let mut element = div()
+                .bg(props.theme.selection)
+                .border_1()
+                .border_dashed()
+                .border_color(props.theme.selection_border);
+            element.style().refine(style);
+            let element = element.w(px(rect.width as f32)).h(px(rect.height as f32));
+            let origin = origin + point(px(rect.x as f32), px(rect.y as f32));
+            (origin, element.into_any_element())
+        });
+        let boxes: Vec<_> = boxes.collect();
+        let prepaint = |(origin, mut element): (_, AnyElement)| {
+            let available = size(AvailableSpace::MinContent, AvailableSpace::MinContent);
+            element.prepaint_as_root(origin, available, window, cx);
+            element
         };
-        if let Some(rect) = flow.nodes_selection_bounds() {
-            paint_box(Rect {
-                x: rect.x * viewport.zoom + viewport.x,
-                y: rect.y * viewport.zoom + viewport.y,
-                width: rect.width * viewport.zoom,
-                height: rect.height * viewport.zoom,
-            });
+        boxes.into_iter().map(prepaint).collect()
+    }
+}
+
+/// An edge with the defaults of the flow.
+pub(crate) struct EdgeLine {
+    base: BaseEdge,
+    style: EdgeStyle,
+    /// Seconds since the start of its animation.
+    animated: Option<f64>,
+}
+
+impl EdgeLine {
+    /// `color` is used if the edge has no own one.
+    fn new(base: BaseEdge, color: Hsla, animated: Option<f64>) -> Self {
+        let style = EdgeStyle {
+            stroke: Some(base.color.unwrap_or(color)),
+            stroke_width: Some(base.stroke_width),
+            stroke_dasharray: base.stroke_dasharray.clone(),
+            stroke_linecap: Some(base.stroke_linecap),
+        };
+        Self {
+            base,
+            style,
+            animated,
         }
-        if let Some(rect) = flow.user_selection_rect() {
-            paint_box(rect);
+    }
+
+    /// Paints the line and its markers. `origin` is the window position of the pane.
+    fn paint(
+        &self,
+        markers: &Markers,
+        origin: Point<Pixels>,
+        viewport: Viewport,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let props = EdgePaintProps {
+            path: &self.base.path.path,
+            style: self.style.clone(),
+            viewport,
+            origin,
+            animated: self.animated,
+        };
+        match &self.base.painter {
+            Some(EdgePainter(paint)) => paint(&props, window, cx),
+            None => props.paint_path(props.path, EdgeStyle::default(), window),
+        }
+        let color = self.style.stroke.unwrap_or(markers.theme.edge);
+        for end in [PathEnd::Start, PathEnd::End] {
+            paint_marker(&self.base, color, end, markers, origin, viewport, window);
         }
     }
 }
@@ -410,11 +485,16 @@ fn handle_bounds(handles: &[RenderedHandle], origin: Point<Pixels>, zoom: f64) -
 
 pub(crate) enum PaintItem {
     Edge {
-        base: Box<BaseEdge>,
-        stroke: Stroke,
+        line: Box<EdgeLine>,
         label: Option<AnyElement>,
     },
     Node(AnyElement),
+}
+
+/// The line of the connection that is being dragged, with its label and `label_renderers`.
+struct ConnectionLine {
+    line: EdgeLine,
+    labels: Vec<AnyElement>,
 }
 
 pub(crate) struct PrepaintState {
@@ -422,6 +502,8 @@ pub(crate) struct PrepaintState {
     items: Vec<PaintItem>,
     /// Elements of the edges' `label_renderers`.
     edge_labels: Vec<AnyElement>,
+    connection_line: Option<ConnectionLine>,
+    selection_boxes: Vec<AnyElement>,
     layers: Vec<(LayerPosition, AnyElement)>,
 }
 
@@ -494,17 +576,8 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 let (RenderedItem::Edge { id, .. }, Some(base)) = (item, base) else {
                     continue;
                 };
-                for (index, label) in base.label_renderers.iter().enumerate() {
-                    let content = window
-                        .with_rem_size(Some(rem_size * zoom), |window| (label.render)(window, cx));
-                    let mut element = div()
-                        .id(SharedString::from(format!("edge-label-{id}-{index}")))
-                        .child(content)
-                        .into_any_element();
-                    let at = XYPosition::new(label.x, label.y);
-                    self.prepaint_centered(&mut element, at, rem_size * zoom, window, cx);
-                    edge_labels.push(element);
-                }
+                let scaled_rem = rem_size * zoom;
+                edge_labels.extend(self.edge_label_elements(id, base, scaled_rem, window, cx));
             }
             let mut nodes = HashMap::new();
             let mut handles_moved = false;
@@ -562,29 +635,13 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 }
                 match (&mut item, base) {
                     (RenderedItem::Edge { id, label, .. }, Some(base)) => {
-                        let stroke = self.edge_stroke(id, &base, cx);
-                        let element = base.label.as_ref().map(|text| {
-                            let theme = self.flow.read(cx).props.theme;
-                            let mut element = text.render(&theme, viewport.zoom);
-                            let at = XYPosition::new(text.x, text.y);
-                            let size = self.prepaint_centered(
-                                &mut element,
-                                at,
-                                rem_size * zoom,
-                                window,
-                                cx,
-                            );
-                            *label = text.label_show_bg.then(|| Rect {
-                                x: at.x - size.width / 2.0,
-                                y: at.y - size.height / 2.0,
-                                width: size.width,
-                                height: size.height,
-                            });
-                            element
-                        });
+                        let text = self.edge_text(&base, rem_size * zoom, window, cx);
+                        let has_background =
+                            base.label.as_ref().is_some_and(|text| text.label_show_bg);
+                        let (element, bounds) = text.unzip();
+                        *label = bounds.filter(|_| has_background);
                         items.push(PaintItem::Edge {
-                            base: Box::new(base),
-                            stroke,
+                            line: Box::new(self.edge_line(id, base, cx)),
                             label: element,
                         });
                     }
@@ -596,6 +653,25 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 }
                 rendered.push(item);
             }
+            let flow = self.flow.read(cx);
+            let line_color = flow.props.theme.connection_line;
+            let connection_line = flow.connection_line().map(|base| {
+                let scaled_rem = rem_size * zoom;
+                let text = self.edge_text(&base, scaled_rem, window, cx);
+                let mut labels: Vec<_> = text.into_iter().map(|(element, _)| element).collect();
+                labels.extend(self.edge_label_elements(
+                    "connection",
+                    &base,
+                    scaled_rem,
+                    window,
+                    cx,
+                ));
+                ConnectionLine {
+                    line: EdgeLine::new(base, line_color, None),
+                    labels,
+                }
+            });
+            let selection_boxes = self.selection_boxes(window, cx);
             for (position, layer) in &mut layers {
                 if *position == LayerPosition::Foreground {
                     prepaint_layer(layer, window, cx);
@@ -620,6 +696,8 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 hitbox,
                 items,
                 edge_labels,
+                connection_line,
+                selection_boxes,
                 layers,
             }
         })
@@ -651,9 +729,11 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 }
             };
             paint_layers(LayerPosition::Background, window, cx);
-            let (theme, default_marker_color) = {
-                let props = &self.flow.read(cx).props;
-                (props.theme, props.default_marker_color)
+            let props = &self.flow.read(cx).props;
+            let markers = Markers {
+                custom: props.markers.clone(),
+                default_color: props.default_marker_color,
+                theme: props.theme,
             };
             let mut edge_labels = std::mem::take(&mut state.edge_labels);
             let mut paint_labels = |window: &mut Window, cx: &mut App| {
@@ -667,23 +747,8 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let mut labels_painted = false;
             for item in &mut state.items {
                 match item {
-                    PaintItem::Edge {
-                        base,
-                        stroke,
-                        label,
-                    } => {
-                        paint_path(&base.path.path, *stroke, bounds.origin, viewport, window);
-                        for end in [PathEnd::Start, PathEnd::End] {
-                            paint_marker(
-                                base,
-                                end,
-                                default_marker_color,
-                                &theme,
-                                bounds.origin,
-                                viewport,
-                                window,
-                            );
-                        }
+                    PaintItem::Edge { line, label } => {
+                        line.paint(&markers, bounds.origin, viewport, window, cx);
                         if let Some(label) = label {
                             window.with_rem_size(Some(rem_size), |window| label.paint(window, cx));
                         }
@@ -699,7 +764,17 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             if !labels_painted {
                 paint_labels(window, cx);
             }
-            self.paint_overlays(bounds.origin, window, cx);
+            if let Some(ConnectionLine { line, labels }) = &mut state.connection_line {
+                line.paint(&markers, bounds.origin, viewport, window, cx);
+                window.with_rem_size(Some(rem_size), |window| {
+                    for label in labels {
+                        label.paint(window, cx);
+                    }
+                });
+            }
+            for element in &mut state.selection_boxes {
+                element.paint(window, cx);
+            }
             paint_layers(LayerPosition::Foreground, window, cx);
         });
 

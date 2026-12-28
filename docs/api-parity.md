@@ -9,11 +9,11 @@ The list of APIs comes from the exports of `packages/react/src/index.ts`, so no 
 
 | Group | ported | not ported | not applicable |
 |---|---|---|---|
-| Components | 20 | 1 | 1 |
+| Components | 21 | 0 | 1 |
 | Hooks | 15 | 4 | 12 |
 | Utility functions | 13 | 0 | 2 |
-| Types | 125 | 12 | 16 |
-| Props of `ReactFlow` | 97 | 15 | 9 |
+| Types | 127 | 10 | 16 |
+| Props of `ReactFlow` | 98 | 14 | 9 |
 | Methods of `ReactFlowInstance` | 32 | 0 | 0 |
 
 ## Components
@@ -41,7 +41,7 @@ The list of APIs comes from the exports of `packages/react/src/index.ts`, so no 
 | `SmoothStepEdge` | ported | `r#type`: `"smoothstep"` |
 | `StepEdge` | ported | `r#type`: `"step"` |
 | `StraightEdge` | ported | `r#type`: `"straight"` |
-| `ViewportPortal` | not ported | there is `layers`, but its coordinates are screen pixels and it does not zoom by itself |
+| `ViewportPortal` | ported | `ViewportPortal`, goes into `layers` |
 
 ## Hooks
 
@@ -117,8 +117,8 @@ The list of APIs comes from the exports of `packages/react/src/index.ts`, so no 
 | `ColorMode` | ported | `FlowTheme::light()` and `dark()` |
 | `Connection` | ported | `Connection` |
 | `ConnectionInProgress` | ported | `ConnectionInProgress` |
-| `ConnectionLineComponent` | not ported |  |
-| `ConnectionLineComponentProps` | not ported |  |
+| `ConnectionLineComponent` | ported | `ConnectionLineRenderer`, returns a `BaseEdge` |
+| `ConnectionLineComponentProps` | ported | `ConnectionLineProps` |
 | `ConnectionLineType` | ported | `ConnectionLineType` |
 | `ConnectionMode` | ported | `ConnectionMode` |
 | `ConnectionState` | ported | `ConnectionState` |
@@ -137,7 +137,7 @@ The list of APIs comes from the exports of `packages/react/src/index.ts`, so no 
 | `EdgeChangeset` | ported | `EdgeChangeset` |
 | `EdgeComponentProps` | ported | `EdgeProps` |
 | `EdgeComponentWithPathOptions` | not applicable | TypeScript helper type |
-| `EdgeLabelOptions` | ported | the `label*` fields of `Edge`, and `EdgeText`; styles are set with `EdgeText` in a custom edge type |
+| `EdgeLabelOptions` | ported | the `label*` fields of `Edge`, and `EdgeText` |
 | `EdgeLabelRendererProps` | ported | `EdgeLabelRenderer` |
 | `EdgeMarker` | ported | `EdgeMarker` |
 | `EdgeMarkerType` | ported | `EdgeMarkerType` |
@@ -316,8 +316,8 @@ The list of APIs comes from the exports of `packages/react/src/index.ts`, so no 
 | `nodeTypes` | ported | `node_types` |
 | `edgeTypes` | ported | `edge_types` |
 | `connectionLineType` | ported | `connection_line_type` |
-| `connectionLineStyle` | ported | `FlowTheme::connection_line`, color only |
-| `connectionLineComponent` | not ported |  |
+| `connectionLineStyle` | ported | `connection_line_style`, an `EdgeStyle` |
+| `connectionLineComponent` | ported | `connection_line_component` |
 | `connectionLineContainerStyle` | not applicable | There is no svg element around it |
 | `connectionMode` | ported | `connection_mode` |
 | `deleteKeyCode` | ported | `delete_key` |

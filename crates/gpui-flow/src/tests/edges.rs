@@ -30,7 +30,7 @@ fn the_label_belongs_to_its_edge(cx: &mut TestAppContext) {
 fn custom_edges_render_elements_that_scale_and_take_clicks(cx: &mut TestAppContext) {
     let clicks = Rc::new(RefCell::new(0));
     let counter = clicks.clone();
-    let renderer: EdgeRenderer<()> = Rc::new(move |props| {
+    let renderer: EdgeRenderer<()> = Rc::new(move |props, _| {
         let path = get_edge_path(ConnectionLineType::Bezier, props.position);
         let counter = counter.clone();
         BaseEdge {

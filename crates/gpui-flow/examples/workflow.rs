@@ -251,14 +251,16 @@ impl Workflow {
             default_edges: Some(edges),
             node_types: [(
                 "step".to_string(),
-                Rc::new(move |props: NodeProps<Step>, _: &mut Window, _: &mut App| {
-                    step_node(&props, &node_owner)
-                }) as _,
+                Rc::new(
+                    move |props: NodeProps<Step, bool>, _: &mut Window, _: &mut App| {
+                        step_node(&props, &node_owner)
+                    },
+                ) as _,
             )]
             .into(),
             edge_types: [(
                 "insert".to_string(),
-                Rc::new(move |props: &EdgeProps<bool>| insert_edge(props, &edge_owner)) as _,
+                Rc::new(move |props: &EdgeProps<bool>, _: &_| insert_edge(props, &edge_owner)) as _,
             )]
             .into(),
             default_edge_options: Some(DefaultEdgeOptions {
@@ -467,7 +469,7 @@ fn step_label(step: &StepType) -> gpui::Div {
         .child(step.name)
 }
 
-fn step_node(props: &NodeProps<Step>, workflow: &WeakEntity<Workflow>) -> AnyElement {
+fn step_node(props: &NodeProps<Step, bool>, workflow: &WeakEntity<Workflow>) -> AnyElement {
     let Step {
         r#type,
         status,
