@@ -23,6 +23,13 @@ use crate::{
     nodes::RenderedDragHandle,
 };
 
+/// How [`Flow::screen_to_flow_position_with`] snaps. `None` follows the props of the flow.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SnapOptions {
+    pub snap_to_grid: Option<bool>,
+    pub snap_grid: Option<SnapGrid>,
+}
+
 /// What the pointer is over.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Target {
@@ -682,9 +689,22 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             .spawn(async move { finished.await.unwrap_or(false) })
     }
 
-    /// Converts a window position to a flow position.
+    /// Converts a window position to a flow position, on the grid if `snap_to_grid` is set.
     pub fn screen_to_flow_position(&self, position: Point<Pixels>) -> XYPosition {
-        self.pane_to_flow(self.window_to_pane(position))
+        self.screen_to_flow_position_with(position, SnapOptions::default())
+    }
+
+    pub fn screen_to_flow_position_with(
+        &self,
+        position: Point<Pixels>,
+        options: SnapOptions,
+    ) -> XYPosition {
+        let position = self.pane_to_flow(self.window_to_pane(position));
+        if options.snap_to_grid.unwrap_or(self.props.snap_to_grid) {
+            snap_position(position, options.snap_grid.unwrap_or(self.props.snap_grid))
+        } else {
+            position
+        }
     }
 
     /// Converts a flow position to a window position.

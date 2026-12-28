@@ -9,7 +9,7 @@ use gpui_flow_core::{
     ControlPosition, DimensionChange, Dimensions, NodeChange, ResizeBoundaries,
     ResizeControlDirection, ResizeControlVariant, ResizeParams, ResizerOptions,
     XY_RESIZER_HANDLE_POSITIONS, XY_RESIZER_LINE_POSITIONS, XYPosition, XYResizer,
-    get_control_direction, get_resize_node_changes, snap_position,
+    get_control_direction, get_resize_node_changes,
 };
 
 use crate::{EdgeData, Flow, NodeData, handle::node_rect};
@@ -294,13 +294,7 @@ struct Actions<N: NodeData, E: EdgeData> {
 impl<N: NodeData, E: EdgeData> Actions<N, E> {
     /// `getPointerPosition`
     fn pointer(&self, position: Point<Pixels>, cx: &App) -> XYPosition {
-        let flow = self.flow.read(cx);
-        let position = flow.screen_to_flow_position(position);
-        if flow.props.snap_to_grid {
-            snap_position(position, flow.props.snap_grid)
-        } else {
-            position
-        }
+        self.flow.read(cx).screen_to_flow_position(position)
     }
 
     fn start(&self, position: Point<Pixels>, window: &mut Window, cx: &mut App) {

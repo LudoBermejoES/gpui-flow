@@ -60,13 +60,13 @@ e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects a n
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects an edge by click	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on double click	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on scroll	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > child	pending
-e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > explicitTargets	pending
-e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > implicitTargets	pending
-e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > ownOrigin	pending
-e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > rootId	pending
-e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > rootObject	pending
-e2e	tests/playwright/e2e/intersections.spec.ts	Intersection helpers > does not report nodes without a size as intersecting	pending
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > child	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > explicitTargets	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > implicitTargets	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > ownOrigin	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > rootId	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > rootObject	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
+e2e	tests/playwright/e2e/intersections.spec.ts	Intersection helpers > does not report nodes without a size as intersecting	ported:crates/gpui-flow/src/tests/instance.rs::a_node_without_a_size_intersects_nothing
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > key definition with a modifier > a click releases the key when its modifier is not pressed anymore	pending
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a click releases the multi selection key	pending
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a wheel event releases the zoom activation key	pending

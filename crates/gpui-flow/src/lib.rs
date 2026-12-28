@@ -27,7 +27,7 @@ pub use edges::{
     BaseEdge, ConnectionLineProps, CustomMarker, EdgeLabelRenderer, EdgePaintProps, EdgePainter,
     EdgeProps, EdgeText, MarkerPaint, RenderEdgeLabel, get_edge_path, get_simple_bezier_path,
 };
-pub use flow::{Flow, Target};
+pub use flow::{Flow, SnapOptions, Target};
 pub use gpui_flow_core::*;
 pub use handle::{
     ConnectableHandles, HandleConnectable, HandleRef, HandleValidation, get_closest_handle,
