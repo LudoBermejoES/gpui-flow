@@ -563,14 +563,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     self.unselect_all(cx);
                     cx.emit(FlowEvent::SelectionStart);
                 }
-                if selection.in_progress {
-                    self.update_user_selection(&selection, cx);
-                }
                 let first = selection.in_progress && !selection.auto_panning;
-                selection.auto_panning |= first;
                 self.gesture = Gesture::Select(selection);
+                // React Flow pans once in the first event, before it selects
                 if first {
                     self.auto_pan_frames(1.0, cx);
+                }
+                if let Gesture::Select(mut selection) = self.gesture.take() {
+                    if selection.in_progress {
+                        selection.auto_panning = true;
+                        self.update_user_selection(&selection, cx);
+                    }
+                    self.gesture = Gesture::Select(selection);
                 }
             }
         }
@@ -1046,7 +1050,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let closest = get_closest_handle(pointer, radius, &self.node_lookup, &drag.from);
         // the handle below the pointer wins over one whose center is closer
         let handle = self
-            .handle_below(drag.pointer, &drag.handle)
+            .handle_below(drag.pointer, &HandleRef::from(&drag.from))
             .or_else(|| closest.as_ref().map(HandleRef::from));
         let validation = handle.map(|handle| self.validate_connection(&handle, &drag.handle));
         let handle_valid = validation.as_ref().is_some_and(|result| result.is_valid);
@@ -1223,7 +1227,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 self.gesture = Gesture::Connect(drag);
             }
             Gesture::Select(selection) => {
-                if selection.in_progress {
+                // not yet for the pan of the first move, which selects afterwards
+                if selection.auto_panning {
                     self.update_user_selection(&selection, cx);
                 }
                 self.gesture = Gesture::Select(selection);

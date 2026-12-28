@@ -271,100 +271,10 @@
   "flow": {
    "defaultNodes": [
     {
-     "id": "a",
+     "id": "in",
      "position": {
-      "x": 100,
-      "y": 100
-     },
-     "data": {},
-     "width": 100,
-     "height": 40,
-     "handles": [
-      {
-       "id": null,
-       "type": "target",
-       "position": "top",
-       "x": 47,
-       "y": -3,
-       "width": 6,
-       "height": 6
-      },
-      {
-       "id": null,
-       "type": "source",
-       "position": "bottom",
-       "x": 47,
-       "y": 37,
-       "width": 6,
-       "height": 6
-      }
-     ]
-    },
-    {
-     "id": "b",
-     "position": {
-      "x": 300,
-      "y": 100
-     },
-     "data": {},
-     "width": 100,
-     "height": 40,
-     "handles": [
-      {
-       "id": null,
-       "type": "target",
-       "position": "top",
-       "x": 47,
-       "y": -3,
-       "width": 6,
-       "height": 6
-      },
-      {
-       "id": null,
-       "type": "source",
-       "position": "bottom",
-       "x": 47,
-       "y": 37,
-       "width": 6,
-       "height": 6
-      }
-     ]
-    },
-    {
-     "id": "c",
-     "position": {
-      "x": 100,
-      "y": 300
-     },
-     "data": {},
-     "width": 100,
-     "height": 40,
-     "handles": [
-      {
-       "id": null,
-       "type": "target",
-       "position": "top",
-       "x": 47,
-       "y": -3,
-       "width": 6,
-       "height": 6
-      },
-      {
-       "id": null,
-       "type": "source",
-       "position": "bottom",
-       "x": 47,
-       "y": 37,
-       "width": 6,
-       "height": 6
-      }
-     ]
-    },
-    {
-     "id": "d",
-     "position": {
-      "x": 300,
-      "y": 300
+      "x": 600,
+      "y": 220
      },
      "data": {},
      "width": 100,
@@ -391,18 +301,7 @@
      ]
     }
    ],
-   "defaultEdges": [
-    {
-     "id": "a-c",
-     "source": "a",
-     "target": "c"
-    },
-    {
-     "id": "b-d",
-     "source": "b",
-     "target": "d"
-    }
-   ]
+   "defaultEdges": []
   },
   "steps": [
    {
@@ -471,6 +370,16 @@
        "y": 0,
        "zoom": 1
       }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "in",
+        "type": "select",
+        "selected": true
+       }
+      ]
      },
      {
       "name": "MoveEnd",

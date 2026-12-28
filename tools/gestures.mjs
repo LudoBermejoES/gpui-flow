@@ -1003,7 +1003,8 @@ const selection = [
   },
   {
     name: 'auto pan while selecting',
-    flow: square(),
+    // `in` is in the box from its first move
+    flow: square({ defaultNodes: [node('in', 600, 220)], defaultEdges: [] }),
     steps: holding('Shift', ...rest([500, 200], [796, 300], wait(96))),
   },
   {
