@@ -1185,6 +1185,15 @@ mod exports {
                 };
                 node_change(data_change(args.get::<String>(0), update))
             }
+            "getRectsOverlappingArea" => {
+                let rect = |at| Rect {
+                    x: args.get(at),
+                    y: args.get(at + 1),
+                    width: args.get(at + 2),
+                    height: args.get(at + 3),
+                };
+                json!(get_overlapping_area(rect(0), rect(4)))
+            }
             "constants" => {
                 let kebab = |position: &ControlPosition| {
                     let name = format!("{position:?}");

@@ -71,7 +71,7 @@ export	system	applyEdgeChange	recorded:crates/gpui-flow-core/tests/recorded/chan
 export	system	applyEdgeChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	applyNodeChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	areConnectionMapsEqual	recorded:crates/gpui-flow-core/tests/recorded/exports.json
-export	system	areSetsEqual	pending
+export	system	areSetsEqual	n/a:Rust sets compare by value with ==
 export	system	boxToRect	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	calcAutoPan	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	calculateNodePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
@@ -115,7 +115,7 @@ export	system	getNodeToolbarTransform	recorded:crates/gpui-flow-core/tests/recor
 export	system	getNodesInside	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getOverlappingArea	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	getPointerPosition	pending
-export	system	getRectsOverlappingArea	pending
+export	system	getRectsOverlappingArea	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	getSelectionChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	getTouchPoint	n/a:DOM or browser API
 export	system	handleAttributionWarning	n/a:DOM or browser API

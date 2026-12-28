@@ -1057,6 +1057,12 @@ record('constants', 1, () => [], () => ({
   XY_RESIZER_LINE_POSITIONS: xy.XY_RESIZER_LINE_POSITIONS,
 }));
 
+record('getRectsOverlappingArea', 60, () => {
+  const a = rect();
+  const b = chance(0.2) ? rect() : { ...rect(), x: a.x + int(-50, 50), y: a.y + int(-50, 50) };
+  return [a, b].flatMap(({ x, y, width, height }) => [x, y, width, height]);
+}, (args) => xy.getRectsOverlappingArea(...args));
+
 /* ---------------------------------------------------------------- files */
 
 mkdirSync(folder, { recursive: true });
