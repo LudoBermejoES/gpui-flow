@@ -36,6 +36,9 @@ pub(crate) struct Press<N> {
     /// Of a press on a node, in case it is deleted before the release: the node, and whether the
     /// click selects it.
     node: Option<(Arc<Node<N>>, bool)>,
+    /// Where it was pressed, and the rectangle of `node` then, in flow coordinates.
+    at: XYPosition,
+    area: Rect,
 }
 
 /// The state of a connection that is being dragged.
@@ -378,6 +381,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             _ => None,
         };
+        let area = node.map(|node| node_to_rect(node, self.props.node_origin));
         let node = node.map(|node| {
             let selects = self.click_selects(node);
             (node.internals.user_node.clone(), selects)
@@ -386,6 +390,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             target: target.clone(),
             button,
             node,
+            at: self.pane_to_flow(at),
+            area: area.unwrap_or_default(),
         });
         let state = self.gesture_state();
         cx.notify();
@@ -748,10 +754,22 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.finish_gesture(cx);
             return;
         }
+        let at = self.window_to_pane(event.position);
+        let XYPosition { x, y } = self.pane_to_flow(at);
+        let Rect {
+            x: left,
+            y: top,
+            width,
+            height,
+        } = press.area;
+        let inside = (left..=left + width).contains(&x) && (top..=top + height).contains(&y);
+        // a handle reaches out of its node
+        let on_pressed = inside || press.at == (XYPosition { x, y });
         // deleted, but still drawn: the browser would click it
         let deleted = match &press.target {
             Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. })
                 if button == 0
+                    && on_pressed
                     && !self.node_lookup.contains_key(id)
                     && self.rendered.iter().any(
                         |item| matches!(item, RenderedItem::Node { id: drawn } if drawn == id),
@@ -761,7 +779,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             _ => None,
         };
-        let at = self.window_to_pane(event.position);
         let released = self.target_at(at);
         // a connection does not take the click: down and up on one node click that node
         let connected = matches!(&self.gesture, Gesture::Connect(drag) if drag.state.is_some());
@@ -934,7 +951,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         };
 
         let Some(node) = self.node_lookup.get(&node_id) else {
-            self.report_error("012", error_messages::error012(&node_id), cx);
             return;
         };
         let user_node = node.internals.user_node.clone();

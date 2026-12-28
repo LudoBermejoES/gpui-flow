@@ -219,6 +219,15 @@ fn a_drag_of_a_deleted_node_is_not_a_click(cx: &mut TestAppContext) {
     assert_eq!(click_a_deleted_node(abc(), 40.0, cx), [""; 0]);
 }
 
+/// Neither a drag nor a release on the node: the browser clicks the pane.
+#[gpui::test]
+fn a_release_outside_of_a_deleted_node_is_not_a_click_on_it(cx: &mut TestAppContext) {
+    let mut props = abc();
+    props.nodes_draggable = false;
+    props.pan_zoom.pan_on_drag = PanOnDrag::Enabled(false);
+    assert_eq!(click_a_deleted_node(props, 100.0, cx), [""; 0]);
+}
+
 #[gpui::test]
 fn reports_016_for_an_edge_that_was_deleted_before_the_click(cx: &mut TestAppContext) {
     let (mut test, errors) = open(abc(), cx);

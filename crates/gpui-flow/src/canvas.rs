@@ -98,6 +98,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
     }
 
     /// Lays out new and changed nodes at zoom 1 without painting them.
+    /// Runs before the edges are looked at, so an unknown node type (003) is reported before an
+    /// unknown edge type (011), in xyflow after it.
     fn measure_nodes(&self, window: &mut Window, cx: &mut App) {
         let mut updates = Vec::new();
         for id in self.flow.read(cx).nodes_to_measure() {
