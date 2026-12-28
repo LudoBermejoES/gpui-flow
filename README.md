@@ -1,6 +1,6 @@
 # gpui-flow
 
-> A fork of [alexnguyen03/gpui-flow](https://github.com/alexnguyen03/gpui-flow) that takes the port to every feature of [React Flow](https://github.com/xyflow/xyflow) 13.1.0. [docs/api-ledger.tsv](docs/api-ledger.tsv) lists each of them: done and compared with React Flow (`ported`, `recorded`), done but not compared yet (`exists`) or missing (`pending`).
+> A fork of [alexnguyen03/gpui-flow](https://github.com/alexnguyen03/gpui-flow) that takes the port to every feature of [React Flow](https://github.com/xyflow/xyflow) 13.1.0.
 
 Node based editors for [gpui](https://github.com/zed-industries/gpui): flowcharts, workflow editors, database diagrams and more.
 
@@ -121,35 +121,79 @@ cargo run -p gpui-flow --example workflow
 
 The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flow/>, with WebGPU or WebGL2. To run that page locally, install [Trunk](https://trunkrs.dev) and the `wasm32-unknown-unknown` target, then run `trunk serve` in `crates/gpui-flow-demo`.
 
+## Coming from React Flow
+
+[docs/migration.md](docs/migration.md) names the counterpart of each component, prop, hook, method and function of React Flow, or says that there is none. [docs/benchmarks.md](docs/benchmarks.md) has the time per frame of large flows.
+
+### What is supported
+
+Two ledgers list what xyflow 13.1.0 has and what proves it here:
+
+| Ledger | Rows | `ported` | `recorded` | `n/a` |
+|---|---|---|---|---|
+| [docs/api-ledger.tsv](docs/api-ledger.tsv): props, fields, methods, hooks and exports | 747 | 354 | 308 | 85 |
+| [docs/test-ledger.tsv](docs/test-ledger.tsv): unit and end-to-end tests | 229 | 132 | 81 | 16 |
+
+- `ported`: a Rust test proves it.
+- `recorded`: a test replays what xyflow did and compares.
+- `n/a`: does not apply, with the reason, e.g. CSS, the DOM or a binding of Vue or Svelte. The API ledger also covers `@xyflow/system` and exports of Svelte Flow and Vue Flow.
+
+### Differences from React Flow
+
+Props and defaults:
+
+- Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`. In React Flow an `onReconnect` handler is enough.
+- Markers have the color of their edge, unless they or `default_marker_color` set one; in React Flow they are `#b1b1b7`. Marker colors are hex strings. A marker with a custom id is a `CustomMarker` in `FlowProps::markers`, and an unknown id is reported as error 009.
+- The "React Flow" attribution is off by default. `attribution_position: Some(PanelPosition::BottomRight)` shows it where React Flow does.
+- `BaseEdge::interaction_width` of a custom edge falls back to the width of the edge, then of `default_edge_options`, then 20. In React Flow it is 20 unless the custom edge passes the width on.
+- There are no CSS classes. `style` of a node is a gpui `StyleRefinement` whose pixels are flow units: the built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for. `style` and `className` in JSON are written back, not applied.
+- Nodes render at the current zoom, gpui cannot scale an element tree. In a custom node, use lengths in rem or `NodeProps::px`.
+
+Events and methods:
+
+- `Connect` and `Handle::on_connect` get the connection without `default_edge_options`.
+- `ClickConnectEnd` holds `None`, where React Flow hands out a state with every field null.
+- The change middleware runs on every change that is reported, of nodes and edges. React Flow runs it on drags, `setNodes` and `updateNode` only, and on no edge. `set_nodes`, `set_edges` and the edge that an uncontrolled flow adds on connect report no change and skip it.
+- `observe_nodes_data` and `observe_edges_data` compare data with `PartialEq`, React Flow with `Object.is`.
+- `FlowEvent::Error` has the ids and texts of the [errors of React Flow](https://reactflow.dev/error). Errors that only a browser or React can cause (001, 002, 004, 010, 013, 014) do not happen. An error is reported when it appears, not on every render, and always logged with `log::warn!` too.
+
+Keyboard and focus:
+
+- Keys are heard only while the flow has the focus; React Flow hears them on the whole page. A pointer move releases a modifier that the unfocused flow did not see go up.
+- Arrow keys move the selection also when the flow or an edge has the focus, not only a node.
+- gpui does not tell left from right modifiers, so `ShiftRight` never matches, letter codes like `KeyZ` follow the keyboard layout, and `Digit1` does not match with Shift.
+- An input in a node takes its Tab stop after all nodes and edges, not after its node. A node takes no key while something in it has the focus; in React Flow only an input keeps its keys.
+- There is no `useKeyPress`; use the actions and key bindings of gpui.
+- Handles are buttons with a name for screen readers, as in Svelte Flow and Vue Flow. A node that cannot take the focus is a group, as gpui leaves out an element without a role.
+- On macOS, gpui reports Control with the left button as the right button, which pans only if `pan_on_drag` names it: with `"Control"` as `pan_activation_key_code`, that drag opens the context menu. Use another key there.
+
+Touch, which is only tested with simulated input:
+
+- A second finger is ignored, so two do not zoom: gpui 0.3.0 does not report it to the elements.
+- After a selection box of a finger, React Flow reports a `SelectionEnd` for every later touch; gpui-flow does not.
+- A finger does not reconnect edges and has no context menu.
+- It drags after 8px also with a drag threshold of 0, where React Flow starts at once.
+- A cancelled touch ends a connection; React Flow does not listen for that.
+
 ## Good to know
 
-- The key props (`delete_key_code` and the four others) take a `KeyCode`: a key with the name of the DOM (`"Backspace"`, `"Meta"`), a combination (`"Meta+a"`) or a list of which one is enough; an empty one turns the behaviour off. Keys are heard while the flow has the focus. gpui does not tell left from right modifiers, so `ShiftRight` never matches, letter codes like `KeyZ` follow the keyboard layout, and `Digit1` does not match with Shift.
+- One finger drags nodes, connects, pans, resizes and moves the minimap; with the selection key, or with `pan_on_drag` off and `selection_on_drag` on, it draws a selection box.
+- The key props (`delete_key_code` and the four others) take a `KeyCode`: a key with the name of the DOM (`"Backspace"`, `"Meta"`), a combination (`"Meta+a"`) or a list of which one is enough; an empty one turns the behaviour off.
 - Tab and Shift+Tab stop at each node and edge. `FlowProps::nodes_focusable`, `edges_focusable` and the `focusable` field of a node or edge control those stops. With `only_render_visible_elements`, only drawn elements take the focus. A node that the keyboard focuses wholly outside the view is centred, unless `auto_pan_on_node_focus` is off; as in React Flow, a child node is centred by its position in the parent.
-- A screen reader gets the roles, names and descriptions of React Flow. `FlowProps::aria_label_config` replaces the texts; `aria_label` and `aria_role` (a name of ARIA like `"button"`) are on nodes, edges and `DefaultEdgeOptions`. The name of an edge is an `Option<Option<String>>`: `Some(None)` gives it none. A node that cannot take the focus is a group, as gpui leaves out an element without a role. Handles are buttons with a name, as in Svelte Flow and Vue Flow.
-- On macOS, gpui reports Control with the left button as the right button, which pans only if `pan_on_drag` names it: with `"Control"` as `pan_activation_key_code`, that drag opens the context menu. Use another key there.
+- A screen reader gets the roles, names and descriptions of React Flow. `FlowProps::aria_label_config` replaces the texts; `aria_label` and `aria_role` (a name of ARIA like `"button"`) are on nodes, edges and `DefaultEdgeOptions`. The name of an edge is an `Option<Option<String>>`: `Some(None)` gives it none.
 - What happens in a flow is reported as `FlowEvent`s, listen with `cx.subscribe`. The methods to read and change a flow are on the entity.
 - `FlowEvent` is `#[non_exhaustive]`, match it with a `_` arm.
-- `FlowEvent::Error` has the ids and texts of the [errors of React Flow](https://reactflow.dev/error). gpui cannot tell whether anything subscribes, so they are always logged with `log::warn!` too.
 - `Handle::is_valid_connection` replaces the validator of the flow and `Handle::on_connect` runs after `FlowEvent::Connect`. A drag takes those of the handle where it starts, two clicks those of the second handle, as React Flow does.
-- `ClickConnectEnd` holds `None`: React Flow has no connection state during a click connection.
 - `Flow::observe_node_connections` reports the connections that a node or handle gains and loses.
 - For a controlled viewport, set `FlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
 - `fit_view`, `set_viewport`, `set_center`, `fit_bounds` and the zoom methods return a `Task<bool>`: `true` at the target, `false` if something interrupted it. Call `.detach()` to ignore it.
 - To save a flow, turn on the `serde` feature and serialize `flow.to_object()`. The JSON is that of React Flow, and fields of nodes and edges that gpui-flow does not know are written back.
 - `on_nodes_change_middleware` and `on_edges_change_middleware` change or drop changes before they are applied and reported.
-- gpui cannot scale an element tree, so nodes render at the current zoom. In a custom node, use lengths in rem or `NodeProps::px`.
-- Markers have the color of their edge, unless they or `default_marker_color` set one. Marker colors are hex strings (`#ff0072`). A marker with a custom id is a `CustomMarker` in `FlowProps::markers`.
-- `style` of a node is a gpui `StyleRefinement` whose pixels are flow units. The built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for.
 - A custom edge and a connection line component return a `BaseEdge`. Its `label` is an `EdgeText`, its `label_renderers` add any element, and its `painter` paints the line itself.
 - To keep an element in a node from dragging, panning or zooming, add `.occlude()` to it, the `nodrag nopan nowheel` of React Flow. A click on it still selects the node; an element that should keep the click stops the mouse down.
 - To drag a node only by some of its elements, set `drag_handle` to a name and add `NodeProps::drag_handle(name)` as a child to those elements.
 - `on_before_delete` returns a gpui `Task` with an `OnBeforeDeleteResult`.
 - `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar`, `NodeResizer` and `ViewportPortal` go into `FlowProps::layers`. The toolbars and the resizer take an id.
-- Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`.
-- One finger drags nodes, connects, pans, resizes and moves the minimap; with the selection key, or with `pan_on_drag` off and `selection_on_drag` on, it draws a selection box. After such a box, React Flow reports a `SelectionEnd` for every later touch; gpui-flow does not. A finger does not reconnect edges, and there is no context menu for it. It drags after 8px, also with a drag threshold of 0, where React Flow starts at once.
-- The "React Flow" attribution is off by default, unlike in React Flow. `attribution_position: Some(PanelPosition::BottomRight)` shows it where React Flow does.
-
-Touch is only tested with simulated input. A second finger is ignored, so two do not zoom: gpui 0.3.0 does not report it to the elements.
 
 ## Contributing
 
