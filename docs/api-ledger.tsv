@@ -365,8 +365,8 @@ field	ProOptions	hideAttribution	ported:crates/gpui-flow/src/tests/components.rs
 field	ViewportHelperFunctionOptions	duration	exists:TransitionOptions::duration
 field	ViewportHelperFunctionOptions	ease	exists:TransitionOptions::ease
 field	ViewportHelperFunctionOptions	interpolate	exists:TransitionOptions::interpolate
-hook	react	experimental_useOnEdgesChangeMiddleware	pending
-hook	react	experimental_useOnNodesChangeMiddleware	pending
+hook	react	experimental_useOnEdgesChangeMiddleware	ported:crates/gpui-flow/src/tests/middleware.rs::edge_changes_go_through_their_own_middleware
+hook	react	experimental_useOnNodesChangeMiddleware	ported:crates/gpui-flow/src/tests/middleware.rs::changes_a_change_before_it_is_applied_and_reported
 hook	react	useConnection	exists:Flow::connection
 hook	react	useConnectionStore	n/a:React store subscription; read the Flow entity
 hook	react	useEdge	exists:Flow::edge_lookup

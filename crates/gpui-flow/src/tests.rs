@@ -4,6 +4,7 @@ mod components;
 mod edges;
 mod gestures;
 mod instance;
+mod middleware;
 mod options;
 mod promises;
 mod reconnect;

@@ -60,6 +60,12 @@ pub type IsValidConnection = Rc<dyn Fn(&Connection) -> bool>;
 pub type OnBeforeDelete<N, E> =
     Rc<dyn Fn(DeleteElements<N, E>, &mut App) -> Task<OnBeforeDeleteResult<N, E>>>;
 
+/// `experimental_useOnNodesChangeMiddleware`: gets the changes of nodes before they are applied
+/// and reported, and returns the ones that are.
+pub type NodeChangeMiddleware<N> = Rc<dyn Fn(Vec<NodeChange<N>>) -> Vec<NodeChange<N>>>;
+/// [`NodeChangeMiddleware`] for edges.
+pub type EdgeChangeMiddleware<E> = Rc<dyn Fn(Vec<EdgeChange<E>>) -> Vec<EdgeChange<E>>>;
+
 /// Where a layer added with [`FlowProps::layers`] is painted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LayerPosition {
@@ -411,6 +417,9 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     pub is_valid_connection: Option<IsValidConnection>,
     /// Can cancel or change a deletion.
     pub on_before_delete: Option<OnBeforeDelete<N, E>>,
+    /// Run in this order on every change. They cannot use the flow, which is being changed.
+    pub on_nodes_change_middleware: Vec<NodeChangeMiddleware<N>>,
+    pub on_edges_change_middleware: Vec<EdgeChangeMiddleware<E>>,
 
     pub auto_pan_on_connect: bool,
     pub auto_pan_on_node_drag: bool,
@@ -497,6 +506,8 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             connect_on_click: true,
             is_valid_connection: None,
             on_before_delete: None,
+            on_nodes_change_middleware: Vec::new(),
+            on_edges_change_middleware: Vec::new(),
             auto_pan_on_connect: true,
             auto_pan_on_node_drag: true,
             auto_pan_on_selection: true,

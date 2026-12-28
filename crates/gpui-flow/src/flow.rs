@@ -392,12 +392,37 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let edge_changes = edges
             .iter()
             .map(|edge| EdgeChange::Remove(remove(&edge.id)));
-        self.emit_edge_changes(edge_changes.collect(), cx);
+        let removed_edges: HashSet<String> = self
+            .apply_edge_change_list(edge_changes.collect(), cx)
+            .into_iter()
+            .filter_map(|change| match change {
+                EdgeChange::Remove(change) => Some(change.id),
+                _ => None,
+            })
+            .collect();
         let node_changes = nodes
             .iter()
             .map(|node| NodeChange::Remove(remove(&node.id)));
-        self.emit_node_changes(node_changes.collect(), cx);
-        cx.emit(FlowEvent::Delete { nodes, edges });
+        let removed_nodes: HashSet<String> = self
+            .apply_node_change_list(node_changes.collect(), cx)
+            .into_iter()
+            .filter_map(|change| match change {
+                NodeChange::Remove(change) => Some(change.id),
+                _ => None,
+            })
+            .collect();
+        // without what a middleware kept
+        let nodes: Vec<_> = nodes
+            .into_iter()
+            .filter(|node| removed_nodes.contains(&node.id))
+            .collect();
+        let edges: Vec<_> = edges
+            .into_iter()
+            .filter(|edge| removed_edges.contains(&edge.id))
+            .collect();
+        if !nodes.is_empty() || !edges.is_empty() {
+            cx.emit(FlowEvent::Delete { nodes, edges });
+        }
     }
 
     pub fn delete_selected_elements(&mut self, cx: &mut Context<Self>) {
@@ -411,27 +436,52 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// Applies changes in an uncontrolled flow and tells listeners about them.
     pub fn emit_node_changes(&mut self, changes: Vec<NodeChange<N>>, cx: &mut Context<Self>) {
+        self.apply_node_change_list(changes, cx);
+    }
+
+    /// Returns what the middlewares let through.
+    fn apply_node_change_list(
+        &mut self,
+        mut changes: Vec<NodeChange<N>>,
+        cx: &mut Context<Self>,
+    ) -> Vec<NodeChange<N>> {
+        for middleware in &self.props.on_nodes_change_middleware {
+            changes = middleware(changes);
+        }
         if changes.is_empty() {
-            return;
+            return changes;
         }
         if self.has_default_nodes {
             let nodes =
                 apply_node_changes(&self.nodes, &NodeChangeset::new(changes.iter().cloned()));
             self.set_nodes(nodes, cx);
         }
-        cx.emit(FlowEvent::NodesChange(changes));
+        cx.emit(FlowEvent::NodesChange(changes.clone()));
+        changes
     }
 
     pub fn emit_edge_changes(&mut self, changes: Vec<EdgeChange<E>>, cx: &mut Context<Self>) {
+        self.apply_edge_change_list(changes, cx);
+    }
+
+    fn apply_edge_change_list(
+        &mut self,
+        mut changes: Vec<EdgeChange<E>>,
+        cx: &mut Context<Self>,
+    ) -> Vec<EdgeChange<E>> {
+        for middleware in &self.props.on_edges_change_middleware {
+            changes = middleware(changes);
+        }
         if changes.is_empty() {
-            return;
+            return changes;
         }
         if self.has_default_edges {
             let edges =
                 apply_edge_changes(&self.edges, &EdgeChangeset::new(changes.iter().cloned()));
             self.set_edges(edges, cx);
         }
-        cx.emit(FlowEvent::EdgesChange(changes));
+        cx.emit(FlowEvent::EdgesChange(changes.clone()));
+        changes
     }
 
     /// `updateNodePositions`
