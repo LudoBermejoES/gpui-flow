@@ -9,14 +9,16 @@ About a minute after the build. No window opens.
 ## What is measured
 
 The time one mouse event takes in gpui's test window: the event handlers and the frames they make
-dirty (render, layout, prepaint and paint). Display, GPU and text shaping are left out, so a real
-frame takes longer.
+dirty (render, layout, prepaint and paint). Display, GPU and text shaping are left out, which a real
+frame has on top.
 
 The flow is a square grid of 150x40 nodes, each connected to the next one of its row, in a 1280x800
 window at zoom 1. `drag` moves one node, `pan` drags the pane, `zoom` turns the wheel between zoom
 1 and 0.5. Each gesture runs for 4 s, and for 20 events at least.
 
-A drag draws two frames per event, its time covers both.
+A drag draws two frames per event: the moved node is measured again and the flow notifies once
+more, which the test window draws at once. A real window draws at most once per display frame, so
+the work of one drag frame is about half the listed time.
 
 ## Machine
 
