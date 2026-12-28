@@ -5,6 +5,7 @@ mod edges;
 mod errors;
 mod events;
 mod gestures;
+mod handles;
 mod instance;
 mod middleware;
 mod observe;

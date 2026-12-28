@@ -13,11 +13,13 @@ use gpui_flow_core::*;
 
 use crate::{
     DragContext, Edge, EdgeData, FinalConnectionState, Flow, FlowEvent, GestureState, HandleRef,
-    NodeData, NodeDrag, PanMove, Target, WheelAction, WheelUnit,
+    Node, NodeData, NodeDrag, PanMove, Target, WheelAction, WheelUnit,
     flow::{RenderedItem, key_pressed},
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
-    handle_at, is_connection_valid, is_valid_handle, wheel_delta,
+    handle_at, is_connection_valid, is_valid_handle,
+    nodes::{HandleCallbacks, OnHandleConnect},
+    wheel_delta,
 };
 
 const FRAME: f64 = 1.0 / 60.0;
@@ -28,15 +30,20 @@ const WHEEL_IDLE: Duration = Duration::from_millis(150);
 
 /// A press that turns into a click if it is released on the same element.
 #[derive(Clone, Debug)]
-pub(crate) struct Press {
+pub(crate) struct Press<N> {
     target: Target,
     button: u8,
+    /// Of a press on a node, in case it is deleted before the release: the node, and whether the
+    /// click selects it.
+    node: Option<(Arc<Node<N>>, bool)>,
 }
 
 /// The state of a connection that is being dragged.
 pub(crate) struct ConnectionDrag<N, E> {
     /// As it was asked for, `from` may be another handle if this one has no id.
     handle: HandleRef,
+    /// Of `handle`, as they were when it was pressed. A reconnection has none.
+    callbacks: HandleCallbacks,
     from: HandleBounds,
     /// The edge that is being reconnected.
     reconnect: Option<Arc<Edge<E>>>,
@@ -365,9 +372,20 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let at = self.window_to_pane(event.position);
         let target = self.target_at(at);
         let button = button_number(event.button);
+        let node = match &target {
+            Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. }) => {
+                self.node_lookup.get(id)
+            }
+            _ => None,
+        };
+        let node = node.map(|node| {
+            let selects = self.click_selects(node);
+            (node.internals.user_node.clone(), selects)
+        });
         self.press = Some(Press {
             target: target.clone(),
             button,
+            node,
         });
         let state = self.gesture_state();
         cx.notify();
@@ -661,7 +679,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// Whether the pane is set up to draw a selection: `isSelecting` of React Flow.
     fn is_selecting(&self) -> bool {
-        let drags = self.props.selection_on_drag && !self.props.pan_zoom.pan_on_drag.allows(0);
+        // the pan activation key pans with every button
+        let drags = self.props.selection_on_drag
+            && !self.pan_key_pressed
+            && !self.props.pan_zoom.pan_on_drag.allows(0);
         self.props.elements_selectable
             && (key_pressed(self.props.selection_key, self.modifiers)
                 || matches!(self.gesture, Gesture::Select(_))
@@ -728,18 +749,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             return;
         }
         // deleted, but still drawn: the browser would click it
-        if button == 0
-            && let Target::Node(id) = &press.target
-            && !self.node_lookup.contains_key(id)
-            && self
-                .rendered
-                .iter()
-                .any(|item| matches!(item, RenderedItem::Node { id: drawn } if drawn == id))
-        {
-            self.finish_gesture(cx);
-            self.report_error("012", error_messages::error012(id), cx);
-            return;
-        }
+        let deleted = match &press.target {
+            Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. })
+                if button == 0
+                    && !self.node_lookup.contains_key(id)
+                    && self.rendered.iter().any(
+                        |item| matches!(item, RenderedItem::Node { id: drawn } if drawn == id),
+                    ) =>
+            {
+                press.node
+            }
+            _ => None,
+        };
         let at = self.window_to_pane(event.position);
         let released = self.target_at(at);
         // a connection does not take the click: down and up on one node click that node
@@ -752,9 +773,25 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let pressed = node_of(&press.target);
         let same_node = pressed.is_some() && pressed == node_of(&released);
         // d3-drag also suppresses the click when the pointer left the node without moving it
-        let left_drag =
-            matches!(self.gesture, Gesture::Drag(_)) && released != press.target && !same_node;
+        let left_drag = deleted.is_none()
+            && matches!(self.gesture, Gesture::Drag(_))
+            && released != press.target
+            && !same_node;
         if (self.finish_gesture(cx) && !(connected && same_node)) || left_drag {
+            return;
+        }
+        // `onSelectNodeHandler`: `handleNodeClick` misses the node, `onClick` runs anyway
+        if let Some((node, selects)) = deleted {
+            // the handle's `onClick` runs first
+            if let Target::Handle(handle) = press.target
+                && self.props.connect_on_click
+            {
+                self.click_handle(handle, cx);
+            }
+            if selects {
+                self.report_error("012", error_messages::error012(&node.id), cx);
+            }
+            cx.emit(FlowEvent::NodeClick(node));
             return;
         }
         if released != press.target && !same_node {
@@ -826,7 +863,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 if let Some(connection) = drag.connection {
                     match drag.reconnect.clone() {
                         Some(edge) => cx.emit(FlowEvent::Reconnect { edge, connection }),
-                        None => self.connect(connection, cx),
+                        None => self.connect(connection, drag.callbacks.on_connect, cx),
                     }
                 }
                 let state = FinalConnectionState {
@@ -901,11 +938,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             return;
         };
         let user_node = node.internals.user_node.clone();
-        // otherwise the node was already selected when the drag started
-        let select_on_click = !self.props.select_nodes_on_drag
-            || !self.is_node_draggable(node)
-            || self.props.node_drag_threshold > 0.0;
-        if self.is_node_selectable(node) && select_on_click {
+        if self.click_selects(node) {
             self.select_clicked_node(&node_id, cx);
         }
         cx.emit(FlowEvent::NodeClick(user_node.clone()));
@@ -934,6 +967,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.emit(FlowEvent::MoveStart(before));
         self.pan_zoom.double_click_zoom(at, modifiers.shift);
         true
+    }
+
+    /// Otherwise the node cannot be selected, or was when its drag started.
+    fn click_selects(&self, node: &InternalNodeBase<N>) -> bool {
+        self.is_node_selectable(node)
+            && (!self.props.select_nodes_on_drag
+                || !self.is_node_draggable(node)
+                || self.props.node_drag_threshold > 0.0)
     }
 
     /// `handleNodeClick`
@@ -1074,12 +1115,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let Some(from) = from else {
             return;
         };
+        let callbacks = reconnect
+            .is_none()
+            .then(|| self.handle_callbacks.get(&handle).cloned())
+            .flatten()
+            .unwrap_or_default();
         let mut drag = Box::new(ConnectionDrag {
             from: HandleBounds {
                 r#type: handle.r#type,
                 ..from
             },
             handle,
+            callbacks,
             reconnect,
             start: at,
             pointer: at,
@@ -1115,14 +1162,20 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.emit(FlowEvent::ConnectStart(drag.handle.clone()));
     }
 
-    fn validate_connection(&self, to: &HandleRef, from: &HandleRef) -> crate::HandleValidation {
+    fn validate_connection(
+        &self,
+        to: &HandleRef,
+        from: &HandleRef,
+        callbacks: &HandleCallbacks,
+    ) -> crate::HandleValidation {
         is_valid_handle(
             to,
             from,
             self.props.connection_mode,
             &self.connectable_handles,
             |connection| {
-                let is_valid = self.props.is_valid_connection.as_ref();
+                let of_handle = callbacks.is_valid_connection.as_ref();
+                let is_valid = of_handle.or(self.props.is_valid_connection.as_ref());
                 is_valid.is_none_or(|is_valid| is_valid(connection))
             },
             &self.node_lookup,
@@ -1147,7 +1200,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let handle = self
             .handle_below(drag.pointer, &HandleRef::from(&drag.from))
             .or_else(|| closest.as_ref().map(HandleRef::from));
-        let validation = handle.map(|handle| self.validate_connection(&handle, &drag.handle));
+        let validation =
+            handle.map(|handle| self.validate_connection(&handle, &drag.handle, &drag.callbacks));
         let handle_valid = validation.as_ref().is_some_and(|result| result.is_valid);
         let is_valid = is_connection_valid(closest.is_some(), handle_valid);
 
@@ -1187,7 +1241,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     /// A connection was made.
-    fn connect(&mut self, connection: Connection, cx: &mut Context<Self>) {
+    fn connect(
+        &mut self,
+        connection: Connection,
+        of_handle: Option<OnHandleConnect>,
+        cx: &mut Context<Self>,
+    ) {
         if self.has_default_edges() {
             let edge = match &self.props.default_edge_options {
                 Some(options) => options.new_edge(connection.clone()).into(),
@@ -1203,7 +1262,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.report_errors(errors, cx);
             self.set_edges(edges, cx);
         }
-        cx.emit(FlowEvent::Connect(connection));
+        cx.emit(FlowEvent::Connect(connection.clone()));
+        // deferred, so that it runs after the subscribers and may update the flow
+        if let Some(on_connect) = of_handle {
+            cx.defer(move |cx| on_connect(&connection, cx));
+        }
     }
 
     /// Connects with two clicks instead of a drag.
@@ -1213,9 +1276,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.connection_click_start = Some(handle);
             return;
         };
-        let result = self.validate_connection(&handle, &from);
+        let callbacks = self.handle_callbacks.get(&handle).cloned();
+        let callbacks = callbacks.unwrap_or_default();
+        let result = self.validate_connection(&handle, &from, &callbacks);
         if result.is_valid {
-            self.connect(result.connection, cx);
+            self.connect(result.connection, callbacks.on_connect, cx);
         }
         cx.emit(FlowEvent::ClickConnectEnd(None));
     }

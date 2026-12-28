@@ -19,6 +19,24 @@ use crate::{
     nodes::{BuiltInNode, HandleCollector, RenderedHandle, RenderedHandles},
 };
 
+/// The type a node is drawn as, `NodeWrapper`.
+fn checked_node_type<'a, N: NodeData, E: EdgeData>(
+    flow: &Flow<N, E>,
+    node: &'a InternalNodeBase<N>,
+) -> &'a str {
+    // `node.type || 'default'`
+    let name = node.r#type.as_deref().filter(|name| !name.is_empty());
+    let Some(name) = name else {
+        return "default";
+    };
+    let built_in = ["default", "input", "output", "group"].contains(&name);
+    if built_in || flow.props.node_types.contains_key(name) {
+        return name;
+    }
+    flow.draw_error("003", error_messages::error003(name));
+    "default"
+}
+
 pub(crate) struct FlowCanvas<N: NodeData, E: EdgeData> {
     flow: Entity<Flow<N, E>>,
 }
@@ -40,12 +58,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
     ) -> Option<AnyElement> {
         let flow = self.flow.read(cx);
         let node = flow.node_lookup.get(id)?;
-        let mut node_type = node.r#type.as_deref().unwrap_or("default").to_string();
-        let built_in = ["default", "input", "output", "group"].contains(&node_type.as_str());
-        if !built_in && !flow.props.node_types.contains_key(&node_type) {
-            flow.draw_error("003", error_messages::error003(&node_type));
-            node_type = "default".into();
-        }
+        let node_type = checked_node_type(flow, node).to_string();
         let renderer = flow.props.node_types.get(&node_type).cloned();
         let measured = (!measuring).then(|| {
             let Rect { width, height, .. } = node_rect(node);
@@ -142,15 +155,20 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         let default_hidden = flow.edge_default(|options| options.hidden);
         let default_z_index = flow.edge_default(|options| options.z_index);
         let edges = flow.edges().iter().filter_map(|edge| {
-            let source = flow.node_lookup.get(&edge.source)?;
-            let target = flow.node_lookup.get(&edge.target)?;
-            if edge.hidden.or(default_hidden) == Some(true)
-                || !is_shown(source)
-                || !is_shown(target)
-                || (only_visible && !is_edge_visible(source, target, pane, transform))
-            {
+            let source = flow.node_lookup.get(&edge.source);
+            let ends = source.zip(flow.node_lookup.get(&edge.target));
+            let visible = |(source, target)| is_edge_visible(source, target, pane, transform);
+            if only_visible && !ends.is_some_and(visible) {
                 return None;
             }
+            let drawn = ends.filter(|(source, target)| {
+                edge.hidden.or(default_hidden) != Some(true) && is_shown(source) && is_shown(target)
+            });
+            let Some((source, target)) = drawn else {
+                // an edge that is not drawn still has its errors
+                flow.check_edge(&flow.resolve_edge(edge));
+                return None;
+            };
             let base = flow.base_edge(edge)?;
             let selected = edge.selected == Some(true);
             let z = get_elevated_edge_z_index(
@@ -169,6 +187,10 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             Some((z, item, Some(base)))
         });
         let nodes = flow.node_lookup.iter().filter_map(|(id, node)| {
+            // `getNodesInside` leaves hidden nodes out, without it they are wrapped too
+            if !only_visible && !is_shown(node) {
+                checked_node_type(flow, node);
+            }
             let visible = is_shown(node)
                 && visible_nodes
                     .as_ref()
@@ -721,11 +743,23 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                     drag_handles,
                 } = handles.take();
                 flow.drag_handles = drag_handles;
-                let drawn = handles
-                    .into_iter()
-                    .map(|rendered| (rendered.handle, rendered.connectable));
                 // nodes that are not visible keep the settings of their handles
-                flow.connectable_handles.extend(drawn);
+                for RenderedHandle {
+                    handle,
+                    connectable,
+                    callbacks,
+                    ..
+                } in handles
+                {
+                    if callbacks.is_valid_connection.is_none() && callbacks.on_connect.is_none() {
+                        flow.handle_callbacks.remove(&handle);
+                    } else {
+                        flow.handle_callbacks.insert(handle.clone(), callbacks);
+                    }
+                    flow.connectable_handles.insert(handle, connectable);
+                }
+                flow.handle_callbacks
+                    .retain(|handle, _| flow.node_lookup.contains_key(&handle.node_id));
                 flow.connectable_handles
                     .retain(|handle, _| flow.node_lookup.contains_key(&handle.node_id));
             });

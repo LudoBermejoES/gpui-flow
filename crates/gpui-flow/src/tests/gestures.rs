@@ -199,6 +199,14 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             .into_any_element()
     };
     node_types.insert("sides".into(), Rc::new(sides));
+    let refusing = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let no = |handle: Handle| handle.is_valid_connection(|_| false);
+        let node = div().relative().size_full();
+        node.child(no(props.handle(HandleType::Target, Position::Top)))
+            .child(no(props.handle(HandleType::Source, Position::Bottom)))
+            .into_any_element()
+    };
+    node_types.insert("refusing".into(), Rc::new(refusing));
     let mut props = FlowProps {
         node_types,
         multi_selection_key: secondary,

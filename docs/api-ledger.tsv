@@ -527,8 +527,8 @@ prop	HandleProps	id	exists:Handle
 prop	HandleProps	isConnectable	exists:Handle
 prop	HandleProps	isConnectableEnd	exists:Handle
 prop	HandleProps	isConnectableStart	exists:Handle
-prop	HandleProps	isValidConnection	pending
-prop	HandleProps	onConnect	pending
+prop	HandleProps	isValidConnection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+prop	HandleProps	onConnect	ported:crates/gpui-flow/src/tests/handles.rs::a_handle_replaces_the_validator_of_the_flow
 prop	HandleProps	position	exists:NodeProps::handle
 prop	HandleProps	type	exists:NodeProps::handle
 prop	MiniMapNodeProps	borderRadius	exists:MiniMapNodeProps::border_radius

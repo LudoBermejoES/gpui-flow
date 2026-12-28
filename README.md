@@ -126,6 +126,7 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 - What happens in a flow is reported as `FlowEvent`s, listen with `cx.subscribe`. The methods to read and change a flow are on the entity.
 - `FlowEvent` is `#[non_exhaustive]`, match it with a `_` arm.
 - `FlowEvent::Error` has the ids and texts of the [errors of React Flow](https://reactflow.dev/error). gpui cannot tell whether anything subscribes, so they are always logged with `log::warn!` too.
+- `Handle::is_valid_connection` replaces the validator of the flow and `Handle::on_connect` runs after `FlowEvent::Connect`. A drag takes those of the handle where it starts, two clicks those of the second handle, as React Flow does.
 - `ClickConnectEnd` holds `None`: React Flow has no connection state during a click connection.
 - `Flow::observe_node_connections` reports the connections that a node or handle gains and loses.
 - For a controlled viewport, set `FlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
