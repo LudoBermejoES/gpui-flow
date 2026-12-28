@@ -165,6 +165,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         Target::Pane
     }
 
+    /// Whether a drawn node is at a position relative to the pane.
+    pub(crate) fn is_over_a_node(&self, position: XYPosition) -> bool {
+        let flow = self.pane_to_flow(position);
+        self.rendered.iter().any(|item| {
+            let RenderedItem::Node { id } = item else {
+                return false;
+            };
+            let node = self.node_lookup.get(id);
+            node.is_some_and(|node| contains(node_rect(node), flow))
+        })
+    }
+
     /// The end of an edge whose `EdgeAnchor` is at a flow position. The circle touches the handle.
     fn edge_anchor_at(&self, edge: &Edge<E>, at: XYPosition) -> Option<HandleType> {
         let default = if self.props.edges_reconnectable {
@@ -366,14 +378,25 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     // --- mouse ---
 
-    pub(crate) fn on_mouse_down(&mut self, event: &MouseDownEvent, cx: &mut Context<Self>) {
+    /// `on_child` is a press on an element of a node that keeps the pointer: it drags and pans
+    /// nothing, the rest goes on to the node.
+    pub(crate) fn on_mouse_down(
+        &mut self,
+        event: &MouseDownEvent,
+        on_child: bool,
+        cx: &mut Context<Self>,
+    ) {
         self.modifiers = event.modifiers;
         // a second button does not interrupt a running gesture
         if !matches!(self.gesture, Gesture::None) {
             return;
         }
         let at = self.window_to_pane(event.position);
-        let target = self.target_at(at);
+        let target = match self.target_at(at) {
+            // the element is on the node, not on its handle
+            Target::Handle(handle) if on_child => Target::Node(handle.node_id),
+            target => target,
+        };
         let button = button_number(event.button);
         let node = match &target {
             Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. }) => {
@@ -451,9 +474,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             Target::Node(id) => {
                 let node = self.node_lookup.get(&id);
                 let draggable = node.filter(|node| self.is_node_draggable(node));
-                no_pan = draggable.is_some();
-                let can_drag =
-                    draggable.is_some_and(|node| self.is_drag_handle(node, event.position));
+                no_pan = on_child || draggable.is_some();
+                let can_drag = !on_child
+                    && draggable.is_some_and(|node| self.is_drag_handle(node, event.position));
                 if can_drag && button == 0 {
                     self.start_drag(Some(id), at, cx);
                     return;
@@ -730,6 +753,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         &mut self,
         event: &MouseUpEvent,
         hovered: bool,
+        on_child: bool,
         cx: &mut Context<Self>,
     ) {
         self.modifiers = event.modifiers;
@@ -828,7 +852,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 cx.emit(FlowEvent::PaneContextMenu);
             }
         } else if button == 0 {
-            self.click(released, at, connected, event, cx);
+            self.click(released, at, connected, on_child, event, cx);
         }
     }
 
@@ -920,6 +944,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         target: Target,
         at: XYPosition,
         after_connecting: bool,
+        on_child: bool,
         event: &MouseUpEvent,
         cx: &mut Context<Self>,
     ) {
@@ -962,6 +987,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if double {
             let draggable = self.node_lookup.get(&node_id);
             if on_handle
+                || on_child
                 || draggable.is_some_and(|node| self.is_node_draggable(node))
                 || !self.double_click_zoom(at, event.modifiers, cx)
             {

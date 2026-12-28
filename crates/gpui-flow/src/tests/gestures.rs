@@ -17,6 +17,7 @@ const SELECTION: &str = include_str!("recorded/selection.json");
 const CONNECT: &str = include_str!("recorded/connect.json");
 const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
 const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
+const NODRAG: &str = include_str!("recorded/nodrag.json");
 
 /// As `FRAME` of the recorder.
 const FRAME: Duration = Duration::from_millis(16);
@@ -199,6 +200,13 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             .into_any_element()
     };
     node_types.insert("sides".into(), Rc::new(sides));
+    // the upper half keeps the pointer, as `nodrag` and `nodrag nopan` do
+    let child = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div().id("nodrag").occlude().h(props.px(20.0)).w_full();
+        div().size_full().child(child).into_any_element()
+    };
+    node_types.insert("nodrag".into(), Rc::new(child));
+    node_types.insert("nopan".into(), Rc::new(child));
     let refusing = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
         let no = |handle: Handle| handle.is_valid_connection(|_| false);
         let node = div().relative().size_full();
@@ -914,6 +922,11 @@ fn selects_like_react_flow(cx: &mut TestAppContext) {
 #[gpui::test]
 fn shows_the_viewport_of_react_flow_for_its_props(cx: &mut TestAppContext) {
     assert_replays(VIEW_PROPS, cx);
+}
+
+#[gpui::test]
+fn takes_a_press_on_a_nodrag_child_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(NODRAG, cx);
 }
 
 #[gpui::test]

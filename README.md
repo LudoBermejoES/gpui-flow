@@ -137,7 +137,7 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 - Markers have the color of their edge, unless they or `default_marker_color` set one. Marker colors are hex strings (`#ff0072`). A marker with a custom id is a `CustomMarker` in `FlowProps::markers`.
 - `style` of a node is a gpui `StyleRefinement` whose pixels are flow units. The built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for.
 - A custom edge and a connection line component return a `BaseEdge`. Its `label` is an `EdgeText`, its `label_renderers` add any element, and its `painter` paints the line itself.
-- To keep an element in a node from dragging, panning or zooming, add `.occlude()` to it.
+- To keep an element in a node from dragging, panning or zooming, add `.occlude()` to it, the `nodrag nopan` of React Flow. A click on it still selects the node; an element that should keep the click stops the mouse down.
 - To drag a node only by some of its elements, set `drag_handle` to a name and add `NodeProps::drag_handle(name)` as a child to those elements.
 - `on_before_delete` returns a gpui `Task` with an `OnBeforeDeleteResult`.
 - `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar`, `NodeResizer` and `ViewportPortal` go into `FlowProps::layers`. The toolbars and the resizer take an id.

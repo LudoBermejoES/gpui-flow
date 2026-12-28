@@ -80,6 +80,29 @@ fn custom_edges_render_elements_that_scale_and_take_clicks(cx: &mut TestAppConte
 }
 
 #[gpui::test]
+fn a_node_over_an_occluding_edge_label_is_still_dragged(cx: &mut TestAppContext) {
+    let renderer: EdgeRenderer<()> = Rc::new(|props, _| {
+        let path = get_edge_path(ConnectionLineType::Bezier, props.position);
+        // in the middle of `a`, which is painted above the label
+        let label = EdgeLabelRenderer::new(150.0, 120.0, |_, _| div().occlude().w_16().h_4());
+        BaseEdge {
+            label_renderers: vec![label],
+            ..BaseEdge::new(path)
+        }
+    });
+    let mut edges = abc().default_edges.unwrap();
+    edges[0].r#type = Some("label".into());
+    let props = FlowProps {
+        default_edges: Some(edges),
+        edge_types: [("label".to_string(), renderer)].into(),
+        ..abc()
+    };
+    let mut test = Test::new(props, cx);
+    test.drag(at(150.0, 120.0), at(200.0, 120.0), Modifiers::default());
+    assert_eq!(test.position("a"), (150.0, 100.0));
+}
+
+#[gpui::test]
 fn edges_end_at_the_drawn_handles(cx: &mut TestAppContext) {
     // the line height of the title is a different part of a pixel at every zoom
     let renderer = |props: NodeProps<()>, _: &mut Window, _: &mut App| {

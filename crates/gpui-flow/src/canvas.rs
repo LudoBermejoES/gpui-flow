@@ -353,45 +353,47 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         }
     }
 
-    /// `above_nodes` is a second hitbox of the pane, between the nodes and what lies over them.
-    fn listen(&self, hitbox: &Hitbox, above_nodes: &Hitbox, window: &mut Window) {
-        let (flow, pane) = (self.flow.clone(), hitbox.clone());
+    fn listen(&self, hitboxes: &PaneHitboxes, window: &mut Window) {
+        let (flow, pane) = (self.flow.clone(), hitboxes.clone());
         window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
-            if phase == DispatchPhase::Bubble && pane.is_hovered(window) {
-                flow.update(cx, |flow, cx| flow.on_mouse_down(event, cx));
+            if phase == DispatchPhase::Bubble {
+                flow.update(cx, |flow, cx| {
+                    let pointed = pointed_at(flow, event.position, &pane, window);
+                    if let Some((_, on_child)) = pointed {
+                        flow.on_mouse_down(event, on_child, cx);
+                    }
+                });
             }
         });
         // moves and releases are captured, a gesture goes on outside of the pane
-        let (flow, pane) = (self.flow.clone(), hitbox.clone());
-        let above = above_nodes.clone();
+        let (flow, pane) = (self.flow.clone(), hitboxes.clone());
         window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
             if phase == DispatchPhase::Capture {
-                let hovered = (pane.is_hovered(window), above.is_hovered(window));
                 flow.update(cx, |flow, cx| {
                     // the browser reports enter and leave before the move
-                    let target = pointed_at(flow, event.position, hovered);
+                    let pointed = pointed_at(flow, event.position, &pane, window);
                     // enter depends on the keys of this event
                     flow.modifiers = event.modifiers;
-                    flow.update_hovered(target, cx);
+                    flow.update_hovered(pointed.map(|(target, _)| target), cx);
                     flow.pointer_moved(cx);
                     flow.on_mouse_move(event, cx);
                 });
             }
         });
-        let (flow, pane) = (self.flow.clone(), hitbox.clone());
-        let above = above_nodes.clone();
+        let (flow, pane) = (self.flow.clone(), hitboxes.clone());
         window.on_mouse_event(move |event: &MouseUpEvent, phase, window, cx| {
             if phase == DispatchPhase::Capture {
-                let hovered = (pane.is_hovered(window), above.is_hovered(window));
                 flow.update(cx, |flow, cx| {
                     // a pan or a transition can have moved what the pointer is over
-                    let target = pointed_at(flow, event.position, hovered);
-                    let hovered = target.is_some();
-                    flow.update_hovered(target, cx);
-                    flow.on_mouse_up(event, hovered, cx);
+                    let pointed = pointed_at(flow, event.position, &pane, window);
+                    let hovered = pointed.is_some();
+                    let on_child = pointed.as_ref().is_some_and(|(_, on_child)| *on_child);
+                    flow.update_hovered(pointed.map(|(target, _)| target), cx);
+                    flow.on_mouse_up(event, hovered, on_child, cx);
                 });
             }
         });
+        let hitbox = &hitboxes.pane;
         let (flow, pane) = (self.flow.clone(), hitbox.clone());
         window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
             if phase == DispatchPhase::Bubble
@@ -449,17 +451,41 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
     }
 }
 
-/// What the pointer is over. An element in a node that keeps the pointer with `.occlude()` hides
-/// the pane but is a part of its node, as in the DOM. What lies over the nodes hides both hitboxes.
-// shortcut: the node is guessed from its rectangle, so an element that reaches out of its node counts
-// for what is below it; keep a hitbox per node when that matters
+/// Hitboxes of the whole pane that block nothing, so what they are below can hide them.
+#[derive(Clone)]
+struct PaneHitboxes {
+    pane: Hitbox,
+    /// Above the layers and edge labels, below the nodes.
+    below_nodes: Hitbox,
+    above_nodes: Hitbox,
+}
+
+/// What the pointer is over, and whether that is through an element of a node that keeps the
+/// pointer with `.occlude()`. Such an element is a part of its node, as a `nodrag nopan` one in
+/// the DOM. What lies over the nodes hides all hitboxes.
+// shortcut: the node is guessed from its rectangle, so an element that reaches out of its node or
+// lies below another node counts for what is at that place; keep a hitbox per node when that matters
 fn pointed_at<N: NodeData, E: EdgeData>(
     flow: &Flow<N, E>,
     position: Point<Pixels>,
-    (pane, above_nodes): (bool, bool),
-) -> Option<Target> {
-    let target = above_nodes.then(|| flow.target_at(flow.window_to_pane(position)));
-    target.filter(|target| pane || matches!(target, Target::Node(_) | Target::Handle(_)))
+    hitboxes: &PaneHitboxes,
+    window: &Window,
+) -> Option<(Target, bool)> {
+    if !hitboxes.above_nodes.is_hovered(window) {
+        return None;
+    }
+    let at = flow.window_to_pane(position);
+    let target = flow.target_at(at);
+    let uncovered = hitboxes.pane.is_hovered(window);
+    let on_child = !uncovered && !hitboxes.below_nodes.is_hovered(window);
+    let reached = uncovered
+        || match target {
+            Target::Node(_) | Target::Handle(_) | Target::NodesSelection => true,
+            // above the node whose element is in the way
+            Target::Edge(_) | Target::EdgeAnchor { .. } => on_child && flow.is_over_a_node(at),
+            Target::Pane => false,
+        };
+    reached.then_some((target, on_child))
 }
 
 /// An edge with the defaults of the flow.
@@ -553,8 +579,7 @@ struct ConnectionLine {
 }
 
 pub(crate) struct PrepaintState {
-    hitbox: Hitbox,
-    above_nodes: Hitbox,
+    hitboxes: PaneHitboxes,
     items: Vec<PaintItem>,
     /// Elements of the edges' `label_renderers`.
     edge_labels: Vec<AnyElement>,
@@ -635,6 +660,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 let scaled_rem = rem_size * zoom;
                 edge_labels.extend(self.edge_label_elements(id, base, scaled_rem, window, cx));
             }
+            let below_nodes = window.insert_hitbox(bounds, HitboxBehavior::Normal);
             let mut nodes = HashMap::new();
             let mut handles_moved = false;
             for (item, _) in &visible_items {
@@ -680,7 +706,6 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                     flow.update(cx, |_, cx| cx.notify()).ok();
                 });
             }
-            // blocks nothing, and only what is prepainted from here on can hide it
             let above_nodes = window.insert_hitbox(bounds, HitboxBehavior::Normal);
             for (mut item, mut base) in visible_items {
                 if handles_moved && let RenderedItem::Edge { id, path, .. } = &mut item {
@@ -766,8 +791,11 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                     .retain(|handle, _| flow.node_lookup.contains_key(&handle.node_id));
             });
             PrepaintState {
-                hitbox,
-                above_nodes,
+                hitboxes: PaneHitboxes {
+                    pane: hitbox,
+                    below_nodes,
+                    above_nodes,
+                },
                 items,
                 edge_labels,
                 connection_line,
@@ -791,8 +819,8 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
         let rem_size = window.rem_size() * viewport.zoom as f32;
         window.with_content_mask(Some(ContentMask { bounds }), |window| {
             // events bubble from the last listener to the first, so elements in nodes come before us
-            self.listen(&state.hitbox, &state.above_nodes, window);
-            window.set_cursor_style(self.cursor(cx), &state.hitbox);
+            self.listen(&state.hitboxes, window);
+            window.set_cursor_style(self.cursor(cx), &state.hitboxes.pane);
 
             let mut layers = std::mem::take(&mut state.layers);
             let mut paint_layers = |wanted, window: &mut Window, cx: &mut App| {

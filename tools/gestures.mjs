@@ -1305,11 +1305,67 @@ const viewportCalls = [
   },
 ];
 
+/** `a` of `flow` as a custom node whose upper half is a child with the classes of `type`. */
+const nodrag = (props, fields) => {
+  const { defaultNodes, defaultEdges } = flow();
+  const [a, b] = defaultNodes;
+  return { defaultNodes: [{ ...a, type: 'nodrag', ...fields }, b], defaultEdges, ...props };
+};
+/** An edge above `a` that crosses its child at x 150. */
+const crossingEdge = () => {
+  const { defaultNodes } = nodrag();
+  return {
+    defaultNodes: [...defaultNodes, node('s', 100, 0), node('t', 100, 200)],
+    defaultEdges: [{ id: 's-t', source: 's', target: 't', zIndex: 1 }],
+  };
+};
+/** On the child, on the rest of `a` and on the pane. */
+const CHILD = [150, 110];
+const BODY = [150, 130];
+const PANE_AT = [400, 200];
+
+const nodragChild = [
+  { name: 'click on a nodrag child', flow: nodrag(), steps: [...click(...CHILD), ...click(...PANE_AT), ...click(...CHILD)] },
+  {
+    name: 'drag from a nodrag child',
+    flow: nodrag(),
+    steps: [...drag(CHILD, BODY), ...click(...PANE_AT), ...drag(CHILD, PANE_AT), ...drag(BODY, CHILD)],
+  },
+  { name: 'double click on a nodrag child', flow: nodrag(), steps: doubleClick(...CHILD) },
+  {
+    name: 'other buttons on a nodrag child',
+    flow: nodrag({ panOnDrag: [0, 1, 2] }),
+    steps: [...click(...CHILD, 2), ...drag(CHILD, PANE_AT, 1)],
+  },
+  {
+    name: 'click on a nodrag child without a drag threshold',
+    flow: nodrag({ nodeDragThreshold: 0 }),
+    steps: click(...CHILD),
+  },
+  {
+    name: 'selection key from a nodrag child',
+    flow: nodrag(),
+    steps: [move(...CHILD), ...holding('Shift', drag(CHILD, [250, 350]))],
+  },
+  {
+    name: 'edge above a nodrag child',
+    flow: crossingEdge(),
+    steps: [move(...PANE_AT), ...click(...CHILD), ...click(...PANE_AT)],
+  },
+  {
+    // `nopan` as the port's `.occlude()`, which also keeps the pointer from the pane
+    name: 'nodrag nopan child of a node that is not draggable',
+    flow: nodrag({}, { type: 'nopan', draggable: false }),
+    steps: [...drag(CHILD, PANE_AT), ...doubleClick(...CHILD)],
+  },
+];
+
 const areas = {
   selection,
   connect,
   'keyboard-move': keyboardMove,
   'view-props': viewProps,
+  nodrag: nodragChild,
   'viewport-calls': viewportCalls,
   'pan-zoom': [
     {
@@ -1481,8 +1537,12 @@ function app() {
   const top = { type: 'target', position: 'top' };
   const bottom = { type: 'source', position: 'bottom' };
   const both = (flag) => withHandles({ ...top, [flag]: false }, { ...bottom, [flag]: false });
+  const child = (className) => () =>
+    React.createElement('div', { style: { width: '100%', height: '100%' } }, fill(className, '100%', 20));
   const nodeTypes = {
     handled,
+    nodrag: child('nodrag'),
+    nopan: child('nodrag nopan'),
     refusing: withHandles(
       { ...top, isValidConnection: () => false },
       { ...bottom, isValidConnection: () => false }
