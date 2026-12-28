@@ -1733,7 +1733,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.notify();
         if pressed.delete {
             self.delete_by_key(cx);
-        } else if pressed.pan_activation {
+        } else if pressed.pan_activation
+            || event.is_held && self.keys.pan_activation.matches_pressed()
+        {
         } else if !self.props.disable_keyboard_a11y {
             let direction = match key {
                 "up" => (0.0, -1.0),
@@ -1749,11 +1751,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     }
                     self.nodes_selection_active = false;
                     self.unselect_all(cx);
-                    cx.stop_propagation();
-                    return;
-                }
-                // a held pan key repeats
-                _ if event.is_held && self.keys.pan_activation.is_pressed() => {
                     cx.stop_propagation();
                     return;
                 }

@@ -4,7 +4,7 @@ use gpui::Modifiers;
 use gpui_flow_core::{KeyCode, KeyMatcher, ModifierKeyState};
 
 /// Whether gpui names the key by what Shift makes of it and, on macOS, leaves Shift out: every
-/// printable key that is not a letter.
+/// printable key that is not an ASCII letter.
 pub(crate) fn is_symbol(key: &str) -> bool {
     let mut chars = key.chars();
     matches!((chars.next(), chars.next()), (Some(c), None) if !c.is_ascii_alphabetic())
@@ -29,10 +29,10 @@ pub(crate) fn dom_key(key: &str, shift: bool) -> (String, String) {
         "down" => same("ArrowDown"),
         "left" => same("ArrowLeft"),
         "right" => same("ArrowRight"),
-        // shortcut: one code for all symbols and digits, so that the keyup of `/` releases `?`.
-        // `Digit1` and combinations of two of them never match; needs the physical key from gpui
-        _ if is_symbol(key) => (key.into(), "Symbol".into()),
         _ => match *key.as_bytes() {
+            // shortcut: `!` has not the code `Digit1`, gpui does not report the physical key
+            [b'0'..=b'9'] => (key.into(), format!("Digit{key}")),
+            _ if is_symbol(key) => same(key),
             // shortcut: the code follows the layout, gpui does not report the physical key
             [letter] if letter.is_ascii_alphabetic() => {
                 let upper = key.to_ascii_uppercase();
@@ -64,6 +64,8 @@ pub(crate) struct Keys {
     pub zoom_activation: KeyMatcher,
     /// Those of the last event.
     pub modifiers: Modifiers,
+    /// The symbols that are down, by the name of their keydown.
+    symbols: Vec<String>,
 }
 
 /// Whether the delete and the pan activation key were pressed by an event.
@@ -139,6 +141,9 @@ impl Keys {
 
     pub fn key_down(&mut self, key: &str, repeat: bool, modifiers: Modifiers) -> Pressed {
         let by_modifiers = self.set_modifiers(modifiers, false);
+        if is_symbol(key) && !self.symbols.iter().any(|symbol| symbol == key) {
+            self.symbols.push(key.into());
+        }
         let (key, code) = dom_key(key, modifiers.shift);
         let by_key = self.each(|matcher| matcher.key_down(&key, &code, repeat, state(modifiers)));
         Pressed {
@@ -148,12 +153,23 @@ impl Keys {
     }
 
     pub fn key_up(&mut self, key: &str, modifiers: Modifiers) -> Pressed {
-        let (key, code) = dom_key(key, modifiers.shift);
-        let by_key = self.each(|matcher| matcher.key_up(&key, &code, state(modifiers)));
+        // `?` can be released as `/`: a symbol that is not down releases all that are
+        let released = match self.symbols.iter().position(|symbol| symbol == key) {
+            Some(index) => vec![self.symbols.remove(index)],
+            None if is_symbol(key) => std::mem::take(&mut self.symbols),
+            None => vec![key.into()],
+        };
+        let mut pressed = Pressed::default();
+        for key in released {
+            let (key, code) = dom_key(&key, modifiers.shift);
+            let by_key = self.each(|matcher| matcher.key_up(&key, &code, state(modifiers)));
+            pressed.delete |= by_key.delete;
+            pressed.pan_activation |= by_key.pan_activation;
+        }
         let by_modifiers = self.set_modifiers(modifiers, false);
         Pressed {
-            delete: by_modifiers.delete || by_key.delete,
-            pan_activation: by_modifiers.pan_activation || by_key.pan_activation,
+            delete: by_modifiers.delete || pressed.delete,
+            pan_activation: by_modifiers.pan_activation || pressed.pan_activation,
         }
     }
 
@@ -162,6 +178,7 @@ impl Keys {
         for matcher in self.all() {
             matcher.reset();
         }
+        self.symbols.clear();
     }
 }
 
@@ -183,8 +200,8 @@ mod tests {
         assert_eq!(names("escape", false), "Escape/Escape");
         assert_eq!(names("z", false), "z/KeyZ");
         assert_eq!(names("z", true), "Z/KeyZ");
-        assert_eq!(names("1", false), "1/Symbol");
+        assert_eq!(names("1", false), "1/Digit1");
         assert_eq!(names("f12", false), "F12/F12");
-        assert_eq!(names("?", false), "?/Symbol");
+        assert_eq!(names("?", false), "?/?");
     }
 }

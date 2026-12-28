@@ -123,7 +123,7 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 
 ## Good to know
 
-- The key props (`delete_key_code` and the four others) take a `KeyCode`: a key with the name of the DOM (`"Backspace"`, `"Meta"`), a combination (`"Meta+a"`) or a list of which one is enough; an empty one turns the behaviour off. Keys are heard while the flow has the focus. gpui does not tell left from right modifiers, so `ShiftRight` never matches, and letter codes like `KeyZ` follow the keyboard layout.
+- The key props (`delete_key_code` and the four others) take a `KeyCode`: a key with the name of the DOM (`"Backspace"`, `"Meta"`), a combination (`"Meta+a"`) or a list of which one is enough; an empty one turns the behaviour off. Keys are heard while the flow has the focus. gpui does not tell left from right modifiers, so `ShiftRight` never matches, letter codes like `KeyZ` follow the keyboard layout, and `Digit1` does not match with Shift.
 - On macOS, gpui reports Control with the left button as the right button, which pans only if `pan_on_drag` names it: with `"Control"` as `pan_activation_key_code`, that drag opens the context menu. Use another key there.
 - What happens in a flow is reported as `FlowEvent`s, listen with `cx.subscribe`. The methods to read and change a flow are on the entity.
 - `FlowEvent` is `#[non_exhaustive]`, match it with a `_` arm.

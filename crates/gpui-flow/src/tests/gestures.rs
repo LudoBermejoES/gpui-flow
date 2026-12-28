@@ -618,6 +618,7 @@ fn key_name(key: &str) -> &str {
         "Backspace" => "backspace",
         "a" | "A" => "a",
         "d" => "d",
+        "p" => "p",
         "s" => "s",
         other => panic!("unknown key {other}"),
     }

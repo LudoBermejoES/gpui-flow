@@ -22,11 +22,21 @@ fn pans_with(key_code: &str) -> FlowProps<()> {
     props
 }
 
-fn key_down(test: &mut Test, key: &'static str) {
+fn key_event(test: &mut Test, key: &'static str, is_held: bool) {
     test.cx.simulate_event(KeyDownEvent {
         keystroke: Keystroke::parse(key).unwrap(),
-        is_held: false,
+        is_held,
         prefer_character_input: false,
+    });
+}
+
+fn key_down(test: &mut Test, key: &'static str) {
+    key_event(test, key, false);
+}
+
+fn key_up(test: &mut Test, key: &'static str) {
+    test.cx.simulate_event(KeyUpEvent {
+        keystroke: Keystroke::parse(key).unwrap(),
     });
 }
 
@@ -79,11 +89,53 @@ fn a_symbol_released_after_shift_does_not_stick(cx: &mut TestAppContext) {
     test.cx.simulate_modifiers_change(Modifiers::shift());
     key_down(&mut test, "?");
     test.cx.simulate_modifiers_change(NONE);
-    test.cx.simulate_event(KeyUpEvent {
-        keystroke: Keystroke::parse("/").unwrap(),
-    });
+    key_up(&mut test, "/");
     test.type_keys("backspace");
     assert_eq!(test.read(|flow| flow.nodes().len()), 2);
+}
+
+#[gpui::test]
+fn a_digit_is_released_while_another_one_is_down(cx: &mut TestAppContext) {
+    for key_code in ["1", "Digit1"] {
+        let mut test = Test::new(pans_with(key_code), cx);
+        key_down(&mut test, "1");
+        assert!(test.read(|flow| flow.keys.pan_activation.is_pressed()));
+        key_down(&mut test, "2");
+        key_up(&mut test, "1");
+        assert!(!test.read(|flow| flow.keys.pan_activation.is_pressed()));
+    }
+}
+
+/// `useKeyPress` prevents the default of the repeats too.
+#[gpui::test]
+fn repeats_of_the_pan_activation_key_stay_in_the_flow(cx: &mut TestAppContext) {
+    for disable_keyboard_a11y in [false, true] {
+        let mut props = pans_with("Space");
+        props.disable_keyboard_a11y = disable_keyboard_a11y;
+        let mut test = Test::new(props, cx);
+        let heard = Rc::new(RefCell::new(Vec::new()));
+        let log = heard.clone();
+        // called for what nothing in the window stops
+        let _subscription = test.cx.update(|_, cx| {
+            cx.observe_keystrokes(move |event, _, _| {
+                log.borrow_mut().push(event.keystroke.key.clone());
+            })
+        });
+        key_down(&mut test, "space");
+        key_event(&mut test, "space", true);
+        key_event(&mut test, "x", false);
+        assert_eq!(*heard.borrow(), ["x"]);
+    }
+}
+
+/// The recorded cases release with a pointer or wheel event as well.
+#[gpui::test]
+fn a_key_press_releases_a_lost_modifier(cx: &mut TestAppContext) {
+    let mut test = Test::new(pans_with("Control"), cx);
+    test.cx.simulate_modifiers_change(Modifiers::control());
+    assert!(test.read(|flow| flow.keys.pan_activation.is_pressed()));
+    key_down(&mut test, "a");
+    assert!(!test.read(|flow| flow.keys.pan_activation.is_pressed()));
 }
 
 /// Unlike in React Flow, also a move releases: an unfocused flow hears no release of a modifier.

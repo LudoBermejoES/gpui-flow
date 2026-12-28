@@ -230,8 +230,9 @@ impl KeyMatcher {
         self.pressed = false;
     }
 
-    /// Only combinations with as many keys as are down count, so that `Meta` is not down in `Meta+r`.
-    fn matches_pressed(&self) -> bool {
+    /// Whether the keys that are down are a combination, also for the repeats of a held key. Only
+    /// combinations with as many keys as are down count, so that `Meta` is not down in `Meta+r`.
+    pub fn matches_pressed(&self) -> bool {
         self.combinations.iter().any(|keys| {
             keys.len() == self.pressed_keys.len()
                 && keys.iter().all(|key| self.pressed_keys.contains(key))

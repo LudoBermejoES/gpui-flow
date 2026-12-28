@@ -1465,6 +1465,26 @@ const keys = [
     steps: [...click(150, 120), ...press('a'), ...holding('Shift', press('A'))],
   },
   {
+    name: 'held keys pan, zoom and select more',
+    flow: with_({ ...general, panOnDrag: [1], panActivationKeyCode: 'p' }),
+    steps: [
+      ...click(150, 120),
+      ...holding('Alt', click(150, 320)),
+      move(600, 450),
+      ...holding('p', paneDrag),
+      ...paneDrag,
+      move(400, 300),
+      ...holding('Meta', scroll(400, 300, 100)),
+      ...scroll(400, 300, 100),
+    ],
+  },
+  {
+    // the menu takes the keyup
+    name: 'a context menu releases the pan activation key',
+    flow: with_({ panOnDrag: [1] }),
+    steps: [move(600, 450), key(' ', true), ...click(600, 450, 2), ...paneDrag, key(' ', false)],
+  },
+  {
     name: 'no key codes',
     flow: with_({ deleteKeyCode: null, selectionKeyCode: null, multiSelectionKeyCode: null, panOnDrag: false }),
     steps: [
