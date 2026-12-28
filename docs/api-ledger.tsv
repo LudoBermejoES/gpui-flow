@@ -133,15 +133,15 @@ export	system	isInternalNodeBase	n/a:tells JavaScript values apart
 export	system	isLeftClickPan	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 export	system	isMacOs	n/a:DOM or browser API
 export	system	isManualZIndexMode	recorded:crates/gpui-flow-core/tests/recorded/graph.json
-export	system	isModifierKey	pending
+export	system	isModifierKey	ported:crates/gpui-flow-core/tests/keys.rs::modifiers_are_recognised_as_keys_and_codes_in_any_case
 export	system	isMouseEvent	n/a:DOM or browser API
 export	system	isNodeBase	n/a:tells JavaScript values apart
 export	system	isNumeric	n/a:tells JavaScript values apart
 export	system	isPointerEvent	n/a:DOM or browser API
 export	system	isRectFullyOverlapped	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	isRectObject	n/a:tells JavaScript values apart
-export	system	isReleasedKeyCode	pending
-export	system	isReleasedModifierKey	pending
+export	system	isReleasedKeyCode	ported:crates/gpui-flow-core/tests/keys.rs::a_key_code_is_released_when_each_of_its_combinations_lacks_a_modifier
+export	system	isReleasedModifierKey	ported:crates/gpui-flow-core/tests/keys.rs::modifiers_are_recognised_as_keys_and_codes_in_any_case
 export	system	isTouchEvent	n/a:DOM or browser API
 export	system	isWheelEvent	n/a:DOM or browser API
 export	system	mergeAriaLabelConfig	pending
@@ -150,14 +150,14 @@ export	system	nodeToBox	recorded:crates/gpui-flow-core/tests/recorded/exports.js
 export	system	nodeToRect	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	oppositePosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	panBy	ported:crates/gpui-flow/src/tests/promises.rs::pan_by_reports_whether_the_viewport_moved
-export	system	parseKeyCombination	pending
+export	system	parseKeyCombination	ported:crates/gpui-flow-core/tests/keys.rs::a_plus_can_be_a_key_of_a_combination
 export	system	parsePixelValue	n/a:reads CSS length strings; sizes are numbers here
 export	system	pointToRendererPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	positionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
-export	system	pressKey	pending
+export	system	pressKey	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_after_pressing_the_modifier_again_while_the_key_is_held
 export	system	rectToBox	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	releaseKey	pending
-export	system	releaseStaleModifierKeys	pending
+export	system	releaseKey	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_after_pressing_the_modifier_again_while_the_key_is_held
+export	system	releaseStaleModifierKeys	ported:crates/gpui-flow-core/tests/keys.rs::keys_pressed_with_a_lost_meta_keyup_do_not_block_other_keys
 export	system	removeChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	rendererPointToPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	replaceChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
