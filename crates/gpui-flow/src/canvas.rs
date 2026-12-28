@@ -1,4 +1,4 @@
-//! The element that lays out and paints a [`ReactFlow`]: edges, nodes, layers and selection.
+//! The element that lays out and paints a [`Flow`]: edges, nodes, layers and selection.
 
 use std::collections::{HashMap, HashSet};
 
@@ -11,7 +11,7 @@ use gpui::{
 use gpui_flow_core::*;
 
 use crate::{
-    BaseEdge, EdgeData, LayerPosition, NodeData, NodeProps, ReactFlow, Target,
+    BaseEdge, EdgeData, Flow, LayerPosition, NodeData, NodeProps, Target,
     edges::{EdgePaintProps, EdgePainter, Markers, PathEnd, paint_marker},
     flow::RenderedItem,
     handle::node_rect,
@@ -20,11 +20,11 @@ use crate::{
 };
 
 pub(crate) struct FlowCanvas<N: NodeData, E: EdgeData> {
-    flow: Entity<ReactFlow<N, E>>,
+    flow: Entity<Flow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
-    pub(crate) fn new(flow: Entity<ReactFlow<N, E>>) -> Self {
+    pub(crate) fn new(flow: Entity<Flow<N, E>>) -> Self {
         Self { flow }
     }
 
@@ -79,7 +79,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         )
     }
 
-    /// Lays out new and changed nodes at zoom 1 without painting them, `ResizeObserver` upstream.
+    /// Lays out new and changed nodes at zoom 1 without painting them.
     fn measure_nodes(&self, window: &mut Window, cx: &mut App) {
         let mut updates = Vec::new();
         for id in self.flow.read(cx).nodes_to_measure() {
@@ -512,7 +512,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
     type PrepaintState = PrepaintState;
 
     fn id(&self) -> Option<ElementId> {
-        Some(("react-flow", self.flow.entity_id()).into())
+        Some(("gpui-flow", self.flow.entity_id()).into())
     }
 
     fn source_location(&self) -> Option<&'static core::panic::Location<'static>> {

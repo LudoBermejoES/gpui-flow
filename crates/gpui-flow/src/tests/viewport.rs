@@ -6,7 +6,7 @@ type Answer = fn(Viewport) -> Option<Viewport>;
 
 /// A flow at the default viewport. The app writes back what `answer` makes of a change.
 fn controlled(cx: &mut TestAppContext, answer: Answer) -> Test<'_> {
-    let props = ReactFlowProps {
+    let props = FlowProps {
         viewport: Some(Viewport::default()),
         ..abc()
     };

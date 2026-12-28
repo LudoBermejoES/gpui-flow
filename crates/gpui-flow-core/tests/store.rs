@@ -1,4 +1,4 @@
-//! Port of `utils/store.test.ts`.
+//! Absolute positions and parents of nodes.
 
 use std::sync::Arc;
 
@@ -115,7 +115,6 @@ fn calculates_position_absolute_for_a_sub_flow_with_node_extent() {
     assert_eq!(position_absolute(&node_lookup, "c"), [100.0, 150.0]);
 }
 
-// Regression test for https://github.com/xyflow/xyflow/issues/5835
 #[test]
 fn update_node_internals_does_not_crash_when_a_node_parent_is_absent_from_the_lookup() {
     let mut node_lookup = NodeLookup::new();

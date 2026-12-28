@@ -2,7 +2,7 @@ use super::get_node_dimensions;
 use crate::types::{NodeLookup, NodeOrigin, XYPosition};
 
 /// Returns the position a node needs to stay in place when its parent changes to `parent_id`, or
-/// `None` if the parent can't be changed. The original passes the position to a callback.
+/// `None` if the parent can't be changed.
 pub fn change_parent_node<D>(
     node_id: &str,
     node_lookup: &NodeLookup<D>,

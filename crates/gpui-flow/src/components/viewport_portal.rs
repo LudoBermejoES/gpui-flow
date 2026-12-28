@@ -3,9 +3,9 @@ use gpui::{
 };
 use gpui_flow_core::XYPosition;
 
-use crate::{EdgeData, NodeData, ReactFlow};
+use crate::{EdgeData, Flow, NodeData};
 
-/// `<ViewportPortal />`: any elements at positions of the flow. They move and zoom with it.
+/// Any elements at positions of the flow. They move and zoom with it.
 ///
 /// Lengths in rem scale with the zoom, lengths in pixels do not. The
 /// [`LayerPosition`](crate::LayerPosition) of its layer says whether it is above or below nodes and
@@ -14,11 +14,11 @@ use crate::{EdgeData, NodeData, ReactFlow};
 pub struct ViewportPortal<N: NodeData, E: EdgeData = ()> {
     /// Elements and the flow position of their top left corner.
     pub children: Vec<(XYPosition, AnyElement)>,
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> ViewportPortal<N, E> {
-    pub fn new(flow: &Entity<ReactFlow<N, E>>) -> Self {
+    pub fn new(flow: &Entity<Flow<N, E>>) -> Self {
         Self {
             children: Vec::new(),
             flow: flow.clone(),

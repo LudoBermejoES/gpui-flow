@@ -18,12 +18,12 @@ use gpui::{
 use gpui_flow::{
     Background, BackgroundVariant, BaseEdge, ConnectionLineType, Controls, DefaultEdgeOptions,
     EdgeLabelRenderer, EdgeMarker, EdgeMarkerType, EdgeProps, EdgeToolbar, FitViewOptionsBase,
-    FlowEvent, HandleType, LayerPosition, LayerRenderer, MarkerType, MiniMap, NodeData, NodeProps,
-    Panel, PanelPosition, Position, ReactFlow, ReactFlowProps, XYPosition, get_edge_path,
+    FlowEvent, FlowProps, HandleType, LayerPosition, LayerRenderer, MarkerType, MiniMap, NodeData,
+    NodeProps, Panel, PanelPosition, Position, XYPosition, get_edge_path,
 };
 
 /// Edges know whether the test run went along them.
-type Flow = ReactFlow<Step, bool>;
+type Flow = gpui_flow::Flow<Step, bool>;
 type Node = gpui_flow::Node<Step>;
 type Edge = gpui_flow::Edge<bool>;
 
@@ -246,7 +246,7 @@ impl Workflow {
         let this = cx.weak_entity();
         let (node_owner, edge_owner, menu_owner) = (this.clone(), this.clone(), this.clone());
         let current_links = links.clone();
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(nodes),
             default_edges: Some(edges),
             node_types: [(
@@ -312,9 +312,9 @@ impl Workflow {
                 max_zoom: Some(1.0),
                 ..FitViewOptionsBase::default()
             },
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         cx.subscribe(&flow, |this, flow, event, cx| match event {
             FlowEvent::EdgesChange(_) => {
                 *this.links.borrow_mut() = self::links(flow.read(cx).edges());

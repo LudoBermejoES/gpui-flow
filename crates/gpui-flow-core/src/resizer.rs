@@ -1,4 +1,4 @@
-//! Port of `packages/system/src/xyresizer`.
+//! Resizing a node by its handles and lines.
 
 use crate::{
     changes::{DimensionChange, NodeChange, SetAttributes, position_change},
@@ -315,7 +315,7 @@ pub struct ResizeChange {
     pub children: Vec<(String, XYPosition)>,
 }
 
-/// A running resize. The original wires these steps to d3-drag; here the view calls
+/// A running resize. The view calls
 /// [`start`](Self::start), [`drag`](Self::drag) and, when done, [`params`](Self::params).
 ///
 /// Pointer positions are flow coordinates, already snapped to the grid if there is one.
@@ -413,7 +413,7 @@ impl XYResizer {
         })
     }
 
-    /// Current geometry, what `onResizeStart` and `onResizeEnd` receive.
+    /// Current geometry, what the callbacks for start and end receive.
     pub fn params(&self) -> ResizeParams {
         self.prev
     }
@@ -510,7 +510,6 @@ impl XYResizer {
 }
 
 /// Node changes for one [`ResizeChange`], including those of a parent that has to grow.
-/// Port of `onChange` in `NodeResizeControl.tsx`.
 pub fn get_resize_node_changes<D>(
     node_id: &str,
     change: ResizeChange,

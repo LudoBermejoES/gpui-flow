@@ -25,13 +25,13 @@ pub struct EdgeProps<E> {
 /// Props of the renderer in `connection_line_component`. Positions are in flow coordinates.
 pub struct ConnectionLineProps<'a, N> {
     pub position: EdgePosition,
-    /// `None` while the pointer is not near a handle, `connectionStatus` upstream.
+    /// `None` while the pointer is not near a handle.
     pub is_valid: Option<bool>,
     /// The nodes and handles at both ends, and the position of the pointer.
     pub connection: &'a ConnectionInProgress<N>,
 }
 
-/// What an edge renderer returns, `<BaseEdge />` upstream.
+/// What an edge renderer returns.
 #[derive(Clone, Debug)]
 pub struct BaseEdge {
     pub path: EdgePath,
@@ -45,8 +45,8 @@ pub struct BaseEdge {
     /// Paints the line instead of the flow, e.g. for two lines side by side. Clicks still go by
     /// `path`.
     pub painter: Option<EdgePainter>,
-    /// A custom edge has to pass on the style, the markers and the label of its edge, like
-    /// upstream. [`BaseEdge::from_edge`] does it.
+    /// A custom edge has to pass on the style, the markers and the label of its edge.
+    /// [`BaseEdge::from_edge`] does it.
     pub marker_start: Option<EdgeMarkerType>,
     pub marker_end: Option<EdgeMarkerType>,
     pub label: Option<EdgeText>,
@@ -166,7 +166,7 @@ impl EdgePaintProps<'_> {
     }
 }
 
-/// A marker for [`EdgeMarkerType::Custom`], a `<marker>` in the `<defs>` of an SVG upstream. Add it
+/// A marker for [`EdgeMarkerType::Custom`]. Add it
 /// to `markers` of the flow.
 #[derive(Clone, Debug)]
 pub struct CustomMarker {
@@ -209,7 +209,7 @@ impl MarkerPaint {
     }
 }
 
-/// `<EdgeText />`: a text centered at a flow position. It belongs to its edge, so clicks on its
+/// A text centered at a flow position. It belongs to its edge, so clicks on its
 /// background are clicks on the edge.
 ///
 /// Lengths in the styles are flow units, they scale with the zoom.
@@ -282,7 +282,7 @@ impl EdgeText {
 
 pub type RenderEdgeLabel = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 
-/// `<EdgeLabelRenderer />`: any element centered at a flow position. Set it in
+/// Any element centered at a flow position. Set it in
 /// [`BaseEdge::label_renderers`].
 ///
 /// Lengths in rem scale with the zoom, lengths in pixels do not. An element that should not let
@@ -317,7 +317,7 @@ impl fmt::Debug for EdgeLabelRenderer {
     }
 }
 
-/// `getSimpleBezierPath` from the react package.
+/// A bezier curve with its control points halfway between the ends.
 pub fn get_simple_bezier_path(position: EdgePosition) -> EdgePath {
     let source = XYPosition::new(position.source_x, position.source_y);
     let target = XYPosition::new(position.target_x, position.target_y);
@@ -389,7 +389,7 @@ pub fn get_edge_path(line_type: ConnectionLineType, position: EdgePosition) -> E
     }
 }
 
-/// The built-in type with this name, `builtinEdgeTypes` upstream.
+/// The built-in type with this name.
 pub(crate) fn built_in_type(name: &str) -> Option<ConnectionLineType> {
     Some(match name {
         "default" => ConnectionLineType::Bezier,
@@ -574,8 +574,7 @@ fn path_end(path: &Path, end: PathEnd) -> Option<(XYPosition, f64)> {
     Some((at, angle))
 }
 
-/// The points of an arrow in flow coordinates and the width of its line, `<Marker />` and
-/// `MarkerSymbols` upstream.
+/// The points of an arrow in flow coordinates and the width of its line.
 fn marker_shape(
     path: &Path,
     end: PathEnd,

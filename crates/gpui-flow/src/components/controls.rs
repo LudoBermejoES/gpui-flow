@@ -7,7 +7,7 @@ use gpui::{
 use gpui_flow_core::{FitViewOptionsBase, PanelPosition};
 
 use super::Panel;
-use crate::{EdgeData, FlowTheme, NodeData, ReactFlow, TransitionOptions};
+use crate::{EdgeData, Flow, FlowTheme, NodeData, TransitionOptions};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Orientation {
@@ -20,7 +20,7 @@ type Callback = Rc<dyn Fn(&mut Window, &mut App)>;
 type RenderTooltip = Rc<dyn Fn(SharedString, &mut Window, &mut App) -> AnyView>;
 type OnInteractiveChange = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
-/// `<Controls />`: buttons to zoom, fit the view and lock the flow.
+/// Buttons to zoom, fit the view and lock the flow.
 #[derive(IntoElement)]
 pub struct Controls<N: NodeData, E: EdgeData = ()> {
     pub show_zoom: bool,
@@ -35,7 +35,7 @@ pub struct Controls<N: NodeData, E: EdgeData = ()> {
     pub position: PanelPosition,
     pub orientation: Orientation,
     pub aria_label: SharedString,
-    /// Buttons after the built-in ones, `children` upstream.
+    /// Buttons after the built-in ones.
     pub buttons: Vec<ControlButton>,
     /// Look of all buttons, the look of the box around them is set with the methods of [`Styled`].
     /// For other icons, turn the built-in buttons off and add your own `buttons`.
@@ -43,11 +43,11 @@ pub struct Controls<N: NodeData, E: EdgeData = ()> {
     /// Renders the title of a button while it is hovered.
     pub tooltip: Option<RenderTooltip>,
     pub style: StyleRefinement,
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> Controls<N, E> {
-    pub fn new(flow: &Entity<ReactFlow<N, E>>) -> Self {
+    pub fn new(flow: &Entity<Flow<N, E>>) -> Self {
         Self {
             show_zoom: true,
             show_fit_view: true,
@@ -75,7 +75,7 @@ impl<N: NodeData, E: EdgeData> Styled for Controls<N, E> {
     }
 }
 
-/// `<ControlButton />`: a button in [`Controls::buttons`].
+/// A button in [`Controls::buttons`].
 pub struct ControlButton {
     pub id: ElementId,
     /// Tooltip and accessible name.
@@ -91,8 +91,8 @@ impl ControlButton {
     fn built_in<N: NodeData, E: EdgeData>(
         title: &'static str,
         icon: &'static [u8],
-        flow: &Entity<ReactFlow<N, E>>,
-        update: impl Fn(&mut ReactFlow<N, E>, &mut Context<ReactFlow<N, E>>) + 'static,
+        flow: &Entity<Flow<N, E>>,
+        update: impl Fn(&mut Flow<N, E>, &mut Context<Flow<N, E>>) + 'static,
         then: Option<Callback>,
     ) -> Self {
         let flow = flow.clone();

@@ -1,6 +1,6 @@
 use gpui::{Hsla, LineCap};
 
-/// Look of the line of an edge, its SVG `style` upstream. Lengths are in flow units.
+/// Look of the line of an edge. Lengths are in flow units.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EdgeStyle {
     /// Wins over the colors of the theme, also while the edge is selected.

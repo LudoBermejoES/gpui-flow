@@ -1,7 +1,7 @@
 use gpui::{App, Bounds, Entity, Hsla, Pixels, Window, canvas, fill, point, prelude::*, px, size};
 use gpui_flow_core::Viewport;
 
-use crate::{EdgeData, FlowTheme, NodeData, ReactFlow};
+use crate::{EdgeData, Flow, FlowTheme, NodeData};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BackgroundVariant {
@@ -11,7 +11,7 @@ pub enum BackgroundVariant {
     Cross,
 }
 
-/// `<Background />` for [`LayerPosition::Background`](crate::LayerPosition::Background).
+/// The pattern behind the flow, for [`LayerPosition::Background`](crate::LayerPosition::Background).
 #[derive(Clone, Debug, IntoElement)]
 pub struct Background {
     pub variant: BackgroundVariant,
@@ -29,7 +29,7 @@ pub struct Background {
 }
 
 impl Background {
-    pub fn new<N: NodeData, E: EdgeData>(flow: &Entity<ReactFlow<N, E>>, cx: &App) -> Self {
+    pub fn new<N: NodeData, E: EdgeData>(flow: &Entity<Flow<N, E>>, cx: &App) -> Self {
         let flow = flow.read(cx);
         Self {
             variant: BackgroundVariant::Dots,
@@ -150,7 +150,7 @@ impl RenderOnce for Background {
 mod tests {
     use super::*;
 
-    /// Expected values follow from `patternTransform` and the pattern contents upstream.
+    /// The pattern moves and scales with the viewport.
     #[test]
     fn marks_follow_the_viewport() {
         let background = |variant| Background {

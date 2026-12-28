@@ -496,8 +496,7 @@ pub struct UpdateNodeInternalsReturn<D = ()> {
     pub updated_nodes: HashSet<String>,
 }
 
-/// Stores new measurements of nodes. The original measures the DOM elements here, in this port the
-/// caller passes the measured size and handles.
+/// Stores new measurements of nodes. The caller passes the measured size and handles.
 pub fn update_node_internals<D>(
     updates: &[InternalNodeUpdate],
     node_lookup: &mut NodeLookup<D>,

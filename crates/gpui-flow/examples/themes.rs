@@ -10,8 +10,8 @@ use gpui::{
     prelude::*, px, rgb,
 };
 use gpui_flow::{
-    Background, Controls, Edge, EdgeMarker, EdgeMarkerType, FlowTheme, LayerPosition, MarkerType,
-    MiniMap, Node, NodeResizer, ReactFlow, ReactFlowProps, ThemeTokens, XYPosition,
+    Background, Controls, Edge, EdgeMarker, EdgeMarkerType, Flow, FlowProps, FlowTheme,
+    LayerPosition, MarkerType, MiniMap, Node, NodeResizer, ThemeTokens, XYPosition,
 };
 
 /// The theme of the app, with the names the app chose.
@@ -94,7 +94,7 @@ impl From<AppTheme> for FlowTheme {
 }
 
 struct Themes {
-    flow: Entity<ReactFlow<SharedString>>,
+    flow: Entity<Flow<SharedString>>,
 }
 
 impl Themes {
@@ -112,7 +112,7 @@ impl Themes {
             })),
             ..Edge::new(format!("{source}-{target}"), source, target)
         };
-        let props = ReactFlowProps {
+        let props = FlowProps {
             theme: (*cx.global::<AppTheme>()).into(),
             default_nodes: Some(vec![
                 node("theme", "input", 200.0, 0.0, "Theme of the app"),
@@ -159,9 +159,9 @@ impl Themes {
                 ),
             ],
             fit_view: true,
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         cx.observe_global::<AppTheme>(|this, cx| {
             let theme = *cx.global::<AppTheme>();
             this.flow.update(cx, |flow, cx| {

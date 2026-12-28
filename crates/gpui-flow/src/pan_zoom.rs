@@ -1,4 +1,4 @@
-//! Port of `packages/system/src/xypanzoom`, plus the parts of d3-zoom and d3-interpolate it relies on.
+//! Panning and zooming of the viewport, and its transitions.
 //!
 //! Nothing here depends on gpui: the view feeds in pointer positions relative to the flow's
 //! container and applies the returned viewport.
@@ -12,18 +12,17 @@ use gpui_flow_core::{CoordinateExtent, PanOnScrollMode, Viewport, XYPosition};
 pub enum PanOnDrag {
     /// `true` pans with the left and middle button, `false` disables panning.
     Enabled(bool),
-    /// DOM button numbers: 0 left, 1 middle, 2 right.
+    /// Button numbers: 0 left, 1 middle, 2 right.
     Buttons(Vec<u8>),
 }
 
 impl PanOnDrag {
     /// Whether panning by dragging is possible at all.
     pub fn is_enabled(&self) -> bool {
-        // an empty array is truthy in JS, but allows no button, so the outcome is the same
         !matches!(self, Self::Enabled(false))
     }
 
-    /// Whether a drag with this DOM button pans.
+    /// Whether a drag with this button pans.
     pub fn allows(&self, button: u8) -> bool {
         match self {
             Self::Enabled(enabled) => *enabled && button <= 1,
@@ -82,9 +81,9 @@ impl PanZoomOptions {
         self.pan_on_scroll || state.pan_activation_key_pressed
     }
 
-    /// The wheel branch of `createFilter`, combined with the choice of wheel handler in `update`.
+    /// What the wheel does.
     ///
-    /// `is_pinch` is `event.ctrlKey` upstream, which browsers also set for trackpad pinches.
+    /// `is_pinch` is also set for the wheel with ctrl, which is how browsers report trackpad pinches.
     pub fn wheel_action(&self, state: GestureState, is_pinch: bool) -> Option<WheelAction> {
         if state.user_selection_active {
             return None;
@@ -139,7 +138,7 @@ impl PanZoomOptions {
     }
 }
 
-/// `wheelDelta` for a delta in pixels. `delta_y` uses the DOM sign: positive scrolls down.
+/// The change of the zoom for a delta in pixels. A positive `delta_y` scrolls down.
 pub fn wheel_delta(delta_y: f64, unit: WheelUnit, pinch_on_mac: bool) -> f64 {
     let unit_factor = match unit {
         WheelUnit::Pixels => 0.002,
@@ -358,7 +357,7 @@ impl PanZoom {
         false
     }
 
-    /// `setViewport`. Like upstream, this ignores the zoom limits and `translate_extent`.
+    /// Sets the viewport. This ignores the zoom limits and `translate_extent`.
     pub fn set_viewport(&mut self, viewport: Viewport, options: TransitionOptions) -> bool {
         self.apply_with(viewport, options)
     }
@@ -381,7 +380,7 @@ impl PanZoom {
         self.scale_to(self.viewport.zoom * factor, options)
     }
 
-    /// `panBy` from `utils/store.ts`: moves by screen pixels and returns whether anything moved.
+    /// Moves by screen pixels and returns whether anything moved.
     pub fn pan_by(&mut self, delta: XYPosition) -> bool {
         if delta.x == 0.0 && delta.y == 0.0 {
             return false;
@@ -403,7 +402,7 @@ impl PanZoom {
         self.apply(viewport)
     }
 
-    /// Pan on scroll. Deltas are in pixels with the DOM sign.
+    /// Pan on scroll. Deltas are in pixels, positive ones scroll down and to the right.
     pub fn wheel_pan(
         &mut self,
         mut delta_x: f64,

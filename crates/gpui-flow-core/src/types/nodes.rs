@@ -29,7 +29,7 @@ pub struct NodeBase<D = ()> {
     pub selectable: Option<bool>,
     pub connectable: Option<bool>,
     pub deletable: Option<bool>,
-    /// Name of the elements inside the node that act as drag handles, a CSS selector upstream.
+    /// Name of the elements inside the node that act as drag handles.
     pub drag_handle: Option<String>,
     pub width: Option<f64>,
     pub height: Option<f64>,
@@ -195,7 +195,7 @@ pub struct NodeHandleBounds {
     pub target: Vec<HandleBounds>,
 }
 
-/// A measurement of a rendered node. The original reads these values from the DOM element.
+/// A measurement of a rendered node.
 #[derive(Clone, Debug, PartialEq)]
 pub struct InternalNodeUpdate {
     pub id: String,

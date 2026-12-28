@@ -1,5 +1,4 @@
-//! Edge types, labels, markers, custom edges and reconnecting by dragging the end of an edge, after
-//! the `Edges`, `EdgeRenderer` and `ReconnectEdge` examples of `examples/react`.
+//! Edge types, labels, markers, custom edges and reconnecting by dragging the end of an edge.
 //!
 //! `cargo run -p gpui-flow --example edges`
 
@@ -11,12 +10,11 @@ use gpui::{
 };
 use gpui_flow::{
     BaseEdge, ConnectionLineType, Edge, EdgeLabelRenderer, EdgeMarker, EdgeMarkerType, EdgeProps,
-    FlowEvent, MarkerType, Node, ReactFlow, ReactFlowProps, XYPosition, get_edge_path,
-    reconnect_edge,
+    Flow, FlowEvent, FlowProps, MarkerType, Node, XYPosition, get_edge_path, reconnect_edge,
 };
 
 struct Edges {
-    flow: Entity<ReactFlow<SharedString>>,
+    flow: Entity<Flow<SharedString>>,
 }
 
 fn node(id: &str, r#type: &str, x: f64, y: f64) -> Node<SharedString> {
@@ -44,7 +42,7 @@ fn marker(r#type: MarkerType, color: Option<&str>, size: f64) -> Option<EdgeMark
 }
 
 /// An edge with a button.
-fn button_edge(props: &EdgeProps<()>, _: &ReactFlow<SharedString>) -> BaseEdge {
+fn button_edge(props: &EdgeProps<()>, _: &Flow<SharedString>) -> BaseEdge {
     let path = get_edge_path(ConnectionLineType::SmoothStep, props.position);
     let id = props.edge.id.clone();
     let button = move |_: &mut Window, _: &mut App| {
@@ -72,7 +70,7 @@ fn button_edge(props: &EdgeProps<()>, _: &ReactFlow<SharedString>) -> BaseEdge {
 impl Edges {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         use MarkerType::{Arrow, ArrowClosed};
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(vec![
                 node("1", "input", 250.0, 0.0),
                 node("2", "default", 50.0, 120.0),
@@ -123,9 +121,9 @@ impl Edges {
             edge_types: [("button".to_string(), Rc::new(button_edge) as _)].into(),
             edges_reconnectable: true,
             fit_view: true,
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         cx.subscribe(&flow, |_, flow, event, cx| {
             if let FlowEvent::Reconnect { edge, connection } = event {
                 flow.update(cx, |flow, cx| {

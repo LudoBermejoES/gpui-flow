@@ -1,4 +1,4 @@
-//! Port of `changes/changeset.test.ts`.
+//! Applying changes to nodes and edges.
 
 use std::sync::Arc;
 
@@ -51,7 +51,6 @@ fn adds_multiple_nodes_or_edges() {
     assert_eq!(EdgeChangeset::new(edge_changes).apply_to(&[]).len(), 2);
 }
 
-// The input can't be mutated in Rust, so that part of the original tests is left out.
 #[test]
 fn removes_a_node_or_edge() {
     let next_nodes = NodeChangeset::new([remove_change("1")]).apply_to(&nodes());
@@ -155,8 +154,6 @@ fn replaces_nodes_or_edges() {
     assert_eq!(next_edges.len(), 3);
     assert_eq!(next_edges[0], edges[1]);
 }
-
-// The tests below are not part of the original.
 
 #[test]
 fn only_changed_nodes_get_a_new_arc() {
