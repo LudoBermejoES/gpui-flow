@@ -45,19 +45,68 @@ pub(super) fn read_extent<'de, D: Deserializer<'de>>(
     ])
 }
 
+/// The fields of `pathOptions`, all numbers.
+const PATH_OPTIONS: [&str; 4] = ["curvature", "offset", "borderRadius", "stepPosition"];
+
+/// Moves what a field cannot hold to `kept`: React's `label` can be a number, `zIndex` a
+/// fraction, `pathOptions` of a custom edge anything.
+fn set_aside(fields: &mut ExtraFields, kept: &mut ExtraFields) {
+    let typed: [(&str, fn(&Value) -> bool); 3] = [
+        ("label", Value::is_string),
+        ("zIndex", Value::is_i64),
+        ("pathOptions", Value::is_object),
+    ];
+    for (key, fits) in typed {
+        if fields.get(key).is_some_and(|value| !fits(value))
+            && let Some(value) = fields.remove(key)
+        {
+            kept.insert(key.into(), value);
+        }
+    }
+}
+
+/// What an edge has of its own: data that can be `null`, and `pathOptions`.
+fn set_aside_of_edge(fields: &mut ExtraFields, kept: &mut ExtraFields) {
+    // `data: null` reads as the default, a struct has no other way to take it
+    if fields.get("data") == Some(&Value::Null) {
+        fields.remove("data");
+    }
+    if let Some(Value::Object(options)) = fields.get_mut("pathOptions") {
+        let mut rest = ExtraFields::new();
+        options.retain(|key, value| {
+            let fits = PATH_OPTIONS.contains(&key.as_str()) && value.is_number();
+            if !fits {
+                rest.insert(key.clone(), value.take());
+            }
+            fits
+        });
+        if !rest.is_empty() {
+            kept.insert("pathOptions".into(), rest.into());
+        }
+    }
+}
+
 /// The derived code of a type with `extra` fields, plus what it cannot do: a field that was
-/// `null` stays one, and with `without_data` no data stays none.
+/// `null` stays one, and in an `edge` no data stays none.
 macro_rules! object {
-    ($name:ident $(<$data:ident $(: $default:ident)?>)? $(, $without_data:ident)?) => {
+    ($name:ident $(<$data:ident $(: $default:ident)?>)? $(, $edge:ident)?) => {
         impl<$($data: Serialize)?> Serialize for $name $(<$data>)? {
             fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
                 let mut value = $name::serialize(self, serde_json::value::Serializer)
                     .map_err(serde::ser::Error::custom)?;
                 if let Value::Object(fields) = &mut value {
                     $(
-                        let $without_data = "data";
-                        if fields.get($without_data) == Some(&Value::Null) {
-                            fields.remove($without_data);
+                        let $edge = "data";
+                        if fields.get($edge) == Some(&Value::Null) {
+                            fields.remove($edge);
+                        }
+                        // what was set aside goes back under the fields that are set
+                        if let Some(Value::Object(rest)) = self.extra.get("pathOptions")
+                            && let Some(Value::Object(options)) = fields.get_mut("pathOptions")
+                        {
+                            for (key, value) in rest {
+                                options.entry(key.clone()).or_insert_with(|| value.clone());
+                            }
                         }
                     )?
                     for (key, _) in self.extra.iter().filter(|(_, value)| value.is_null()) {
@@ -76,12 +125,11 @@ macro_rules! object {
                 if let Some(fields) = value.as_object_mut() {
                     let nulls = fields.iter().filter(|(_, value)| value.is_null());
                     kept.extend(nulls.map(|(key, value)| (key.clone(), value.clone())));
-                    // a `label` of React can be a number, which is kept but not shown
-                    if fields.get("label").is_some_and(|label| !label.is_string())
-                        && let Some(label) = fields.remove("label")
-                    {
-                        kept.insert("label".into(), label);
-                    }
+                    set_aside(fields, &mut kept);
+                    $(
+                        let $edge = set_aside_of_edge;
+                        $edge(fields, &mut kept);
+                    )?
                 }
                 let mut object = $name::deserialize(value).map_err(De::Error::custom)?;
                 object.extra.extend(kept);
@@ -92,6 +140,6 @@ macro_rules! object {
 }
 
 object!(NodeBase<D>);
-object!(EdgeBase<D: Default>, without_data);
+object!(EdgeBase<D: Default>, edge);
 object!(NodeHandle);
 object!(EdgeMarker);

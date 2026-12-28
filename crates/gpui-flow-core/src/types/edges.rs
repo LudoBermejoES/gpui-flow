@@ -38,7 +38,8 @@ pub struct EdgeBase<D = ()> {
     pub deletable: Option<bool>,
     pub selectable: Option<bool>,
     /// Arbitrary data passed to an edge. An edge saved without it stays without it if `D` writes
-    /// `null` then, as `()`, `Option` and `serde_json::Value` do; a struct writes its default.
+    /// `null` then, as `()`, `Option` and `serde_json::Value` do. A struct reads none and `null`
+    /// as its default and writes that: use `Option<D>` to tell them apart.
     #[cfg_attr(feature = "serde", serde(default))]
     pub data: D,
     pub selected: Option<bool>,
@@ -76,6 +77,8 @@ pub struct EdgeBase<D = ()> {
 
 /// `pathOptions`. A built-in type reads what its path takes: `default` the curvature,
 /// `smoothstep` everything else, `step` the offset. `None` is the default of the path function.
+/// What a saved `pathOptions` has beyond these numbers, as that of a custom edge can, is in
+/// `extra["pathOptions"]` of the edge.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[cfg_attr(
     feature = "serde",

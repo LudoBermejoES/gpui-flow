@@ -53,6 +53,7 @@ function app() {
       ],
       ariaRole: 'button',
       focusable: false,
+      zIndex: 1.5,
     },
   ];
   const edges = [
@@ -75,6 +76,16 @@ function app() {
       pathOptions: { curvature: 0.5 },
       animated: true,
       meta: [1, 2],
+    },
+    // a custom type, whose `pathOptions` can be anything
+    {
+      id: 'routed',
+      type: 'routed',
+      source: 'child',
+      target: 'free',
+      data: null,
+      zIndex: 2.5,
+      pathOptions: { curvature: null, offset: '10%', borderRadius: 4, points: [[1, 2.5]], via: null },
     },
   ];
 

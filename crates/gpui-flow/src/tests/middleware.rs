@@ -1,5 +1,6 @@
 //! `experimental_useOnNodesChangeMiddleware` and `experimental_useOnEdgesChangeMiddleware`: a
-//! middleware sees changes before they are applied and reported. The port runs it on all changes,
+//! middleware sees changes before they are applied and reported. The port runs it on every
+//! reported change (`set_nodes`, `set_edges` and the edge of an uncontrolled connect report none),
 //! React Flow only on those of drags, `setNodes` and `updateNode`, and on none of the edges.
 
 use super::*;

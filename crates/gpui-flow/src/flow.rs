@@ -807,6 +807,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             .set_translate_extent(self.props.translate_extent);
         if first {
             self.pan_zoom.set_viewport_constrained(self.viewport());
+            // `viewport_initialized` turns true, with no nodes nothing else notifies
+            Self::notify_after_draw(cx);
         }
         self.sync_viewport(cx);
     }

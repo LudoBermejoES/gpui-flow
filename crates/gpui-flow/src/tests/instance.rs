@@ -356,3 +356,19 @@ fn updates_can_replace(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(replaced.get(), 2);
 }
+
+#[gpui::test]
+fn the_first_layout_of_an_empty_flow_is_observed(cx: &mut TestAppContext) {
+    let seen = Rc::new(RefCell::new(false));
+    let log = seen.clone();
+    let (_, cx) = cx.add_window_view(move |_, cx| {
+        let flow = cx.new(|cx| Flow::new(FlowProps::default(), cx));
+        cx.observe(&flow, move |_, flow, cx| {
+            *log.borrow_mut() |= flow.read(cx).viewport_initialized();
+        })
+        .detach();
+        Host(flow)
+    });
+    cx.run_until_parked();
+    assert!(*seen.borrow());
+}

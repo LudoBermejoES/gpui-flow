@@ -417,7 +417,9 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     pub is_valid_connection: Option<IsValidConnection>,
     /// Can cancel or change a deletion.
     pub on_before_delete: Option<OnBeforeDelete<N, E>>,
-    /// Run in this order on every change. They cannot use the flow, which is being changed.
+    /// Run in this order on the changes of gestures and of the methods of the instance, except
+    /// `set_nodes`, `set_edges` and the edge that an uncontrolled flow adds on connect: those
+    /// bypass them and report no change. They cannot use the flow, which is being changed.
     pub on_nodes_change_middleware: Vec<NodeChangeMiddleware<N>>,
     pub on_edges_change_middleware: Vec<EdgeChangeMiddleware<E>>,
 

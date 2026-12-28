@@ -108,6 +108,7 @@
    ],
    "ariaRole": "button",
    "focusable": false,
+   "zIndex": 1.5,
    "measured": {
     "width": 150,
     "height": 22
@@ -166,6 +167,26 @@
     1,
     2
    ]
+  },
+  {
+   "id": "routed",
+   "type": "routed",
+   "source": "child",
+   "target": "free",
+   "data": null,
+   "zIndex": 2.5,
+   "pathOptions": {
+    "curvature": null,
+    "offset": "10%",
+    "borderRadius": 4,
+    "points": [
+     [
+      1,
+      2.5
+     ]
+    ],
+    "via": null
+   }
   }
  ],
  "viewport": {

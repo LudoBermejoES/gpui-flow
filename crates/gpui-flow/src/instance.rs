@@ -89,6 +89,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     /// `useNodesData`: calls `on_change` with the data of these nodes when it changes.
+    ///
+    /// Data is compared with `PartialEq`, xyflow with `Object.is`: replacing it with an equal
+    /// value calls nothing here.
     pub fn observe_nodes_data<T: 'static>(
         flow: &Entity<Self>,
         ids: &[&str],
@@ -109,6 +112,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     /// `useEdgesData`: calls `on_change` with the data of these edges when it changes.
+    ///
+    /// Data is compared with `PartialEq`, xyflow with `Object.is`: replacing it with an equal
+    /// value calls nothing here.
     pub fn observe_edges_data<T: 'static>(
         flow: &Entity<Self>,
         ids: &[&str],

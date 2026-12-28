@@ -91,6 +91,56 @@ fn what_a_saved_flow_says_is_read() {
     assert_eq!(flow.edges[1].label, None);
     assert_eq!(flow.edges[2].data["weight"], 2);
     assert_eq!(flow.viewport.y, -20.5);
+    // what the fields cannot hold is kept
+    assert_eq!(half.z_index, None);
+    assert_eq!(half.extra["zIndex"], 1.5);
+    let routed = &flow.edges[3];
+    assert_eq!(routed.z_index, None);
+    assert_eq!(routed.extra["zIndex"], 2.5);
+    let options = routed.path_options.unwrap();
+    assert_eq!(options.border_radius, Some(4.0));
+    assert_eq!((options.curvature, options.offset), (None, None));
+    assert_eq!(routed.extra["pathOptions"]["points"], json!([[1, 2.5]]));
+}
+
+#[test]
+fn a_path_option_that_is_set_wins_over_what_was_read() {
+    let (_, flow) = saved();
+    let mut edge = (*flow.edges[3]).clone();
+    edge.path_options.as_mut().unwrap().offset = Some(7.0);
+    let written = serde_json::to_value(&edge).unwrap();
+    assert_eq!(written["pathOptions"]["offset"], 7);
+    assert_eq!(written["pathOptions"]["points"], json!([[1, 2.5]]));
+}
+
+#[test]
+fn path_options_of_any_shape_are_written_back() {
+    for options in [json!(null), json!("tight"), json!([1, 2]), json!({})] {
+        let edge = json!({"id": "e", "source": "1", "target": "2", "pathOptions": options});
+        let read: EdgeBase = serde_json::from_value(edge.clone()).unwrap();
+        assert_eq!(serde_json::to_value(read).unwrap(), edge);
+    }
+    // a node has no `pathOptions` of its own
+    let node = json!({"id": "1", "position": {"x": 0, "y": 0}, "data": null,
+        "pathOptions": {"curvature": 1, "x": 2}});
+    let read: NodeBase = serde_json::from_value(node.clone()).unwrap();
+    assert_eq!(serde_json::to_value(read).unwrap(), node);
+}
+
+#[test]
+fn null_data_of_an_edge_reads_as_the_default() {
+    #[derive(Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+    struct Weight {
+        weight: u32,
+    }
+    let edge = json!({"id": "e", "source": "1", "target": "2", "data": null});
+    let read: EdgeBase<Weight> = serde_json::from_value(edge.clone()).unwrap();
+    assert_eq!(read.data, Weight::default());
+    // `Value` and `Option` keep the `null`
+    let read: EdgeBase<Value> = serde_json::from_value(edge.clone()).unwrap();
+    assert_eq!(serde_json::to_value(read).unwrap(), edge);
+    let read: EdgeBase<Option<Weight>> = serde_json::from_value(edge.clone()).unwrap();
+    assert_eq!(serde_json::to_value(read).unwrap(), edge);
 }
 
 #[test]
