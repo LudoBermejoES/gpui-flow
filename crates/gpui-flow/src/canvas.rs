@@ -337,17 +337,25 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             if phase == DispatchPhase::Capture {
                 let hovered = pane.is_hovered(window);
                 flow.update(cx, |flow, cx| {
-                    flow.on_mouse_move(event, window, cx);
+                    // the browser reports enter and leave before the move
                     let at = flow.window_to_pane(event.position);
                     let target = hovered.then(|| flow.target_at(at));
                     flow.update_hovered(target, cx);
+                    flow.on_mouse_move(event, window, cx);
                 });
             }
         });
-        let flow = self.flow.clone();
-        window.on_mouse_event(move |event: &MouseUpEvent, phase, _, cx| {
+        let (flow, pane) = (self.flow.clone(), hitbox.clone());
+        window.on_mouse_event(move |event: &MouseUpEvent, phase, window, cx| {
             if phase == DispatchPhase::Capture {
-                flow.update(cx, |flow, cx| flow.on_mouse_up(event, cx));
+                let hovered = pane.is_hovered(window);
+                flow.update(cx, |flow, cx| {
+                    // a pan or a transition can have moved what the pointer is over
+                    let at = flow.window_to_pane(event.position);
+                    let target = hovered.then(|| flow.target_at(at));
+                    flow.update_hovered(target, cx);
+                    flow.on_mouse_up(event, cx);
+                });
             }
         });
         let (flow, pane) = (self.flow.clone(), hitbox.clone());

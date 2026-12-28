@@ -123,14 +123,14 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > styles get applied	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane activation keys > Control and primary-button drag pans the pane	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnConnect	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnNodeDrag	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > minZoom	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > minZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > panning the pane moves it	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > scrolling the default pane zooms it	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > intialViewport	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > panOnScroll pans the pane on scrolling	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > intialViewport	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > panOnScroll pans the pane on scrolling	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > primary mouse drag still creates a selection marquee	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > right mouse drag pans the pane	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > right mouse drag pans the pane	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch input > selection key keeps touch drag in selection mode	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch input > touch drag pans when primary mouse drag is reserved for selection	pending
 e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > keeps the viewport still at a corner that blocks both axes	pending
@@ -162,18 +162,18 @@ e2e	tests/playwright/e2e/shadow-dom.spec.ts	Shadow DOM node clicks > selects a n
 e2e	tests/playwright/e2e/shadow-dom.spec.ts	Shadow DOM node clicks > still suppresses a click when the mouse is released outside the node	n/a:Shadow DOM
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the bottom right corner by default	pending
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the given position	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > clamps a default viewport zoom above maxZoom	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > clamps a default viewport zoom below minZoom	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > fitView fits nodes that are initially outside of the view	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > fitViewOptions applies the padding	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > nodeExtent keeps nodes inside of the extent	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > onlyRenderVisibleElements only renders nodes inside of the view	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > clamps a default viewport zoom above maxZoom	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > clamps a default viewport zoom below minZoom	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > fitView fits nodes that are initially outside of the view	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > fitViewOptions applies the padding	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > nodeExtent keeps nodes inside of the extent	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > onlyRenderVisibleElements only renders nodes inside of the view	ported:crates/gpui-flow/src/tests/viewport.rs::only_visible_nodes_are_rendered
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > binds a non-passive wheel listener by default	n/a:browser listener option
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > does not bind a non-passive wheel listener when no wheel interaction is enabled	n/a:browser listener option
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > lets the page scroll and does not zoom when disabled	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > prevents page scrolling by default	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > snapToGrid snaps dragged nodes to the snapGrid	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > translateExtent restricts panning	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > lets the page scroll and does not zoom when disabled	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > prevents page scrolling by default	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > snapToGrid snaps dragged nodes to the snapGrid	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > translateExtent restricts panning	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
 e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > calls the handlers while the component is mounted	pending
 e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > does not call the handlers after the component unmounts	pending
 e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition resolves with false when a viewport change cancels it before it starts	pending

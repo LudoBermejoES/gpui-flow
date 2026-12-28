@@ -9,12 +9,18 @@ mod reconnect;
 mod style;
 mod viewport;
 
-use std::{cell::RefCell, rc::Rc, sync::Arc, time::Duration};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
+};
 
 use gpui::{
-    AnyElement, App, Context, Entity, Focusable, InputEvent, IntoElement, KeyDownEvent, Keystroke,
-    Modifiers, MouseButton, Pixels, Point, Render, ScrollDelta, ScrollEvent, TestAppContext,
-    VisualTestContext, Window, div, point, prelude::*, px, size,
+    AnyElement, App, Context, Entity, Focusable, InputEvent, IntoElement, KeyDownEvent, KeyUpEvent,
+    Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, Pixels, Point, Render,
+    ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext, Window, div, point, prelude::*,
+    px, size,
 };
 
 use crate::*;

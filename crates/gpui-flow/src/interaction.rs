@@ -6,8 +6,8 @@
 use std::{collections::HashSet, sync::Arc, time::Duration};
 
 use gpui::{
-    Context, KeyDownEvent, KeyUpEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
-    PinchEvent, Pixels, Point, ScrollDelta, ScrollEvent, Window, px,
+    Context, KeyDownEvent, KeyUpEvent, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
+    MouseUpEvent, PinchEvent, Pixels, Point, ScrollDelta, ScrollEvent, Task, Window, px,
 };
 use gpui_flow_core::*;
 
@@ -21,14 +21,14 @@ use crate::{
 };
 
 const FRAME: f64 = 1.0 / 60.0;
+/// How long after the last wheel event its move ends.
+const WHEEL_IDLE: Duration = Duration::from_millis(150);
 
 /// A press that turns into a click if it is released on the same element.
 #[derive(Clone, Debug)]
 pub(crate) struct Press {
     target: Target,
     button: u8,
-    /// In pane coordinates.
-    at: XYPosition,
 }
 
 /// The state of a connection that is being dragged.
@@ -236,7 +236,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
     }
 
-    /// What the pointer is over. Stays the same during a gesture, except while dragging nodes.
+    /// What the pointer is over. Stays the same while a selection rectangle is drawn.
     pub fn hovered(&self) -> Option<&Target> {
         self.hovered.as_ref()
     }
@@ -330,7 +330,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.press = Some(Press {
             target: target.clone(),
             button,
-            at,
         });
         let state = self.gesture_state();
         cx.notify();
@@ -413,6 +412,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         {
             self.pan_zoom.pan_start(at, button);
             self.gesture = Gesture::Pan;
+            if self.props.pan_zoom.pane_drag_threshold <= 0.0 {
+                self.pan_zoom.start_move();
+                let viewport = self.viewport_before_change(cx);
+                cx.emit(FlowEvent::MoveStart(viewport));
+            }
         }
     }
 
@@ -467,13 +471,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     if started {
                         cx.emit(FlowEvent::MoveStart(before));
                     }
-                    self.viewport_changed(before, cx);
+                    // also at a `translate_extent`, where nothing moves
+                    let viewport = self.report_viewport(before, cx);
+                    cx.emit(FlowEvent::Move(viewport));
                 }
             }
             Gesture::Drag(mut drag) => {
                 drag.pointer = at;
-                // the browser reports enter and leave while a node is dragged, before the drag moves
-                self.update_hovered(Some(self.target_at(at)), cx);
                 if drag.nodes_removed(&self.node_lookup) {
                     self.press = None;
                     self.update_node_positions(&drag.items, false, cx);
@@ -482,7 +486,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     if !drag.started && drag.passes_threshold(at, threshold) {
                         self.begin_drag(&mut drag, window, cx);
                     }
-                    if drag.started {
+                    let grid = self.drag_context().snap_grid;
+                    if drag.started && drag.leaves(self.pane_to_flow(at), grid) {
                         self.move_dragged_nodes(&mut drag, self.pane_to_flow(at), cx);
                     }
                     self.gesture = Gesture::Drag(drag);
@@ -529,7 +534,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// Emits the enter and leave events.
     pub(crate) fn update_hovered(&mut self, target: Option<Target>, cx: &mut Context<Self>) {
-        if self.hovered == target || !matches!(self.gesture, Gesture::None) {
+        // the pane captures the pointer while it draws a selection
+        if self.hovered == target || matches!(self.gesture, Gesture::Select(_)) {
             return;
         }
         let node_id = |target: &Option<Target>| match target {
@@ -585,7 +591,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         };
         let suppress_click = self.finish_gesture(cx);
         let at = self.window_to_pane(event.position);
-        let distance = (at.x - press.at.x).hypot(at.y - press.at.y);
         if suppress_click || self.target_at(at) != press.target {
             return;
         }
@@ -593,9 +598,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             if self.props.pan_zoom.pan_on_drag.allows(2) {
                 cx.emit(FlowEvent::PaneContextMenu);
             }
-        } else if button == 0
-            && (press.target != Target::Pane || distance <= self.props.pan_zoom.pane_drag_threshold)
-        {
+        } else if button == 0 {
             self.click(press.target, at, event, cx);
         }
     }
@@ -606,11 +609,19 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         match self.gesture.take() {
             Gesture::None => false,
             Gesture::Pan => {
-                let dragged = self.pan_zoom.pan_end().is_some_and(|end| end.dragged);
-                if dragged {
-                    cx.emit(FlowEvent::MoveEnd(self.viewport()));
+                let Some(end) = self.pan_zoom.pan_end() else {
+                    return false;
+                };
+                if end.dragged {
+                    // without a move, the click comes first
+                    if end.moved {
+                        self.end_move(cx);
+                    } else {
+                        let this = cx.entity();
+                        cx.defer(move |cx| this.update(cx, |this, cx| this.end_move(cx)));
+                    }
                 }
-                dragged
+                end.moved
             }
             Gesture::Drag(drag) => {
                 if !drag.started || drag.items.is_empty() {
@@ -688,9 +699,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             Target::Pane => {
                 self.click_pane(cx);
-                let options = &self.props.pan_zoom;
-                if double && options.zoom_on_double_click {
-                    self.pan_zoom.double_click_zoom(at, event.modifiers.shift);
+                if double {
+                    self.double_click_zoom(at, event.modifiers, cx);
                 }
                 return;
             }
@@ -709,9 +719,30 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.select_clicked_node(&node_id, cx);
         }
         cx.emit(FlowEvent::NodeClick(user_node.clone()));
+        // only a draggable node keeps d3-zoom from the double click, and d3 stops it there
         if double {
-            cx.emit(FlowEvent::NodeDoubleClick(user_node));
+            let draggable = self.node_lookup.get(&node_id);
+            if draggable.is_some_and(|node| self.is_node_draggable(node))
+                || !self.double_click_zoom(at, event.modifiers, cx)
+            {
+                cx.emit(FlowEvent::NodeDoubleClick(user_node));
+            }
         }
+    }
+
+    fn double_click_zoom(
+        &mut self,
+        at: XYPosition,
+        modifiers: Modifiers,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if !self.props.pan_zoom.zoom_on_double_click || modifiers.control {
+            return false;
+        }
+        let before = self.viewport_before_change(cx);
+        cx.emit(FlowEvent::MoveStart(before));
+        self.pan_zoom.double_click_zoom(at, modifiers.shift);
+        true
     }
 
     /// `handleNodeClick`
@@ -1012,15 +1043,44 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     /// Shows and reports a new viewport of `pan_zoom`. A controlled flow only reports it.
     pub(crate) fn viewport_changed(&mut self, before: Viewport, cx: &mut Context<Self>) {
         cx.notify();
-        let viewport = self.pan_zoom.viewport();
-        if viewport == before {
+        if self.pan_zoom.viewport() == before {
             return;
         }
-        if self.props.viewport.is_none() {
+        let viewport = self.report_viewport(before, cx);
+        cx.emit(FlowEvent::Move(viewport));
+    }
+
+    /// `onViewportChange`, which gestures also call when nothing changed.
+    fn report_viewport(&mut self, before: Viewport, cx: &mut Context<Self>) -> Viewport {
+        cx.notify();
+        let viewport = self.pan_zoom.viewport();
+        if viewport != before && self.props.viewport.is_none() {
             self.follow_viewport(cx);
         }
         cx.emit(FlowEvent::ViewportChange(viewport));
-        cx.emit(FlowEvent::Move(viewport));
+        viewport
+    }
+
+    /// `onPanZoomEnd`. It waits while the wheel pans, so that a scroll has one end.
+    pub(crate) fn end_move(&mut self, cx: &mut Context<Self>) {
+        let viewport = self.pan_zoom.viewport();
+        if !(self.props.pan_zoom.pan_on_scroll || self.pan_key_pressed) {
+            cx.emit(FlowEvent::MoveEnd(viewport));
+            return;
+        }
+        self.move_end = Some(Self::after_wheel_idle(cx, move |_, cx| {
+            cx.emit(FlowEvent::MoveEnd(viewport));
+        }));
+    }
+
+    fn after_wheel_idle(
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, &mut Context<Self>) + 'static,
+    ) -> Task<()> {
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(WHEEL_IDLE).await;
+            this.update(cx, then).ok();
+        })
     }
 
     /// Follows a change of the shown viewport with whatever the pointer is doing.
@@ -1052,11 +1112,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.modifiers = event.modifiers;
         let options = self.props.pan_zoom.clone();
         let is_pinch = event.modifiers.control;
-        let Some(action) = options.wheel_action(self.gesture_state(), is_pinch) else {
+        let state = self.gesture_state();
+        if !options.takes_wheel(state, is_pinch) {
             return false;
-        };
-        match action {
-            WheelAction::Zoom => {
+        }
+        match options.wheel_action(state, is_pinch) {
+            Some(WheelAction::Zoom) => {
                 // gpui scrolls up with positive deltas, `PanZoom` with negative ones
                 let (delta, unit) = match event.delta {
                     ScrollDelta::Pixels(delta) => (delta.y.as_f32(), WheelUnit::Pixels),
@@ -1065,9 +1126,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 let at = self.window_to_pane(event.position);
                 self.zoom_by_wheel(at, wheel_delta(-f64::from(delta), unit, false), cx);
             }
-            WheelAction::Pan => {
+            Some(WheelAction::Pan) => {
                 let before = self.viewport_before_change(cx);
-                self.start_wheel_move(before, cx);
                 let delta = event.delta.pixel_delta(px(20.0));
                 self.pan_zoom.wheel_pan(
                     -f64::from(delta.x.as_f32()),
@@ -1075,8 +1135,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     event.modifiers.shift,
                     &options,
                 );
-                self.viewport_changed(before, cx);
+                // React Flow reports these itself: the viewport first, then start or move
+                let viewport = self.report_viewport(before, cx);
+                cx.emit(match self.pan_scroll_end {
+                    None => FlowEvent::MoveStart(viewport),
+                    Some(_) => FlowEvent::Move(viewport),
+                });
+                self.pan_scroll_end = Some(Self::after_wheel_idle(cx, move |this, cx| {
+                    this.pan_scroll_end = None;
+                    cx.emit(FlowEvent::MoveEnd(viewport));
+                }));
             }
+            None => {}
         }
         true
     }
@@ -1093,38 +1163,34 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         true
     }
 
-    /// d3-zoom ignores a wheel at a zoom limit, unless a wheel move is running: then it still
-    /// reports the unchanged viewport.
     fn zoom_by_wheel(&mut self, at: XYPosition, delta: f64, cx: &mut Context<Self>) {
         let before = self.viewport_before_change(cx);
+        // while the wheel pans, every pinch is a `d3Zoom.scaleTo`: start, zoom and end, also at
+        // a zoom limit
+        if self.props.pan_zoom.pans_on_scroll(self.gesture_state()) {
+            cx.emit(FlowEvent::MoveStart(before));
+            self.pan_zoom.wheel_zoom(at, delta);
+            let viewport = self.report_viewport(before, cx);
+            cx.emit(FlowEvent::Move(viewport));
+            self.end_move(cx);
+            return;
+        }
+        // d3-zoom ignores a wheel at a zoom limit, unless a wheel move is running: then it still
+        // reports the unchanged viewport
         let zoomed = self.pan_zoom.wheel_zoom(at, delta);
         if !zoomed && self.wheel_end.is_none() {
             return;
         }
-        self.start_wheel_move(before, cx);
-        if zoomed {
-            self.viewport_changed(before, cx);
-        } else {
-            cx.emit(FlowEvent::ViewportChange(before));
-            cx.emit(FlowEvent::Move(before));
-        }
-    }
-
-    /// Wheel events have no end, so the move ends when none arrived for 150ms.
-    fn start_wheel_move(&mut self, from: Viewport, cx: &mut Context<Self>) {
         if self.wheel_end.is_none() {
-            cx.emit(FlowEvent::MoveStart(from));
+            cx.emit(FlowEvent::MoveStart(before));
         }
-        self.wheel_end = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor()
-                .timer(Duration::from_millis(150))
-                .await;
-            this.update(cx, |this, cx| {
-                this.wheel_end = None;
-                cx.emit(FlowEvent::MoveEnd(this.viewport()));
-            })
-            .ok();
+        // Wheel events have no end, so the move ends when none arrived for a while.
+        self.wheel_end = Some(Self::after_wheel_idle(cx, |this, cx| {
+            this.wheel_end = None;
+            this.end_move(cx);
         }));
+        let viewport = self.report_viewport(before, cx);
+        cx.emit(FlowEvent::Move(viewport));
     }
 
     // --- frames ---
@@ -1176,7 +1242,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.pan_zoom.tick(elapsed);
             self.viewport_changed(before, cx);
             if !self.pan_zoom.is_animating() {
-                cx.emit(FlowEvent::MoveEnd(self.pan_zoom.viewport()));
+                self.end_move(cx);
             }
             return;
         }

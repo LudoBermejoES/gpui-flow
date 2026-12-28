@@ -61,7 +61,7 @@ export	system	Changeset	recorded:crates/gpui-flow-core/tests/recorded/changes.js
 export	system	XYDrag	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
 export	system	XYHandle	exists:is_valid_handle
 export	system	XYMinimap	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
-export	system	XYPanZoom	exists:PanZoom
+export	system	XYPanZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 export	system	XYResizer	exists:XYResizer
 export	system	XY_RESIZER_HANDLE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	XY_RESIZER_LINE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json
@@ -102,7 +102,7 @@ export	system	getEdgeToolbarTransform	recorded:crates/gpui-flow-core/tests/recor
 export	system	getElementsData	pending
 export	system	getElementsToRemove	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getElevatedEdgeZIndex	recorded:crates/gpui-flow-core/tests/recorded/graph.json
-export	system	getEventPosition	exists:Flow::target_at
+export	system	getEventPosition	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 export	system	getHandleBounds	exists:Handle
 export	system	getHandlePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getHostForElement	n/a:DOM or browser API
@@ -114,7 +114,7 @@ export	system	getNodePositionWithOrigin	recorded:crates/gpui-flow-core/tests/rec
 export	system	getNodeToolbarTransform	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	getNodesInside	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getOverlappingArea	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	getPointerPosition	pending
+export	system	getPointerPosition	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
 export	system	getRectsOverlappingArea	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	getSelectionChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	getTouchPoint	n/a:DOM or browser API
@@ -711,7 +711,7 @@ prop	ReactFlowProps	panOnScroll	exists:PanZoomOptions::pan_on_scroll
 prop	ReactFlowProps	panOnScrollMode	exists:PanZoomOptions::pan_on_scroll_mode
 prop	ReactFlowProps	panOnScrollSpeed	exists:PanZoomOptions::pan_on_scroll_speed
 prop	ReactFlowProps	paneDragThreshold	exists:PanZoomOptions::pane_drag_threshold
-prop	ReactFlowProps	preventScrolling	pending
+prop	ReactFlowProps	preventScrolling	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	proOptions	pending
 prop	ReactFlowProps	reconnectRadius	exists:FlowProps::reconnect_radius
 prop	ReactFlowProps	selectNodesOnDrag	exists:FlowProps::select_nodes_on_drag

@@ -89,6 +89,9 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) nodes_selection_active: bool,
     pub(crate) connection_click_start: Option<HandleRef>,
     pub(crate) wheel_end: Option<Task<()>>,
+    pub(crate) pan_scroll_end: Option<Task<()>>,
+    /// A `MoveEnd` that waits, see `end_move`.
+    pub(crate) move_end: Option<Task<()>>,
     pub(crate) last_tick: Option<Instant>,
     pub(crate) started_at: Instant,
 }
@@ -147,6 +150,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             nodes_selection_active: false,
             connection_click_start: None,
             wheel_end: None,
+            pan_scroll_end: None,
+            move_end: None,
             last_tick: None,
             started_at: cx.background_executor().now(),
         };

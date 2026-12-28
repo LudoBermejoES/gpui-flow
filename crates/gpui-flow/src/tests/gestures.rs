@@ -3,12 +3,15 @@
 
 // the JSON of gpui, so that the tests need no dependency of their own
 use gpui::private::serde_json::{Value, json};
-use gpui_flow_core::{HandleType, NodeChange, NodeHandle, Position};
+use gpui_flow_core::{
+    CoordinateExtent, EdgeChange, HandleType, NodeChange, NodeHandle, PanOnScrollMode, Position,
+};
 
 use super::*;
 
 const PAN_ZOOM: &str = include_str!("recorded/pan-zoom.json");
 const NODE_DRAG: &str = include_str!("recorded/node-drag.json");
+const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
 
 /// As `FRAME` of the recorder.
 const FRAME: Duration = Duration::from_millis(16);
@@ -72,32 +75,160 @@ fn flow_node(value: &Value) -> Node<()> {
     }
 }
 
+fn extent(value: &Value) -> CoordinateExtent {
+    let pair = |value: &Value| [number(&value[0]), number(&value[1])];
+    [pair(&value[0]), pair(&value[1])]
+}
+
+fn buttons(value: &Value) -> PanOnDrag {
+    match value {
+        Value::Bool(enabled) => PanOnDrag::Enabled(*enabled),
+        buttons => PanOnDrag::Buttons(list(buttons).iter().map(|b| number(b) as u8).collect()),
+    }
+}
+
+/// The modifiers of a `KeyCode` that names one of them.
+fn modifier(value: &Value) -> Option<Modifiers> {
+    let mut modifiers = NONE;
+    match text(value) {
+        "Shift" => modifiers.shift = true,
+        "Control" => modifiers.control = true,
+        "Alt" => modifiers.alt = true,
+        "Meta" => modifiers.platform = true,
+        other => panic!("unknown key {other}"),
+    }
+    Some(modifiers)
+}
+
+fn edge(value: &Value) -> Edge<()> {
+    for key in value.as_object().unwrap().keys() {
+        let known = ["id", "source", "target"];
+        assert!(known.contains(&key.as_str()), "unknown edge field {key}");
+    }
+    Edge::new(
+        text(&value["id"]),
+        text(&value["source"]),
+        text(&value["target"]),
+    )
+}
+
 /// The `flow` of a case. Panics on a prop that it does not know, so no case passes without it.
-fn flow_props(value: &Value) -> FlowProps<()> {
-    let mut props = FlowProps::default();
+fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
+    // where React Flow runs decides on these, not where the test runs
+    let secondary = modifier(&json!(if mac { "Meta" } else { "Control" }));
+    let mut props = FlowProps {
+        multi_selection_key: secondary,
+        zoom_activation_key: secondary,
+        ..FlowProps::default()
+    };
     for (key, value) in value.as_object().unwrap() {
+        let flag = || value.as_bool().unwrap();
         match key.as_str() {
             "defaultNodes" => {
                 props.default_nodes = Some(list(value).iter().map(flow_node).collect());
             }
-            "defaultEdges" => {
-                let edge = |edge: &Value| {
-                    for key in edge.as_object().unwrap().keys() {
-                        let known = ["id", "source", "target"];
-                        assert!(known.contains(&key.as_str()), "unknown edge field {key}");
-                    }
-                    Edge::new(
-                        text(&edge["id"]),
-                        text(&edge["source"]),
-                        text(&edge["target"]),
-                    )
+            "defaultEdges" => props.default_edges = Some(list(value).iter().map(edge).collect()),
+            "panOnDrag" => props.pan_zoom.pan_on_drag = buttons(value),
+            "panOnScroll" => props.pan_zoom.pan_on_scroll = flag(),
+            "panOnScrollSpeed" => props.pan_zoom.pan_on_scroll_speed = number(value),
+            "panOnScrollMode" => {
+                props.pan_zoom.pan_on_scroll_mode = match text(value) {
+                    "free" => PanOnScrollMode::Free,
+                    "vertical" => PanOnScrollMode::Vertical,
+                    "horizontal" => PanOnScrollMode::Horizontal,
+                    other => panic!("unknown mode {other}"),
                 };
-                props.default_edges = Some(list(value).iter().map(edge).collect());
+            }
+            "paneDragThreshold" => props.pan_zoom.pane_drag_threshold = number(value),
+            "zoomOnScroll" => props.pan_zoom.zoom_on_scroll = flag(),
+            "zoomOnPinch" => props.pan_zoom.zoom_on_pinch = flag(),
+            "zoomOnDoubleClick" => props.pan_zoom.zoom_on_double_click = flag(),
+            "preventScrolling" => props.pan_zoom.prevent_scrolling = flag(),
+            "zoomActivationKeyCode" => props.zoom_activation_key = modifier(value),
+            "nodesDraggable" => props.nodes_draggable = flag(),
+            "minZoom" => props.min_zoom = number(value),
+            "maxZoom" => props.max_zoom = number(value),
+            "translateExtent" => props.translate_extent = extent(value),
+            "nodeExtent" => props.node_extent = extent(value),
+            "snapToGrid" => props.snap_to_grid = flag(),
+            "snapGrid" => props.snap_grid = [number(&value[0]), number(&value[1])],
+            "defaultViewport" => {
+                props.default_viewport = Viewport {
+                    x: number(&value["x"]),
+                    y: number(&value["y"]),
+                    zoom: number(&value["zoom"]),
+                };
+            }
+            "fitView" => props.fit_view = flag(),
+            "fitViewOptions" => {
+                let pixels = text(&value["padding"]).strip_suffix("px").unwrap();
+                props.fit_view_options.padding =
+                    Some(Padding::All(PaddingWithUnit::Px(pixels.parse().unwrap())));
             }
             other => panic!("unknown prop {other}"),
         }
     }
     props
+}
+
+/// An 800x600 pane at the top left of a bigger window, as the page of the recorder.
+struct Page {
+    flow: Entity<Flow>,
+    /// Wheel events that the flow let through to what it is in.
+    scrolled: Rc<Cell<usize>>,
+}
+
+impl Render for Page {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let scrolled = self.scrolled.clone();
+        div().size_full().child(
+            div()
+                .w(px(800.0))
+                .h(px(600.0))
+                .on_scroll(move |_, _, _| scrolled.set(scrolled.get() + 1))
+                .child(self.flow.clone()),
+        )
+    }
+}
+
+fn open<'a>(
+    props: FlowProps<()>,
+    cx: &'a mut TestAppContext,
+) -> (Entity<Flow>, Rc<Cell<usize>>, &'a mut VisualTestContext) {
+    let scrolled = Rc::new(Cell::new(0));
+    let count = scrolled.clone();
+    let (page, cx) = cx.add_window_view(|window, cx| {
+        let flow = cx.new(|cx| Flow::new(props, cx));
+        window.focus(&flow.focus_handle(cx), cx);
+        Page {
+            flow,
+            scrolled: count,
+        }
+    });
+    let flow = page.read_with(cx, |page, _| page.flow.clone());
+    cx.simulate_resize(size(px(1000.0), px(800.0)));
+    cx.run_until_parked();
+    (flow, scrolled, cx)
+}
+
+/// Draws the frames that the flow asks for during `duration`, one every 16ms.
+fn pass(flow: &Entity<Flow>, duration: Duration, cx: &mut VisualTestContext) {
+    let mut left = duration;
+    while !left.is_zero() {
+        let step = left.min(FRAME);
+        left -= step;
+        cx.executor().advance_clock(step);
+        flow.update(cx, |flow, cx| {
+            if flow.needs_frame() {
+                // React Flow pans by the same amount in every frame, however long it took
+                if !flow.pan_zoom.is_animating() {
+                    flow.last_tick = None;
+                }
+                flow.tick(cx);
+            }
+        });
+        cx.run_until_parked();
+    }
 }
 
 fn viewport_json(Viewport { x, y, zoom }: Viewport) -> Value {
@@ -116,6 +247,15 @@ fn event_json(event: &FlowEvent<()>) -> Value {
     let debug = format!("{event:?}");
     let name = &debug[..debug.find(['(', ' ']).unwrap_or(debug.len())];
     let mut json = match event {
+        EdgesChange(changes) => {
+            let change = |change: &EdgeChange<()>| match change {
+                EdgeChange::Select(change) => {
+                    json!({ "type": "select", "id": change.id, "selected": change.selected })
+                }
+                other => json!({ "unknown": format!("{other:?}") }),
+            };
+            json!({ "changes": changes.iter().map(change).collect::<Vec<_>>() })
+        }
         NodesChange(changes) => {
             let change = |change: &NodeChange<()>| match change {
                 NodeChange::Select(change) => {
@@ -177,15 +317,46 @@ fn same(a: &Value, b: &Value) -> bool {
     }
 }
 
+/// gpui names of the keys that React knows.
+fn key_name(key: &str) -> &str {
+    match key {
+        " " => "space",
+        "ArrowUp" => "up",
+        "ArrowDown" => "down",
+        "ArrowLeft" => "left",
+        "ArrowRight" => "right",
+        "Escape" => "escape",
+        "Backspace" => "backspace",
+        other => panic!("unknown key {other}"),
+    }
+}
+
+/// What a run of animated steps had: d3 takes other frames than the port, so only which events
+/// there were and the viewport of the last of each counts.
+fn collapsed(events: &[Value]) -> Value {
+    let mut names: Vec<Value> = Vec::new();
+    for event in events {
+        match names.iter_mut().find(|seen| seen["name"] == event["name"]) {
+            Some(seen) => *seen = event.clone(),
+            None => names.push(event.clone()),
+        }
+    }
+    Value::Array(names)
+}
+
 /// Runs the cases and returns the first difference of each.
 fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
     assert!(!list(cases).is_empty());
     let mut differences = Vec::new();
     for case in list(cases) {
-        let mut test = Test::new(flow_props(&case["flow"]), cx);
+        let mac = case["os"] == "mac";
+        if case.get("os").is_some() && mac != cfg!(target_os = "macos") {
+            continue;
+        }
+        let (flow, scrolled, cx) = open(flow_props(&case["flow"], mac), cx);
         let log = Rc::new(RefCell::new(Vec::new()));
-        let (events, flow) = (log.clone(), test.flow.clone());
-        test.cx.update(|_, cx| {
+        let events = log.clone();
+        cx.update(|_, cx| {
             cx.subscribe(&flow, move |_, event, _| {
                 events.borrow_mut().push(event_json(event));
             })
@@ -195,7 +366,9 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
         // gpui events carry what the browser keeps track of
         let mut pressed = None;
         let mut modifiers = NONE;
-        for (index, step) in list(&case["steps"]).iter().enumerate() {
+        let steps = list(&case["steps"]);
+        let mut expected = Vec::new();
+        for (index, step) in steps.iter().enumerate() {
             let input = &step["input"];
             let position = || at(number(&input["x"]) as f32, number(&input["y"]) as f32);
             let button = || match number(&input["button"]) as u8 {
@@ -204,16 +377,29 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                 2 => MouseButton::Right,
                 other => panic!("unknown button {other}"),
             };
+            let count = || number(&input["count"]) as usize;
             let kind = text(&input["type"]);
+            let mut prevented = None;
             match kind {
-                "move" => test.cx.simulate_mouse_move(position(), pressed, modifiers),
+                "move" => cx.simulate_mouse_move(position(), pressed, modifiers),
                 "down" => {
                     pressed = Some(button());
-                    test.cx.simulate_mouse_down(position(), button(), modifiers);
+                    cx.simulate_event(MouseDownEvent {
+                        position: position(),
+                        button: button(),
+                        modifiers,
+                        click_count: count(),
+                        first_mouse: false,
+                    });
                 }
                 "up" => {
                     pressed = None;
-                    test.cx.simulate_mouse_up(position(), button(), modifiers);
+                    cx.simulate_event(MouseUpEvent {
+                        position: position(),
+                        button: button(),
+                        modifiers,
+                        click_count: count(),
+                    });
                 }
                 "wheel" => {
                     // the DOM scrolls down with positive deltas, gpui with negative ones
@@ -224,7 +410,8 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                         1 => ScrollDelta::Lines(point(x, y)),
                         other => panic!("unknown deltaMode {other}"),
                     };
-                    test.cx.simulate_event(ScrollEvent {
+                    let before = scrolled.get();
+                    cx.simulate_event(ScrollEvent {
                         position: position(),
                         delta,
                         modifiers: Modifiers {
@@ -234,6 +421,7 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                         },
                         ..ScrollEvent::default()
                     });
+                    prevented = Some(scrolled.get() == before);
                 }
                 "key" => {
                     let down = input["down"] == true;
@@ -242,29 +430,65 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                         "Control" => modifiers.control = down,
                         "Alt" => modifiers.alt = down,
                         "Meta" => modifiers.platform = down,
-                        other => panic!("unknown key {other}"),
+                        key => {
+                            let keystroke = Keystroke {
+                                modifiers,
+                                key: key_name(key).into(),
+                                key_char: None,
+                            };
+                            if down {
+                                cx.simulate_event(KeyDownEvent {
+                                    keystroke,
+                                    is_held: false,
+                                    prefer_character_input: false,
+                                });
+                            } else {
+                                cx.simulate_event(KeyUpEvent { keystroke });
+                            }
+                        }
                     }
-                    test.cx.simulate_modifiers_change(modifiers);
+                    if matches!(text(&input["key"]), "Shift" | "Control" | "Alt" | "Meta") {
+                        cx.simulate_modifiers_change(modifiers);
+                    }
                 }
-                "wait" => test
-                    .cx
-                    .executor()
-                    .advance_clock(Duration::from_millis(number(&input["ms"]) as u64)),
+                "wait" => pass(
+                    &flow,
+                    Duration::from_millis(number(&input["ms"]) as u64),
+                    cx,
+                ),
                 other => panic!("unknown input {other}"),
             }
             if kind != "wait" {
-                test.cx.executor().advance_clock(FRAME);
+                pass(&flow, FRAME, cx);
             }
-            test.cx.run_until_parked();
+            cx.run_until_parked();
 
-            let events = Value::Array(log.take());
-            let viewport = viewport_json(test.viewport());
-            if !same(&step["events"], &events) || !same(&step["viewport"], &viewport) {
+            expected.extend(list(&step["events"]).iter().cloned());
+            let animated = step["animated"] == true;
+            let more = steps.get(index + 1);
+            if animated && more.is_some_and(|step| step["animated"] == true) {
+                continue;
+            }
+            let (mut expected_events, mut events) = (std::mem::take(&mut expected), log.take());
+            let (expected_events, events) = if animated {
+                (collapsed(&expected_events), collapsed(&events))
+            } else {
+                (
+                    Value::Array(std::mem::take(&mut expected_events)),
+                    Value::Array(std::mem::take(&mut events)),
+                )
+            };
+            let viewport = viewport_json(flow.read_with(cx, |flow, _| flow.viewport()));
+            let same_prevented = prevented.is_none_or(|prevented| input["prevented"] == prevented);
+            if !same(&expected_events, &events)
+                || !same(&step["viewport"], &viewport)
+                || !same_prevented
+            {
                 differences.push(format!(
-                    "{}, step {index}: {input}\nxyflow {} {}\nport   {viewport} {events}",
+                    "{}, step {index}: {input}\nxyflow {} {expected_events}\nport   {viewport} {events}{}",
                     text(&case["name"]),
                     step["viewport"],
-                    step["events"],
+                    if same_prevented { "" } else { "\nprevented differs" },
                 ));
                 break;
             }
@@ -287,6 +511,11 @@ fn pans_and_zooms_like_react_flow(cx: &mut TestAppContext) {
 #[gpui::test]
 fn drags_a_node_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(NODE_DRAG, cx);
+}
+
+#[gpui::test]
+fn shows_the_viewport_of_react_flow_for_its_props(cx: &mut TestAppContext) {
+    assert_replays(VIEW_PROPS, cx);
 }
 
 #[gpui::test]

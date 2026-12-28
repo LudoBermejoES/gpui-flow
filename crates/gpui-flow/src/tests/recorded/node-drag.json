@@ -92,7 +92,8 @@
      "type": "down",
      "x": 150,
      "y": 120,
-     "button": 0
+     "button": 0,
+     "count": 1
     },
     "events": [],
     "viewport": {
@@ -213,7 +214,8 @@
      "type": "up",
      "x": 253,
      "y": 187,
-     "button": 0
+     "button": 0,
+     "count": 1
     },
     "events": [
      {
@@ -351,7 +353,8 @@
      "type": "down",
      "x": 150,
      "y": 120,
-     "button": 0
+     "button": 0,
+     "count": 1
     },
     "events": [],
     "viewport": {
@@ -510,7 +513,8 @@
      "type": "up",
      "x": 252,
      "y": 201,
-     "button": 0
+     "button": 0,
+     "count": 1
     },
     "events": [
      {

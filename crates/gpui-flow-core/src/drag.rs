@@ -201,6 +201,15 @@ impl NodeDrag {
         );
     }
 
+    /// Whether a pointer move has to move the items. `position` is the pointer in flow
+    /// coordinates.
+    pub fn leaves(&self, position: XYPosition, snap_grid: Option<SnapGrid>) -> bool {
+        // xyflow compares where it was with the snapped position, so with a grid nearly every
+        // event moves the nodes
+        let snapped = snap_grid.map_or(position, |grid| snap_position(position, grid));
+        self.last_position != snapped
+    }
+
     /// `updateNodes`: moves the items to the pointer. Returns whether any position changed.
     pub fn update<D>(&mut self, position: XYPosition, context: DragContext<D>) -> bool {
         self.last_position = position;
