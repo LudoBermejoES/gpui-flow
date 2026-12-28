@@ -36,8 +36,15 @@ fn main() {
                 include_bytes!("../fonts/IBMPlexSans-Regular.ttf")
                     .as_slice()
                     .into(),
+                // the columns of the database schema
+                include_bytes!("../fonts/IBMPlexSans-Light.ttf")
+                    .as_slice()
+                    .into(),
+                include_bytes!("../fonts/IBMPlexSans-Thin.ttf")
+                    .as_slice()
+                    .into(),
             ])
-            .expect("the bundled font is valid");
+            .expect("the bundled fonts are valid");
         open(cx);
     });
 }

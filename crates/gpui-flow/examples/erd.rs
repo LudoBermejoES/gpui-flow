@@ -1,25 +1,35 @@
-//! A database diagram: every table is a node and every column has its own handles. Drag from a
-//! primary key to a column of the same type to add a foreign key, drag the end of a relation to move
-//! it, or select it and press backspace to remove it.
+//! A database diagram with the look of the
+//! [Database Schema Node](https://reactflow.dev/ui/components/database-schema-node) of React Flow
+//! UI: every table is a node and every column has a handle on both sides. The keys, and the crow's
+//! feet with `1` and `n` at the ends of the relations, are our own additions.
+//!
+//! Drag from a column to another one of the same type to add a relation, one of them has to be a
+//! primary key. Drag the end of a relation to move it, or select it and press backspace to remove it.
 //!
 //! `cargo run -p gpui-flow --example erd`
 
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, Context, Entity, Focusable, Window, WindowOptions, div, prelude::*, rgb, svg,
-    white,
+    AnyElement, App, BoxShadow, Context, Entity, Focusable, FontWeight, Window, WindowOptions, div,
+    point, prelude::*, px, rems, rgb, rgba, svg,
 };
 use gpui_flow::{
-    Background, BaseEdge, Connection, ConnectionLineType, Controls, DefaultEdgeOptions, EdgeProps,
-    EdgeText, FlowEvent, HandleType, LayerPosition, MiniMap, Node, NodeData, NodeProps, Position,
-    ReactFlow, ReactFlowProps, XYPosition, get_edge_path, reconnect_edge,
+    Background, BaseEdge, Connection, ConnectionLineType, Controls, DefaultEdgeOptions, Edge,
+    EdgeLabelRenderer, EdgePosition, EdgeProps, FlowEvent, HandleType, LayerPosition, MiniMap,
+    Node, NodeData, NodeProps, PathCommand, Position, ReactFlow, ReactFlowProps, XYPosition,
+    get_edge_path, reconnect_edge,
 };
 
 // https://lucide.dev, see ../icons/LICENSE
-const TABLE: &[u8] = include_bytes!("../icons/table-2.svg");
 const KEY: &[u8] = include_bytes!("../icons/key-round.svg");
 const LINK: &[u8] = include_bytes!("../icons/link.svg");
+
+// the default theme of shadcn/ui
+const BORDER: u32 = 0xe5e5e5;
+const FOREGROUND: u32 = 0x0a0a0a;
+const SECONDARY: u32 = 0xf5f5f5;
+const MUTED_FOREGROUND: u32 = 0x737373;
 
 struct Column {
     name: &'static str,
@@ -29,7 +39,6 @@ struct Column {
 
 struct Table {
     name: &'static str,
-    color: u32,
     position: XYPosition,
     columns: &'static [Column],
 }
@@ -50,11 +59,10 @@ const fn col(name: &'static str, sql_type: &'static str) -> Column {
     }
 }
 
-static TABLES: [Table; 7] = [
+static TABLES: [Table; 8] = [
     Table {
         name: "users",
-        color: 0x2563eb,
-        position: XYPosition { x: 0.0, y: 0.0 },
+        position: XYPosition { x: 0.0, y: 60.0 },
         columns: &[
             pk("id"),
             col("email", "text"),
@@ -63,28 +71,21 @@ static TABLES: [Table; 7] = [
         ],
     },
     Table {
-        name: "categories",
-        color: 0xd97706,
-        position: XYPosition { x: 0.0, y: 176.0 },
-        columns: &[pk("id"), col("name", "text"), col("slug", "text")],
+        name: "tags",
+        position: XYPosition { x: 0.0, y: 260.0 },
+        columns: &[pk("id"), col("name", "text")],
     },
     Table {
         name: "profiles",
-        color: 0x2563eb,
         position: XYPosition {
-            x: 340.0,
-            y: -290.0,
+            x: 320.0,
+            y: -250.0,
         },
-        // a primary key that is also a foreign key makes the relation 1-1
         columns: &[pk("user_id"), col("bio", "text"), col("avatar_url", "text")],
     },
     Table {
         name: "orders",
-        color: 0x059669,
-        position: XYPosition {
-            x: 340.0,
-            y: -150.0,
-        },
+        position: XYPosition { x: 320.0, y: -90.0 },
         columns: &[
             pk("id"),
             col("user_id", "uuid"),
@@ -94,8 +95,7 @@ static TABLES: [Table; 7] = [
     },
     Table {
         name: "products",
-        color: 0xd97706,
-        position: XYPosition { x: 340.0, y: 150.0 },
+        position: XYPosition { x: 320.0, y: 215.0 },
         columns: &[
             pk("id"),
             col("category_id", "uuid"),
@@ -105,10 +105,9 @@ static TABLES: [Table; 7] = [
     },
     Table {
         name: "order_items",
-        color: 0x059669,
         position: XYPosition {
-            x: 680.0,
-            y: -176.0,
+            x: 640.0,
+            y: -120.0,
         },
         columns: &[
             pk("id"),
@@ -119,8 +118,7 @@ static TABLES: [Table; 7] = [
     },
     Table {
         name: "reviews",
-        color: 0x7c3aed,
-        position: XYPosition { x: 680.0, y: 20.0 },
+        position: XYPosition { x: 640.0, y: 60.0 },
         columns: &[
             pk("id"),
             col("product_id", "uuid"),
@@ -129,148 +127,289 @@ static TABLES: [Table; 7] = [
             col("body", "text"),
         ],
     },
+    Table {
+        name: "categories",
+        position: XYPosition { x: 640.0, y: 300.0 },
+        columns: &[pk("id"), col("name", "text"), col("slug", "text")],
+    },
 ];
 
-/// From the primary key to the foreign key.
-const RELATIONS: [[&str; 4]; 7] = [
-    ["users", "id", "profiles", "user_id"],
-    ["users", "id", "orders", "user_id"],
-    ["users", "id", "reviews", "author_id"],
-    ["categories", "id", "products", "category_id"],
-    ["orders", "id", "order_items", "order_id"],
-    ["products", "id", "order_items", "product_id"],
-    ["products", "id", "reviews", "product_id"],
+/// How many rows of a table take part in a relation.
+#[derive(Clone, Copy, PartialEq)]
+enum End {
+    One,
+    Many,
+}
+
+/// The source and target end of a relation, `None` follows from the primary keys.
+type RelationData = Option<[End; 2]>;
+
+const RELATIONS: [([&str; 4], RelationData); 8] = [
+    (["users", "id", "profiles", "user_id"], None),
+    (["users", "id", "orders", "user_id"], None),
+    (["users", "id", "reviews", "author_id"], None),
+    (["orders", "id", "order_items", "order_id"], None),
+    (["products", "id", "order_items", "product_id"], None),
+    (["products", "id", "reviews", "product_id"], None),
+    (["products", "category_id", "categories", "id"], None),
+    // the table between them is left out, so the columns do not tell
+    (
+        ["tags", "id", "products", "id"],
+        Some([End::Many, End::Many]),
+    ),
 ];
 
 #[derive(Clone)]
 struct TableData {
     table: &'static Table,
-    /// Names of the columns that have a relation, see [`update_foreign_keys`].
+    /// Names of the columns that refer to another table, see [`update_foreign_keys`].
     foreign_keys: Vec<&'static str>,
 }
 
 impl NodeData for TableData {}
 
-type Flow = ReactFlow<TableData>;
+type Flow = ReactFlow<TableData, RelationData>;
 
 fn column(table: &str, column: Option<&str>) -> Option<&'static Column> {
     let table = TABLES.iter().find(|it| it.name == table)?;
     table.columns.iter().find(|it| Some(it.name) == column)
 }
 
-/// Only primary keys have a source handle, so the types are left to check.
 fn is_valid_relation(connection: &Connection) -> bool {
     let source = column(&connection.source, connection.source_handle.as_deref());
     let target = column(&connection.target, connection.target_handle.as_deref());
     source.zip(target).is_some_and(|(source, target)| {
-        !std::ptr::eq(source, target) && source.sql_type == target.sql_type
+        !std::ptr::eq(source, target)
+            && source.sql_type == target.sql_type
+            && (source.primary_key || target.primary_key)
     })
 }
 
-fn relation(props: &EdgeProps<()>) -> BaseEdge {
-    let edge = &props.edge;
-    let path = get_edge_path(ConnectionLineType::SmoothStep, props.position);
-    let is_unique = column(&edge.target, edge.target_handle.as_deref())
-        .is_some_and(|column| column.primary_key);
-    let label = if is_unique { "1-1" } else { "1-n" };
+fn relation_ends(edge: &Edge<RelationData>) -> [End; 2] {
+    let end = |table: &str, handle: &Option<String>| match column(table, handle.as_deref()) {
+        Some(column) if column.primary_key => End::One,
+        _ => End::Many,
+    };
+    edge.data.unwrap_or_else(|| {
+        [
+            end(&edge.source, &edge.source_handle),
+            end(&edge.target, &edge.target_handle),
+        ]
+    })
+}
+
+/// The path of the default edge, with room for the crow's feet at its ends.
+fn relation(props: &EdgeProps<RelationData>) -> BaseEdge {
+    const ROOM: f64 = 18.0;
+    let position = props.position;
+    let outwards = |side| if side == Position::Left { -1.0 } else { 1.0 };
+    let source_direction = outwards(position.source_position);
+    let target_direction = outwards(position.target_position);
+    let mut path = get_edge_path(
+        ConnectionLineType::Bezier,
+        EdgePosition {
+            source_x: position.source_x + source_direction * ROOM,
+            target_x: position.target_x + target_direction * ROOM,
+            ..position
+        },
+    );
+    let commands = &mut path.path.0;
+    let source = XYPosition::new(position.source_x, position.source_y);
+    let target = XYPosition::new(position.target_x, position.target_y);
+    if let Some(PathCommand::MoveTo(start)) = commands.first().copied() {
+        commands[0] = PathCommand::LineTo(start);
+    }
+    commands.insert(0, PathCommand::MoveTo(source));
+    commands.push(PathCommand::LineTo(target));
+
+    let mut label_renderers = Vec::new();
+    let ends = relation_ends(&props.edge);
+    for (end, at, direction) in [
+        (ends[0], source, source_direction),
+        (ends[1], target, target_direction),
+    ] {
+        let (label, symbol) = match end {
+            End::One => ("1", "M7-6V6M11-6V6"),
+            End::Many => ("n", "M0-6 12 0 0 6M15-6V6"),
+        };
+        let left = if direction < 0.0 { -16 } else { 0 };
+        let symbol = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} -8 16 16"><path d="{symbol}" transform="scale({direction} 1)" fill="none" stroke="black" stroke-width="1.5"/></svg>"#
+        );
+        label_renderers.push(EdgeLabelRenderer::new(
+            at.x + direction * 8.0,
+            at.y,
+            move |_, _| {
+                svg()
+                    .data(symbol.as_bytes())
+                    .size(rems(1.0))
+                    .text_color(rgb(FOREGROUND))
+            },
+        ));
+        label_renderers.push(EdgeLabelRenderer::new(
+            at.x + direction * 9.0,
+            at.y - 14.0,
+            move |_, _| {
+                div()
+                    .text_size(rems(0.75))
+                    .line_height(rems(1.0))
+                    .text_color(rgb(FOREGROUND))
+                    .child(label)
+            },
+        ));
+    }
     BaseEdge {
-        label: Some(EdgeText::new(path.label_x, path.label_y, label)),
-        color: props.selected.then(|| rgb(0x2563eb).into()),
-        stroke_width: 1.5,
+        label_renderers,
         ..BaseEdge::new(path)
     }
 }
 
 fn table_node(props: NodeProps<TableData>, _: &mut Window, _: &mut App) -> AnyElement {
-    let theme = props.theme;
     let TableData {
         table,
         foreign_keys,
     } = &props.node.data;
-    let muted = theme.node_text.opacity(0.6);
-    // an svg does not inherit the text color
-    let icon = |data, color| svg().data(data).size(props.px(12.0)).text_color(rgb(color));
-    let row = |column: &Column| {
+    // `<BaseHandle />`
+    let handle = |r#type, position, id: &str| {
+        let offset = props.px(-5.5);
+        props
+            .handle(r#type, position)
+            .id(id)
+            .size(props.px(11.0))
+            .mt(offset)
+            .map(|handle| match position {
+                Position::Left => handle.ml(offset),
+                _ => handle.mr(offset),
+            })
+            .border_color(rgb(0xcbd5e1))
+            .bg(rgb(0xf1f5f9))
+    };
+    let icon = |data| {
+        svg()
+            .data(data)
+            .size(props.px(12.0))
+            .text_color(rgb(MUTED_FOREGROUND))
+    };
+    let row = |(index, column): (usize, &Column)| {
         let is_foreign_key = foreign_keys.contains(&column.name);
         div()
+            .id(column.name)
             .relative()
             .flex()
             .items_center()
-            .h(props.px(26.0))
-            .px(props.px(10.0))
+            .justify_between()
+            .gap(props.px(32.0))
+            .h(props.px(32.0))
+            .px(props.px(12.0))
+            .hover(|style| style.bg(rgba(0xf5f5f580)))
+            // the borders between the rows
+            .when(index > 0, |this| {
+                this.mt(props.px(1.0)).child(
+                    div()
+                        .absolute()
+                        .left_0()
+                        .right_0()
+                        .top(props.px(-1.0))
+                        .h(props.px(1.0))
+                        .bg(rgb(BORDER)),
+                )
+            })
             .child(
                 div()
                     .flex()
+                    .items_center()
                     .gap(props.px(4.0))
-                    .w(props.px(38.0))
-                    .when(column.primary_key, |this| {
-                        this.child(icon(KEY, table.color))
-                    })
-                    .when(is_foreign_key, |this| this.child(icon(LINK, table.color))),
+                    .font_weight(FontWeight::LIGHT)
+                    .child(column.name)
+                    .when(column.primary_key, |this| this.child(icon(KEY)))
+                    .when(is_foreign_key, |this| this.child(icon(LINK))),
             )
-            .child(div().flex_1().child(column.name))
-            .child(div().text_color(muted).child(column.sql_type))
-            .child(
-                props
-                    .handle(HandleType::Target, Position::Left)
-                    .id(column.name),
-            )
-            .when(column.primary_key, |this| {
-                let handle = props.handle(HandleType::Source, Position::Right);
-                this.child(handle.id(column.name).bg(rgb(table.color)))
-            })
+            .child(div().font_weight(FontWeight::THIN).child(column.sql_type))
+            .child(handle(HandleType::Target, Position::Left, column.name))
+            .child(handle(HandleType::Source, Position::Right, column.name))
+    };
+    let shadow = |color, y: f32, blur: f32, spread: f32| BoxShadow {
+        color,
+        offset: point(px(0.0), props.px(y)),
+        blur_radius: props.px(blur),
+        spread_radius: props.px(spread),
+        inset: false,
+    };
+    let ring = shadow(rgb(FOREGROUND).into(), 0.0, 0.0, 1.0);
+    let shadows = if props.selected {
+        let color = gpui::black().opacity(0.1);
+        vec![
+            shadow(color, 10.0, 15.0, -3.0),
+            shadow(color, 4.0, 6.0, -4.0),
+        ]
+    } else {
+        Vec::new()
     };
     div()
+        .id("table")
         .relative()
-        .w(props.px(230.0))
+        .w_full()
+        .p(props.px(1.0))
+        .rounded(props.px(8.0))
         .text_size(props.px(12.0))
-        .text_color(theme.node_text)
+        .line_height(props.px(16.0))
+        .text_color(rgb(FOREGROUND))
         .whitespace_nowrap()
+        .shadow(shadows.clone())
+        .hover(|style| style.shadow([vec![ring], shadows].concat()))
         // a sibling of the handles, because gpui paints a border above the children
         .child(
             div()
                 .absolute()
                 .inset_0()
-                .rounded(props.px(6.0))
+                .rounded(props.px(8.0))
                 .border(props.px(1.0))
-                .border_color(if props.selected {
-                    rgb(table.color).into()
+                .border_color(rgb(if props.selected {
+                    MUTED_FOREGROUND
                 } else {
-                    theme.node_border.opacity(0.3)
-                })
-                .bg(theme.node),
+                    BORDER
+                }))
+                .bg(gpui::white()),
         )
         .child(
             div()
                 .relative()
-                .px(props.px(10.0))
-                .py(props.px(6.0))
-                .rounded_t(props.px(6.0))
-                .bg(rgb(table.color))
-                .flex()
-                .items_center()
-                .gap(props.px(6.0))
-                .text_color(white())
-                .child(icon(TABLE, 0xffffff))
+                .mb(props.px(-4.0))
+                .p(props.px(8.0))
+                .rounded_t(props.px(7.0))
+                .bg(rgb(SECONDARY))
+                .text_size(props.px(14.0))
+                .line_height(props.px(20.0))
+                .text_color(rgb(MUTED_FOREGROUND))
                 .child(table.name),
         )
-        .children(table.columns.iter().map(row))
+        .children(table.columns.iter().enumerate().map(row))
         .into_any_element()
 }
 
-/// Marks the columns that relations end at.
+/// Marks the columns that refer to another table.
 fn update_foreign_keys(flow: &mut Flow, cx: &mut Context<Flow>) {
+    let foreign_keys: Vec<(String, Option<String>)> = flow
+        .edges()
+        .iter()
+        .filter_map(|edge| match relation_ends(edge) {
+            [End::Many, End::Many] => None,
+            [End::Many, End::One] => Some((edge.source.clone(), edge.source_handle.clone())),
+            _ => Some((edge.target.clone(), edge.target_handle.clone())),
+        })
+        .collect();
     for table in &TABLES {
-        let is_foreign_key = |column: &&'static str| {
-            flow.edges().iter().any(|edge| {
-                edge.target == table.name && edge.target_handle.as_deref() == Some(*column)
-            })
-        };
         let names = table.columns.iter().map(|column| column.name);
-        let foreign_keys: Vec<_> = names.filter(is_foreign_key).collect();
+        let names: Vec<_> = names
+            .filter(|name| {
+                foreign_keys
+                    .iter()
+                    .any(|(id, handle)| id == table.name && handle.as_deref() == Some(*name))
+            })
+            .collect();
         flow.update_node_data(
             table.name,
-            move |data| data.foreign_keys = foreign_keys.clone(),
+            move |data| data.foreign_keys = names.clone(),
             cx,
         );
     }
@@ -296,13 +435,18 @@ impl Erd {
             r#type: Some("relation".into()),
             ..DefaultEdgeOptions::default()
         };
-        let edges = RELATIONS.map(|[source, source_handle, target, target_handle]| {
-            options.new_edge(Connection {
-                source: source.into(),
-                source_handle: Some(source_handle.into()),
-                target: target.into(),
-                target_handle: Some(target_handle.into()),
-            })
+        let edges = RELATIONS.map(|(ends, data)| {
+            let [source, source_handle, target, target_handle] = ends.map(String::from);
+            let connection = Connection {
+                source,
+                source_handle: Some(source_handle),
+                target,
+                target_handle: Some(target_handle),
+            };
+            Edge {
+                data,
+                ..options.new_edge(connection)
+            }
         });
         let props = ReactFlowProps {
             default_nodes: Some(nodes.collect()),
@@ -310,7 +454,6 @@ impl Erd {
             node_types: [("table".to_string(), Rc::new(table_node) as _)].into(),
             edge_types: [("relation".to_string(), Rc::new(relation) as _)].into(),
             default_edge_options: Some(options),
-            connection_line_type: ConnectionLineType::SmoothStep,
             is_valid_connection: Some(Rc::new(is_valid_relation)),
             edges_reconnectable: true,
             min_zoom: 0.2,
@@ -328,9 +471,6 @@ impl Erd {
                     LayerPosition::Foreground,
                     Rc::new(|flow, _, _| {
                         MiniMap {
-                            node_color: Some(Rc::new(|node: &Node<TableData>| {
-                                Some(rgb(node.data.table.color).into())
-                            })),
                             pannable: true,
                             ..MiniMap::new(flow)
                         }
@@ -396,6 +536,8 @@ mod tests {
             })
         };
         assert_eq!(foreign_keys(cx, "reviews"), ["product_id", "author_id"]);
+        // the source and not the target of its relation
+        assert_eq!(foreign_keys(cx, "products"), ["category_id"]);
 
         // every relation has both of its handles, and types that match
         flow.read_with(cx, |flow, _| {
@@ -413,6 +555,24 @@ mod tests {
         flow.update(cx, |flow, cx| flow.delete_elements(&["products"], &[], cx));
         cx.run_until_parked();
         assert_eq!(foreign_keys(cx, "reviews"), ["author_id"]);
+    }
+
+    #[test]
+    fn keys_tell_the_kind_of_a_relation() {
+        use End::{Many, One};
+        let ends = |[source, source_handle, target, target_handle]: [&str; 4], data| {
+            relation_ends(&Edge {
+                source_handle: Some(source_handle.into()),
+                target_handle: Some(target_handle.into()),
+                data,
+                ..Edge::new("", source, target)
+            })
+        };
+        assert!(ends(["users", "id", "profiles", "user_id"], None) == [One, One]);
+        assert!(ends(["users", "id", "orders", "user_id"], None) == [One, Many]);
+        assert!(ends(["orders", "user_id", "users", "id"], None) == [Many, One]);
+        let many = Some([Many, Many]);
+        assert!(ends(["tags", "id", "products", "id"], many) == [Many, Many]);
     }
 
     #[test]
