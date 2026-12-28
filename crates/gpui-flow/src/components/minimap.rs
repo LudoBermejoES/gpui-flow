@@ -102,7 +102,7 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
         [self.width, self.height]
     }
 
-    fn view(&self, cx: &App) -> MiniMapView {
+    pub(crate) fn view(&self, cx: &App) -> MiniMapView {
         let flow = self.flow.read(cx);
         let mut nodes = flow
             .node_lookup()
@@ -121,6 +121,18 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
             self.size(),
             self.offset_scale,
         )
+    }
+
+    /// The nodes on the minimap with their rects in flow coordinates.
+    pub(crate) fn nodes(&self, cx: &App) -> Vec<(Arc<Node<N>>, Rect)> {
+        let flow = self.flow.read(cx);
+        let lookup = flow.node_lookup();
+        flow.nodes()
+            .iter()
+            .filter_map(|node| lookup.get(&node.id))
+            .filter(|node| is_shown(node))
+            .map(|node| (node.internals.user_node.clone(), node_rect(node)))
+            .collect()
     }
 
     /// `corners` are the round corners of the minimap, which gpui does not clip its content to.
@@ -142,24 +154,19 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
         };
         let scaled = |length: f64| px((length * view.pixels_per_unit()) as f32);
 
-        let flow = self.flow.read(cx);
-        let lookup = flow.node_lookup();
-        let nodes: Vec<_> = flow
-            .nodes()
-            .iter()
-            .filter_map(|node| lookup.get(&node.id))
-            .filter(|node| is_shown(node))
-            .map(|node| {
-                let user_node = node.internals.user_node.clone();
+        let nodes: Vec<_> = self
+            .nodes(cx)
+            .into_iter()
+            .map(|(user_node, rect)| {
                 let color = |color: &Option<NodeColor<N>>| color.as_ref()?(&user_node);
                 MiniMapNodeProps {
-                    bounds: to_window(node_rect(node)),
+                    bounds: to_window(rect),
                     color: color(&self.node_color).unwrap_or(theme.minimap_node),
                     border_radius: scaled(self.node_border_radius),
                     stroke_color: color(&self.node_stroke_color)
                         .unwrap_or(gpui::transparent_black()),
                     stroke_width: scaled(self.node_stroke_width),
-                    selected: node.selected == Some(true),
+                    selected: user_node.selected == Some(true),
                     node: user_node,
                 }
             })

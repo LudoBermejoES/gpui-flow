@@ -151,7 +151,7 @@ export	system	nodeToRect	recorded:crates/gpui-flow-core/tests/recorded/exports.j
 export	system	oppositePosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	panBy	exists:pan_by
 export	system	parseKeyCombination	pending
-export	system	parsePixelValue	pending
+export	system	parsePixelValue	n/a:reads CSS length strings; sizes are numbers here
 export	system	pointToRendererPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	positionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	pressKey	pending

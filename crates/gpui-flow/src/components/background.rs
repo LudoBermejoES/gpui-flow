@@ -44,18 +44,34 @@ impl Background {
         }
     }
 
+    /// The `patternTransform` of React Flow: the pattern is moved back by the offset and by half
+    /// a tile, which is one gap, or the size of a cross.
+    fn pattern_translate(&self) -> [f64; 2] {
+        [0, 1].map(|axis| {
+            let tile = match self.variant {
+                BackgroundVariant::Cross => self.mark_size(),
+                _ => self.scaled_gap(axis),
+            };
+            -(self.offset[axis] * self.viewport.zoom + tile / 2.0)
+        })
+    }
+
+    fn scaled_gap(&self, axis: usize) -> f64 {
+        let gap = self.gap[axis] * self.viewport.zoom;
+        if gap > 0.0 { gap } else { 1.0 }
+    }
+
     /// Distance between two patterns in pixels, and where the mark of the first one starts, at or
     /// before 0. A mark is a dot, a line without its width or a cross.
     fn axis(&self, axis: usize) -> (f64, f64) {
-        let Viewport { x, y, zoom } = self.viewport;
-        let gap = self.gap[axis] * zoom;
-        let gap = if gap > 0.0 { gap } else { 1.0 };
-        let shift = match self.variant {
-            BackgroundVariant::Dots => gap / 2.0,
-            BackgroundVariant::Lines => 0.0,
-            BackgroundVariant::Cross => self.mark_size() / 2.0,
+        let gap = self.scaled_gap(axis);
+        let pan = [self.viewport.x, self.viewport.y][axis];
+        // lines go through the middle of their tile, dots and crosses start at its corner
+        let in_tile = match self.variant {
+            BackgroundVariant::Lines => gap / 2.0,
+            BackgroundVariant::Dots | BackgroundVariant::Cross => 0.0,
         };
-        let start = [x, y][axis] - self.offset[axis] * zoom - shift;
+        let start = pan + self.pattern_translate()[axis] + in_tile;
         (gap, start.rem_euclid(gap) - gap)
     }
 
@@ -183,6 +199,35 @@ mod tests {
         assert_eq!(
             (cross.axis(0), cross.axis(1)),
             ((40.0, -25.0), (100.0, -36.0))
+        );
+    }
+
+    /// The three cases of `background.spec.ts`, which reads `patternTransform`.
+    #[test]
+    fn the_pattern_moves_like_in_xyflow() {
+        let background = |variant, gap, offset| Background {
+            variant,
+            gap: [gap, gap],
+            size: None,
+            offset: [offset, offset],
+            line_width: 1.0,
+            color: None,
+            bg_color: None,
+            viewport: Viewport::default(),
+            theme: FlowTheme::light(),
+        };
+        let translate = |variant, gap, offset| background(variant, gap, offset).pattern_translate();
+        assert_eq!(
+            translate(BackgroundVariant::Dots, 20.0, 0.0),
+            [-10.0, -10.0]
+        );
+        assert_eq!(
+            translate(BackgroundVariant::Lines, 100.0, 2.0),
+            [-52.0, -52.0]
+        );
+        assert_eq!(
+            translate(BackgroundVariant::Dots, 20.0, -25.0),
+            [15.0, 15.0]
         );
     }
 }

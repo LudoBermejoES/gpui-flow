@@ -1,7 +1,7 @@
 kind	file	test	status
-e2e	tests/playwright/e2e/background.spec.ts	Background > applies both the offset and the half-cell centering for a non-zero offset	pending
-e2e	tests/playwright/e2e/background.spec.ts	Background > centers the dot pattern with default gap and no offset (zoom 1, pan 0,0)	pending
-e2e	tests/playwright/e2e/background.spec.ts	Background with a negative offset > creates a valid pattern transform	pending
+e2e	tests/playwright/e2e/background.spec.ts	Background > applies both the offset and the half-cell centering for a non-zero offset	ported:crates/gpui-flow/src/components/background.rs::the_pattern_moves_like_in_xyflow
+e2e	tests/playwright/e2e/background.spec.ts	Background > centers the dot pattern with default gap and no offset (zoom 1, pan 0,0)	ported:crates/gpui-flow/src/components/background.rs::the_pattern_moves_like_in_xyflow
+e2e	tests/playwright/e2e/background.spec.ts	Background with a negative offset > creates a valid pattern transform	ported:crates/gpui-flow/src/components/background.rs::the_pattern_moves_like_in_xyflow
 e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > clicking a node does not cancel a pending click connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > clicking another handle still completes a connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > dragging a selection does not cancel a pending click connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
@@ -12,11 +12,11 @@ e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click ca
 e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect-selection)	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > panning does not cancel a pending click connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/connection-hooks.spec.ts	React hooks > reports added and removed connections, including the last connection	pending
-e2e	tests/playwright/e2e/controls.spec.ts	Controls > fits the view	pending
-e2e	tests/playwright/e2e/controls.spec.ts	Controls > renders the control buttons	pending
-e2e	tests/playwright/e2e/controls.spec.ts	Controls > toggles the interactivity	pending
-e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms in	pending
-e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms out	pending
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > fits the view	ported:crates/gpui-flow/src/tests/components.rs::controls_fit_the_view
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > renders the control buttons	ported:crates/gpui-flow/src/tests/components.rs::controls_change_the_flow
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > toggles the interactivity	ported:crates/gpui-flow/src/tests/components.rs::controls_lock_the_flow_and_disable_zoom
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms in	ported:crates/gpui-flow/src/tests/components.rs::controls_change_the_flow
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms out	ported:crates/gpui-flow/src/tests/components.rs::controls_change_the_flow
 e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > returns null for an unknown edge id	pending
 e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > skips selection renders but updates for changed data	pending
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > animated=true add "animated" class	ported:crates/gpui-flow/src/edges.rs::dash_patterns_follow_svg
@@ -87,13 +87,13 @@ e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the second co
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the space bar can be passed as a key	pending
 e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=false	pending
 e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=true	pending
-e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > moves the minimap node when a node is dragged	pending
-e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > renders one minimap node per visible node	pending
-e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > renders the minimap with a viewport mask	pending
-e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > updates the viewport mask when the pane is dragged	pending
-e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > updates the viewport mask when the pane is zoomed	pending
-e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap size > supports string width and height in the style prop	pending
-e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap size > uses the width and height props for the minimap svg	pending
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > moves the minimap node when a node is dragged	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > renders one minimap node per visible node	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > renders the minimap with a viewport mask	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > updates the viewport mask when the pane is dragged	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > updates the viewport mask when the pane is zoomed	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap size > supports string width and height in the style prop	n/a:CSS length strings in the style; the size is MiniMap::width and height, numbers
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap size > uses the width and height props for the minimap svg	ported:crates/gpui-flow/src/tests/components.rs::minimap_takes_its_width_and_height
 e2e	tests/playwright/e2e/node-resizer.spec.ts	NodeResizer > expands the parent and clamps the child at 0 when resized past the parent edge	pending
 e2e	tests/playwright/e2e/node-resizer.spec.ts	NodeResizer > moves a child with expandParent to the parent edge when resized to position 0	pending
 e2e	tests/playwright/e2e/node-toolbar.spec.ts	Node Toolbar > all toolbars are positioned correctly	pending
