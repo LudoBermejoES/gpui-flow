@@ -266,6 +266,7 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             "edgesReconnectable" => props.edges_reconnectable = flag(),
             "reconnectRadius" => props.reconnect_radius = number(value),
             "autoPanOnConnect" => props.auto_pan_on_connect = flag(),
+            "autoPanOnSelection" => props.auto_pan_on_selection = flag(),
             "multiSelectionKeyCode" => props.multi_selection_key = modifier(value),
             "nodesDraggable" => props.nodes_draggable = flag(),
             "nodeDragThreshold" => props.node_drag_threshold = number(value),
@@ -566,6 +567,16 @@ fn collapsed(events: &[Value]) -> Value {
     Value::Array(names)
 }
 
+/// The events of a run with a transition that was cut off, without how far it got.
+fn without_moves(events: &[Value]) -> Value {
+    let moves = |event: &&Value| !matches!(text(&event["name"]), "Move" | "ViewportChange");
+    let names = events
+        .iter()
+        .filter(moves)
+        .map(|event| event["name"].clone());
+    Value::Array(names.collect())
+}
+
 /// Runs the cases and returns the first difference of each.
 fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
     assert!(!list(cases).is_empty());
@@ -694,11 +705,16 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
             expected.extend(list(&step["events"]).iter().cloned());
             let animated = step["animated"] == true;
             let more = steps.get(index + 1);
-            if animated && more.is_some_and(|step| step["animated"] == true) {
+            let interrupted = step["interrupted"] == true;
+            if (animated && more.is_some_and(|step| step["animated"] == true))
+                || (interrupted && more.is_some())
+            {
                 continue;
             }
             let (mut expected_events, mut events) = (std::mem::take(&mut expected), log.take());
-            let (expected_events, events) = if animated {
+            let (expected_events, events) = if interrupted {
+                (without_moves(&expected_events), without_moves(&events))
+            } else if animated {
                 (collapsed(&expected_events), collapsed(&events))
             } else {
                 (
@@ -720,7 +736,7 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
             }
             let same_prevented = prevented.is_none_or(|prevented| input["prevented"] == prevented);
             if !same(&expected_events, &events)
-                || !same(&step["viewport"], &viewport)
+                || (!interrupted && !same(&step["viewport"], &viewport))
                 || !same_prevented
             {
                 differences.push(format!(

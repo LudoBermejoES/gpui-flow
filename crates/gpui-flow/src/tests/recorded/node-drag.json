@@ -6535,6 +6535,673 @@
   ]
  },
  {
+  "name": "auto pan against the translate extent",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "dragged",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "remaining",
+     "position": {
+      "x": 350,
+      "y": 250
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "translateExtent": [
+    [
+     0,
+     0
+    ],
+    [
+     800,
+     1200
+    ]
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "NodeMouseEnter",
+      "node": "dragged"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 796,
+     "y": 590
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "dragged"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDragStart",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 100,
+        "y": 100
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 100,
+         "y": 100
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 796,
+     "y": 591
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 100,
+         "y": 101
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 100,
+        "y": 101
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 100,
+         "y": 101
+        }
+       }
+      ]
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": -11.625,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": -11.625,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 113.5,
+         "y": 112.625
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 113.5,
+        "y": 112.625
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 113.5,
+         "y": 112.625
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": -11.625,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 96
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": -11.625,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": -23.25,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": -23.25,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 127,
+         "y": 124.25
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 127,
+        "y": 124.25
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 127,
+         "y": 124.25
+        }
+       }
+      ]
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": -23.25,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": -34.875,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": -34.875,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 140.5,
+         "y": 135.875
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 140.5,
+        "y": 135.875
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 140.5,
+         "y": 135.875
+        }
+       }
+      ]
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": -34.875,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": -46.5,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": -46.5,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 154,
+         "y": 147.5
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 154,
+        "y": 147.5
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 154,
+         "y": 147.5
+        }
+       }
+      ]
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": -46.5,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": -58.125,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": -58.125,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 167.5,
+         "y": 159.125
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 167.5,
+        "y": 159.125
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 167.5,
+         "y": 159.125
+        }
+       }
+      ]
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": -58.125,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": -69.75,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": -69.75,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 181,
+         "y": 170.75
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 181,
+        "y": 170.75
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 181,
+         "y": 170.75
+        }
+       }
+      ]
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": -69.75,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": -81.375,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": -81.375,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 194.5,
+         "y": 182.375
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 194.5,
+        "y": 182.375
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 194.5,
+         "y": 182.375
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": -81.375,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 796,
+     "y": 591,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 194.5,
+         "y": 182.375
+        },
+        "dragging": false
+       }
+      ]
+     },
+     {
+      "name": "NodeDragStop",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 194.5,
+        "y": 182.375
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 194.5,
+         "y": 182.375
+        }
+       }
+      ]
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": -81.375,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": -81.375,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
   "name": "deleted while dragged",
   "flow": {
    "defaultNodes": [
@@ -9051,14 +9718,10 @@
    {
     "input": {
      "type": "move",
-     "x": 400,
-     "y": 300
+     "x": 155,
+     "y": 123
     },
     "events": [
-     {
-      "name": "NodeMouseLeave",
-      "node": "dragged"
-     },
      {
       "name": "NodesChange",
       "changes": [
@@ -9098,6 +9761,57 @@
    {
     "input": {
      "type": "move",
+     "x": 400,
+     "y": 300
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "dragged"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 345,
+         "y": 277
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 345,
+        "y": 277
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 345,
+         "y": 277
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
      "x": 900,
      "y": 300
     },
@@ -9109,8 +9823,8 @@
         "id": "dragged",
         "type": "position",
         "position": {
-         "x": 600,
-         "y": 100
+         "x": 845,
+         "y": 277
         },
         "dragging": true
        }
@@ -9121,16 +9835,16 @@
       "node": {
        "id": "dragged",
        "position": {
-        "x": 600,
-        "y": 100
+        "x": 845,
+        "y": 277
        }
       },
       "nodes": [
        {
         "id": "dragged",
         "position": {
-         "x": 600,
-         "y": 100
+         "x": 845,
+         "y": 277
         }
        }
       ]
@@ -9156,8 +9870,8 @@
         "id": "dragged",
         "type": "position",
         "position": {
-         "x": 610,
-         "y": 110
+         "x": 855,
+         "y": 287
         },
         "dragging": true
        }
@@ -9168,16 +9882,16 @@
       "node": {
        "id": "dragged",
        "position": {
-        "x": 610,
-        "y": 110
+        "x": 855,
+        "y": 287
        }
       },
       "nodes": [
        {
         "id": "dragged",
         "position": {
-         "x": 610,
-         "y": 110
+         "x": 855,
+         "y": 287
         }
        }
       ]
@@ -9203,8 +9917,8 @@
         "id": "dragged",
         "type": "position",
         "position": {
-         "x": 300,
-         "y": 100
+         "x": 545,
+         "y": 277
         },
         "dragging": true
        }
@@ -9215,16 +9929,16 @@
       "node": {
        "id": "dragged",
        "position": {
-        "x": 300,
-        "y": 100
+        "x": 545,
+        "y": 277
        }
       },
       "nodes": [
        {
         "id": "dragged",
         "position": {
-         "x": 300,
-         "y": 100
+         "x": 545,
+         "y": 277
         }
        }
       ]
@@ -9246,14 +9960,18 @@
     },
     "events": [
      {
+      "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
         "id": "dragged",
         "type": "position",
         "position": {
-         "x": 300,
-         "y": 100
+         "x": 545,
+         "y": 277
         },
         "dragging": false
        }
@@ -9264,16 +9982,16 @@
       "node": {
        "id": "dragged",
        "position": {
-        "x": 300,
-        "y": 100
+        "x": 545,
+        "y": 277
        }
       },
       "nodes": [
        {
         "id": "dragged",
         "position": {
-         "x": 300,
-         "y": 100
+         "x": 545,
+         "y": 277
         }
        }
       ]
@@ -9291,7 +10009,12 @@
      "x": 900,
      "y": 300
     },
-    "events": [],
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "dragged"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -9304,7 +10027,12 @@
      "x": 600,
      "y": 300
     },
-    "events": [],
+    "events": [
+     {
+      "name": "NodeMouseEnter",
+      "node": "dragged"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -9423,14 +10151,10 @@
    {
     "input": {
      "type": "move",
-     "x": 400,
-     "y": 300
+     "x": 155,
+     "y": 123
     },
     "events": [
-     {
-      "name": "NodeMouseLeave",
-      "node": "dragged"
-     },
      {
       "name": "NodesChange",
       "changes": [
@@ -9470,6 +10194,57 @@
    {
     "input": {
      "type": "move",
+     "x": 400,
+     "y": 300
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "dragged"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "dragged",
+        "type": "position",
+        "position": {
+         "x": 345,
+         "y": 277
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "dragged",
+       "position": {
+        "x": 345,
+        "y": 277
+       }
+      },
+      "nodes": [
+       {
+        "id": "dragged",
+        "position": {
+         "x": 345,
+         "y": 277
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
      "x": 600,
      "y": 300
     },
@@ -9481,8 +10256,8 @@
         "id": "dragged",
         "type": "position",
         "position": {
-         "x": 300,
-         "y": 100
+         "x": 545,
+         "y": 277
         },
         "dragging": true
        }
@@ -9493,16 +10268,16 @@
       "node": {
        "id": "dragged",
        "position": {
-        "x": 300,
-        "y": 100
+        "x": 545,
+        "y": 277
        }
       },
       "nodes": [
        {
         "id": "dragged",
         "position": {
-         "x": 300,
-         "y": 100
+         "x": 545,
+         "y": 277
         }
        }
       ]
@@ -9528,8 +10303,8 @@
         "id": "dragged",
         "type": "position",
         "position": {
-         "x": 310,
-         "y": 110
+         "x": 555,
+         "y": 287
         },
         "dragging": true
        }
@@ -9540,16 +10315,16 @@
       "node": {
        "id": "dragged",
        "position": {
-        "x": 310,
-        "y": 110
+        "x": 555,
+        "y": 287
        }
       },
       "nodes": [
        {
         "id": "dragged",
         "position": {
-         "x": 310,
-         "y": 110
+         "x": 555,
+         "y": 287
         }
        }
       ]
@@ -9575,8 +10350,8 @@
         "id": "dragged",
         "type": "position",
         "position": {
-         "x": 150,
-         "y": 100
+         "x": 395,
+         "y": 277
         },
         "dragging": true
        }
@@ -9587,16 +10362,16 @@
       "node": {
        "id": "dragged",
        "position": {
-        "x": 150,
-        "y": 100
+        "x": 395,
+        "y": 277
        }
       },
       "nodes": [
        {
         "id": "dragged",
         "position": {
-         "x": 150,
-         "y": 100
+         "x": 395,
+         "y": 277
         }
        }
       ]
@@ -9618,14 +10393,18 @@
     },
     "events": [
      {
+      "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
         "id": "dragged",
         "type": "position",
         "position": {
-         "x": 150,
-         "y": 100
+         "x": 395,
+         "y": 277
         },
         "dragging": false
        }
@@ -9636,16 +10415,16 @@
       "node": {
        "id": "dragged",
        "position": {
-        "x": 150,
-        "y": 100
+        "x": 395,
+        "y": 277
        }
       },
       "nodes": [
        {
         "id": "dragged",
         "position": {
-         "x": 150,
-         "y": 100
+         "x": 395,
+         "y": 277
         }
        }
       ]
@@ -9663,7 +10442,12 @@
      "x": 600,
      "y": 300
     },
-    "events": [],
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "dragged"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -9676,7 +10460,12 @@
      "x": 450,
      "y": 300
     },
-    "events": [],
+    "events": [
+     {
+      "name": "NodeMouseEnter",
+      "node": "dragged"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,

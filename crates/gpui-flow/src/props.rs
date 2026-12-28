@@ -561,6 +561,10 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     SelectionEnd,
 
     /// A new connection. An uncontrolled flow has already added the edge.
+    ///
+    /// xyflow merges `defaultEdgeOptions` into what `onConnect` gets. This is only the
+    /// connection, so that the event has one type; read `FlowProps::default_edge_options` to
+    /// build the edge yourself.
     Connect(Connection),
     ConnectStart(HandleRef),
     ConnectEnd(FinalConnectionState),

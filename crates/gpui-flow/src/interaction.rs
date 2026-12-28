@@ -56,6 +56,8 @@ pub(crate) struct UserSelection {
     pointer: XYPosition,
     with_key: bool,
     pub(crate) in_progress: bool,
+    /// As in [`ConnectionDrag`].
+    auto_panning: bool,
 }
 
 pub(crate) enum Gesture<N, E> {
@@ -70,6 +72,16 @@ impl<N, E> Gesture<N, E> {
     fn take(&mut self) -> Self {
         std::mem::replace(self, Self::None)
     }
+}
+
+/// A connection that is at no handle. `to` is in flow, `pointer` in pane coordinates.
+fn clear_target<N>(state: &mut ConnectionInProgress<N>, to: XYPosition, pointer: XYPosition) {
+    state.is_valid = None;
+    state.to = to;
+    state.to_handle = None;
+    state.to_position = state.from_position.opposite();
+    state.to_node = None;
+    state.pointer = pointer;
 }
 
 fn button_number(button: MouseButton) -> u8 {
@@ -194,21 +206,31 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
     }
 
-    /// Any handle at the position, even one that cannot be connected.
-    fn handle_below(&self, position: XYPosition) -> Option<HandleRef> {
+    /// The handle at the position that a connection from `from` can see. The others let the
+    /// pointer through to what is below them.
+    fn handle_below(&self, position: XYPosition, from: &HandleRef) -> Option<HandleRef> {
+        let hit = |handle: &HandleRef| {
+            // `isPossibleEndHandle`
+            let possible = match self.props.connection_mode {
+                ConnectionMode::Strict => handle.r#type != from.r#type,
+                ConnectionMode::Loose => handle.node_id != from.node_id || handle.id != from.id,
+            };
+            let flags = self.connectable_handles.get(handle);
+            handle == from
+                || (possible && flags.is_some_and(|flags| flags.connectable && flags.end))
+        };
         let flow = self.pane_to_flow(position);
         self.rendered.iter().rev().find_map(|item| {
             let RenderedItem::Node { id } = item else {
                 return None;
             };
             let node = self.node_lookup.get(id)?;
-            let handle = handle_at(node, flow).map(HandleRef::from);
+            let handle = handle_at(node, flow).map(HandleRef::from).filter(hit);
             // a node on top hides the handles below it
             (handle.is_some() || contains(node_rect(node), flow)).then_some(handle)
         })?
     }
 
-    /// Bounds of the box around a selection made with a rectangle, in flow coordinates.
     /// The box around the nodes that were selected with a selection rectangle, in flow coordinates.
     pub fn nodes_selection_bounds(&self) -> Option<Rect> {
         if !self.nodes_selection_active || self.user_selection_rect().is_some() {
@@ -359,6 +381,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     pointer: at,
                     with_key: state.selection_key_pressed,
                     in_progress: false,
+                    auto_panning: false,
                 });
                 return;
             }
@@ -417,7 +440,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             .pan_zoom
             .can_start_pan(state, no_pan, button, event.modifiers.control)
         {
+            let transition = self.transition_viewport();
             self.pan_zoom.pan_start(at, button);
+            self.end_interrupted(transition, cx);
             self.gesture = Gesture::Pan;
             if self.props.pan_zoom.pane_drag_threshold <= 0.0 {
                 self.pan_zoom.start_move();
@@ -541,7 +566,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 if selection.in_progress {
                     self.update_user_selection(&selection, cx);
                 }
+                let first = selection.in_progress && !selection.auto_panning;
+                selection.auto_panning |= first;
                 self.gesture = Gesture::Select(selection);
+                if first {
+                    self.auto_pan_frames(1.0, cx);
+                }
             }
         }
         cx.notify();
@@ -598,7 +628,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.notify();
     }
 
-    pub(crate) fn on_mouse_up(&mut self, event: &MouseUpEvent, cx: &mut Context<Self>) {
+    /// `hovered` is false if the pointer is outside the pane or on what covers it.
+    pub(crate) fn on_mouse_up(
+        &mut self,
+        event: &MouseUpEvent,
+        hovered: bool,
+        cx: &mut Context<Self>,
+    ) {
         self.modifiers = event.modifiers;
         let button = button_number(event.button);
         let Some(press) = self.press.take_if(|press| press.button == button) else {
@@ -609,16 +645,15 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 self.finish_gesture(cx);
                 // nodes take the pointer again once the box is gone
                 if selecting {
-                    let target = self.target_at(self.window_to_pane(event.position));
-                    self.update_hovered(Some(target), cx);
+                    let at = self.window_to_pane(event.position);
+                    let target = hovered.then(|| self.target_at(at));
+                    self.update_hovered(target, cx);
                 }
             }
             return;
         };
         let at = self.window_to_pane(event.position);
         let released = self.target_at(at);
-        // d3-drag also suppresses the click when the pointer left the node without moving it
-        let left_drag = matches!(self.gesture, Gesture::Drag(_)) && released != press.target;
         // a connection does not take the click: down and up on one node click that node
         let connected = matches!(&self.gesture, Gesture::Connect(drag) if drag.state.is_some());
         let node_of = |target: &Target| match target {
@@ -627,8 +662,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             _ => None,
         };
         let pressed = node_of(&press.target);
-        let same_node = connected && pressed.is_some() && pressed == node_of(&released);
-        if (self.finish_gesture(cx) && !same_node) || left_drag {
+        let same_node = pressed.is_some() && pressed == node_of(&released);
+        // d3-drag also suppresses the click when the pointer left the node without moving it
+        let left_drag =
+            matches!(self.gesture, Gesture::Drag(_)) && released != press.target && !same_node;
+        if (self.finish_gesture(cx) && !(connected && same_node)) || left_drag {
             return;
         }
         if released != press.target && !same_node {
@@ -638,6 +676,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             return;
         }
+        // the browser clicks what holds both ends: the node, if one end is on its handle
+        let released = match pressed {
+            Some(node_id) if released != press.target => Target::Node(node_id),
+            _ => released,
+        };
         if button == 2 && press.target == Target::Pane {
             if self.props.pan_zoom.pan_on_drag.allows(2) {
                 cx.emit(FlowEvent::PaneContextMenu);
@@ -733,6 +776,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx: &mut Context<Self>,
     ) {
         let double = event.click_count == 2;
+        // a handle has the `nopan` class, which keeps d3-zoom from a double click
+        let on_handle = matches!(target, Target::Handle(_));
         let node_id = match target {
             Target::Handle(handle) => {
                 let node_id = handle.node_id.clone();
@@ -772,7 +817,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         // only a draggable node keeps d3-zoom from the double click, and d3 stops it there
         if double {
             let draggable = self.node_lookup.get(&node_id);
-            if draggable.is_some_and(|node| self.is_node_draggable(node))
+            if on_handle
+                || draggable.is_some_and(|node| self.is_node_draggable(node))
                 || !self.double_click_zoom(at, event.modifiers, cx)
             {
                 cx.emit(FlowEvent::NodeDoubleClick(user_node));
@@ -947,6 +993,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         });
         if self.props.connection_drag_threshold == 0.0 {
             self.begin_connection(&mut drag, cx);
+            // nothing is looked for before the pointer moves
+            drag.connection = None;
+            let pointer = self.pane_to_flow(at);
+            if let Some(state) = &mut drag.state {
+                clear_target(state, pointer, at);
+            }
         }
         self.gesture = Gesture::Connect(drag);
     }
@@ -986,12 +1038,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let Some(from_node) = self.node_lookup.get(&drag.from.node_id) else {
             // the node was deleted: nothing can be connected, but the drag still gets its end event
             if let Some(state) = &mut drag.state {
-                state.is_valid = None;
-                state.to = pointer;
-                state.to_handle = None;
-                state.to_position = drag.from.position.opposite();
-                state.to_node = None;
-                state.pointer = drag.pointer;
+                clear_target(state, pointer, drag.pointer);
             }
             return;
         };
@@ -999,7 +1046,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let closest = get_closest_handle(pointer, radius, &self.node_lookup, &drag.from);
         // the handle below the pointer wins over one whose center is closer
         let handle = self
-            .handle_below(drag.pointer)
+            .handle_below(drag.pointer, &drag.handle)
             .or_else(|| closest.as_ref().map(HandleRef::from));
         let validation = handle.map(|handle| self.validate_connection(&handle, &drag.handle));
         let handle_valid = validation.as_ref().is_some_and(|result| result.is_valid);
@@ -1119,10 +1166,28 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     /// `onPanZoomEnd`. It waits while the wheel pans, so that a scroll has one end.
     pub(crate) fn end_move(&mut self, cx: &mut Context<Self>) {
         if !self.wheel_pans() {
+            self.move_end = None;
             cx.emit(FlowEvent::MoveEnd(self.pan_zoom.viewport()));
             return;
         }
-        self.end_move_after(WHEEL_IDLE, cx);
+        self.end_move_after(self.pan_zoom.viewport(), WHEEL_IDLE, cx);
+    }
+
+    /// The viewport while a transition runs, for [`Self::end_interrupted`].
+    fn transition_viewport(&self) -> Option<Viewport> {
+        self.pan_zoom
+            .is_animating()
+            .then(|| self.pan_zoom.viewport())
+    }
+
+    /// d3's `interrupt`: a gesture that takes over from a transition ends its move, which React
+    /// Flow reports in the next task.
+    fn end_interrupted(&mut self, transition: Option<Viewport>, cx: &mut Context<Self>) {
+        if let Some(viewport) = transition
+            && !self.pan_zoom.is_animating()
+        {
+            self.end_move_after(viewport, NEXT_TASK, cx);
+        }
     }
 
     fn wheel_pans(&self) -> bool {
@@ -1130,9 +1195,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     /// Replaces a `MoveEnd` that still waits. While the wheel pans, it waits longer.
-    fn end_move_after(&mut self, delay: Duration, cx: &mut Context<Self>) {
+    fn end_move_after(&mut self, viewport: Viewport, delay: Duration, cx: &mut Context<Self>) {
         let delay = if self.wheel_pans() { WHEEL_IDLE } else { delay };
-        let viewport = self.pan_zoom.viewport();
         self.move_end = Some(Self::after(delay, cx, move |_, cx| {
             cx.emit(FlowEvent::MoveEnd(viewport));
         }));
@@ -1195,12 +1259,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             Some(WheelAction::Pan) => {
                 let before = self.viewport_before_change(cx);
                 let delta = event.delta.pixel_delta(px(20.0));
+                let transition = self.transition_viewport();
                 self.pan_zoom.wheel_pan(
                     -f64::from(delta.x.as_f32()),
                     -f64::from(delta.y.as_f32()),
                     event.modifiers.shift,
                     &options,
                 );
+                self.end_interrupted(transition, cx);
                 // React Flow reports these itself: the viewport first, then start or move
                 let viewport = self.report_viewport(before, cx);
                 cx.emit(match self.pan_scroll_end {
@@ -1233,9 +1299,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let before = self.viewport_before_change(cx);
         // while the wheel pans, every pinch is a `d3Zoom.scaleTo`: start, zoom and end, also at
         // a zoom limit
+        let transition = self.transition_viewport();
         if self.props.pan_zoom.pans_on_scroll(self.gesture_state()) {
             cx.emit(FlowEvent::MoveStart(before));
+            self.pan_zoom.end_wheel();
             self.pan_zoom.wheel_zoom(at, delta);
+            self.pan_zoom.end_wheel();
+            self.end_interrupted(transition, cx);
             let viewport = self.report_viewport(before, cx);
             cx.emit(FlowEvent::Move(viewport));
             self.end_move(cx);
@@ -1247,12 +1317,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if !zoomed && self.wheel_end.is_none() {
             return;
         }
+        self.end_interrupted(transition, cx);
         if self.wheel_end.is_none() {
             cx.emit(FlowEvent::MoveStart(before));
         }
         // Wheel events have no end, so the move ends when none arrived for a while.
         self.wheel_end = Some(Self::after(WHEEL_IDLE, cx, |this, cx| {
             this.wheel_end = None;
+            this.pan_zoom.end_wheel();
             this.end_move(cx);
         }));
         let viewport = self.report_viewport(before, cx);
@@ -1338,17 +1410,17 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.viewport_changed(before, cx);
         if changed {
             // `panBy` is a transform of d3-zoom, which ends its move in the next task
-            self.end_move_after(NEXT_TASK, cx);
+            self.end_move_after(self.pan_zoom.viewport(), NEXT_TASK, cx);
         }
         if self.props.viewport.is_none()
             && let Gesture::Drag(drag) = &mut self.gesture
         {
-            let after = self.pan_zoom.viewport();
+            // `XYDrag` moves by what it asked for, also on an axis that the extent stopped
             let delta = XYPosition {
-                x: after.x - before.x,
-                y: after.y - before.y,
+                x: x * frames,
+                y: y * frames,
             };
-            let position = drag.position_after_pan(delta, after.zoom);
+            let position = drag.position_after_pan(delta, before.zoom);
             if let Gesture::Drag(mut drag) = self.gesture.take() {
                 self.move_dragged_nodes(&mut drag, position, cx);
                 self.gesture = Gesture::Drag(drag);

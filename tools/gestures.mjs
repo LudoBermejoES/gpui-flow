@@ -71,6 +71,13 @@ const focus = (node) => ({ type: 'focus', node });
  * which events the run of animated steps had and where it ended.
  */
 const animated = (...steps) => steps.flat().map((step) => ({ ...step, animated: true }));
+/**
+ * Steps with a transition that a gesture cuts off. Where it is cut depends on the frames, so the
+ * replay only compares the events other than the moves, up to the end of the case.
+ */
+const interrupted = (...steps) => steps.flat().map((step) => ({ ...step, interrupted: true }));
+/** A double click on the pane and what happens while it zooms. */
+const cutOff = (...then) => interrupted(doubleClick(500, 100), wait(50), ...then, wait(400));
 
 /** `flow` with other props. */
 const with_ = (props) => ({ ...flow(), ...props });
@@ -252,6 +259,50 @@ const panZoom = [
     name: 'no zoom on double click',
     flow: with_({ zoomOnDoubleClick: false }),
     steps: [...doubleClick(500, 100), wait(400)],
+  },
+  {
+    name: 'press while a double click zooms',
+    flow: flow(),
+    steps: cutOff(down(500, 100, 0, 3), up(500, 100, 0, 3)),
+  },
+  {
+    name: 'drag while a double click zooms',
+    flow: flow(),
+    steps: cutOff(drag([500, 100], [540, 130])),
+  },
+  {
+    name: 'wheel while a double click zooms',
+    flow: flow(),
+    steps: cutOff(wheel(500, 100, -100)),
+  },
+  {
+    name: 'pan on scroll while a double click zooms',
+    flow: with_({ panOnScroll: true }),
+    steps: cutOff(wheel(500, 100, 100)),
+  },
+  {
+    name: 'several wheel events at the translate extent',
+    flow: with_({
+      translateExtent: [
+        [0, 0],
+        [1000, 800],
+      ],
+    }),
+    steps: [
+      move(700, 100),
+      wheel(700, 100, -200),
+      wheel(700, 100, -200),
+      wheel(700, 100, 300),
+      // shifted by the extent, the point under the pointer is another one than at the start
+      wheel(700, 100, -100),
+      wheel(700, 100, -100),
+      move(100, 500),
+      wheel(100, 500, 100),
+      wheel(100, 500, -100),
+      wait(400),
+      wheel(100, 500, -100),
+      wait(400),
+    ],
   },
   {
     name: 'pan activation key',
@@ -443,6 +494,17 @@ const nodeDrag = [
     steps: [...rest([150, 120], [790, 590], wait(96))],
   },
   {
+    name: 'auto pan against the translate extent',
+    flow: {
+      ...autoPanNodes(),
+      translateExtent: [
+        [0, 0],
+        [800, 1200],
+      ],
+    },
+    steps: [...rest([150, 120], [796, 590], wait(96))],
+  },
+  {
     name: 'deleted while dragged',
     flow: autoPanNodes(),
     steps: [
@@ -481,6 +543,8 @@ const nodeDrag = [
     steps: [
       move(150, 120),
       down(150, 120),
+      // a small move starts the drag, so that the node is under the pointer when it leaves
+      move(155, 123),
       move(400, 300),
       move(900, 300),
       move(910, 310),
@@ -498,6 +562,7 @@ const nodeDrag = [
     steps: [
       move(150, 120),
       down(150, 120),
+      move(155, 123),
       move(400, 300),
       move(600, 300),
       move(610, 310),
@@ -747,6 +812,20 @@ const connect = [
     steps: [...path(HANDLE.aOut, [300, 200], HANDLE.cIn)],
   },
   {
+    name: 'connection drag threshold 0',
+    flow: triple({
+      connectionDragThreshold: 0,
+      // the target of `e` is within the radius of the source of `a`
+      defaultNodes: [node('a', 100, 100), node('e', 100, 154), node('c', 400, 300)],
+    }),
+    steps: [...click(...HANDLE.aOut), ...path(HANDLE.aOut, [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'connection radius 0 over a handle that cannot be the end',
+    flow: triple({ connectionRadius: 0 }),
+    steps: [...path(HANDLE.aOut, [300, 200], HANDLE.bOut), ...path(HANDLE.aOut, [300, 200], HANDLE.aOut)],
+  },
+  {
     name: 'click connect',
     flow: triple(),
     steps: [
@@ -910,6 +989,40 @@ const oneEdge = (fields, props) => ({
 });
 
 const selection = [
+  {
+    name: 'selection box released outside the pane',
+    // where it is released there is a node that the pane does not show
+    flow: square({ autoPanOnSelection: false, defaultNodes: [node('a', 780, 300)], defaultEdges: [] }),
+    steps: holding('Shift', ...drag([500, 200], [850, 320])),
+  },
+  {
+    name: 'selection box released on an element over the pane',
+    flow: square({ defaultNodes: [node('a', 520, 200)], defaultEdges: [] }),
+    cover: { x: 500, y: 100, width: 200, height: 400 },
+    steps: holding('Shift', ...drag([400, 80], [570, 220])),
+  },
+  {
+    name: 'auto pan while selecting',
+    flow: square(),
+    steps: holding('Shift', ...rest([500, 200], [796, 300], wait(96))),
+  },
+  {
+    name: 'press and release on one node',
+    flow: with_({ nodesDraggable: false, panOnDrag: false }),
+    // the handle of the source starts at 135 in the browser
+    steps: [...drag([150, 134], [150, 137]), ...click(600, 100), ...drag([150, 137], [150, 134])],
+  },
+  {
+    name: 'press on a node and release on its handle',
+    // within the threshold, so the node does not move
+    flow: with_({ nodeDragThreshold: 5 }),
+    steps: drag([150, 134], [150, 137]),
+  },
+  {
+    name: 'double click on a handle of a node that does not drag',
+    flow: with_({ nodesDraggable: false }),
+    steps: [...doubleClick(150, 139), wait(400)],
+  },
   { name: 'selection with a key', flow: square(), steps: shiftBoxes },
   { name: 'partial selection', flow: square({ selectionMode: 'partial' }), steps: shiftBoxes },
   {
@@ -1293,7 +1406,7 @@ async function record({ name, flow, os, cover, steps }) {
   const recorded = [];
   let pointer;
   for (let input of steps.flat()) {
-    const { animated, ...step } = input;
+    const { animated, interrupted, ...step } = input;
     input = step;
     if (input.type === 'move') {
       pointer = input;
@@ -1328,7 +1441,7 @@ async function record({ name, flow, os, cover, steps }) {
     const after = await edgesNow();
     const changed = JSON.stringify(after) !== edges;
     edges = JSON.stringify(after);
-    recorded.push({ input, ...(animated && { animated }), ...result, ...(changed && { edges: after }) });
+    recorded.push({ input, ...(animated && { animated }), ...(interrupted && { interrupted }), ...result, ...(changed && { edges: after }) });
   }
   await page.close();
   if (errors.length) throw errors[0];

@@ -354,7 +354,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     let at = flow.window_to_pane(event.position);
                     let target = hovered.then(|| flow.target_at(at));
                     flow.update_hovered(target, cx);
-                    flow.on_mouse_up(event, cx);
+                    flow.on_mouse_up(event, hovered, cx);
                 });
             }
         });

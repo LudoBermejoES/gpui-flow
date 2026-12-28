@@ -259,6 +259,17 @@ pub struct PanZoom {
     translate_extent: CoordinateExtent,
     transition: Option<Transition>,
     drag: Option<PointerDrag>,
+    wheel: Option<WheelMove>,
+}
+
+/// The running wheel gesture.
+#[derive(Clone, Debug)]
+struct WheelMove {
+    at: XYPosition,
+    /// The flow position that stays under `at`, also when `translate_extent` shifts it away.
+    anchor: XYPosition,
+    /// The viewport of the last event.
+    left: Viewport,
 }
 
 impl PanZoom {
@@ -276,6 +287,7 @@ impl PanZoom {
             translate_extent,
             transition: None,
             drag: None,
+            wheel: None,
         };
         this.viewport.zoom = this.clamp_zoom(viewport.zoom);
         this
@@ -417,14 +429,30 @@ impl PanZoom {
         })
     }
 
-    /// Zooms around `at` by 2^`delta`, see [`wheel_delta`].
+    /// Zooms around `at` by 2^`delta`, see [`wheel_delta`]. Until [`Self::end_wheel`], the flow
+    /// position of the first event stays the anchor while the pointer does not move.
     pub fn wheel_zoom(&mut self, at: XYPosition, delta: f64) -> bool {
         let zoom = self.clamp_zoom(self.viewport.zoom * delta.exp2());
-        if zoom == self.viewport.zoom {
+        if self.wheel.is_none() && zoom == self.viewport.zoom {
             return false;
         }
-        let viewport = self.anchored(zoom, at, self.invert(at));
+        let anchor = self
+            .wheel
+            .as_ref()
+            .filter(|wheel| wheel.at == at && wheel.left == self.viewport)
+            .map_or_else(|| self.invert(at), |wheel| wheel.anchor);
+        let viewport = self.anchored(zoom, at, anchor);
+        self.wheel = Some(WheelMove {
+            at,
+            anchor,
+            left: viewport,
+        });
         self.apply(viewport)
+    }
+
+    /// Ends the gesture of [`Self::wheel_zoom`].
+    pub fn end_wheel(&mut self) {
+        self.wheel = None;
     }
 
     /// Pan on scroll. Deltas are in pixels, positive ones scroll down and to the right.

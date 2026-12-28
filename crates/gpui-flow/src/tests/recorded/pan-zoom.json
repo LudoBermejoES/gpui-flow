@@ -8146,6 +8146,1790 @@
   ]
  },
  {
+  "name": "press while a double click zooms",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.07270816938441271,
+       "zoom": 1.000727081693844
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.07270816938441271,
+       "zoom": 1.000727081693844
+      }
+     }
+    ],
+    "viewport": {
+     "x": -0.36354084692203514,
+     "y": -0.07270816938441271,
+     "zoom": 1.000727081693844
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 50
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -0.5831477233160456,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -0.5831477233160456,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -1.9817890311662438,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -1.9817890311662438,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     }
+    ],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -4.761517587478963,
+     "zoom": 1.0476151758747896
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 3
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     }
+    ],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -4.761517587478963,
+     "zoom": 1.0476151758747896
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 3
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     }
+    ],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -4.761517587478963,
+     "zoom": 1.0476151758747896
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -4.761517587478963,
+     "zoom": 1.0476151758747896
+    }
+   }
+  ]
+ },
+ {
+  "name": "drag while a double click zooms",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.07270816938441271,
+       "zoom": 1.000727081693844
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.07270816938441271,
+       "zoom": 1.000727081693844
+      }
+     }
+    ],
+    "viewport": {
+     "x": -0.36354084692203514,
+     "y": -0.07270816938441271,
+     "zoom": 1.000727081693844
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 50
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -0.5831477233160456,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -0.5831477233160456,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -1.9817890311662438,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -1.9817890311662438,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     }
+    ],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -4.761517587478963,
+     "zoom": 1.0476151758747896
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -47.55356124982882,
+       "y": -9.510712249965763,
+       "zoom": 1.0951071224996576
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -47.55356124982882,
+       "y": -9.510712249965763,
+       "zoom": 1.0951071224996576
+      }
+     }
+    ],
+    "viewport": {
+     "x": -47.55356124982882,
+     "y": -9.510712249965763,
+     "zoom": 1.0951071224996576
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -47.55356124982882,
+       "y": -9.510712249965763,
+       "zoom": 1.0951071224996576
+      }
+     }
+    ],
+    "viewport": {
+     "x": -47.55356124982882,
+     "y": -9.510712249965763,
+     "zoom": 1.0951071224996576
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 540,
+     "y": 130
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -47.55356124982882,
+       "y": -9.510712249965763,
+       "zoom": 1.0951071224996576
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -7.553561249828817,
+       "y": 20.489287750034237,
+       "zoom": 1.0951071224996576
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -7.553561249828817,
+       "y": 20.489287750034237,
+       "zoom": 1.0951071224996576
+      }
+     }
+    ],
+    "viewport": {
+     "x": -7.553561249828817,
+     "y": 20.489287750034237,
+     "zoom": 1.0951071224996576
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 540,
+     "y": 130,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -7.553561249828817,
+       "y": 20.489287750034237,
+       "zoom": 1.0951071224996576
+      }
+     }
+    ],
+    "viewport": {
+     "x": -7.553561249828817,
+     "y": 20.489287750034237,
+     "zoom": 1.0951071224996576
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": -7.553561249828817,
+     "y": 20.489287750034237,
+     "zoom": 1.0951071224996576
+    }
+   }
+  ]
+ },
+ {
+  "name": "wheel while a double click zooms",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.07270816938441271,
+       "zoom": 1.000727081693844
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.07270816938441271,
+       "zoom": 1.000727081693844
+      }
+     }
+    ],
+    "viewport": {
+     "x": -0.36354084692203514,
+     "y": -0.07270816938441271,
+     "zoom": 1.000727081693844
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 50
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -0.5831477233160456,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -0.5831477233160456,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -1.9817890311662438,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -1.9817890311662438,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     }
+    ],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -4.761517587478963,
+     "zoom": 1.0476151758747896
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 500,
+     "y": 100,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -101.69691459865021,
+       "y": -20.339382919730028,
+       "zoom": 1.2033938291973003
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -101.69691459865021,
+       "y": -20.339382919730028,
+       "zoom": 1.2033938291973003
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     }
+    ],
+    "viewport": {
+     "x": -101.69691459865021,
+     "y": -20.339382919730028,
+     "zoom": 1.2033938291973003
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -101.69691459865021,
+       "y": -20.339382919730028,
+       "zoom": 1.2033938291973003
+      }
+     }
+    ],
+    "viewport": {
+     "x": -101.69691459865021,
+     "y": -20.339382919730028,
+     "zoom": 1.2033938291973003
+    }
+   }
+  ]
+ },
+ {
+  "name": "pan on scroll while a double click zooms",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "panOnScroll": true
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "interrupted": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.07270816938441271,
+       "zoom": 1.000727081693844
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.07270816938441271,
+       "zoom": 1.000727081693844
+      }
+     }
+    ],
+    "viewport": {
+     "x": -0.36354084692203514,
+     "y": -0.07270816938441271,
+     "zoom": 1.000727081693844
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 50
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -0.5831477233160456,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -0.5831477233160456,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -1.9817890311662438,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -1.9817890311662438,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     }
+    ],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -4.761517587478963,
+     "zoom": 1.0476151758747896
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 500,
+     "y": 100,
+     "deltaX": 0,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -54.76151758747896,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -54.76151758747896,
+       "zoom": 1.0476151758747896
+      }
+     }
+    ],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -54.76151758747896,
+     "zoom": 1.0476151758747896
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "interrupted": true,
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -4.761517587478963,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -54.76151758747896,
+       "zoom": 1.0476151758747896
+      }
+     }
+    ],
+    "viewport": {
+     "x": -23.80758793739483,
+     "y": -54.76151758747896,
+     "zoom": 1.0476151758747896
+    }
+   }
+  ]
+ },
+ {
+  "name": "several wheel events at the translate extent",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "translateExtent": [
+    [
+     0,
+     0
+    ],
+    [
+     1000,
+     800
+    ]
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 700,
+     "y": 100
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 700,
+     "y": 100,
+     "deltaX": 0,
+     "deltaY": -200,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -223.65553754102598,
+       "y": -31.95079107728941,
+       "zoom": 1.3195079107728942
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -223.65553754102598,
+       "y": -31.95079107728941,
+       "zoom": 1.3195079107728942
+      }
+     }
+    ],
+    "viewport": {
+     "x": -223.65553754102598,
+     "y": -31.95079107728941,
+     "zoom": 1.3195079107728942
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 700,
+     "y": 100,
+     "deltaX": 0,
+     "deltaY": -200,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -518.7707886145736,
+       "y": -74.1101126592248,
+       "zoom": 1.741101126592248
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -518.7707886145736,
+       "y": -74.1101126592248,
+       "zoom": 1.741101126592248
+      }
+     }
+    ],
+    "viewport": {
+     "x": -518.7707886145736,
+     "y": -74.1101126592248,
+     "zoom": 1.741101126592248
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 700,
+     "y": 100,
+     "deltaX": 0,
+     "deltaY": 300,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -104.08884849792446,
+       "y": -14.869835499703484,
+       "zoom": 1.1486983549970349
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -104.08884849792446,
+       "y": -14.869835499703484,
+       "zoom": 1.1486983549970349
+      }
+     }
+    ],
+    "viewport": {
+     "x": -104.08884849792446,
+     "y": -14.869835499703484,
+     "zoom": 1.1486983549970349
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 700,
+     "y": 100,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -223.65553754102598,
+       "y": -31.95079107728941,
+       "zoom": 1.3195079107728942
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -223.65553754102598,
+       "y": -31.95079107728941,
+       "zoom": 1.3195079107728942
+      }
+     }
+    ],
+    "viewport": {
+     "x": -223.65553754102598,
+     "y": -31.95079107728941,
+     "zoom": 1.3195079107728942
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 700,
+     "y": 100,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -361.00159655727884,
+       "y": -51.57165665103983,
+       "zoom": 1.5157165665103982
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -361.00159655727884,
+       "y": -51.57165665103983,
+       "zoom": 1.5157165665103982
+      }
+     }
+    ],
+    "viewport": {
+     "x": -361.00159655727884,
+     "y": -51.57165665103983,
+     "zoom": 1.5157165665103982
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 100,
+     "y": 500
+    },
+    "events": [],
+    "viewport": {
+     "x": -361.00159655727884,
+     "y": -51.57165665103983,
+     "zoom": 1.5157165665103982
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 100,
+     "y": 500,
+     "deltaX": 0,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -301.3251995633517,
+       "y": 0,
+       "zoom": 1.3195079107728944
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -301.3251995633517,
+       "y": 0,
+       "zoom": 1.3195079107728944
+      }
+     }
+    ],
+    "viewport": {
+     "x": -301.3251995633517,
+     "y": 0,
+     "zoom": 1.3195079107728944
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 100,
+     "y": 500,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -361.0015965572789,
+       "y": -51.571656651039916,
+       "zoom": 1.5157165665103984
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -361.0015965572789,
+       "y": -51.571656651039916,
+       "zoom": 1.5157165665103984
+      }
+     }
+    ],
+    "viewport": {
+     "x": -361.0015965572789,
+     "y": -51.571656651039916,
+     "zoom": 1.5157165665103984
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -361.0015965572789,
+       "y": -51.571656651039916,
+       "zoom": 1.5157165665103984
+      }
+     }
+    ],
+    "viewport": {
+     "x": -361.0015965572789,
+     "y": -51.571656651039916,
+     "zoom": 1.5157165665103984
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 100,
+     "y": 500,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -361.0015965572789,
+       "y": -51.571656651039916,
+       "zoom": 1.5157165665103984
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -429.5517756163532,
+       "y": -133.58945465803902,
+       "zoom": 1.741101126592249
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -429.5517756163532,
+       "y": -133.58945465803902,
+       "zoom": 1.741101126592249
+      }
+     }
+    ],
+    "viewport": {
+     "x": -429.5517756163532,
+     "y": -133.58945465803902,
+     "zoom": 1.741101126592249
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -429.5517756163532,
+       "y": -133.58945465803902,
+       "zoom": 1.741101126592249
+      }
+     }
+    ],
+    "viewport": {
+     "x": -429.5517756163532,
+     "y": -133.58945465803902,
+     "zoom": 1.741101126592249
+    }
+   }
+  ]
+ },
+ {
   "name": "pan activation key",
   "flow": {
    "defaultNodes": [
