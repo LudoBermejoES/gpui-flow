@@ -33,7 +33,7 @@ pub struct SnapOptions {
 }
 
 /// What the pointer is over.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Target {
     Pane,
     Node(String),
@@ -68,6 +68,14 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     /// Call `cx.notify()` after changing these.
     pub props: FlowProps<N, E>,
     pub(crate) focus_handle: FocusHandle,
+    /// The tab stops of the drawn nodes and edges, by `Target::Node` and `Target::Edge`.
+    pub(crate) focus_stops: HashMap<Target, FocusHandle>,
+    /// The one that had the focus at the last draw.
+    pub(crate) focused: Option<Target>,
+    /// Gives the focus back to the flow at the next draw: a click unselected it.
+    pub(crate) blur: Option<Target>,
+    /// Where Tab goes on from after a blur, as the browser does.
+    pub(crate) tab_from: Option<FocusHandle>,
 
     nodes: Vec<Arc<Node<N>>>,
     pub(crate) node_lookup: NodeLookup<N>,
@@ -154,6 +162,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let mut this = Self {
             props,
             focus_handle: cx.focus_handle(),
+            focus_stops: HashMap::new(),
+            focused: None,
+            blur: None,
+            tab_from: None,
             nodes: Vec::new(),
             node_lookup: NodeLookup::new(),
             parent_lookup: ParentLookup::new(),

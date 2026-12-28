@@ -71,6 +71,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             id: id.to_string(),
             node: node.internals.user_node.clone(),
             selected: node.selected == Some(true),
+            focused: matches!(&flow.focused, Some(Target::Node(focused)) if focused == id),
             dragging: node.dragging == Some(true),
             selectable: flow.is_node_selectable(node),
             draggable: flow.is_node_draggable(node),
@@ -267,9 +268,11 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             &flow.hovered,
             Some(Target::EdgeAnchor { edge_id, .. }) if edge_id == id
         );
+        let focused = matches!(&flow.focused, Some(Target::Edge(focused)) if focused == id)
+            && edge.is_some_and(|edge| flow.is_edge_selectable(&flow.resolve_edge(edge)));
         let color = if updating {
             theme.edge_updating
-        } else if selected {
+        } else if selected || focused {
             theme.edge_selected
         } else {
             theme.edge
@@ -363,10 +366,18 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     else {
                         return;
                     };
-                    // what hides the pane also keeps the `track_focus` of the flow from the press,
-                    // an input in the node has prevented the default before
-                    if !pane.pane.is_hovered(window) && !window.default_prevented() {
-                        window.focus(&flow.focus_handle, cx);
+                    // a press focuses the node or edge it is on. What hides the pane also keeps the
+                    // `track_focus` of the flow from the press. An input in the node has prevented
+                    // the default before
+                    flow.tab_from = None;
+                    let hidden = !pane.pane.is_hovered(window);
+                    let focus = flow
+                        .focus_stop_at(&target)
+                        .or_else(|| hidden.then(|| flow.focus_handle.clone()));
+                    if let Some(focus) = focus
+                        && !window.default_prevented()
+                    {
+                        window.focus(&focus, cx);
                         window.prevent_default();
                     }
                     flow.on_mouse_down(event, target, on_child, cx);
@@ -621,6 +632,7 @@ pub(crate) struct PrepaintState {
     connection_line: Option<ConnectionLine>,
     selection_boxes: Vec<AnyElement>,
     layers: Vec<(LayerPosition, AnyElement)>,
+    focus_stops: Vec<AnyElement>,
 }
 
 impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
@@ -686,6 +698,17 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let mut rendered = Vec::new();
             let mut items = Vec::new();
             let visible_items = self.visible_items(cx);
+            let stops = self.flow.update(cx, |flow, cx| {
+                flow.sync_focus_stops(&visible_items, window, cx)
+            });
+            // empty elements, so that the order of Tab is not the order of painting
+            let focus_stops = stops.into_iter().map(|focus| {
+                let mut element = div().track_focus(&focus).into_any_element();
+                let available = size(AvailableSpace::MinContent, AvailableSpace::MinContent);
+                element.prepaint_as_root(bounds.origin, available, window, cx);
+                element
+            });
+            let focus_stops: Vec<_> = focus_stops.collect();
             // before the nodes, which are above them
             let mut edge_labels = Vec::new();
             for (item, base) in &visible_items {
@@ -838,6 +861,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 connection_line,
                 selection_boxes,
                 layers,
+                focus_stops,
             }
         })
     }
@@ -868,6 +892,9 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 }
             };
             paint_layers(LayerPosition::Background, window, cx);
+            for stop in &mut state.focus_stops {
+                stop.paint(window, cx);
+            }
             let props = &self.flow.read(cx).props;
             let markers = Markers {
                 custom: props.markers.clone(),

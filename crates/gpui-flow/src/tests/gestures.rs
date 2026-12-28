@@ -19,6 +19,7 @@ const CONNECT: &str = include_str!("recorded/connect.json");
 const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
 const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
 const NODRAG: &str = include_str!("recorded/nodrag.json");
+const FOCUS: &str = include_str!("recorded/focus.json");
 
 /// As `FRAME` of the recorder.
 const FRAME: Duration = Duration::from_millis(16);
@@ -80,6 +81,7 @@ fn flow_node(value: &Value) -> Node<()> {
             "connectable",
             "selectable",
             "deletable",
+            "focusable",
         ];
         assert!(known.contains(&key.as_str()), "unknown node field {key}");
     }
@@ -99,6 +101,7 @@ fn flow_node(value: &Value) -> Node<()> {
         connectable: value["connectable"].as_bool(),
         selectable: value["selectable"].as_bool(),
         deletable: value["deletable"].as_bool(),
+        focusable: value["focusable"].as_bool(),
         parent_id: value["parentId"].as_str().map(String::from),
         extent: node_extent,
         expand_parent: value["expandParent"].as_bool(),
@@ -151,6 +154,7 @@ fn edge(value: &Value) -> Edge<()> {
             "hidden",
             "interactionWidth",
             "zIndex",
+            "focusable",
         ];
         assert!(known.contains(&key.as_str()), "unknown edge field {key}");
     }
@@ -160,6 +164,7 @@ fn edge(value: &Value) -> Edge<()> {
         text(&value["target"]),
     );
     edge.selectable = value["selectable"].as_bool();
+    edge.focusable = value["focusable"].as_bool();
     edge.deletable = value["deletable"].as_bool();
     edge.hidden = value["hidden"].as_bool();
     edge.interaction_width = value["interactionWidth"].as_f64();
@@ -291,9 +296,13 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
                 props.default_edge_options = Some(DefaultEdgeOptions {
                     animated: value["animated"].as_bool(),
                     r#type: value["type"].as_str().map(String::from),
+                    focusable: value["focusable"].as_bool(),
                     ..DefaultEdgeOptions::default()
                 });
             }
+            "nodesFocusable" => props.nodes_focusable = flag(),
+            "edgesFocusable" => props.edges_focusable = flag(),
+            "disableKeyboardA11y" => props.disable_keyboard_a11y = flag(),
             "nodesConnectable" => props.nodes_connectable = flag(),
             "elementsSelectable" => props.elements_selectable = flag(),
             "edgesReconnectable" => props.edges_reconnectable = flag(),
@@ -615,6 +624,8 @@ fn key_name(key: &str) -> &str {
         "ArrowLeft" => "left",
         "ArrowRight" => "right",
         "Escape" => "escape",
+        "Tab" => "tab",
+        "Enter" => "enter",
         "Backspace" => "backspace",
         "a" | "A" => "a",
         "d" => "d",
@@ -827,8 +838,13 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                         task.detach();
                     });
                 }
-                // the flow has the focus, not each node
-                "focus" => {}
+                "focus" => {
+                    let node = Target::Node(text(&input["node"]).into());
+                    cx.update(|window, cx| {
+                        let handle = flow.read(cx).focus_stops[&node].clone();
+                        window.focus(&handle, cx);
+                    });
+                }
                 "wait" => pass(
                     &flow,
                     Duration::from_millis(number(&input["ms"]) as u64),
@@ -906,6 +922,19 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                 ));
                 break;
             }
+            if let Some(expected) = step.get("focused") {
+                let focused = cx.update(|window, cx| match flow.read(cx).focused_element(window) {
+                    Some(Target::Node(id) | Target::Edge(id)) => Value::from(id),
+                    _ => Value::Null,
+                });
+                if *expected != focused {
+                    differences.push(format!(
+                        "{}, step {index}: {input}\nxyflow focus {expected}\nport   focus {focused}",
+                        text(&case["name"]),
+                    ));
+                    break;
+                }
+            }
             let same_prevented = prevented.is_none_or(|prevented| input["prevented"] == prevented);
             if !same(&expected_events, &events)
                 || (!interrupted && !same(&step["viewport"], &viewport))
@@ -971,6 +1000,11 @@ fn shows_the_viewport_of_react_flow_for_its_props(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn focuses_and_selects_with_the_keys_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(FOCUS, cx);
+}
+
+#[gpui::test]
 fn takes_a_press_on_a_nodrag_child_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(NODRAG, cx);
 }
@@ -1023,6 +1057,56 @@ fn a_focusable_element_on_a_node_keeps_its_focus(cx: &mut TestAppContext) {
     let (_, _, cx) = open(props, None, cx);
     cx.simulate_click(point(px(150.0), px(110.0)), Modifiers::default());
     assert!(cx.update(|window, _| input.is_focused(window)));
+}
+
+#[gpui::test]
+fn keys_typed_into_an_input_in_a_node_stay_there(cx: &mut TestAppContext) {
+    let input = cx.update(|cx| cx.focus_handle());
+    let tracked = input.clone();
+    let child = move |_: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div().id("input").track_focus(&tracked).size_full();
+        child.into_any_element()
+    };
+    let case = &parse(NODRAG)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props.node_types.insert("nodrag".into(), Rc::new(child));
+    let (flow, _, cx) = open(props, None, cx);
+    flow.update(cx, |flow, cx| flow.add_selected_nodes(&["a"], cx));
+    cx.simulate_click(point(px(150.0), px(110.0)), Modifiers::default());
+    cx.run_until_parked();
+    let state = |cx: &mut VisualTestContext| {
+        flow.read_with(cx, |flow, _| {
+            let nodes = flow.nodes().iter();
+            nodes
+                .map(|node| (node.id.clone(), node.selected, node.position.x))
+                .collect::<Vec<_>>()
+        })
+    };
+    let before = state(cx);
+    cx.simulate_keystrokes("escape enter space right backspace tab");
+    assert_eq!(state(cx), before);
+    assert!(cx.update(|window, _| input.is_focused(window)));
+}
+
+/// What React Flow unmounts leaves the focus to the document, here the flow takes it.
+#[gpui::test]
+fn the_flow_takes_the_focus_of_a_node_that_is_not_drawn_anymore(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props.only_render_visible_elements = true;
+    let (flow, _, cx) = open(props, None, cx);
+    let culled = |flow: &mut Flow, cx: &mut Context<Flow>| {
+        let viewport = Viewport {
+            x: -2000.0,
+            ..Viewport::default()
+        };
+        flow.set_viewport(viewport, TransitionOptions::default(), cx)
+            .detach();
+    };
+    cx.simulate_click(point(px(150.0), px(120.0)), Modifiers::default());
+    flow.update(cx, culled);
+    cx.run_until_parked();
+    assert!(cx.update(|window, cx| flow.focus_handle(cx).is_focused(window)));
 }
 
 #[gpui::test]

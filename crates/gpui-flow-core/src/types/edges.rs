@@ -37,6 +37,8 @@ pub struct EdgeBase<D = ()> {
     pub hidden: Option<bool>,
     pub deletable: Option<bool>,
     pub selectable: Option<bool>,
+    /// Whether Tab reaches the edge, wins over the prop of the flow.
+    pub focusable: Option<bool>,
     /// Arbitrary data passed to an edge. An edge saved without it stays without it if `D` writes
     /// `null` then, as `()`, `Option` and `serde_json::Value` do. A struct reads none and `null`
     /// as its default and writes that: use `Option<D>` to tell them apart.
@@ -163,6 +165,7 @@ pub struct DefaultEdgeOptions<D = ()> {
     pub hidden: Option<bool>,
     pub deletable: Option<bool>,
     pub selectable: Option<bool>,
+    pub focusable: Option<bool>,
     /// Only used for new edges, an existing edge always has data.
     pub data: Option<D>,
     pub marker_start: Option<EdgeMarkerType>,
@@ -195,6 +198,7 @@ impl<D> Default for DefaultEdgeOptions<D> {
             hidden: None,
             deletable: None,
             selectable: None,
+            focusable: None,
             data: None,
             marker_start: None,
             marker_end: None,
@@ -227,6 +231,7 @@ impl<D: Clone> DefaultEdgeOptions<D> {
             hidden: edge.hidden.or(self.hidden),
             deletable: edge.deletable.or(self.deletable),
             selectable: edge.selectable.or(self.selectable),
+            focusable: edge.focusable.or(self.focusable),
             marker_start: edge.marker_start.or_else(|| self.marker_start.clone()),
             marker_end: edge.marker_end.or_else(|| self.marker_end.clone()),
             z_index: edge.z_index.or(self.z_index),

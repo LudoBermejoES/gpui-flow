@@ -1,0 +1,4209 @@
+[
+ {
+  "name": "tab and shift tab",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   }
+  ]
+ },
+ {
+  "name": "Enter and Escape on a node",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   }
+  ]
+ },
+ {
+  "name": "Space on a node",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": " ",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": " ",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": " ",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": " ",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   }
+  ]
+ },
+ {
+  "name": "Escape on an unselected node",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   }
+  ]
+ },
+ {
+  "name": "Enter and Escape on an edge",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": [
+       "a-b"
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   }
+  ]
+ },
+ {
+  "name": "Escape on an unselected edge",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   }
+  ]
+ },
+ {
+  "name": "Escape on an edge also unselects the nodes",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "multiSelectionKeyCode": "Alt"
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Alt",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 220
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "a"
+     },
+     {
+      "name": "EdgeMouseEnter",
+      "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
+      "edge": "a-b"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 220,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 220,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "EdgeClick",
+      "edge": "a-b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": [
+       "a-b"
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Alt",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   }
+  ]
+ },
+ {
+  "name": "Enter with the multi selection key unselects",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "multiSelectionKeyCode": "Alt"
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Alt",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Alt",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   }
+  ]
+ },
+ {
+  "name": "only one node is focusable",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "focusable": true
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "nodesFocusable": false,
+   "edgesFocusable": false
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       },
+       {
+        "id": "b",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   }
+  ]
+ },
+ {
+  "name": "a node and an edge that are not focusable",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "focusable": false
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b",
+     "focusable": false
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   }
+  ]
+ },
+ {
+  "name": "default edge options that are not focusable",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "defaultEdgeOptions": {
+    "focusable": false
+   }
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   }
+  ]
+ },
+ {
+  "name": "elements that are not selectable",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "elementsSelectable": false
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": " ",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": " ",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   }
+  ]
+ },
+ {
+  "name": "no keyboard accessibility",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "disableKeyboardA11y": true
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": " ",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": " ",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   }
+  ]
+ },
+ {
+  "name": "a click focuses",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 220
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "a"
+     },
+     {
+      "name": "EdgeMouseEnter",
+      "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
+      "edge": "a-b"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 220,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 220,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "EdgeClick",
+      "edge": "a-b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": [
+       "a-b"
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Escape",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 320
+    },
+    "events": [
+     {
+      "name": "EdgeMouseLeave",
+      "edge": "a-b"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 320,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 320,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 600,
+     "y": 100
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 600,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 600,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "PaneClick"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "b",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a-b"
+   }
+  ]
+ },
+ {
+  "name": "a multi selection click that unselects takes the focus away",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "multiSelectionKeyCode": "Alt"
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Alt",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Alt",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   }
+  ]
+ },
+ {
+  "name": "deleting the focused node",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "deleteKeyCode": "d"
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "d",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "EdgesDelete",
+      "edges": [
+       "a-b"
+      ]
+     },
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "remove"
+       }
+      ]
+     },
+     {
+      "name": "NodesDelete",
+      "nodes": [
+       "a"
+      ]
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "remove"
+       }
+      ]
+     },
+     {
+      "name": "Delete",
+      "nodes": [
+       "a"
+      ],
+      "edges": [
+       "a-b"
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "edges": []
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "d",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Tab",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b"
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "d",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesDelete",
+      "nodes": [
+       "b"
+      ]
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "b",
+        "type": "remove"
+       }
+      ]
+     },
+     {
+      "name": "Delete",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "d",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null
+   }
+  ]
+ }
+]

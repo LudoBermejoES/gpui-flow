@@ -57,6 +57,8 @@ pub struct NodeProps<N: NodeData, E: EdgeData = ()> {
     pub id: String,
     pub node: Arc<Node<N>>,
     pub selected: bool,
+    /// Whether the node has the focus, the built-in types look selected then.
+    pub(crate) focused: bool,
     pub dragging: bool,
     pub selectable: bool,
     pub draggable: bool,
@@ -341,7 +343,7 @@ impl<N: NodeData, E: EdgeData> BuiltInNode<N, E> {
             .p(props.px(10.0))
             .rounded(theme.node_radius * props.zoom)
             .border(props.px(1.0))
-            .border_color(if props.selectable && props.selected {
+            .border_color(if props.selectable && (props.selected || props.focused) {
                 theme.node_selected_border
             } else {
                 theme.node_border
@@ -363,7 +365,7 @@ impl<N: NodeData, E: EdgeData> BuiltInNode<N, E> {
         if full_height {
             look = look.h_full();
         }
-        if props.selectable && props.selected {
+        if props.selectable && (props.selected || props.focused) {
             look = look.shadow(vec![shadow(theme.node_selected_shadow, 0.0, 0.5, 0.0)]);
         }
         look.refine(&scaled(style, props.zoom));

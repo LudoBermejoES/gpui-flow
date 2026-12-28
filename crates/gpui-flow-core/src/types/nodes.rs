@@ -45,6 +45,8 @@ pub struct NodeBase<D = ()> {
     pub dragging: Option<bool>,
     pub draggable: Option<bool>,
     pub selectable: Option<bool>,
+    /// Whether Tab reaches the node, wins over the prop of the flow.
+    pub focusable: Option<bool>,
     pub connectable: Option<bool>,
     pub deletable: Option<bool>,
     /// Name of the elements inside the node that act as drag handles.
@@ -94,6 +96,7 @@ impl<D> NodeBase<D> {
             dragging: None,
             draggable: None,
             selectable: None,
+            focusable: None,
             connectable: None,
             deletable: None,
             drag_handle: None,

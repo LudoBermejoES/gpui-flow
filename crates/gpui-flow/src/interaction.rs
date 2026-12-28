@@ -20,7 +20,7 @@ use crate::{
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
     handle_at, is_connection_valid, is_valid_handle,
-    keys::is_symbol,
+    keys::{dom_key, is_symbol},
     nodes::{HandleCallbacks, OnHandleConnect},
     wheel_delta,
 };
@@ -967,7 +967,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         };
         let user_node = node.internals.user_node.clone();
         if self.click_selects(node) {
-            self.select_clicked_node(&node_id, cx);
+            self.click_select_node(&node_id, cx);
         }
         cx.emit(FlowEvent::NodeClick(user_node.clone()));
         // only a draggable node keeps d3-zoom from the double click, and d3 stops it there
@@ -1006,8 +1006,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 || self.props.node_drag_threshold > 0.0)
     }
 
-    /// `handleNodeClick`
-    fn select_clicked_node(&mut self, id: &str, cx: &mut Context<Self>) {
+    /// `handleNodeClick`. Returns whether it unselected the node, which also blurs it.
+    pub(crate) fn select_clicked_node(
+        &mut self,
+        id: &str,
+        unselect: bool,
+        cx: &mut Context<Self>,
+    ) -> bool {
         self.nodes_selection_active = false;
         let selected = self
             .node_lookup
@@ -1015,8 +1020,16 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             .is_some_and(|node| node.selected == Some(true));
         if !selected {
             self.add_selected_nodes(&[id], cx);
-        } else if self.multi_selection_active() {
+        } else if unselect || self.multi_selection_active() {
             self.unselect_node(id, cx);
+            return true;
+        }
+        false
+    }
+
+    fn click_select_node(&mut self, id: &str, cx: &mut Context<Self>) {
+        if self.select_clicked_node(id, false, cx) {
+            self.blur = Some(Target::Node(id.into()));
         }
     }
 
@@ -1030,6 +1043,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.nodes_selection_active = false;
             if edge.selected == Some(true) && self.multi_selection_active() {
                 self.unselect_edge(id, cx);
+                self.blur = Some(Target::Edge(id.into()));
             } else {
                 self.add_selected_edges(&[id], cx);
             }
@@ -1081,7 +1095,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             let select = self.is_node_selectable(node) && self.props.select_nodes_on_drag;
             let selected = node.selected == Some(true);
             if select {
-                self.select_clicked_node(&id, cx);
+                self.click_select_node(&id, cx);
             } else if !multi && !selected {
                 self.unselect_all(cx);
             }
@@ -1709,7 +1723,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     ) {
         self.set_key_codes();
         let pressed = self.keys.set_modifiers(event.modifiers, true);
-        if pressed.delete && self.focus_handle.is_focused(window) {
+        if pressed.delete && self.has_focus(window) {
             self.delete_by_key(cx);
         }
         cx.notify();
@@ -1723,7 +1737,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     ) {
         let modifiers = keystroke_modifiers(&event.keystroke, window);
         // keys typed into an input inside a node are not for us
-        if !self.focus_handle.is_focused(window) {
+        let focused = self.focused_element(window);
+        if focused.is_none() && !self.focus_handle.is_focused(window) {
             self.sync_modifiers(modifiers);
             return;
         }
@@ -1731,8 +1746,19 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let key = event.keystroke.key.as_str();
         let pressed = self.keys.key_down(key, event.is_held, modifiers);
         cx.notify();
+        // the element hears the key before `useKeyPress` deletes or pans
+        let selected = !self.props.disable_keyboard_a11y
+            && ELEMENT_SELECTION_KEYS.contains(&dom_key(key, modifiers.shift).0.as_str())
+            && focused
+                .as_ref()
+                .is_some_and(|target| self.select_by_key(target, key == "escape", window, cx));
         if pressed.delete {
             self.delete_by_key(cx);
+        } else if selected {
+        } else if key == "tab" && !(modifiers.control || modifiers.alt || modifiers.platform) {
+            if !self.move_focus(modifiers.shift, window, cx) {
+                return;
+            }
         } else if pressed.pan_activation
             || event.is_held && self.keys.pan_activation.matches_pressed()
         {
@@ -1742,7 +1768,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 "down" => (0.0, 1.0),
                 "left" => (-1.0, 0.0),
                 "right" => (1.0, 0.0),
-                "escape" => {
+                // a focused element only unselects itself, above
+                "escape" if focused.is_none() => {
                     let selected = self.nodes().iter().any(|node| node.selected == Some(true))
                         || self.edges().iter().any(|edge| edge.selected == Some(true));
                     if !selected {
@@ -1775,7 +1802,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.set_key_codes();
         let modifiers = keystroke_modifiers(&event.keystroke, window);
         let pressed = self.keys.key_up(&event.keystroke.key, modifiers);
-        if pressed.delete && self.focus_handle.is_focused(window) {
+        if pressed.delete && self.has_focus(window) {
             self.delete_by_key(cx);
         }
         cx.notify();

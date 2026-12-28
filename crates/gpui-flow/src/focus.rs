@@ -1,0 +1,177 @@
+//! The focus of single nodes and edges: tab stops, and the keys and clicks of `NodeWrapper` and
+//! `EdgeWrapper`.
+
+use std::collections::HashSet;
+
+use gpui::{Context, FocusHandle, Window};
+use gpui_flow_core::*;
+
+use crate::{BaseEdge, EdgeData, Flow, NodeData, Target, flow::RenderedItem};
+
+impl<N: NodeData, E: EdgeData> Flow<N, E> {
+    /// The node or edge that has the focus.
+    pub(crate) fn focused_element(&self, window: &Window) -> Option<Target> {
+        let mut stops = self.focus_stops.iter();
+        let (target, _) = stops.find(|(_, handle)| handle.is_focused(window))?;
+        Some(target.clone())
+    }
+
+    /// Whether the flow, a node or an edge has the focus. What is in a node does not count, so
+    /// that keys typed into an input stay there.
+    pub(crate) fn has_focus(&self, window: &Window) -> bool {
+        self.focus_handle.is_focused(window) || self.focused_element(window).is_some()
+    }
+
+    /// The tab stop of the node or edge that a press on `target` focuses.
+    pub(crate) fn focus_stop_at(&self, target: &Target) -> Option<FocusHandle> {
+        let element = match target {
+            Target::Node(_) | Target::Edge(_) => target.clone(),
+            Target::Handle(handle) => Target::Node(handle.node_id.clone()),
+            Target::EdgeAnchor { edge_id, .. } => Target::Edge(edge_id.clone()),
+            Target::Pane | Target::NodesSelection => return None,
+        };
+        self.focus_stops.get(&element).cloned()
+    }
+
+    fn is_focusable(&self, target: &Target) -> bool {
+        match target {
+            Target::Node(id) => self
+                .node_lookup
+                .get(id)
+                .is_some_and(|node| node.focusable.unwrap_or(self.props.nodes_focusable)),
+            Target::Edge(id) => self.edge_lookup.get(id).is_some_and(|edge| {
+                edge.focusable
+                    .or(self.edge_default(|options| options.focusable))
+                    .unwrap_or(self.props.edges_focusable)
+            }),
+            _ => false,
+        }
+    }
+
+    /// Keeps a tab stop for each drawn element that can take the focus, and returns them in the
+    /// order of the DOM of React Flow: the edges, then the nodes, whatever is painted above.
+    pub(crate) fn sync_focus_stops(
+        &mut self,
+        drawn: &[(RenderedItem, Option<BaseEdge>)],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Vec<FocusHandle> {
+        let drawn: HashSet<Target> = drawn
+            .iter()
+            .map(|(item, _)| match item {
+                RenderedItem::Node { id } => Target::Node(id.clone()),
+                RenderedItem::Edge { id, .. } => Target::Edge(id.clone()),
+            })
+            .collect();
+        let edges = self
+            .edges()
+            .iter()
+            .map(|edge| Target::Edge(edge.id.clone()));
+        let nodes = self.node_lookup.keys().map(|id| Target::Node(id.clone()));
+        let targets: Vec<Target> = edges
+            .chain(nodes)
+            .filter(|target| drawn.contains(target) && self.is_focusable(target))
+            .collect();
+        let mut old = std::mem::take(&mut self.focus_stops);
+        let mut stops = Vec::with_capacity(targets.len());
+        for target in targets {
+            let handle = old.remove(&target);
+            let handle = handle.unwrap_or_else(|| cx.focus_handle().tab_stop(true));
+            stops.push(handle.clone());
+            self.focus_stops.insert(target, handle);
+        }
+
+        // an element that is gone, or that a click has unselected, gives the focus to the flow
+        let blurred = self.blur.take();
+        let blurred = blurred.and_then(|target| self.focus_stops.get(&target).cloned());
+        let gone = old.into_values().find(|handle| handle.is_focused(window));
+        let blurred = blurred.filter(|handle| handle.is_focused(window));
+        self.focused = self.focused_element(window);
+        if let Some(handle) = blurred.clone().or(gone) {
+            self.tab_from = blurred;
+            self.focused = None;
+            let flow = self.focus_handle.clone();
+            window.defer(cx, move |window, cx| {
+                if window.focused(cx).is_none_or(|focused| focused == handle) {
+                    window.focus(&flow, cx);
+                }
+            });
+        }
+        stops
+    }
+
+    /// `blur()` of an element: the focus goes to the flow, Tab goes on from the element.
+    fn blur_element(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.tab_from = window.focused(cx);
+        window.focus(&self.focus_handle, cx);
+    }
+
+    /// Tab and Shift+Tab, which gpui leaves to the app. Returns whether the focus moved.
+    pub(crate) fn move_focus(
+        &mut self,
+        back: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let before = window.focused(cx);
+        if let Some(from) = self.tab_from.take()
+            && self.focus_handle.is_focused(window)
+            && self.focus_stops.values().any(|handle| *handle == from)
+        {
+            window.focus(&from, cx);
+        }
+        if back {
+            window.focus_prev(cx);
+        } else {
+            window.focus_next(cx);
+        }
+        window.focused(cx) != before
+    }
+
+    /// `elementSelectionKeys` on the focused element. Returns whether the key was taken.
+    pub(crate) fn select_by_key(
+        &mut self,
+        target: &Target,
+        unselect: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        match target {
+            Target::Node(id) => {
+                let node = self.node_lookup.get(id);
+                if !node.is_some_and(|node| self.is_node_selectable(node)) {
+                    return false;
+                }
+                // `handleNodeClick`, which also selects an unselected node on Escape
+                if self.select_clicked_node(id, unselect, cx) {
+                    self.blur_element(window, cx);
+                }
+                true
+            }
+            Target::Edge(id) => {
+                let Some(edge) = self.edge_lookup.get(id) else {
+                    return false;
+                };
+                let edge = self.resolve_edge(edge);
+                if !self.is_edge_selectable(&edge) {
+                    return false;
+                }
+                if !unselect {
+                    self.add_selected_edges(&[id], cx);
+                    return true;
+                }
+                self.blur_element(window, cx);
+                // `unselectNodesAndEdges({ edges: [edge] })`: without `nodes` it takes all of them
+                let nodes = get_selection_changes(&self.node_lookup, &HashSet::new());
+                let selected = edge.selected == Some(true);
+                let changed = selected || !nodes.is_empty();
+                self.emit_node_changes(nodes.into_iter().map(NodeChange::Select).collect(), cx);
+                if selected {
+                    self.unselect_edge(id, cx);
+                }
+                changed
+            }
+            _ => false,
+        }
+    }
+}

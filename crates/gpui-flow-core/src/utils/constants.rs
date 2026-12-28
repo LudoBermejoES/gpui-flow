@@ -3,6 +3,9 @@ use crate::types::{HandleType, Padding, PaddingWithUnit};
 /// Default padding used by `fit_viewport` when none is provided.
 pub const DEFAULT_FIT_VIEW_PADDING: Padding = Padding::All(PaddingWithUnit::Percent(5.0));
 
+/// The DOM names of the keys that select the focused node or edge, `Escape` unselects it.
+pub const ELEMENT_SELECTION_KEYS: [&str; 3] = ["Enter", " ", "Escape"];
+
 /// Messages of the errors that this crate reports to `on_error`, by their id.
 pub mod error_messages {
     use super::HandleType;
