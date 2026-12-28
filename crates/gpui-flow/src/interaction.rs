@@ -7,7 +7,7 @@
 use std::{cell::RefCell, collections::HashSet, sync::Arc, time::Duration};
 
 use gpui::{
-    Context, KeyDownEvent, KeyUpEvent, Modifiers, ModifiersChangedEvent, MouseButton,
+    Context, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, ModifiersChangedEvent, MouseButton,
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point, ScrollDelta,
     ScrollEvent, Task, Window, px,
 };
@@ -20,6 +20,7 @@ use crate::{
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
     handle_at, is_connection_valid, is_valid_handle,
+    keys::is_symbol,
     nodes::{HandleCallbacks, OnHandleConnect},
     wheel_delta,
 };
@@ -87,6 +88,13 @@ impl<N, E> Gesture<N, E> {
     fn take(&mut self) -> Self {
         std::mem::replace(self, Self::None)
     }
+}
+
+fn keystroke_modifiers(keystroke: &Keystroke, window: &Window) -> Modifiers {
+    let mut modifiers = keystroke.modifiers;
+    // only there: the window keeps a Shift whose release got lost
+    modifiers.shift |= is_symbol(&keystroke.key) && window.modifiers().shift;
+    modifiers
 }
 
 /// A connection that is at no handle. `to` is in flow, `pointer` in pane coordinates.
@@ -374,7 +382,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         on_child: bool,
         cx: &mut Context<Self>,
     ) {
-        self.sync_press_modifiers(event.button, event.modifiers);
+        self.sync_modifiers(event.modifiers);
         // a second button does not interrupt a running gesture
         if !matches!(self.gesture, Gesture::None) {
             return;
@@ -518,6 +526,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub(crate) fn on_mouse_move(&mut self, event: &MouseMoveEvent, cx: &mut Context<Self>) {
+        self.sync_modifiers(event.modifiers);
         let at = self.window_to_pane(event.position);
         if event.pressed_button.is_none() && !matches!(self.gesture, Gesture::None) {
             // the button was released where we could not see it
@@ -740,7 +749,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         pointed: Option<(Target, bool)>,
         cx: &mut Context<Self>,
     ) {
-        self.add_modifiers(event.modifiers);
+        self.sync_modifiers(event.modifiers);
         let button = button_number(event.button);
         let Some(press) = self.press.take_if(|press| press.button == button) else {
             // the press became a gesture; a different button does not end it
@@ -1674,24 +1683,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         ]);
     }
 
-    /// For pointer moves and releases.
-    pub(crate) fn add_modifiers(&mut self, modifiers: Modifiers) {
-        self.set_key_codes();
-        self.keys.add_modifiers(modifiers);
-    }
-
-    /// The modifiers of a press or wheel event, which win over what was remembered.
+    /// The modifiers of a pointer or wheel event, which win over what was remembered.
     pub(crate) fn sync_modifiers(&mut self, modifiers: Modifiers) {
         self.set_key_codes();
         self.keys.set_modifiers(modifiers, false);
-    }
-
-    fn sync_press_modifiers(&mut self, button: MouseButton, mut modifiers: Modifiers) {
-        // gpui on macOS reports Control with the left button as the right one without Control
-        if cfg!(target_os = "macos") && button == MouseButton::Right {
-            modifiers.control |= self.keys.modifiers.control;
-        }
-        self.sync_modifiers(modifiers);
     }
 
     /// Their keyups go elsewhere.
@@ -1726,9 +1721,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let mut modifiers = event.keystroke.modifiers;
-        // gpui on macOS leaves Shift out of the keystroke of a symbol
-        modifiers.shift |= window.modifiers().shift;
+        let modifiers = keystroke_modifiers(&event.keystroke, window);
         // keys typed into an input inside a node are not for us
         if !self.focus_handle.is_focused(window) {
             self.sync_modifiers(modifiers);
@@ -1783,8 +1776,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx: &mut Context<Self>,
     ) {
         self.set_key_codes();
-        let mut modifiers = event.keystroke.modifiers;
-        modifiers.shift |= window.modifiers().shift;
+        let modifiers = keystroke_modifiers(&event.keystroke, window);
         let pressed = self.keys.key_up(&event.keystroke.key, modifiers);
         if pressed.delete && self.focus_handle.is_focused(window) {
             self.delete_by_key(cx);

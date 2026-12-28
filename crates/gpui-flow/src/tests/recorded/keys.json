@@ -79,14 +79,18 @@
   "steps": [
    {
     "input": {
-     "type": "lost",
-     "key": "Shift",
-     "code": "ShiftLeft",
-     "modifiers": {
-      "shiftKey": true
-     }
+     "type": "move",
+     "x": 600,
+     "y": 450
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -95,9 +99,12 @@
    },
    {
     "input": {
-     "type": "move",
-     "x": 600,
-     "y": 450
+     "type": "lost",
+     "key": "Shift",
+     "code": "ShiftLeft",
+     "modifiers": {
+      "shiftKey": true
+     }
     },
     "events": [],
     "viewport": {
@@ -320,22 +327,6 @@
   "steps": [
    {
     "input": {
-     "type": "lost",
-     "key": "Meta",
-     "code": "MetaLeft",
-     "modifiers": {
-      "metaKey": true
-     }
-    },
-    "events": [],
-    "viewport": {
-     "x": 0,
-     "y": 0,
-     "zoom": 1
-    }
-   },
-   {
-    "input": {
      "type": "move",
      "x": 400,
      "y": 300
@@ -348,6 +339,22 @@
       "name": "PaneMouseMove"
      }
     ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "lost",
+     "key": "Meta",
+     "code": "MetaLeft",
+     "modifiers": {
+      "metaKey": true
+     }
+    },
+    "events": [],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -506,22 +513,6 @@
   "steps": [
    {
     "input": {
-     "type": "lost",
-     "key": "Alt",
-     "code": "AltLeft",
-     "modifiers": {
-      "altKey": true
-     }
-    },
-    "events": [],
-    "viewport": {
-     "x": 0,
-     "y": 0,
-     "zoom": 1
-    }
-   },
-   {
-    "input": {
      "type": "move",
      "x": 150,
      "y": 120
@@ -542,6 +533,22 @@
       "node": "a"
      }
     ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "lost",
+     "key": "Alt",
+     "code": "AltLeft",
+     "modifiers": {
+      "altKey": true
+     }
+    },
+    "events": [],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -769,6 +776,26 @@
   "steps": [
    {
     "input": {
+     "type": "move",
+     "x": 600,
+     "y": 450
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
      "type": "lost",
      "key": "Control",
      "code": "ControlLeft",
@@ -816,9 +843,6 @@
      "y": 450
     },
     "events": [
-     {
-      "name": "PaneMouseEnter"
-     },
      {
       "name": "PaneMouseMove"
      }
@@ -959,6 +983,26 @@
   "steps": [
    {
     "input": {
+     "type": "move",
+     "x": 600,
+     "y": 100
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
      "type": "lost",
      "key": "Meta",
      "code": "MetaLeft",
@@ -981,19 +1025,6 @@
      "modifiers": {
       "metaKey": true
      }
-    },
-    "events": [],
-    "viewport": {
-     "x": 0,
-     "y": 0,
-     "zoom": 1
-    }
-   },
-   {
-    "input": {
-     "type": "move",
-     "x": 600,
-     "y": 100
     },
     "events": [],
     "viewport": {
@@ -1288,6 +1319,250 @@
     "viewport": {
      "x": -50,
      "y": -50,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "a key press releases a lost Shift before Backspace deletes",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 150,
+     "y": 120,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "lost",
+     "key": "Shift",
+     "code": "ShiftLeft",
+     "modifiers": {
+      "shiftKey": true
+     }
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Backspace",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "EdgesDelete",
+      "edges": [
+       "a-b"
+      ]
+     },
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "remove"
+       }
+      ]
+     },
+     {
+      "name": "NodesDelete",
+      "nodes": [
+       "a"
+      ]
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "remove"
+       }
+      ]
+     },
+     {
+      "name": "Delete",
+      "nodes": [
+       "a"
+      ],
+      "edges": [
+       "a-b"
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "edges": []
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Backspace",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
      "zoom": 1
     }
    }

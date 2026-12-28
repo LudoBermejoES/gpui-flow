@@ -3,6 +3,13 @@
 use gpui::Modifiers;
 use gpui_flow_core::{KeyCode, KeyMatcher, ModifierKeyState};
 
+/// Whether gpui names the key by what Shift makes of it and, on macOS, leaves Shift out: every
+/// printable key that is not a letter.
+pub(crate) fn is_symbol(key: &str) -> bool {
+    let mut chars = key.chars();
+    matches!((chars.next(), chars.next()), (Some(c), None) if !c.is_ascii_alphabetic())
+}
+
 /// The `key` and `code` the browser gives a key that gpui names `key`.
 pub(crate) fn dom_key(key: &str, shift: bool) -> (String, String) {
     let same = |name: &str| (name.to_string(), name.to_string());
@@ -22,6 +29,9 @@ pub(crate) fn dom_key(key: &str, shift: bool) -> (String, String) {
         "down" => same("ArrowDown"),
         "left" => same("ArrowLeft"),
         "right" => same("ArrowRight"),
+        // shortcut: one code for all symbols and digits, so that the keyup of `/` releases `?`.
+        // `Digit1` and combinations of two of them never match; needs the physical key from gpui
+        _ if is_symbol(key) => (key.into(), "Symbol".into()),
         _ => match *key.as_bytes() {
             // shortcut: the code follows the layout, gpui does not report the physical key
             [letter] if letter.is_ascii_alphabetic() => {
@@ -29,7 +39,6 @@ pub(crate) fn dom_key(key: &str, shift: bool) -> (String, String) {
                 let code = format!("Key{upper}");
                 (if shift { upper } else { key.into() }, code)
             }
-            [digit] if digit.is_ascii_digit() => (key.into(), format!("Digit{key}")),
             [b'f', b'1'..=b'9', ..] => same(&key.to_ascii_uppercase()),
             _ => same(key),
         },
@@ -128,19 +137,6 @@ impl Keys {
         })
     }
 
-    /// For pointer moves and releases, which in React Flow release nothing: only presses.
-    pub fn add_modifiers(&mut self, modifiers: Modifiers) {
-        let held = self.modifiers;
-        let union = Modifiers {
-            control: held.control || modifiers.control,
-            alt: held.alt || modifiers.alt,
-            shift: held.shift || modifiers.shift,
-            platform: held.platform || modifiers.platform,
-            function: false,
-        };
-        self.set_modifiers(union, false);
-    }
-
     pub fn key_down(&mut self, key: &str, repeat: bool, modifiers: Modifiers) -> Pressed {
         let by_modifiers = self.set_modifiers(modifiers, false);
         let (key, code) = dom_key(key, modifiers.shift);
@@ -187,8 +183,8 @@ mod tests {
         assert_eq!(names("escape", false), "Escape/Escape");
         assert_eq!(names("z", false), "z/KeyZ");
         assert_eq!(names("z", true), "Z/KeyZ");
-        assert_eq!(names("1", false), "1/Digit1");
+        assert_eq!(names("1", false), "1/Symbol");
         assert_eq!(names("f12", false), "F12/F12");
-        assert_eq!(names("?", false), "?/?");
+        assert_eq!(names("?", false), "?/Symbol");
     }
 }

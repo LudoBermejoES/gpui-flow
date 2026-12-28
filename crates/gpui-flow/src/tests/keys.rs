@@ -39,17 +39,6 @@ fn control_and_primary_button_drag_pans_the_pane(cx: &mut TestAppContext) {
     assert_eq!(drag_pane(&mut test, Modifiers::control()), (100.0, 100.0));
 }
 
-/// What gpui makes of Control and the left button there.
-#[cfg(target_os = "macos")]
-#[gpui::test]
-fn control_click_on_macos_keeps_the_control_key(cx: &mut TestAppContext) {
-    let mut test = Test::new(pans_with("Control"), cx);
-    test.cx.simulate_modifiers_change(Modifiers::control());
-    test.cx
-        .simulate_mouse_down(at(600.0, 100.0), MouseButton::Right, NONE);
-    assert!(test.read(|flow| flow.keys.pan_activation.is_pressed() || flow.keys.modifiers.control));
-}
-
 #[gpui::test]
 fn a_flow_that_loses_the_focus_releases_the_keys(cx: &mut TestAppContext) {
     let mut test = Test::new(pans_with("Space"), cx);
@@ -80,6 +69,32 @@ fn a_symbol_keeps_shift_down(cx: &mut TestAppContext) {
     key_down(&mut test, "?");
     test.drag(at(50.0, 50.0), at(250.0, 400.0), Modifiers::shift());
     assert_eq!(test.selected(), ["a", "b", "a-b"]);
+}
+
+/// gpui names a symbol by what Shift makes of it, so its keyup can have another name.
+#[gpui::test]
+fn a_symbol_released_after_shift_does_not_stick(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    test.click(at(150.0, 120.0), NONE);
+    test.cx.simulate_modifiers_change(Modifiers::shift());
+    key_down(&mut test, "?");
+    test.cx.simulate_modifiers_change(NONE);
+    test.cx.simulate_event(KeyUpEvent {
+        keystroke: Keystroke::parse("/").unwrap(),
+    });
+    test.type_keys("backspace");
+    assert_eq!(test.read(|flow| flow.nodes().len()), 2);
+}
+
+/// Unlike in React Flow, also a move releases: an unfocused flow hears no release of a modifier.
+#[gpui::test]
+fn a_pointer_move_releases_a_modifier(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    test.cx
+        .simulate_mouse_move(at(600.0, 100.0), None, Modifiers::shift());
+    assert!(test.read(|flow| flow.keys.selection.is_pressed()));
+    test.cx.simulate_mouse_move(at(610.0, 100.0), None, NONE);
+    assert!(!test.read(|flow| flow.keys.selection.is_pressed()));
 }
 
 #[gpui::test]

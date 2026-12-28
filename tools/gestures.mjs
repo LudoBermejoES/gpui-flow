@@ -1400,41 +1400,49 @@ const nodragChild = [
 const general = { selectionKeyCode: 'Shift', multiSelectionKeyCode: 'Alt', zoomOnScroll: false, zoomActivationKeyCode: 'Meta' };
 const deleting = { deleteKeyCode: 'd', multiSelectionKeyCode: 's' };
 const paneDrag = drag([600, 450], [550, 400]);
+/** `steps` with `events` once the pointer is where they start: the press or wheel then releases. */
+const after = ([first, ...steps], ...events) => [first, ...events, ...steps];
 const keys = [
   {
     name: 'the first drag after a lost keyup pans instead of selecting',
     flow: with_(general),
     steps: [
-      lost('Shift', 'ShiftLeft', { shiftKey: true }),
-      ...paneDrag,
+      ...after(paneDrag, lost('Shift', 'ShiftLeft', { shiftKey: true })),
       ...holding('Shift', move(200, 200), move(400, 300)),
     ],
   },
   {
     name: 'a wheel event releases the zoom activation key',
     flow: with_(general),
-    steps: [lost('Meta', 'MetaLeft', { metaKey: true }), move(400, 300), ...scroll(400, 300, 100), ...scroll(400, 300, 100)],
+    steps: [move(400, 300), lost('Meta', 'MetaLeft', { metaKey: true }), ...scroll(400, 300, 100), ...scroll(400, 300, 100)],
   },
   {
     name: 'a click releases the multi selection key',
     flow: with_(general),
-    steps: [lost('Alt', 'AltLeft', { altKey: true }), ...click(150, 120), ...click(150, 320)],
+    steps: [...after(click(150, 120), lost('Alt', 'AltLeft', { altKey: true })), ...click(150, 320)],
   },
   {
     name: 'a key press releases the pan activation key',
     flow: with_({ zoomOnScroll: false, panOnDrag: [1], panActivationKeyCode: 'Control' }),
-    steps: [lost('Control', 'ControlLeft', { ctrlKey: true }), ...press('a'), ...paneDrag],
+    steps: [move(600, 450), lost('Control', 'ControlLeft', { ctrlKey: true }), ...press('a'), ...paneDrag],
   },
   {
     name: 'a click releases the key when its modifier is not pressed anymore',
     flow: with_({ selectionKeyCode: 'Meta+s' }),
     steps: [
-      lost('Meta', 'MetaLeft', { metaKey: true }),
-      lost('s', 'KeyS', { metaKey: true }),
-      ...click(600, 100),
+      ...after(
+        click(600, 100),
+        lost('Meta', 'MetaLeft', { metaKey: true }),
+        lost('s', 'KeyS', { metaKey: true })
+      ),
       ...paneDrag,
       ...holding('Meta', holding('s', ...drag([50, 50], [460, 210]))),
     ],
+  },
+  {
+    name: 'a key press releases a lost Shift before Backspace deletes',
+    flow: flow(),
+    steps: [...click(150, 120), lost('Shift', 'ShiftLeft', { shiftKey: true }), ...press('Backspace')],
   },
   {
     name: 'deleting a node and its edges',
