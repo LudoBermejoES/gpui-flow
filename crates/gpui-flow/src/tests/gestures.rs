@@ -943,17 +943,34 @@ fn takes_a_press_on_a_nodrag_child_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(NODRAG, cx);
 }
 
-/// Without the focus that `open` gives: a press on the child focuses the flow, as in the browser.
-#[gpui::test]
-fn a_click_on_a_nodrag_child_focuses_the_flow(cx: &mut TestAppContext) {
-    let case = &parse(NODRAG)[0];
+/// Clicks and presses backspace in a flow without the focus that `open` gives. Returns the nodes
+/// that are left.
+fn delete_after_click(name: &str, at: [f32; 2], cx: &mut TestAppContext) -> Vec<String> {
+    let cases = parse(NODRAG);
+    let mut cases = cases.as_array().expect("cases").iter();
+    let case = cases.find(|case| case["name"] == name).expect("a case");
     let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
     cx.update(|window, cx| window.blur(cx));
     cx.run_until_parked();
-    cx.simulate_click(point(px(150.0), px(110.0)), Modifiers::default());
+    cx.simulate_click(point(px(at[0]), px(at[1])), Modifiers::default());
     cx.simulate_keystrokes("backspace");
-    let left = flow.read_with(cx, |flow, _| flow.nodes().len());
-    assert_eq!(left, 1);
+    flow.read_with(cx, |flow, _| {
+        flow.nodes().iter().map(|node| node.id.clone()).collect()
+    })
+}
+
+/// A press on the child focuses the flow, as in the browser.
+#[gpui::test]
+fn a_click_on_a_nodrag_child_focuses_the_flow(cx: &mut TestAppContext) {
+    let left = delete_after_click("click on a nodrag child", [150.0, 110.0], cx);
+    assert_eq!(left, ["b"]);
+}
+
+/// The child of `a` also hides the root of the flow below `b`.
+#[gpui::test]
+fn a_click_on_a_node_over_a_nodrag_child_focuses_the_flow(cx: &mut TestAppContext) {
+    let left = delete_after_click("node over a nodrag child", [180.0, 110.0], cx);
+    assert_eq!(left, ["a"]);
 }
 
 #[gpui::test]

@@ -363,9 +363,9 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     else {
                         return;
                     };
-                    // the element that hides the flow also keeps its `track_focus` from the press,
+                    // what hides the pane also keeps the `track_focus` of the flow from the press,
                     // an input in the node has prevented the default before
-                    if on_child && !window.default_prevented() {
+                    if !pane.pane.is_hovered(window) && !window.default_prevented() {
                         window.focus(&flow.focus_handle, cx);
                         window.prevent_default();
                     }
