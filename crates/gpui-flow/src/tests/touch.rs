@@ -78,6 +78,7 @@ fn a_finger_drags_the_selection_it_drew(cx: &mut TestAppContext) {
     assert_eq!(test.position("c"), (400.0, 300.0));
 }
 
+/// React Flow does not listen to `touchcancel` while it connects.
 #[gpui::test]
 fn a_cancelled_finger_connects_and_clicks_nothing(cx: &mut TestAppContext) {
     let ends = Rc::new(RefCell::new(Vec::new()));
@@ -101,6 +102,32 @@ fn a_cancelled_finger_connects_and_clicks_nothing(cx: &mut TestAppContext) {
     // the next finger works
     swipe(&mut test, a_source, c_target, TouchPhase::Ended);
     assert_eq!(test.edges().len(), 2);
+}
+
+/// Unlike in React Flow, where it ends the drag and two fingers zoom: gpui 0.3.0 reports one finger.
+/// When this fails, gpui reports the second one too.
+#[gpui::test]
+fn a_second_finger_is_ignored(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    let second = |test: &mut Test, phase, position| {
+        test.cx.simulate_event(TouchEvent {
+            id: TouchId(2),
+            phase,
+            position,
+            ..TouchEvent::default()
+        });
+        test.cx.run_until_parked();
+    };
+    touch(&mut test, TouchPhase::Started, at(150.0, 120.0));
+    touch(&mut test, TouchPhase::Moved, at(175.0, 135.0));
+    second(&mut test, TouchPhase::Started, at(150.0, 320.0));
+    second(&mut test, TouchPhase::Moved, at(250.0, 420.0));
+    touch(&mut test, TouchPhase::Moved, at(200.0, 150.0));
+    second(&mut test, TouchPhase::Ended, at(250.0, 420.0));
+    touch(&mut test, TouchPhase::Ended, at(200.0, 150.0));
+    assert_eq!(test.position("a"), (125.0, 115.0));
+    assert_eq!(test.position("b"), (100.0, 300.0));
+    assert_eq!(test.viewport(), Viewport::default());
 }
 
 /// gpui sends these for a finger that catches the momentum of another list.
