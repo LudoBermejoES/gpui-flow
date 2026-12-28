@@ -55,11 +55,11 @@ e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not s
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not zoom on double click	pending
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not zoom on scroll	pending
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > connects two nodes	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > drags a node	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > drags a node	recorded:node-drag.json
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects a node by click	pending
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects an edge by click	pending
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on double click	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on scroll	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on scroll	recorded:pan-zoom.json
 e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > child	pending
 e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > explicitTargets	pending
 e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > implicitTargets	pending
@@ -109,7 +109,7 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deletable=false preven
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deleting a node and its edges	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > custom drag handle works	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > draggable=false prevents dragging	pending
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging a node	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging a node	recorded:node-drag.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging one node of a selection moves the whole selection	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > stops auto-panning when the dragged node is deleted	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > touch > dragging a node with a touch gesture	pending
@@ -123,10 +123,10 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > styles get applied	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane activation keys > Control and primary-button drag pans the pane	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnConnect	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnNodeDrag	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > minZoom	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > panning the pane moves it	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > scrolling the default pane zooms it	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	recorded:pan-zoom.json
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > minZoom	recorded:pan-zoom.json
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > panning the pane moves it	recorded:pan-zoom.json
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > scrolling the default pane zooms it	recorded:pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > intialViewport	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > panOnScroll pans the pane on scrolling	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > primary mouse drag still creates a selection marquee	pending

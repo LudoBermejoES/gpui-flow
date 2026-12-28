@@ -1,0 +1,908 @@
+[
+ {
+  "name": "pane pan",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 501,
+     "y": 100
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 520,
+     "y": 130
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 20,
+       "y": 30,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 20,
+       "y": 30,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 20,
+     "y": 30,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 600,
+     "y": 180
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 100,
+       "y": 80,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 100,
+       "y": 80,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 100,
+     "y": 80,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 600,
+     "y": 180,
+     "button": 0
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 100,
+       "y": 80,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 100,
+     "y": 80,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 600,
+     "y": 180,
+     "button": 0
+    },
+    "events": [],
+    "viewport": {
+     "x": 100,
+     "y": 80,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 560,
+     "y": 150
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 100,
+       "y": 80,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 60,
+       "y": 50,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 60,
+       "y": 50,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 60,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 560,
+     "y": 150,
+     "button": 0
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 60,
+       "y": 50,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 60,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "events": [],
+    "viewport": {
+     "x": 60,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0
+    },
+    "events": [],
+    "viewport": {
+     "x": 60,
+     "y": 50,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0
+    },
+    "events": [
+     {
+      "name": "PaneClick"
+     }
+    ],
+    "viewport": {
+     "x": 60,
+     "y": 50,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "wheel zoom",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -44.60950649911052,
+       "y": -29.739670999407025,
+       "zoom": 1.148698354997035
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -44.60950649911052,
+       "y": -29.739670999407025,
+       "zoom": 1.148698354997035
+      }
+     }
+    ],
+    "viewport": {
+     "x": -44.60950649911052,
+     "y": -29.739670999407025,
+     "zoom": 1.148698354997035
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -95.85237323186834,
+       "y": -63.901582154578875,
+       "zoom": 1.3195079107728944
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -95.85237323186834,
+       "y": -63.901582154578875,
+       "zoom": 1.3195079107728944
+      }
+     }
+    ],
+    "viewport": {
+     "x": -95.85237323186834,
+     "y": -63.901582154578875,
+     "zoom": 1.3195079107728944
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 200
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -95.85237323186834,
+       "y": -63.901582154578875,
+       "zoom": 1.3195079107728944
+      }
+     }
+    ],
+    "viewport": {
+     "x": -95.85237323186834,
+     "y": -63.901582154578875,
+     "zoom": 1.3195079107728944
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 400
+    },
+    "events": [],
+    "viewport": {
+     "x": -95.85237323186834,
+     "y": -63.901582154578875,
+     "zoom": 1.3195079107728944
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 500,
+     "y": 400,
+     "deltaX": 0,
+     "deltaY": 300,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -95.85237323186834,
+       "y": -63.901582154578875,
+       "zoom": 1.3195079107728944
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 106.88403993387328,
+       "y": 93.93909626348574,
+       "zoom": 0.8705505632961242
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 106.88403993387328,
+       "y": 93.93909626348574,
+       "zoom": 0.8705505632961242
+      }
+     }
+    ],
+    "viewport": {
+     "x": 106.88403993387328,
+     "y": 93.93909626348574,
+     "zoom": 0.8705505632961242
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 200
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 106.88403993387328,
+       "y": 93.93909626348574,
+       "zoom": 0.8705505632961242
+      }
+     }
+    ],
+    "viewport": {
+     "x": 106.88403993387328,
+     "y": 93.93909626348574,
+     "zoom": 0.8705505632961242
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 200,
+     "y": 150
+    },
+    "events": [],
+    "viewport": {
+     "x": 106.88403993387328,
+     "y": 93.93909626348574,
+     "zoom": 0.8705505632961242
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 200,
+     "y": 150,
+     "deltaX": 0,
+     "deltaY": -2000,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 106.88403993387328,
+       "y": 93.93909626348574,
+       "zoom": 0.8705505632961242
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -13.9243003038587,
+       "y": 21.205864196437886,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -13.9243003038587,
+       "y": 21.205864196437886,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -13.9243003038587,
+     "y": 21.205864196437886,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 200,
+     "y": 150,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -13.9243003038587,
+       "y": 21.205864196437886,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -13.9243003038587,
+       "y": 21.205864196437886,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -13.9243003038587,
+     "y": 21.205864196437886,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 200
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -13.9243003038587,
+       "y": 21.205864196437886,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -13.9243003038587,
+     "y": 21.205864196437886,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 700,
+     "y": 500
+    },
+    "events": [],
+    "viewport": {
+     "x": -13.9243003038587,
+     "y": 21.205864196437886,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 700,
+     "y": 500,
+     "deltaX": 0,
+     "deltaY": 5000,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -13.9243003038587,
+       "y": 21.205864196437886,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 521.5189249240353,
+       "y": 380.3014660491095,
+       "zoom": 0.5
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 521.5189249240353,
+       "y": 380.3014660491095,
+       "zoom": 0.5
+      }
+     }
+    ],
+    "viewport": {
+     "x": 521.5189249240353,
+     "y": 380.3014660491095,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 200
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 521.5189249240353,
+       "y": 380.3014660491095,
+       "zoom": 0.5
+      }
+     }
+    ],
+    "viewport": {
+     "x": 521.5189249240353,
+     "y": 380.3014660491095,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 700,
+     "y": 500,
+     "deltaX": 0,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 521.5189249240353,
+     "y": 380.3014660491095,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 521.5189249240353,
+     "y": 380.3014660491095,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 400,
+     "y": 300
+    },
+    "events": [],
+    "viewport": {
+     "x": 521.5189249240353,
+     "y": 380.3014660491095,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 521.5189249240353,
+     "y": 380.3014660491095,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 400,
+     "y": 300,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 521.5189249240353,
+       "y": 380.3014660491095,
+       "zoom": 0.5
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 539.5885891612476,
+       "y": 392.2421619544623,
+       "zoom": 0.5743491774985175
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 539.5885891612476,
+       "y": 392.2421619544623,
+       "zoom": 0.5743491774985175
+      }
+     }
+    ],
+    "viewport": {
+     "x": 539.5885891612476,
+     "y": 392.2421619544623,
+     "zoom": 0.5743491774985175
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 539.5885891612476,
+     "y": 392.2421619544623,
+     "zoom": 0.5743491774985175
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 200
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 539.5885891612476,
+       "y": 392.2421619544623,
+       "zoom": 0.5743491774985175
+      }
+     }
+    ],
+    "viewport": {
+     "x": 539.5885891612476,
+     "y": 392.2421619544623,
+     "zoom": 0.5743491774985175
+    }
+   }
+  ]
+ }
+]

@@ -236,7 +236,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
     }
 
-    /// What the pointer is over. Stays the same during a gesture like a drag.
+    /// What the pointer is over. Stays the same during a gesture, except while dragging nodes.
     pub fn hovered(&self) -> Option<&Target> {
         self.hovered.as_ref()
     }
@@ -472,6 +472,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             Gesture::Drag(mut drag) => {
                 drag.pointer = at;
+                // the browser reports enter and leave while a node is dragged, before the drag moves
+                self.update_hovered(Some(self.target_at(at)), cx);
                 if drag.nodes_removed(&self.node_lookup) {
                     self.press = None;
                     self.update_node_positions(&drag.items, false, cx);
@@ -1053,8 +1055,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let Some(action) = options.wheel_action(self.gesture_state(), is_pinch) else {
             return false;
         };
-        let before = self.viewport_before_change(cx);
-        self.start_wheel_move(cx);
         match action {
             WheelAction::Zoom => {
                 // gpui scrolls up with positive deltas, `PanZoom` with negative ones
@@ -1063,10 +1063,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     ScrollDelta::Lines(delta) => (delta.y, WheelUnit::Lines),
                 };
                 let at = self.window_to_pane(event.position);
-                self.pan_zoom
-                    .wheel_zoom(at, wheel_delta(-f64::from(delta), unit, false));
+                self.zoom_by_wheel(at, wheel_delta(-f64::from(delta), unit, false), cx);
             }
             WheelAction::Pan => {
+                let before = self.viewport_before_change(cx);
+                self.start_wheel_move(before, cx);
                 let delta = event.delta.pixel_delta(px(20.0));
                 self.pan_zoom.wheel_pan(
                     -f64::from(delta.x.as_f32()),
@@ -1074,9 +1075,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     event.modifiers.shift,
                     &options,
                 );
+                self.viewport_changed(before, cx);
             }
         }
-        self.viewport_changed(before, cx);
         true
     }
 
@@ -1086,19 +1087,33 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if !self.props.pan_zoom.zoom_on_pinch || state.user_selection_active {
             return false;
         }
-        let before = self.viewport_before_change(cx);
-        self.start_wheel_move(cx);
         let at = self.window_to_pane(event.position);
         let factor = (1.0 + f64::from(event.delta)).max(0.01);
-        self.pan_zoom.wheel_zoom(at, factor.log2());
-        self.viewport_changed(before, cx);
+        self.zoom_by_wheel(at, factor.log2(), cx);
         true
     }
 
+    /// d3-zoom ignores a wheel at a zoom limit, unless a wheel move is running: then it still
+    /// reports the unchanged viewport.
+    fn zoom_by_wheel(&mut self, at: XYPosition, delta: f64, cx: &mut Context<Self>) {
+        let before = self.viewport_before_change(cx);
+        let zoomed = self.pan_zoom.wheel_zoom(at, delta);
+        if !zoomed && self.wheel_end.is_none() {
+            return;
+        }
+        self.start_wheel_move(before, cx);
+        if zoomed {
+            self.viewport_changed(before, cx);
+        } else {
+            cx.emit(FlowEvent::ViewportChange(before));
+            cx.emit(FlowEvent::Move(before));
+        }
+    }
+
     /// Wheel events have no end, so the move ends when none arrived for 150ms.
-    fn start_wheel_move(&mut self, cx: &mut Context<Self>) {
+    fn start_wheel_move(&mut self, from: Viewport, cx: &mut Context<Self>) {
         if self.wheel_end.is_none() {
-            cx.emit(FlowEvent::MoveStart(self.viewport()));
+            cx.emit(FlowEvent::MoveStart(from));
         }
         self.wheel_end = Some(cx.spawn(async move |this, cx| {
             cx.background_executor()
