@@ -90,7 +90,8 @@ impl Background {
     }
 
     fn paint(&self, bounds: Bounds<Pixels>, window: &mut Window) {
-        if let Some(color) = self.bg_color {
+        // in xyflow `bgColor` is only a default of the stylesheet, which `style` overrides
+        if let Some(color) = self.bg_color.filter(|_| self.style.background.is_none()) {
             window.paint_quad(fill(bounds, color));
         }
         let color = self.color.unwrap_or(match self.variant {
@@ -169,11 +170,10 @@ impl RenderOnce for Background {
         let mut pattern = canvas(
             |_, _, _| {},
             move |bounds, _, window, _| self.paint(bounds, window),
-        )
-        .absolute()
-        .size_full();
+        );
         pattern.style().refine(&style);
-        pattern
+        // `containerStyle` comes after `style` in xyflow, so the layer always covers the pane
+        pattern.absolute().top_0().left_0().size_full()
     }
 }
 

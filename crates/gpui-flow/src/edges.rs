@@ -45,7 +45,9 @@ pub struct BaseEdge {
     /// Lengths of dashes and gaps in turn, in flow units.
     pub stroke_dasharray: Option<Vec<f64>>,
     pub stroke_linecap: LineCap,
-    /// Width of the area that takes clicks, in flow units. `None` is that of the edge.
+    /// Width of the area that takes clicks, in flow units. `None` is that of the edge or of
+    /// `default_edge_options`, then 20. xyflow's `BaseEdge` instead takes 20 unless a custom edge
+    /// passes the width on.
     pub interaction_width: Option<f64>,
     /// Paints the line instead of the flow, e.g. for two lines side by side. Clicks still go by
     /// `path`.

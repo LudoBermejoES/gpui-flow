@@ -188,10 +188,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             let item = RenderedItem::Edge {
                 id: edge.id.clone(),
                 path: base.path.clone(),
-                interaction_width: base
-                    .interaction_width
-                    .or(edge.interaction_width)
-                    .or(flow.edge_default(|options| options.interaction_width)),
+                interaction_width: flow.interaction_width(&base, edge),
                 label: None,
             };
             Some((z, item, Some(base)))
@@ -813,14 +810,20 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             }
             let above_nodes = window.insert_hitbox(bounds, HitboxBehavior::Normal);
             for (mut item, mut base) in visible_items {
-                if handles_moved && let RenderedItem::Edge { id, path, .. } = &mut item {
+                if handles_moved
+                    && let RenderedItem::Edge {
+                        id,
+                        path,
+                        interaction_width,
+                        ..
+                    } = &mut item
+                {
                     let flow = self.flow.read(cx);
-                    base = flow
-                        .edge_lookup
-                        .get(id)
-                        .and_then(|edge| flow.base_edge(edge));
-                    if let Some(base) = &base {
+                    let edge = flow.edge_lookup.get(id);
+                    base = edge.and_then(|edge| flow.base_edge(edge));
+                    if let Some((base, edge)) = base.as_ref().zip(edge) {
                         *path = base.path.clone();
+                        *interaction_width = flow.interaction_width(base, edge);
                     }
                 }
                 match (&mut item, base) {

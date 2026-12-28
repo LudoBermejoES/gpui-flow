@@ -14,7 +14,7 @@ import { reference } from './reference.mjs'
 const ref = process.argv[2] ? resolve(process.argv[2]) : reference()
 const ts = createRequire(join(ref, 'package.json'))('typescript')
 
-function write(file, header, rows, statusOf = () => 'pending') {
+function write(file, header, rows) {
   const old = new Map()
   if (existsSync(file)) {
     for (const line of readFileSync(file, 'utf8').trimEnd().split('\n').slice(1)) {
@@ -26,7 +26,7 @@ function write(file, header, rows, statusOf = () => 'pending') {
   const lines = rows
     .map(row => row.join('\t'))
     .sort()
-    .map(key => `${key}\t${old.get(key)?.shift() ?? statusOf(key.split('\t'))}`)
+    .map(key => `${key}\t${old.get(key)?.shift() ?? 'pending'}`)
   const lost = [...old].flatMap(([key, statuses]) => statuses.filter(s => s !== 'pending').map(s => `${key}\t${s}`))
   if (lost.length) throw new Error(`${file}: xyflow no longer has these rows:\n${lost.join('\n')}`)
   writeFileSync(file, [[...header, 'status'].join('\t'), ...lines].join('\n') + '\n')

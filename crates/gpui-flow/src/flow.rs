@@ -265,6 +265,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.props.default_edge_options.as_ref().and_then(option)
     }
 
+    /// That of the rendered edge, else of the edge with its defaults.
+    pub(crate) fn interaction_width(&self, base: &BaseEdge, edge: &Edge<E>) -> Option<f64> {
+        base.interaction_width
+            .or(edge.interaction_width)
+            .or(self.edge_default(|options| options.interaction_width))
+    }
+
     pub(crate) fn edge_position(&self, edge: &Edge<E>) -> Option<EdgePosition> {
         get_edge_position(GetEdgePositionParams {
             id: &edge.id,

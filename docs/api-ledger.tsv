@@ -355,11 +355,11 @@ field	Node	width	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 field	Node	zIndex	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 field	NodeHandle	height	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 field	NodeHandle	id	recorded:crates/gpui-flow-core/tests/recorded/graph.json
-field	NodeHandle	position	recorded:crates/gpui-flow-core/tests/recorded/exports.json
-field	NodeHandle	type	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	NodeHandle	position	recorded:crates/gpui-flow-core/tests/recorded/graph.json
+field	NodeHandle	type	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 field	NodeHandle	width	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-field	NodeHandle	x	recorded:crates/gpui-flow-core/tests/recorded/exports.json
-field	NodeHandle	y	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	NodeHandle	x	recorded:crates/gpui-flow-core/tests/recorded/graph.json
+field	NodeHandle	y	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 field	ProOptions	account	n/a:not read by xyflow
 field	ProOptions	hideAttribution	ported:crates/gpui-flow/src/tests/components.rs::the_attribution_is_off_by_default_and_can_be_hidden
 field	ViewportHelperFunctionOptions	duration	ported:crates/gpui-flow/src/tests/proofs.rs::a_transition_takes_its_options
@@ -451,8 +451,8 @@ prop	BaseEdgeProps	labelY	ported:crates/gpui-flow/src/tests/proofs.rs::edge_labe
 prop	BaseEdgeProps	markerEnd	ported:crates/gpui-flow/src/tests/proofs.rs::markers_are_painted_as_their_props_say
 prop	BaseEdgeProps	markerStart	ported:crates/gpui-flow/src/tests/proofs.rs::markers_are_painted_as_their_props_say
 prop	BaseEdgeProps	path	ported:crates/gpui-flow/src/tests/style.rs::edges_can_read_the_flow_and_paint_themselves
-prop	ConnectionLineComponentProps	connectionLineStyle	ported:crates/gpui-flow/src/tests/proofs.rs::a_connection_line_component_gets_its_props
-prop	ConnectionLineComponentProps	connectionLineType	ported:crates/gpui-flow/src/tests/proofs.rs::a_connection_line_component_gets_its_props
+prop	ConnectionLineComponentProps	connectionLineStyle	ported:crates/gpui-flow/src/tests/proofs.rs::the_connection_line_has_the_type_and_style_of_the_props
+prop	ConnectionLineComponentProps	connectionLineType	ported:crates/gpui-flow/src/tests/proofs.rs::the_connection_line_has_the_type_and_style_of_the_props
 prop	ConnectionLineComponentProps	connectionStatus	ported:crates/gpui-flow/src/tests/proofs.rs::a_connection_line_component_gets_its_props
 prop	ConnectionLineComponentProps	fromHandle	ported:crates/gpui-flow/src/tests/proofs.rs::a_connection_line_component_gets_its_props
 prop	ConnectionLineComponentProps	fromNode	ported:crates/gpui-flow/src/tests/proofs.rs::a_connection_line_component_gets_its_props

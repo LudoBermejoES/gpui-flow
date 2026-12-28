@@ -99,32 +99,42 @@ fn with_handles() -> FlowProps<()> {
 /// `Background.tsx`: a cross is centered on the multiples of the gap and as large as `size`.
 #[gpui::test]
 fn the_background_paints_what_its_props_say(cx: &mut TestAppContext) {
-    let layer = |flow: &Entity<Flow>, _: &mut Window, cx: &mut App| {
-        Background {
-            variant: BackgroundVariant::Cross,
-            gap: [100.0, 50.0],
-            size: Some(10.0),
-            line_width: 2.0,
-            color: Some(red()),
-            bg_color: Some(blue()),
-            ..Background::new(flow, cx)
+    let layer = |styled: bool| {
+        move |flow: &Entity<Flow>, _: &mut Window, cx: &mut App| {
+            let background = Background {
+                variant: BackgroundVariant::Cross,
+                gap: [100.0, 50.0],
+                size: Some(10.0),
+                line_width: 2.0,
+                color: Some(red()),
+                bg_color: Some(blue()),
+                ..Background::new(flow, cx)
+            };
+            if styled {
+                // the layer still covers the pane, as `containerStyle` comes after `style`
+                let style = background.bg(green()).relative().w(px(10.0)).left(px(30.0));
+                style.into_any_element()
+            } else {
+                background.into_any_element()
+            }
         }
-        .bg(green())
-        .into_any_element()
     };
-    let props = FlowProps {
-        layers: vec![(LayerPosition::Background, Rc::new(layer))],
+    let props = |styled| FlowProps {
+        layers: vec![(LayerPosition::Background, Rc::new(layer(styled)))],
         ..FlowProps::default()
     };
-    let test = Test::new(props, cx);
+    let pane = [0.0, 0.0, 800.0, 600.0];
+    let mut alone = cx.clone();
+    let test = Test::new(props(false), &mut alone);
+    assert!(close(filled(test.cx, blue())[0].bounds, pane));
     let arms = filled(test.cx, red());
     for arm in [[99.0, 45.0, 2.0, 10.0], [95.0, 49.0, 10.0, 2.0]] {
         assert!(arms.iter().any(|quad| close(quad.bounds, arm)), "{arm:?}");
     }
-    let pane = [0.0, 0.0, 800.0, 600.0];
-    for color in [blue(), green()] {
-        assert!(close(filled(test.cx, color)[0].bounds, pane));
-    }
+    // a background of `style` wins over `bgColor`
+    let test = Test::new(props(true), cx);
+    assert!(close(filled(test.cx, green())[0].bounds, pane));
+    assert!(filled(test.cx, blue()).is_empty());
 }
 
 /// `EdgeText.tsx` with the label props of a `BaseEdge`, an edge and `defaultEdgeOptions`.
@@ -193,6 +203,12 @@ fn edge_labels_take_their_props(cx: &mut TestAppContext) {
         widths.push(width);
     }
     assert!(widths.iter().all(|width| *width == widths[0]), "{widths:?}");
+    let padded = Edge {
+        label_bg_padding: Some([25.0, 6.0]),
+        ..own.clone()
+    };
+    let (padded, _) = background(label(padded, None), &mut cx.clone()).unwrap();
+    assert!((padded[2] - widths[0] - 30.0).abs() <= 0.5, "{padded:?}");
     let (short, _) = background(label(custom_edge("a"), None), &mut cx.clone()).unwrap();
     assert!(
         short[2] < widths[0],
@@ -376,6 +392,59 @@ fn a_base_edge_sets_its_own_interaction_width(cx: &mut TestAppContext) {
     assert_eq!(test.selected(), ["a-b"]);
 }
 
+/// The frame that finds a handle elsewhere renders the edge again, with its new width too.
+#[gpui::test]
+fn the_interaction_width_follows_a_moved_handle(cx: &mut TestAppContext) {
+    let right = Rc::new(std::cell::Cell::new(false));
+    let moved = right.clone();
+    let node = move |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let side = if moved.get() {
+            Position::Right
+        } else {
+            Position::Bottom
+        };
+        div()
+            .relative()
+            .size_full()
+            .child(props.handle(HandleType::Target, Position::Top))
+            .child(props.handle(HandleType::Source, side))
+            .into_any_element()
+    };
+    let edge: EdgeRenderer<()> = Rc::new(|props, _| {
+        let right = props.position.source_position == Position::Right;
+        BaseEdge {
+            interaction_width: Some(if right { 60.0 } else { 2.0 }),
+            ..BaseEdge::new(get_edge_path(ConnectionLineType::Straight, props.position))
+        }
+    });
+    let mut props = abc();
+    props.node_types.insert("custom".into(), Rc::new(node));
+    props.edge_types = [("default".to_string(), edge)].into();
+    for node in props.default_nodes.as_mut().unwrap() {
+        node.r#type = Some("custom".into());
+    }
+    let mut test = Test::new(props, cx);
+    right.set(true);
+    test.update(|_, cx| cx.notify());
+    let target = test.read(|flow| {
+        let position = flow.edge_position(&flow.edges()[0]).unwrap();
+        assert_eq!(position.source_position, Position::Right);
+        // 20px beside the middle of the line
+        let (x, y) = (
+            (position.source_x + position.target_x) / 2.0,
+            (position.source_y + position.target_y) / 2.0,
+        );
+        let (dx, dy) = (
+            position.target_x - position.source_x,
+            position.target_y - position.source_y,
+        );
+        let length = dx.hypot(dy);
+        let beside = XYPosition::new(x - 20.0 * dy / length, y + 20.0 * dx / length);
+        flow.target_at(beside)
+    });
+    assert_eq!(target, Target::Edge("a-b".into()));
+}
+
 /// `edgeToRender = { ...defaultEdgeOptions, ...edge }` and the edge of a new connection.
 #[gpui::test]
 fn default_edge_options_reconnect_and_raise_edges(cx: &mut TestAppContext) {
@@ -498,7 +567,8 @@ fn an_edge_renderer_gets_the_props_of_the_edge(cx: &mut TestAppContext) {
     assert_eq!(position, expected);
 }
 
-/// `ConnectionLine/index.tsx`
+/// `ConnectionLine/index.tsx`. The type and the style of the line are not among the props here,
+/// a component reads them from the flow.
 #[gpui::test]
 fn a_connection_line_component_gets_its_props(cx: &mut TestAppContext) {
     let seen = Rc::new(RefCell::new(None));
