@@ -556,3 +556,37 @@ fn a_handle_far_from_its_node_can_be_pressed(cx: &mut TestAppContext) {
     let pressed = press_before_a_frame(&mut test, at(300.0, 120.0));
     assert_eq!(pressed, (Some("long".into()), true));
 }
+
+/// gpui keeps the offset with the element, so the element has to be laid out in every frame.
+#[gpui::test]
+fn the_scroll_position_in_a_node_outside_the_view_is_kept(cx: &mut TestAppContext) {
+    let top = Rc::new(Cell::new(px(0.0)));
+    let seen = top.clone();
+    let renderer = move |_: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let seen = seen.clone();
+        let record = move |bounds: Bounds<Pixels>, _: &mut Window, _: &mut App| {
+            seen.set(bounds.top());
+        };
+        let content = gpui::canvas(record, |_, _, _, _| {}).w_full().h(px(200.0));
+        div()
+            .id("scroller")
+            .occlude()
+            .overflow_y_scroll()
+            .size_full()
+            .child(content)
+            .into_any_element()
+    };
+    let mut test = Test::new(one_custom(Rc::new(renderer)), cx);
+    let start = top.get();
+    test.cx.simulate_event(ScrollEvent {
+        position: at(150.0, 120.0),
+        delta: ScrollDelta::Pixels(at(0.0, -50.0)),
+        ..ScrollEvent::default()
+    });
+    test.cx.run_until_parked();
+    let scrolled = top.get();
+    assert_eq!(scrolled, start - px(50.0), "the content did not scroll");
+    pan_away(&mut test, true);
+    pan_away(&mut test, false);
+    assert_eq!(top.get(), scrolled);
+}
