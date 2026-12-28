@@ -366,3 +366,11 @@ fn an_auto_repeated_keydown_is_not_a_new_press() {
     assert!(!matcher.key_down("a", "KeyA", true, ModifierKeyState::default()));
     assert!(matcher.is_pressed());
 }
+
+#[test]
+fn a_release_removes_also_the_key_that_the_code_was_pressed_as() {
+    let (mut pressed, mut by_code) = (HashSet::new(), HashMap::new());
+    press_key(&mut pressed, &mut by_code, "KeyZ", "Z");
+    assert_eq!(release_key(&mut by_code, "KeyZ", "z"), ["z", "Z"]);
+    assert_eq!(release_key(&mut by_code, "KeyZ", "z"), ["z"]);
+}

@@ -156,7 +156,7 @@ export	system	pointToRendererPoint	recorded:crates/gpui-flow-core/tests/recorded
 export	system	positionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	pressKey	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_after_pressing_the_modifier_again_while_the_key_is_held
 export	system	rectToBox	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	releaseKey	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_after_pressing_the_modifier_again_while_the_key_is_held
+export	system	releaseKey	ported:crates/gpui-flow-core/tests/keys.rs::a_release_removes_also_the_key_that_the_code_was_pressed_as
 export	system	releaseStaleModifierKeys	ported:crates/gpui-flow-core/tests/keys.rs::keys_pressed_with_a_lost_meta_keyup_do_not_block_other_keys
 export	system	removeChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	rendererPointToPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json

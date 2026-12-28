@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 /// `KeyCode` of xyflow: a key (`"Shift"`), a combination (`"Meta+a"`) or a list of those of which
 /// one is enough. Empty means no key.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct KeyCode(pub Vec<String>);
+pub struct KeyCode(Vec<String>);
 
 impl From<&str> for KeyCode {
     fn from(key_code: &str) -> Self {
