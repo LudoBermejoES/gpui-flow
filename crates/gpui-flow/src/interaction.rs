@@ -56,8 +56,6 @@ pub(crate) struct UserSelection {
     pointer: XYPosition,
     with_key: bool,
     pub(crate) in_progress: bool,
-    nodes: HashSet<String>,
-    edges: HashSet<String>,
 }
 
 pub(crate) enum Gesture<N, E> {
@@ -361,8 +359,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     pointer: at,
                     with_key: state.selection_key_pressed,
                     in_progress: false,
-                    nodes: HashSet::new(),
-                    edges: HashSet::new(),
                 });
                 return;
             }
@@ -543,7 +539,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     cx.emit(FlowEvent::SelectionStart);
                 }
                 if selection.in_progress {
-                    self.update_user_selection(&mut selection, cx);
+                    self.update_user_selection(&selection, cx);
                 }
                 self.gesture = Gesture::Select(selection);
             }
@@ -609,7 +605,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             // the press became a gesture; a different button does not end it
             let gesture_button = self.pan_zoom.pan_button().unwrap_or(0);
             if button == gesture_button {
+                let selecting = matches!(self.gesture, Gesture::Select(_));
                 self.finish_gesture(cx);
+                // nodes take the pointer again once the box is gone
+                if selecting {
+                    let target = self.target_at(self.window_to_pane(event.position));
+                    self.update_hovered(Some(target), cx);
+                }
             }
             return;
         };
@@ -714,7 +716,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             Gesture::Select(selection) => {
                 if selection.in_progress {
-                    self.nodes_selection_active = !selection.nodes.is_empty();
+                    self.nodes_selection_active = !self.box_selection.0.is_empty();
                     cx.emit(FlowEvent::SelectionEnd);
                 }
                 selection.in_progress
@@ -1058,7 +1060,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     // --- selection rectangle ---
 
     /// `commitUserSelectionRect`
-    fn update_user_selection(&mut self, selection: &mut UserSelection, cx: &mut Context<Self>) {
+    fn update_user_selection(&mut self, selection: &UserSelection, cx: &mut Context<Self>) {
         let rect = self.selection_rect(selection);
         let Viewport { x, y, zoom } = self.viewport();
         let partially = self.props.selection_mode == SelectionMode::Partial;
@@ -1080,11 +1082,15 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             })
             .map(|connection| connection.edge_id.clone())
             .collect();
-        if nodes != selection.nodes || edges != selection.edges {
-            self.select_only(&nodes, &edges, cx);
-            selection.nodes = nodes;
-            selection.edges = edges;
-        }
+        let (previous_nodes, previous_edges) = &self.box_selection;
+        let (new_nodes, new_edges) = (&nodes != previous_nodes, &edges != previous_edges);
+        let node_changes = new_nodes.then(|| get_selection_changes(&self.node_lookup, &nodes));
+        let edge_changes = new_edges.then(|| get_selection_changes(&self.edge_lookup, &edges));
+        self.box_selection = (nodes, edges);
+        let node_changes = node_changes.into_iter().flatten().map(NodeChange::Select);
+        self.emit_node_changes(node_changes.collect(), cx);
+        let edge_changes = edge_changes.into_iter().flatten().map(EdgeChange::Select);
+        self.emit_edge_changes(edge_changes.collect(), cx);
     }
 
     // --- viewport ---
@@ -1152,9 +1158,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 }
                 self.gesture = Gesture::Connect(drag);
             }
-            Gesture::Select(mut selection) => {
+            Gesture::Select(selection) => {
                 if selection.in_progress {
-                    self.update_user_selection(&mut selection, cx);
+                    self.update_user_selection(&selection, cx);
                 }
                 self.gesture = Gesture::Select(selection);
             }

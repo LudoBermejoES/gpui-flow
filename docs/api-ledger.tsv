@@ -130,7 +130,7 @@ export	system	isEdgeBase	n/a:tells JavaScript values apart
 export	system	isEdgeVisible	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	isInputDOMNode	n/a:DOM or browser API
 export	system	isInternalNodeBase	n/a:tells JavaScript values apart
-export	system	isLeftClickPan	pending
+export	system	isLeftClickPan	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 export	system	isMacOs	n/a:DOM or browser API
 export	system	isManualZIndexMode	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	isModifierKey	pending

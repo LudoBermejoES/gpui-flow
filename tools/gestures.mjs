@@ -870,7 +870,170 @@ const connect = [
   },
 ];
 
+/** `a` and `b` side by side, `c` and `d` below them, edges from top to bottom. */
+const square = (props) => ({
+  defaultNodes: [node('a', 100, 100), node('b', 300, 100), node('c', 100, 300), node('d', 300, 300)],
+  defaultEdges: [
+    { id: 'a-c', source: 'a', target: 'c' },
+    { id: 'b-d', source: 'b', target: 'd' },
+  ],
+  ...props,
+});
+/** A selection box around `a` and half of `b`, one around both, and one in the other direction. */
+const boxes = [
+  ...drag([80, 80], [320, 160]),
+  ...drag([60, 60], [420, 170]),
+  ...drag([420, 250], [80, 80]),
+];
+const shiftBoxes = [...holding('Shift', ...boxes), ...click(600, 100)];
+/** `a` and `b` overlap. */
+const overlap = (props) => ({
+  defaultNodes: [node('a', 100, 100), node('b', 150, 120)],
+  defaultEdges: [],
+  ...props,
+});
+/** `a-b` and `d-c` cross at (250, 220). */
+const crossing = (props) => ({
+  defaultNodes: [node('a', 100, 100), node('b', 300, 300), node('c', 100, 300), node('d', 300, 100)],
+  defaultEdges: [
+    { id: 'a-b', source: 'a', target: 'b' },
+    { id: 'd-c', source: 'd', target: 'c' },
+  ],
+  ...props,
+});
+const crossingSteps = [...click(171, 180), ...click(250, 220), ...click(600, 100), ...click(250, 220)];
+/** One vertical edge from `a` to `b`, its middle is (150, 220). */
+const oneEdge = (fields, props) => ({
+  ...flow(),
+  defaultEdges: [{ id: 'a-b', source: 'a', target: 'b', ...fields }],
+  ...props,
+});
+
+const selection = [
+  { name: 'selection with a key', flow: square(), steps: shiftBoxes },
+  { name: 'partial selection', flow: square({ selectionMode: 'partial' }), steps: shiftBoxes },
+  {
+    name: 'selection key released while selecting',
+    flow: square(),
+    steps: [key('Shift', true), move(80, 80), down(80, 80), move(200, 150), key('Shift', false), move(420, 170), up(420, 170)],
+  },
+  { name: 'selection on drag', flow: square({ selectionOnDrag: true, panOnDrag: [1, 2] }), steps: boxes },
+  {
+    name: 'selection on drag, middle button pans',
+    flow: square({ selectionOnDrag: true, panOnDrag: [1, 2] }),
+    steps: drag([500, 200], [540, 240], 1),
+  },
+  { name: 'selection on drag and pan on drag', flow: square({ selectionOnDrag: true }), steps: drag([80, 80], [420, 170]) },
+  {
+    name: 'selection on drag and pan on the left button',
+    flow: square({ selectionOnDrag: true, panOnDrag: [0, 1] }),
+    steps: [...drag([80, 80], [420, 170]), ...holding('Shift', ...drag([50, 50], [460, 210]))],
+  },
+  {
+    name: 'other selection key',
+    flow: square({ selectionKeyCode: 'Alt' }),
+    steps: [...holding('Alt', ...drag([80, 80], [420, 170])), ...holding('Shift', ...drag([500, 200], [540, 240]))],
+  },
+  { name: 'no selection key', flow: square({ selectionKeyCode: null }), steps: holding('Shift', ...drag([80, 80], [420, 170])) },
+  {
+    name: 'multi selection key',
+    flow: square(multiSelect),
+    steps: [
+      ...click(130, 120),
+      ...holding(
+        'Meta',
+        ...click(330, 120),
+        ...click(150, 220),
+        ...click(350, 220),
+        ...click(130, 120),
+        ...click(350, 220)
+      ),
+      ...click(130, 320),
+    ],
+  },
+  {
+    name: 'a selection box replaces the selection',
+    flow: square(),
+    steps: [...click(130, 320), ...holding('Shift', ...drag([80, 80], [420, 170]))],
+  },
+  {
+    name: 'selection rectangle',
+    flow: square(),
+    steps: [
+      ...holding('Shift', ...drag([80, 80], [420, 170])),
+      // the middle button pans through it
+      ...drag([250, 120], [290, 160], 1),
+      ...click(290, 160, 2),
+      ...click(600, 400),
+    ],
+  },
+  {
+    name: 'not selectable node',
+    flow: square({ defaultNodes: [with__('a', 100, 100, { selectable: false }), node('b', 300, 100), node('c', 100, 300), node('d', 300, 300)] }),
+    steps: [...click(130, 120), ...holding('Shift', ...drag([80, 80], [420, 170]))],
+  },
+  {
+    name: 'released outside a node that does not drag',
+    flow: with_({ nodesDraggable: false }),
+    steps: drag([197, 120], [208, 120]),
+  },
+  { name: 'released outside a node that drags', flow: flow(), steps: drag([197, 120], [208, 120]) },
+  {
+    name: 'elevated node',
+    flow: overlap(),
+    steps: [...click(120, 110), ...click(180, 130), ...click(600, 100), ...click(180, 130)],
+  },
+  {
+    name: 'no elevated node',
+    flow: overlap({ elevateNodesOnSelect: false }),
+    steps: [...click(120, 110), ...click(180, 130)],
+  },
+  { name: 'elevated edge', flow: crossing(), steps: crossingSteps },
+  { name: 'no elevated edge', flow: crossing({ elevateEdgesOnSelect: false }), steps: crossingSteps },
+  { name: 'edge and Backspace', flow: oneEdge(), steps: [...click(150, 220), ...press('Backspace')] },
+  { name: 'not deletable edge', flow: oneEdge({ deletable: false }), steps: [...click(150, 220), ...press('Backspace')] },
+  { name: 'not selectable edge', flow: oneEdge({ selectable: false }), steps: click(150, 220) },
+  { name: 'hidden edge', flow: oneEdge({ hidden: true }), steps: click(150, 220) },
+  // the default width of 20 ends 10 from the path
+  { name: 'interaction width', flow: oneEdge(), steps: [...click(165, 220), ...click(158, 220)] },
+  { name: 'interaction width 40', flow: oneEdge({ interactionWidth: 40 }), steps: click(165, 220) },
+  {
+    name: 'edges above a parent',
+    flow: {
+      defaultNodes: [
+        node('outside', 200, 40),
+        group('parent', 60, 120, 320, 340),
+        with__('one', 40, 40, { parentId: 'parent' }),
+        with__('two', 40, 220, { parentId: 'parent' }),
+      ],
+      defaultEdges: [
+        { id: 'child', source: 'one', target: 'two' },
+        { id: 'outside', source: 'outside', target: 'two' },
+      ],
+    },
+    // one click on each edge, both inside of the parent
+    steps: [...click(150, 240), ...click(200, 210), ...click(80, 400)],
+  },
+  {
+    name: 'z index of an edge',
+    flow: {
+      defaultNodes: [node('a', 100, 100), node('b', 100, 400), node('middle', 100, 240)],
+      defaultEdges: [{ id: 'a-b', source: 'a', target: 'b', zIndex: 10 }],
+    },
+    steps: click(150, 260),
+  },
+  {
+    name: 'z index 0 of an edge',
+    flow: {
+      defaultNodes: [node('a', 100, 100), node('b', 100, 400), node('middle', 100, 240)],
+      defaultEdges: [{ id: 'a-b', source: 'a', target: 'b' }],
+    },
+    steps: click(150, 260),
+  },
+];
+
 const areas = {
+  selection,
   connect,
   'keyboard-move': keyboardMove,
   'view-props': viewProps,

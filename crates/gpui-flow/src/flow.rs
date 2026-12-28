@@ -87,6 +87,9 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) press: Option<Press>,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
+    /// Ids of the nodes and edges in the last selection box. React Flow keeps them for the next
+    /// box, which reports nothing while it holds the same ones.
+    pub(crate) box_selection: (HashSet<String>, HashSet<String>),
     pub(crate) connection_click_start: Option<HandleRef>,
     pub(crate) wheel_end: Option<Task<()>>,
     pub(crate) pan_scroll_end: Option<Task<()>>,
@@ -148,6 +151,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             press: None,
             hovered: None,
             nodes_selection_active: false,
+            box_selection: Default::default(),
             connection_click_start: None,
             wheel_end: None,
             pan_scroll_end: None,

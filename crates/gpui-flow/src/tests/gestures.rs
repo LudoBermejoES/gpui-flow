@@ -12,6 +12,7 @@ use super::*;
 
 const PAN_ZOOM: &str = include_str!("recorded/pan-zoom.json");
 const NODE_DRAG: &str = include_str!("recorded/node-drag.json");
+const SELECTION: &str = include_str!("recorded/selection.json");
 const CONNECT: &str = include_str!("recorded/connect.json");
 const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
 const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
@@ -73,6 +74,7 @@ fn flow_node(value: &Value) -> Node<()> {
             "expandParent",
             "dragHandle",
             "connectable",
+            "selectable",
         ];
         assert!(known.contains(&key.as_str()), "unknown node field {key}");
     }
@@ -90,6 +92,7 @@ fn flow_node(value: &Value) -> Node<()> {
         selected: value["selected"].as_bool(),
         draggable: value["draggable"].as_bool(),
         connectable: value["connectable"].as_bool(),
+        selectable: value["selectable"].as_bool(),
         parent_id: value["parentId"].as_str().map(String::from),
         extent: node_extent,
         expand_parent: value["expandParent"].as_bool(),
@@ -135,14 +138,29 @@ fn modifier(value: &Value) -> Option<Modifiers> {
 
 fn edge(value: &Value) -> Edge<()> {
     for key in value.as_object().unwrap().keys() {
-        let known = ["id", "source", "target"];
+        let known = [
+            "id",
+            "source",
+            "target",
+            "selectable",
+            "deletable",
+            "hidden",
+            "interactionWidth",
+            "zIndex",
+        ];
         assert!(known.contains(&key.as_str()), "unknown edge field {key}");
     }
-    Edge::new(
+    let mut edge = Edge::new(
         text(&value["id"]),
         text(&value["source"]),
         text(&value["target"]),
-    )
+    );
+    edge.selectable = value["selectable"].as_bool();
+    edge.deletable = value["deletable"].as_bool();
+    edge.hidden = value["hidden"].as_bool();
+    edge.interaction_width = value["interactionWidth"].as_f64();
+    edge.z_index = value["zIndex"].as_i64();
+    edge
 }
 
 /// The `flow` of a case. Panics on a prop that it does not know, so no case passes without it.
@@ -220,6 +238,18 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             "connectionDragThreshold" => props.connection_drag_threshold = number(value),
             "connectOnClick" => props.connect_on_click = flag(),
             "selectionOnDrag" => props.selection_on_drag = flag(),
+            "selectionKeyCode" => {
+                props.selection_key = (!value.is_null()).then(|| modifier(value)).flatten()
+            }
+            "selectionMode" => {
+                props.selection_mode = match text(value) {
+                    "partial" => SelectionMode::Partial,
+                    "full" => SelectionMode::Full,
+                    other => panic!("unknown mode {other}"),
+                };
+            }
+            "elevateNodesOnSelect" => props.elevate_nodes_on_select = flag(),
+            "elevateEdgesOnSelect" => props.elevate_edges_on_select = flag(),
             "isValidConnection" => {
                 assert_eq!(text(value), "not to c");
                 props.is_valid_connection = Some(Rc::new(|connection| connection.target != "c"));
@@ -730,6 +760,11 @@ fn moves_nodes_with_the_arrow_keys_like_react_flow(cx: &mut TestAppContext) {
 #[gpui::test]
 fn connects_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(CONNECT, cx);
+}
+
+#[gpui::test]
+fn selects_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(SELECTION, cx);
 }
 
 #[gpui::test]
