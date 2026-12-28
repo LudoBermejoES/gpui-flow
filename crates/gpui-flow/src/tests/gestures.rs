@@ -1163,6 +1163,37 @@ fn escape_on_an_element_that_is_not_selectable_unselects_the_others(cx: &mut Tes
     });
 }
 
+/// React Flow hears `deleteKeyCode` on the window, the flow only while it has the focus.
+#[gpui::test]
+fn a_click_with_the_selection_key_from_outside_focuses_the_flow(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    cx.update(|window, cx| window.blur(cx));
+    cx.simulate_modifiers_change(Modifiers::shift());
+    cx.simulate_click(point(px(150.0), px(120.0)), Modifiers::shift());
+    cx.simulate_modifiers_change(Modifiers::none());
+    cx.simulate_keystrokes("backspace");
+    flow.read_with(cx, |flow, _| assert_eq!(flow.nodes().len(), 1));
+}
+
+/// Here `Escape` unselects all from the flow, it must not select the node where the box started.
+#[gpui::test]
+fn escape_after_a_box_from_a_node_does_not_select_it(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    cx.simulate_keystrokes("tab tab");
+    let (from, to) = (point(px(150.0), px(120.0)), point(px(520.0), px(360.0)));
+    cx.simulate_modifiers_change(Modifiers::shift());
+    cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::shift());
+    cx.simulate_mouse_move(to, MouseButton::Left, Modifiers::shift());
+    cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::shift());
+    cx.simulate_modifiers_change(Modifiers::none());
+    cx.simulate_keystrokes("escape");
+    flow.read_with(cx, |flow, _| {
+        assert!(flow.nodes().iter().all(|node| node.selected != Some(true)));
+    });
+}
+
 /// Unlike React Flow, where only a focused node moves: here the flow and an edge do too.
 #[gpui::test]
 fn arrow_keys_move_the_selection_from_the_flow_and_an_edge(cx: &mut TestAppContext) {

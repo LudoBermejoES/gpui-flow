@@ -380,6 +380,10 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     // a selection box that starts on something is not a press on it: React Flow
                     // prevents the default, the focus stays where it is
                     if !on_pane && matches!(flow.gesture, Gesture::Select(_)) {
+                        // but the flow only hears keys while it has the focus
+                        if !prevented && !flow.has_focus(window) {
+                            window.focus(&flow.focus_handle, cx);
+                        }
                         window.prevent_default();
                     } else if let Some(focus) = focus
                         && !prevented
