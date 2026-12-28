@@ -747,14 +747,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             // the press became a gesture; a different button does not end it
             let gesture_button = self.pan_zoom.pan_button().unwrap_or(0);
             if button == gesture_button {
-                let selecting = matches!(self.gesture, Gesture::Select(_));
                 self.finish_gesture(cx);
-                // nodes take the pointer again once the box is gone
-                if selecting {
-                    let at = self.window_to_pane(event.position);
-                    let target = pointed.is_some().then(|| self.target_at(at));
-                    self.update_hovered(target, cx);
-                }
             }
             return;
         };

@@ -403,7 +403,7 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     pub snap_grid: SnapGrid,
     pub elevate_nodes_on_select: bool,
     pub elevate_edges_on_select: bool,
-    /// Logs the node and edge changes with `log::info!`.
+    /// Logs the id and type of each node and edge change with `log::info!`.
     pub debug: bool,
     pub z_index_mode: ZIndexMode,
 

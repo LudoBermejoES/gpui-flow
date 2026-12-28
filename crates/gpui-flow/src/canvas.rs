@@ -395,7 +395,13 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     // a pan or a transition can have moved what the pointer is over
                     let pointed = pointed_at(flow, event.position, &pane, window);
                     flow.update_hovered(pointed.as_ref().map(|(target, _)| target.clone()), cx);
+                    let selecting = matches!(flow.gesture, Gesture::Select(_));
                     flow.on_mouse_up(event, pointed, cx);
+                    // nodes take the pointer again once the box is gone
+                    if selecting {
+                        let pointed = pointed_at(flow, event.position, &pane, window);
+                        flow.update_hovered(pointed.map(|(target, _)| target), cx);
+                    }
                 });
             }
         });

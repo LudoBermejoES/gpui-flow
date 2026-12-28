@@ -1383,6 +1383,15 @@ const nodragChild = [
       ...click(150, 160),
     ],
   },
+  {
+    name: 'selection box that ends on a nodrag child out of its node',
+    flow: {
+      defaultNodes: [node('b', 100, 150), { ...node('a', 100, 100), type: 'reaching' }],
+      defaultEdges: [],
+    },
+    // too small to select a node, whose rectangle would take the pointer
+    steps: [move(90, 200), ...holding('Shift', drag([90, 200], [150, 160]))],
+  },
 ];
 
 const areas = {

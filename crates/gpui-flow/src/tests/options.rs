@@ -180,7 +180,9 @@ impl log::Log for Logger {
 /// `emitNodeChanges` and `emitEdgeChanges` of React Flow log the changes with `debug`.
 #[gpui::test]
 fn debug_logs_the_changes(cx: &mut TestAppContext) {
-    log::set_logger(&Logger).unwrap();
+    // a test can run more than once in a process
+    static LOGGER: std::sync::Once = std::sync::Once::new();
+    LOGGER.call_once(|| log::set_logger(&Logger).unwrap());
     log::set_max_level(log::LevelFilter::Info);
     let mut test = Test::new(abc(), cx);
     let logged = || LOGGED.take().join("\n");
