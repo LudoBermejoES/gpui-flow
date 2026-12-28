@@ -746,7 +746,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if left && target.is_some() && !self.is_selecting() {
             cx.emit(FlowEvent::PaneMouseEnter);
         }
-        self.update_hovered(target, !left || self.is_selecting(), cx);
+        self.update_hovered(target, !left, cx);
     }
 
     /// Whether the pane is set up to draw a selection: `isSelecting` of React Flow.
@@ -912,7 +912,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if !self.is_selecting() {
             cx.emit(FlowEvent::PaneMouseEnter);
         }
-        self.pane_left = false;
         self.finger = Some(Finger {
             start: position,
             down: cx.background_executor().now(),
@@ -983,8 +982,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if !selecting {
             cx.emit(FlowEvent::PaneMouseLeave);
         }
-        // a mouse has to enter again
-        self.pane_left = true;
+        // without a mouse over the flow, what a tap hovers next is left already
+        self.pane_left |= self.hovered.is_none();
         if finger.pressed {
             if cancelled && let Gesture::Connect(drag) = &self.gesture {
                 let pointer = drag.pointer;

@@ -171,12 +171,13 @@ fn a_tap_on_a_node_and_one_next_to_it_are_no_double_tap_of_the_pane(cx: &mut Tes
     assert_eq!(clicks.get(), 1);
 }
 
-/// The pane was left with the finger: a mouse enters it again, and leaves it once.
-#[gpui::test]
-fn a_mouse_enters_the_pane_again_after_a_tap(cx: &mut TestAppContext) {
+fn log_pane(
+    props: FlowProps<(), ()>,
+    cx: &mut TestAppContext,
+) -> (Test<'_>, Rc<RefCell<Vec<&'static str>>>) {
     let events = Rc::new(RefCell::new(Vec::new()));
     let log = events.clone();
-    let mut test = Test::with_subscriber(abc(), cx, move |event| {
+    let test = Test::with_subscriber(props, cx, move |event| {
         let name = match event {
             FlowEvent::PaneMouseEnter => "enter",
             FlowEvent::PaneMouseLeave => "leave",
@@ -184,6 +185,13 @@ fn a_mouse_enters_the_pane_again_after_a_tap(cx: &mut TestAppContext) {
         };
         log.borrow_mut().push(name);
     });
+    (test, events)
+}
+
+/// The pane was left with the finger: a mouse enters it again, and leaves it once.
+#[gpui::test]
+fn a_mouse_enters_the_pane_again_after_a_tap(cx: &mut TestAppContext) {
+    let (mut test, events) = log_pane(abc(), cx);
     let pane = at(600.0, 500.0);
     for outside in [at(-10.0, -10.0), pane] {
         swipe(&mut test, pane, pane, TouchPhase::Ended);
@@ -192,6 +200,34 @@ fn a_mouse_enters_the_pane_again_after_a_tap(cx: &mut TestAppContext) {
         let entered: &[&str] = if outside == pane { &["enter"] } else { &[] };
         assert_eq!(events.take(), entered);
     }
+}
+
+/// Each pointer enters and leaves for itself: the mouse stays on the pane while a finger taps.
+#[gpui::test]
+fn a_mouse_on_the_pane_leaves_it_once_after_a_tap(cx: &mut TestAppContext) {
+    let (mut test, events) = log_pane(abc(), cx);
+    let pane = at(600.0, 500.0);
+    test.cx.simulate_mouse_move(pane, None, NONE);
+    swipe(&mut test, pane, pane, TouchPhase::Ended);
+    swipe(&mut test, pane, pane, TouchPhase::Ended);
+    events.take();
+    test.cx.simulate_mouse_move(at(590.0, 500.0), None, NONE);
+    assert!(events.take().is_empty());
+    test.cx.simulate_mouse_move(at(-10.0, -10.0), None, NONE);
+    assert_eq!(events.take(), ["leave"]);
+}
+
+#[gpui::test]
+fn a_mouse_leaves_no_pane_twice_that_draws_boxes(cx: &mut TestAppContext) {
+    let mut props = abc();
+    props.selection_on_drag = true;
+    props.pan_zoom.pan_on_drag = PanOnDrag::Enabled(false);
+    let (mut test, events) = log_pane(props, cx);
+    let pane = at(600.0, 500.0);
+    swipe(&mut test, pane, pane, TouchPhase::Ended);
+    events.take();
+    test.cx.simulate_mouse_move(at(-10.0, -10.0), None, NONE);
+    assert!(events.take().is_empty());
 }
 
 /// The button was pressed where it starts no gesture, and is released during the drag.

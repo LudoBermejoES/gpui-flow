@@ -120,7 +120,7 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) finger: Option<Finger>,
     /// For a double tap.
     pub(crate) last_tap: Option<crate::interaction::LastTap>,
-    /// A tap left the pane, but not what `hovered` is over.
+    /// `hovered` is from a tap, not from a mouse: the finger left the pane with it.
     pub(crate) pane_left: bool,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
