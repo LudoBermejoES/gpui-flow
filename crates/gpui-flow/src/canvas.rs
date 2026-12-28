@@ -721,11 +721,23 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                     drag_handles,
                 } = handles.take();
                 flow.drag_handles = drag_handles;
-                let drawn = handles
-                    .into_iter()
-                    .map(|rendered| (rendered.handle, rendered.connectable));
                 // nodes that are not visible keep the settings of their handles
-                flow.connectable_handles.extend(drawn);
+                for RenderedHandle {
+                    handle,
+                    connectable,
+                    callbacks,
+                    ..
+                } in handles
+                {
+                    if callbacks.is_valid_connection.is_none() && callbacks.on_connect.is_none() {
+                        flow.handle_callbacks.remove(&handle);
+                    } else {
+                        flow.handle_callbacks.insert(handle.clone(), callbacks);
+                    }
+                    flow.connectable_handles.insert(handle, connectable);
+                }
+                flow.handle_callbacks
+                    .retain(|handle, _| flow.node_lookup.contains_key(&handle.node_id));
                 flow.connectable_handles
                     .retain(|handle, _| flow.node_lookup.contains_key(&handle.node_id));
             });

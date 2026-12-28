@@ -21,7 +21,7 @@ use crate::{
     components::attribution,
     edges::{built_in_type, edge_path_with, get_edge_path},
     interaction::{Gesture, Press},
-    nodes::RenderedDragHandle,
+    nodes::{HandleCallbacks, RenderedDragHandle},
 };
 
 /// How [`Flow::screen_to_flow_position_with`] snaps. `None` follows the props of the flow.
@@ -93,6 +93,8 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     /// The rem size of the window they were measured with.
     measured_rem_size: Pixels,
     pub(crate) connectable_handles: ConnectableHandles,
+    /// The handles that have callbacks of their own.
+    pub(crate) handle_callbacks: HashMap<HandleRef, HandleCallbacks>,
     pub(crate) rendered: Vec<RenderedItem>,
     pub(crate) drag_handles: Vec<RenderedDragHandle>,
 
@@ -168,6 +170,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             measured_nodes: HashMap::new(),
             measured_rem_size: Pixels::ZERO,
             connectable_handles: ConnectableHandles::new(),
+            handle_callbacks: HashMap::new(),
             rendered: Vec::new(),
             drag_handles: Vec::new(),
             modifiers: Modifiers::default(),

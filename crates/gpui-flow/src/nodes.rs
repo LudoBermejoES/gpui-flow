@@ -6,10 +6,10 @@ use gpui::{
     AnyElement, App, Bounds, BoxShadow, Entity, IntoElement, Length, ParentElement, Pixels,
     RenderOnce, StyleRefinement, Styled, Window, canvas, div, point, prelude::*, px, relative,
 };
-use gpui_flow_core::{Dimensions, HandleType, Position, XYPosition};
+use gpui_flow_core::{Connection, Dimensions, HandleType, Position, XYPosition};
 
 use crate::{
-    EdgeData, Flow, FlowTheme, HandleConnectable, HandleRef, Node, NodeData,
+    EdgeData, Flow, FlowTheme, HandleConnectable, HandleRef, IsValidConnection, Node, NodeData,
     style::{scaled, take_frame},
 };
 
@@ -19,6 +19,17 @@ pub(crate) struct RenderedHandle {
     pub position: Position,
     pub bounds: Bounds<Pixels>,
     pub connectable: HandleConnectable,
+    pub callbacks: HandleCallbacks,
+}
+
+/// `onConnect` of a `Handle`.
+pub(crate) type OnHandleConnect = Rc<dyn Fn(&Connection, &mut App)>;
+
+/// What a [`Handle`] does on its own. Apart from [`HandleConnectable`], which is `Copy`.
+#[derive(Clone, Default)]
+pub(crate) struct HandleCallbacks {
+    pub is_valid_connection: Option<IsValidConnection>,
+    pub on_connect: Option<OnHandleConnect>,
 }
 
 /// An element that was marked with [`NodeProps::drag_handle`], in window coordinates.
@@ -112,6 +123,7 @@ impl<N: NodeData, E: EdgeData> NodeProps<N, E> {
                 connectable: self.is_connectable,
                 ..HandleConnectable::default()
             },
+            callbacks: HandleCallbacks::default(),
             zoom: self.zoom,
             theme: self.theme,
             collector: self.handles.clone(),
@@ -128,6 +140,7 @@ pub struct Handle {
     handle: HandleRef,
     position: Position,
     connectable: HandleConnectable,
+    callbacks: HandleCallbacks,
     zoom: f32,
     theme: FlowTheme,
     collector: HandleCollector,
@@ -156,6 +169,20 @@ impl Handle {
         self.connectable.end = connectable;
         self
     }
+
+    /// Replaces [`is_valid_connection`](crate::FlowProps::is_valid_connection) of the flow for the
+    /// connections that are dragged from this handle, and for those that end on it with a click.
+    pub fn is_valid_connection(mut self, valid: impl Fn(&Connection) -> bool + 'static) -> Self {
+        self.callbacks.is_valid_connection = Some(Rc::new(valid));
+        self
+    }
+
+    /// Runs after [`FlowEvent::Connect`](crate::FlowEvent::Connect), for the connections that are
+    /// dragged from this handle, and for those that end on it with a click.
+    pub fn on_connect(mut self, connected: impl Fn(&Connection, &mut App) + 'static) -> Self {
+        self.callbacks.on_connect = Some(Rc::new(connected));
+        self
+    }
 }
 
 impl Styled for Handle {
@@ -180,6 +207,7 @@ impl RenderOnce for Handle {
             handle,
             position,
             connectable,
+            callbacks,
             collector,
             ..
         } = self;
@@ -213,6 +241,7 @@ impl RenderOnce for Handle {
                         position,
                         bounds,
                         connectable,
+                        callbacks,
                     });
                 },
                 |_, _, _, _| {},

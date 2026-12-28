@@ -17,7 +17,9 @@ use crate::{
     flow::{RenderedItem, key_pressed},
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
-    handle_at, is_connection_valid, is_valid_handle, wheel_delta,
+    handle_at, is_connection_valid, is_valid_handle,
+    nodes::{HandleCallbacks, OnHandleConnect},
+    wheel_delta,
 };
 
 const FRAME: f64 = 1.0 / 60.0;
@@ -37,6 +39,8 @@ pub(crate) struct Press {
 pub(crate) struct ConnectionDrag<N, E> {
     /// As it was asked for, `from` may be another handle if this one has no id.
     handle: HandleRef,
+    /// Of `handle`, as they were when it was pressed. A reconnection has none.
+    callbacks: HandleCallbacks,
     from: HandleBounds,
     /// The edge that is being reconnected.
     reconnect: Option<Arc<Edge<E>>>,
@@ -826,7 +830,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 if let Some(connection) = drag.connection {
                     match drag.reconnect.clone() {
                         Some(edge) => cx.emit(FlowEvent::Reconnect { edge, connection }),
-                        None => self.connect(connection, cx),
+                        None => self.connect(connection, drag.callbacks.on_connect, cx),
                     }
                 }
                 let state = FinalConnectionState {
@@ -1074,12 +1078,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let Some(from) = from else {
             return;
         };
+        let callbacks = reconnect
+            .is_none()
+            .then(|| self.handle_callbacks.get(&handle).cloned())
+            .flatten()
+            .unwrap_or_default();
         let mut drag = Box::new(ConnectionDrag {
             from: HandleBounds {
                 r#type: handle.r#type,
                 ..from
             },
             handle,
+            callbacks,
             reconnect,
             start: at,
             pointer: at,
@@ -1115,14 +1125,20 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.emit(FlowEvent::ConnectStart(drag.handle.clone()));
     }
 
-    fn validate_connection(&self, to: &HandleRef, from: &HandleRef) -> crate::HandleValidation {
+    fn validate_connection(
+        &self,
+        to: &HandleRef,
+        from: &HandleRef,
+        callbacks: &HandleCallbacks,
+    ) -> crate::HandleValidation {
         is_valid_handle(
             to,
             from,
             self.props.connection_mode,
             &self.connectable_handles,
             |connection| {
-                let is_valid = self.props.is_valid_connection.as_ref();
+                let of_handle = callbacks.is_valid_connection.as_ref();
+                let is_valid = of_handle.or(self.props.is_valid_connection.as_ref());
                 is_valid.is_none_or(|is_valid| is_valid(connection))
             },
             &self.node_lookup,
@@ -1147,7 +1163,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let handle = self
             .handle_below(drag.pointer, &HandleRef::from(&drag.from))
             .or_else(|| closest.as_ref().map(HandleRef::from));
-        let validation = handle.map(|handle| self.validate_connection(&handle, &drag.handle));
+        let validation =
+            handle.map(|handle| self.validate_connection(&handle, &drag.handle, &drag.callbacks));
         let handle_valid = validation.as_ref().is_some_and(|result| result.is_valid);
         let is_valid = is_connection_valid(closest.is_some(), handle_valid);
 
@@ -1187,7 +1204,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     /// A connection was made.
-    fn connect(&mut self, connection: Connection, cx: &mut Context<Self>) {
+    fn connect(
+        &mut self,
+        connection: Connection,
+        of_handle: Option<OnHandleConnect>,
+        cx: &mut Context<Self>,
+    ) {
         if self.has_default_edges() {
             let edge = match &self.props.default_edge_options {
                 Some(options) => options.new_edge(connection.clone()).into(),
@@ -1203,7 +1225,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.report_errors(errors, cx);
             self.set_edges(edges, cx);
         }
-        cx.emit(FlowEvent::Connect(connection));
+        cx.emit(FlowEvent::Connect(connection.clone()));
+        // deferred, so that it runs after the subscribers and may update the flow
+        if let Some(on_connect) = of_handle {
+            cx.defer(move |cx| on_connect(&connection, cx));
+        }
     }
 
     /// Connects with two clicks instead of a drag.
@@ -1213,9 +1239,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.connection_click_start = Some(handle);
             return;
         };
-        let result = self.validate_connection(&handle, &from);
+        let callbacks = self.handle_callbacks.get(&handle).cloned();
+        let callbacks = callbacks.unwrap_or_default();
+        let result = self.validate_connection(&handle, &from, &callbacks);
         if result.is_valid {
-            self.connect(result.connection, cx);
+            self.connect(result.connection, callbacks.on_connect, cx);
         }
         cx.emit(FlowEvent::ClickConnectEnd(None));
     }
