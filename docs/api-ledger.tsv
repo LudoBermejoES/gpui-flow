@@ -86,7 +86,7 @@ export	system	defaultAriaLabelConfig	pending
 export	system	defaultFitViewPadding	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	dimensionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	elementSelectionKeys	pending
-export	system	errorMessages	pending
+export	system	errorMessages	exists:error_messages
 export	system	evaluateAbsolutePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	fitViewport	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getBoundsOfBoxes	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
@@ -170,10 +170,10 @@ export	system	updateChange	recorded:crates/gpui-flow-core/tests/recorded/exports
 export	system	updateConnectionLookup	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	updateNodeInternals	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	withResolvers	n/a:DOM or browser API
-export	vue	ErrorCode	pending
+export	vue	ErrorCode	exists:FlowEvent::Error
 export	vue	NodeIdInjection	n/a:Vue binding
 export	vue	VueFlow	n/a:Vue binding
-export	vue	VueFlowError	pending
+export	vue	VueFlowError	exists:FlowEvent::Error
 export	vue	VueFlowInjection	n/a:Vue binding
 export	vue	VueFlowProvider	n/a:Vue binding
 export	vue	connectionExists	pending
@@ -671,7 +671,7 @@ prop	ReactFlowProps	onEdgeMouseLeave	recorded:crates/gpui-flow/src/tests/recorde
 prop	ReactFlowProps	onEdgeMouseMove	pending
 prop	ReactFlowProps	onEdgesChange	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onEdgesDelete	pending
-prop	ReactFlowProps	onError	pending
+prop	ReactFlowProps	onError	ported:crates/gpui-flow/src/tests/errors.rs::reports_008_for_a_missing_handle
 prop	ReactFlowProps	onInit	pending
 prop	ReactFlowProps	onMove	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onMoveEnd	recorded:crates/gpui-flow/src/tests/recorded/connect.json

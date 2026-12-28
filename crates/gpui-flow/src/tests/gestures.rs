@@ -523,6 +523,7 @@ fn event_json(event: &FlowEvent<()>) -> Value {
             json!({ "viewport": viewport_json(*viewport) })
         }
         SelectionStart | SelectionEnd | PaneClick | PaneContextMenu => json!({}),
+        Error { id, .. } => json!({ "id": id }),
     };
     json["name"] = name.into();
     json

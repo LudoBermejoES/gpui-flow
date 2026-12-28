@@ -1,6 +1,7 @@
 //! The [`Flow`] entity: state, changes and methods.
 
 use std::{
+    cell::RefCell,
     collections::{HashMap, HashSet},
     sync::Arc,
 };
@@ -111,6 +112,10 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) move_end: Option<Task<()>>,
     pub(crate) last_tick: Option<Instant>,
     pub(crate) started_at: Instant,
+    /// Errors met while drawing or hit testing, by id and message, see `report_draw_errors`.
+    draw_errors: RefCell<Vec<(String, String)>>,
+    /// Those of the last frame, which are not reported again.
+    drawn_errors: HashSet<(String, String)>,
 }
 
 impl<N: NodeData, E: EdgeData> EventEmitter<FlowEvent<N, E>> for Flow<N, E> {}
@@ -175,6 +180,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             move_end: None,
             last_tick: None,
             started_at: cx.background_executor().now(),
+            draw_errors: RefCell::default(),
+            drawn_errors: HashSet::new(),
         };
         this.set_nodes(nodes.into_iter().map(Arc::new).collect(), cx);
         this.set_edges(edges.into_iter().map(Arc::new).collect(), cx);
@@ -224,7 +231,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             target_node: self.node_lookup.get(&edge.target)?,
             target_handle: edge.target_handle.as_deref(),
             connection_mode: self.props.connection_mode,
-            on_error: None,
+            on_error: Some(&|id, message| self.draw_error(id, message.to_string())),
         })
     }
 
@@ -236,7 +243,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
         let edge = &self.resolve_edge(edge);
         let position = self.edge_position(edge)?;
-        let edge_type = edge.r#type.as_deref().unwrap_or("default");
+        let mut edge_type = edge.r#type.as_deref().unwrap_or("default");
+        if !self.props.edge_types.contains_key(edge_type) && built_in_type(edge_type).is_none() {
+            self.draw_error("011", error_messages::error011(edge_type));
+            edge_type = "default";
+        }
         Some(match self.props.edge_types.get(edge_type) {
             Some(renderer) => {
                 let props = EdgeProps {
@@ -252,6 +263,42 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 BaseEdge::from_edge(edge, edge_path_with(line_type, position, options))
             }
         })
+    }
+
+    // --- errors ---
+
+    /// gpui cannot tell whether anything subscribes, so every error is also logged.
+    pub(crate) fn report_error(&self, id: &str, message: String, cx: &mut Context<Self>) {
+        log::warn!("[xyflow error {id}] {message}");
+        cx.emit(FlowEvent::Error {
+            id: id.into(),
+            message,
+        });
+    }
+
+    pub(crate) fn report_errors(&self, errors: Vec<(String, String)>, cx: &mut Context<Self>) {
+        for (id, message) in errors {
+            self.report_error(&id, message, cx);
+        }
+    }
+
+    pub(crate) fn draw_error(&self, id: &str, message: String) {
+        self.draw_errors.borrow_mut().push((id.into(), message));
+    }
+
+    /// Called at the end of a frame. React Flow reports these with every render, here each one is
+    /// reported when it appears.
+    pub(crate) fn report_draw_errors(&mut self, cx: &mut Context<Self>) {
+        let mut drawn = HashSet::new();
+        let mut new = self.draw_errors.take();
+        new.retain(|error| drawn.insert(error.clone()) && !self.drawn_errors.contains(error));
+        self.drawn_errors = drawn;
+        if new.is_empty() {
+            return;
+        }
+        // deferred, gpui drops what a listener notifies while the flow is drawn
+        let this = cx.entity();
+        cx.defer(move |cx| this.update(cx, |this, cx| this.report_errors(new, cx)));
     }
 
     /// The line of the connection that is being dragged.

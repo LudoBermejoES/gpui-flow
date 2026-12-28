@@ -3,7 +3,7 @@
 //! Instead of listeners per element, one listener on the pane asks [`Flow::target_at`] what
 //! is below the pointer. Elements inside nodes opt out by stopping the event or with `.occlude()`.
 
-use std::{collections::HashSet, sync::Arc, time::Duration};
+use std::{cell::RefCell, collections::HashSet, sync::Arc, time::Duration};
 
 use gpui::{
     Context, KeyDownEvent, KeyUpEvent, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
@@ -85,6 +85,15 @@ fn clear_target<N>(state: &mut ConnectionInProgress<N>, to: XYPosition, pointer:
     state.to_position = state.from_position.opposite();
     state.to_node = None;
     state.pointer = pointer;
+}
+
+/// Runs what reports to an `on_error` and returns what it reported, by id and message.
+fn collect_errors<R>(run: impl FnOnce(OnError) -> R) -> (R, Vec<(String, String)>) {
+    let errors = RefCell::new(Vec::new());
+    let result = run(&|id, message| {
+        errors.borrow_mut().push((id.into(), message.into()));
+    });
+    (result, errors.into_inner())
 }
 
 fn button_number(button: MouseButton) -> u8 {
@@ -671,6 +680,19 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.finish_gesture(cx);
             return;
         }
+        // deleted, but still drawn: the browser would click it
+        if button == 0
+            && let Target::Node(id) = &press.target
+            && !self.node_lookup.contains_key(id)
+            && self
+                .rendered
+                .iter()
+                .any(|item| matches!(item, RenderedItem::Node { id: drawn } if drawn == id))
+        {
+            self.finish_gesture(cx);
+            self.report_error("012", error_messages::error012(id), cx);
+            return;
+        }
         let at = self.window_to_pane(event.position);
         let released = self.target_at(at);
         // a connection does not take the click: down and up on one node click that node
@@ -823,6 +845,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         };
 
         let Some(node) = self.node_lookup.get(&node_id) else {
+            self.report_error("012", error_messages::error012(&node_id), cx);
             return;
         };
         let user_node = node.internals.user_node.clone();
@@ -877,6 +900,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     fn click_edge(&mut self, id: &str, double: bool, cx: &mut Context<Self>) {
         let Some(edge) = self.edge_lookup.get(id) else {
+            self.report_error("016", error_messages::error016(id), cx);
             return;
         };
         let edge = self.resolve_edge(edge);
@@ -957,7 +981,15 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         position: XYPosition,
         cx: &mut Context<Self>,
     ) {
-        if !drag.update(position, self.drag_context()) {
+        let (moved, errors) = collect_errors(|on_error| {
+            let context = DragContext {
+                on_error: Some(on_error),
+                ..self.drag_context()
+            };
+            drag.update(position, context)
+        });
+        self.report_errors(errors, cx);
+        if !moved {
             return;
         }
         self.update_node_positions(&drag.items, true, cx);
@@ -1109,7 +1141,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 Some(options) => options.new_edge(connection.clone()).into(),
                 None => EdgeOrConnection::from(connection.clone()),
             };
-            let edges = add_edge(edge, self.edges(), AddEdgeOptions::default());
+            let (edges, errors) = collect_errors(|on_error| {
+                let options = AddEdgeOptions {
+                    on_error: Some(on_error),
+                    ..AddEdgeOptions::default()
+                };
+                add_edge(edge, self.edges(), options)
+            });
+            self.report_errors(errors, cx);
             self.set_edges(edges, cx);
         }
         cx.emit(FlowEvent::Connect(connection));
@@ -1546,15 +1585,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             .filter(|(_, node)| node.selected == Some(true))
             .map(|(id, node)| (id.clone(), node.internals.position_absolute))
             .collect();
-        let items = move_selected_nodes(
-            &mut self.node_lookup,
-            by,
-            self.props.node_extent,
-            self.props.node_origin,
-            grid,
-            self.props.nodes_draggable,
-            None,
-        );
+        let (extent, origin) = (self.props.node_extent, self.props.node_origin);
+        let draggable = self.props.nodes_draggable;
+        let lookup = &mut self.node_lookup;
+        let (items, errors) = collect_errors(|on_error| {
+            let on_error = Some(on_error);
+            move_selected_nodes(lookup, by, extent, origin, grid, draggable, on_error)
+        });
+        self.report_errors(errors, cx);
         self.update_node_positions(&items, false, cx);
         if !self.has_default_nodes {
             // the owner decides whether the nodes move

@@ -544,6 +544,7 @@ pub struct FinalConnectionState {
 /// What happens in a flow. Listen with `cx.subscribe`; the flow can be updated from
 /// within the listener.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum FlowEvent<N: 'static, E: 'static = ()> {
     NodesChange(Vec<NodeChange<N>>),
     EdgesChange(Vec<EdgeChange<E>>),
@@ -618,6 +619,13 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     MoveStart(Viewport),
     Move(Viewport),
     MoveEnd(Viewport),
+
+    /// `onError`: the id and the text of an error of xyflow, see
+    /// <https://reactflow.dev/error>. They are also logged.
+    Error {
+        id: String,
+        message: String,
+    },
 
     /// Deleted by the delete key or [`Flow::delete_elements`].
     Delete {

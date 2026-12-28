@@ -192,3 +192,36 @@ fn replaces_the_id_when_only_on_error_is_passed() {
     });
     assert_eq!(ids(&edges), ["xy-edge__a-c"]);
 }
+
+#[test]
+fn reports_007_when_the_old_edge_does_not_exist() {
+    let errors = RefCell::new(vec![]);
+    let on_error = |id: &str, message: &str| {
+        errors
+            .borrow_mut()
+            .push((id.to_owned(), message.to_owned()));
+    };
+    let options = ReconnectEdgeOptions {
+        on_error: Some(&on_error),
+        ..Default::default()
+    };
+    let connection = Connection {
+        source: "1".into(),
+        target: "3".into(),
+        source_handle: None,
+        target_handle: None,
+    };
+    let old_edge: EdgeBase = EdgeBase::new("gone", "1", "2");
+
+    assert_eq!(
+        reconnect_edge(&old_edge, connection, &edges(), options),
+        edges()
+    );
+    assert_eq!(
+        errors.into_inner(),
+        [(
+            "007".to_owned(),
+            "The old edge with id=gone does not exist.".to_owned()
+        )]
+    );
+}
