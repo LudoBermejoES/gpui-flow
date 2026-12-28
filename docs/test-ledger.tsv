@@ -123,8 +123,8 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > styles get applied	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane activation keys > Control and primary-button drag pans the pane	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnConnect	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnNodeDrag	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > minZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > minZoom	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > panning the pane moves it	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > scrolling the default pane zooms it	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > intialViewport	pending

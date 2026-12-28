@@ -18,7 +18,9 @@ fn parse(recording: &str) -> Value {
 }
 
 fn list(value: &Value) -> &[Value] {
-    value.as_array().map_or(&[], Vec::as_slice)
+    value
+        .as_array()
+        .unwrap_or_else(|| panic!("not a list: {value}"))
 }
 
 fn text(value: &Value) -> &str {
@@ -53,11 +55,12 @@ fn flow_node(value: &Value) -> Node<()> {
         let known = ["id", "position", "data", "width", "height", "handles"];
         assert!(known.contains(&key.as_str()), "unknown node field {key}");
     }
+    let handles = value.get("handles");
     let position = &value["position"];
     Node {
         width: value["width"].as_f64(),
         height: value["height"].as_f64(),
-        handles: Some(list(&value["handles"]).iter().map(handle).collect()),
+        handles: handles.map(|handles| list(handles).iter().map(handle).collect()),
         ..Node::new(
             text(&value["id"]),
             XYPosition {
@@ -79,6 +82,10 @@ fn flow_props(value: &Value) -> FlowProps<()> {
             }
             "defaultEdges" => {
                 let edge = |edge: &Value| {
+                    for key in edge.as_object().unwrap().keys() {
+                        let known = ["id", "source", "target"];
+                        assert!(known.contains(&key.as_str()), "unknown edge field {key}");
+                    }
                     Edge::new(
                         text(&edge["id"]),
                         text(&edge["source"]),

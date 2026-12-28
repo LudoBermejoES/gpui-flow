@@ -115,6 +115,19 @@ const areas = {
         up(253, 187),
       ],
     },
+    {
+      // the drag starts on the node, then the pointer is away from it and back
+      name: 'node drag and hover',
+      flow: flow(),
+      steps: [
+        move(150, 120),
+        down(150, 120),
+        move(155, 123),
+        move(250, 200),
+        move(252, 201),
+        up(252, 201),
+      ],
+    },
   ],
 };
 
@@ -203,7 +216,10 @@ async function record({ name, flow, steps }) {
   await page.locator('.react-flow__node').first().waitFor();
   await page.clock.pauseAt(10_000);
   await page.clock.runFor(1000);
-  // the measurement of the mount is not part of the gesture
+  // The measurement of the mount is not part of the gesture. `ResizeObserver` does not follow the
+  // clock of the page, so wait for what it reports.
+  const measured = (log = window.log) => log.some((event) => event.changes?.some(({ type }) => type === 'dimensions'));
+  while (!(await page.evaluate(`(${measured})()`)));
   await page.evaluate(() => (window.log = []));
 
   const buttons = ['left', 'middle', 'right'];
