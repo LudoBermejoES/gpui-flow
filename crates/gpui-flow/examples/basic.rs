@@ -129,7 +129,8 @@ impl Render for BasicFlow {
             .flex()
             .gap_1()
             .child(self.button("reset transform", |flow, cx| {
-                flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx);
+                flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+                    .detach();
             }))
             .child(self.button("change pos", |flow, cx| {
                 let moved = flow.nodes().iter().map(|node| {
@@ -170,7 +171,8 @@ impl Render for BasicFlow {
                     FitViewOptionsBase::default(),
                     TransitionOptions::default(),
                     cx,
-                );
+                )
+                .detach();
             }))
             .child(self.button("updateNode", |flow, cx| {
                 for id in ["1", "2"] {
@@ -189,7 +191,8 @@ impl Render for BasicFlow {
                     FitViewOptionsBase::default(),
                     TransitionOptions::default(),
                     cx,
-                );
+                )
+                .detach();
             }));
         let toggle = button(if self.hidden {
             "Show Flow"

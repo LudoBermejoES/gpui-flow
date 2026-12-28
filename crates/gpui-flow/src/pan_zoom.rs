@@ -3,8 +3,9 @@
 //! Nothing here depends on gpui: the view feeds in pointer positions relative to the flow's
 //! container and applies the returned viewport.
 
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
+use futures_channel::oneshot;
 use gpui_flow_core::{CoordinateExtent, PanOnScrollMode, Viewport, XYPosition};
 
 /// Which mouse buttons pan the pane. Mirrors `panOnDrag: boolean | number[]`.
@@ -217,6 +218,8 @@ struct Transition {
     to: Viewport,
     elapsed: Duration,
     options: TransitionOptions,
+    /// Told `true` at the end. Dropped with an interrupted transition.
+    done: Option<Arc<oneshot::Sender<bool>>>,
 }
 
 #[derive(Clone, Debug)]
@@ -390,8 +393,22 @@ impl PanZoom {
             to: viewport,
             elapsed: Duration::ZERO,
             options,
+            done: None,
         });
         false
+    }
+
+    /// `true` once the running transition reaches its target, at once without one. Fails when
+    /// something stops the transition before that.
+    pub(crate) fn finished(&mut self) -> oneshot::Receiver<bool> {
+        let (done, finished) = oneshot::channel();
+        match &mut self.transition {
+            Some(transition) => transition.done = Some(Arc::new(done)),
+            None => {
+                done.send(true).ok();
+            }
+        }
+        finished
     }
 
     /// Sets the viewport. This ignores the zoom limits and `translate_extent`.
@@ -560,8 +577,12 @@ impl PanZoom {
         let options = transition.options;
         let progress = transition.elapsed.as_secs_f64() / options.duration.as_secs_f64();
         if progress >= 1.0 {
-            let to = transition.to;
-            return self.apply(to);
+            let (to, done) = (transition.to, transition.done.take());
+            let changed = self.apply(to);
+            if let Some(done) = done.and_then(Arc::into_inner) {
+                done.send(true).ok();
+            }
+            return changed;
         }
         let progress = options.ease.unwrap_or(cubic_in_out)(progress);
 

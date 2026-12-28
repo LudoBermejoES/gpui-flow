@@ -176,15 +176,15 @@ e2e	tests/playwright/e2e/view-props.spec.ts	View props > snapToGrid snaps dragge
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > translateExtent restricts panning	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
 e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > calls the handlers while the component is mounted	pending
 e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > does not call the handlers after the component unmounts	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition resolves with false when a viewport change cancels it before it starts	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition that runs to the end resolves with true	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > an interrupted fit view does not run again when a node is dragged	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view called again during its transition interrupts the first fit	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view called again during its transition settles when the last fit ends	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view resolves with false when a scroll interrupts it	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > set center resolves with false when a scroll interrupts it	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > zoom in resolves with false when a scroll interrupts it	pending
-e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > zoom to resolves with false when a scroll interrupts it	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition resolves with false when a viewport change cancels it before it starts	ported:crates/gpui-flow/src/tests/promises.rs::a_viewport_change_cancels_a_transition_before_it_starts
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition that runs to the end resolves with true	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > an interrupted fit view does not run again when a node is dragged	ported:crates/gpui-flow/src/tests/promises.rs::an_interrupted_fit_view_does_not_run_again
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view called again during its transition interrupts the first fit	n/a:Vue only, React Flow shares one promise
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view called again during its transition settles when the last fit ends	ported:crates/gpui-flow/src/tests/promises.rs::fit_view_called_again_settles_when_the_last_fit_ends
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view resolves with false when a scroll interrupts it	ported:crates/gpui-flow/src/tests/promises.rs::a_scroll_interrupts_a_transition
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > set center resolves with false when a scroll interrupts it	ported:crates/gpui-flow/src/tests/promises.rs::a_scroll_interrupts_a_transition
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > zoom in resolves with false when a scroll interrupts it	ported:crates/gpui-flow/src/tests/promises.rs::a_scroll_interrupts_a_transition
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > zoom to resolves with false when a scroll interrupts it	ported:crates/gpui-flow/src/tests/promises.rs::a_scroll_interrupts_a_transition
 unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset adds a node/edge	ported:crates/gpui-flow-core/tests/changeset.rs::adds_a_node_or_edge
 unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset adds multiple nodes/edges	ported:crates/gpui-flow-core/tests/changeset.rs::adds_multiple_nodes_or_edges
 unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset deselects a node/edge	ported:crates/gpui-flow-core/tests/changeset.rs::deselects_a_node_or_edge

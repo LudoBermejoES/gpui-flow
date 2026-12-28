@@ -66,7 +66,8 @@ fn custom_edges_render_elements_that_scale_and_take_clicks(cx: &mut TestAppConte
                 y: 0.0,
                 zoom,
             };
-            flow.set_viewport(viewport, TransitionOptions::default(), cx);
+            flow.set_viewport(viewport, TransitionOptions::default(), cx)
+                .detach();
         });
         let zoom = zoom as f32;
         let bounds = test.cx.debug_bounds("button").unwrap();
@@ -116,7 +117,10 @@ fn edges_end_at_the_drawn_handles(cx: &mut TestAppContext) {
             y: 7.7,
             zoom,
         };
-        test.update(|flow, cx| flow.set_viewport(viewport, TransitionOptions::default(), cx));
+        test.update(|flow, cx| {
+            flow.set_viewport(viewport, TransitionOptions::default(), cx)
+                .detach()
+        });
         let (source, target) = test.read(|flow| {
             let position = flow.edge_position(&flow.edges()[0]).unwrap();
             (

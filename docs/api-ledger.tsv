@@ -149,7 +149,7 @@ export	system	nodeHasDimensions	recorded:crates/gpui-flow-core/tests/recorded/ex
 export	system	nodeToBox	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	nodeToRect	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	oppositePosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	panBy	exists:pan_by
+export	system	panBy	ported:crates/gpui-flow/src/tests/promises.rs::pan_by_reports_whether_the_viewport_moved
 export	system	parseKeyCombination	pending
 export	system	parsePixelValue	n/a:reads CSS length strings; sizes are numbers here
 export	system	pointToRendererPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
@@ -400,8 +400,8 @@ method	ReactFlowInstance	addEdges	exists:Flow::add_edges
 method	ReactFlowInstance	addNodes	exists:Flow::add_nodes
 method	ReactFlowInstance	changeParent	exists:Flow::change_parent
 method	ReactFlowInstance	deleteElements	exists:Flow::delete_elements
-method	ReactFlowInstance	fitBounds	exists:Flow::fit_bounds
-method	ReactFlowInstance	fitView	exists:Flow::fit_view
+method	ReactFlowInstance	fitBounds	ported:crates/gpui-flow/src/tests/promises.rs::a_scroll_interrupts_a_transition
+method	ReactFlowInstance	fitView	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
 method	ReactFlowInstance	flowToScreenPosition	exists:Flow::flow_to_screen_position
 method	ReactFlowInstance	getEdge	exists:Flow::edge_lookup
 method	ReactFlowInstance	getEdges	exists:Flow::edges
@@ -415,19 +415,19 @@ method	ReactFlowInstance	getViewport	exists:Flow::viewport
 method	ReactFlowInstance	getZoom	exists:Flow::viewport
 method	ReactFlowInstance	isNodeIntersecting	exists:Flow::is_node_intersecting
 method	ReactFlowInstance	screenToFlowPosition	exists:Flow::screen_to_flow_position
-method	ReactFlowInstance	setCenter	exists:Flow::set_center
+method	ReactFlowInstance	setCenter	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
 method	ReactFlowInstance	setEdges	exists:Flow::set_edges
 method	ReactFlowInstance	setNodes	exists:Flow::set_nodes
-method	ReactFlowInstance	setViewport	exists:Flow::set_viewport
+method	ReactFlowInstance	setViewport	ported:crates/gpui-flow/src/tests/promises.rs::a_viewport_change_cancels_a_transition_before_it_starts
 method	ReactFlowInstance	toObject	pending
 method	ReactFlowInstance	updateEdge	exists:Flow::update_edge
 method	ReactFlowInstance	updateEdgeData	exists:Flow::update_edge_data
 method	ReactFlowInstance	updateNode	exists:Flow::update_node
 method	ReactFlowInstance	updateNodeData	exists:Flow::update_node_data
 method	ReactFlowInstance	viewportInitialized	pending
-method	ReactFlowInstance	zoomIn	exists:Flow::zoom_in
-method	ReactFlowInstance	zoomOut	exists:Flow::zoom_out
-method	ReactFlowInstance	zoomTo	exists:Flow::zoom_to
+method	ReactFlowInstance	zoomIn	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
+method	ReactFlowInstance	zoomOut	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
+method	ReactFlowInstance	zoomTo	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
 prop	BackgroundProps	bgColor	exists:Background::bg_color
 prop	BackgroundProps	className	n/a:CSS class; gpui styles elements directly
 prop	BackgroundProps	color	exists:Background::color

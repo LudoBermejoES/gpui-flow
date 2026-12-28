@@ -43,7 +43,8 @@ fn queries_and_updates(cx: &mut TestAppContext) {
 
     test.update(|flow, cx| {
         let padding = Padding::All(PaddingWithUnit::Px(0.0));
-        flow.fit_bounds(around_a, padding, TransitionOptions::default(), cx);
+        flow.fit_bounds(around_a, padding, TransitionOptions::default(), cx)
+            .detach();
     });
     // 800x600 for 250x200, limited by the default max_zoom of 2
     assert_eq!(test.viewport().zoom, 2.0);

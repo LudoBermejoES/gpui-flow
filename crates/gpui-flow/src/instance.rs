@@ -1,6 +1,6 @@
 //! Methods for apps that the flow itself does not need.
 
-use gpui::Context;
+use gpui::{Context, Task};
 use gpui_flow_core::*;
 
 use crate::{Edge, EdgeData, Flow, NodeData, TransitionOptions};
@@ -100,11 +100,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         padding: Padding,
         options: TransitionOptions,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Task<bool> {
         let Dimensions { width, height } = self.dimensions();
         let (min_zoom, max_zoom) = (self.props.min_zoom, self.props.max_zoom);
         let viewport = get_viewport_for_bounds(bounds, width, height, min_zoom, max_zoom, padding);
-        self.set_viewport(viewport, options, cx);
+        self.set_viewport(viewport, options, cx)
     }
 }
 

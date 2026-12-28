@@ -5,6 +5,7 @@ use std::{
     sync::Arc,
 };
 
+use futures_channel::oneshot;
 use gpui::{
     Bounds, Context, EventEmitter, FocusHandle, Focusable, IntoElement, Modifiers, Pixels, Point,
     Render, Task, Window, div, point, prelude::*, px,
@@ -73,6 +74,9 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     /// `props.viewport` when `pan_zoom` last took it over.
     synced_viewport: Option<Viewport>,
     fit_view_queued: Option<(FitViewOptionsBase, TransitionOptions)>,
+    /// The calls of `fit_view` share one result, which the last fit gives.
+    fit_view_waiters: Vec<oneshot::Sender<bool>>,
+    fit_view_running: Option<Task<()>>,
 
     /// The user node each measurement belongs to. A node is measured again when it changes.
     measured_nodes: HashMap<String, Arc<Node<N>>>,
@@ -141,6 +145,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             origin: Point::default(),
             synced_viewport: None,
             fit_view_queued,
+            fit_view_waiters: Vec::new(),
+            fit_view_running: None,
             measured_nodes: HashMap::new(),
             measured_rem_size: Pixels::ZERO,
             connectable_handles: ConnectableHandles::new(),
@@ -578,10 +584,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         viewport: Viewport,
         options: TransitionOptions,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Task<bool> {
         let before = self.viewport_before_change(cx);
         self.pan_zoom.set_viewport(viewport, options);
-        self.viewport_changed(before, cx);
+        self.finish(before, cx)
     }
 
     /// `setViewportConstrained`: applies `translate_extent`.
@@ -599,26 +605,36 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         moved
     }
 
-    pub fn zoom_in(&mut self, options: TransitionOptions, cx: &mut Context<Self>) {
-        self.zoom_by(1.2, options, cx);
+    pub fn zoom_in(&mut self, options: TransitionOptions, cx: &mut Context<Self>) -> Task<bool> {
+        self.zoom_by(1.2, options, cx)
     }
 
-    pub fn zoom_out(&mut self, options: TransitionOptions, cx: &mut Context<Self>) {
-        self.zoom_by(1.0 / 1.2, options, cx);
+    pub fn zoom_out(&mut self, options: TransitionOptions, cx: &mut Context<Self>) -> Task<bool> {
+        self.zoom_by(1.0 / 1.2, options, cx)
     }
 
     /// `scaleBy`
-    pub fn zoom_by(&mut self, factor: f64, options: TransitionOptions, cx: &mut Context<Self>) {
+    pub fn zoom_by(
+        &mut self,
+        factor: f64,
+        options: TransitionOptions,
+        cx: &mut Context<Self>,
+    ) -> Task<bool> {
         let before = self.viewport_before_change(cx);
         self.pan_zoom.scale_by(factor, options);
-        self.viewport_changed(before, cx);
+        self.finish(before, cx)
     }
 
     /// `scaleTo`
-    pub fn zoom_to(&mut self, zoom: f64, options: TransitionOptions, cx: &mut Context<Self>) {
+    pub fn zoom_to(
+        &mut self,
+        zoom: f64,
+        options: TransitionOptions,
+        cx: &mut Context<Self>,
+    ) -> Task<bool> {
         let before = self.viewport_before_change(cx);
         self.pan_zoom.scale_to(zoom, options);
-        self.viewport_changed(before, cx);
+        self.finish(before, cx)
     }
 
     /// Centers a flow position. `zoom` defaults to `max_zoom`.
@@ -628,7 +644,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         zoom: Option<f64>,
         options: TransitionOptions,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Task<bool> {
         let zoom = zoom.unwrap_or(self.props.max_zoom);
         let Dimensions { width, height } = self.dimensions();
         let viewport = Viewport {
@@ -636,7 +652,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             y: height / 2.0 - center.y * zoom,
             zoom,
         };
-        self.set_viewport(viewport, options, cx);
+        self.set_viewport(viewport, options, cx)
     }
 
     /// Fits the nodes into the pane with the next frame, when new nodes have been measured.
@@ -645,9 +661,25 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         options: FitViewOptionsBase,
         transition: TransitionOptions,
         cx: &mut Context<Self>,
-    ) {
+    ) -> Task<bool> {
+        let (done, finished) = oneshot::channel();
+        self.fit_view_waiters.push(done);
         self.fit_view_queued = Some((options, transition));
         cx.notify();
+        Self::report(finished, cx)
+    }
+
+    /// The end of a call that changes the viewport.
+    fn finish(&mut self, before: Viewport, cx: &mut Context<Self>) -> Task<bool> {
+        let finished = self.pan_zoom.finished();
+        self.viewport_changed(before, cx);
+        Self::report(finished, cx)
+    }
+
+    /// Dropping the task does not stop the transition.
+    fn report(finished: oneshot::Receiver<bool>, cx: &mut Context<Self>) -> Task<bool> {
+        cx.foreground_executor()
+            .spawn(async move { finished.await.unwrap_or(false) })
     }
 
     /// Converts a window position to a flow position.
@@ -793,6 +825,17 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.pan_zoom.set_viewport(viewport, transition);
             self.viewport_changed(before, cx);
         }
+        // replacing the task forgets the fit that this one interrupted
+        let finished = self.pan_zoom.finished();
+        self.fit_view_running = Some(cx.spawn(async move |this, cx| {
+            let ended = finished.await.unwrap_or(false);
+            this.update(cx, |this, _| {
+                for waiter in this.fit_view_waiters.drain(..) {
+                    waiter.send(ended).ok();
+                }
+            })
+            .ok();
+        }));
     }
 }
 

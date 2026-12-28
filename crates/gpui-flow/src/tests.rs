@@ -5,6 +5,7 @@ mod edges;
 mod gestures;
 mod instance;
 mod options;
+mod promises;
 mod reconnect;
 mod style;
 mod viewport;

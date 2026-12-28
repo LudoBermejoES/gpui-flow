@@ -8,6 +8,8 @@ license = "MIT AND ISC"
 repository.workspace = true
 
 [dependencies]
+# tells a caller how its transition ended
+futures-channel = "0.3"
 gpui = "0.3.0"
 gpui-flow-core = { path = "../gpui-flow-core", features = ["gpui"] }
 log = "0.4"
