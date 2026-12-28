@@ -14,7 +14,7 @@ frame has on top.
 
 The flow is a square grid of 150x40 nodes, each connected to the next one of its row, in a 1280x800
 window at zoom 1. `drag` moves one node, `pan` drags the pane, `zoom` turns the wheel between zoom
-1 and 0.5. Each gesture runs for 4 s, and for 20 events at least.
+1 and 0.5. Each gesture runs for 3 s, and for 20 events at least.
 
 A drag draws two frames per event: the moved node is measured again and the flow notifies once
 more, which the test window draws at once. A real window draws at most once per display frame, so
@@ -34,40 +34,51 @@ Milliseconds per event before and after the changes of gf-ao8 and gf-8vl, run on
 
 | nodes | only_render_visible_elements | gesture | frames per event | median ms | p95 ms | median ms per frame |
 |---|---|---|---|---|---|---|
-| 1000 | off | drag | 2 | 32.42 | 33.42 | 16.21 |
-| 1000 | off | pan | 1 | 16.95 | 18.20 | 16.95 |
-| 1000 | off | zoom | 1 | 17.10 | 18.00 | 17.10 |
-| 1000 | on | drag | 2 | 2.10 | 2.14 | 1.05 |
-| 1000 | on | pan | 1 | 1.13 | 1.20 | 1.13 |
-| 1000 | on | zoom | 1 | 1.92 | 2.75 | 1.92 |
-| 5000 | off | drag | 2 | 243.21 | 251.02 | 121.61 |
-| 5000 | off | pan | 1 | 133.77 | 142.46 | 133.77 |
-| 5000 | off | zoom | 1 | 120.47 | 124.27 | 120.47 |
-| 5000 | on | drag | 2 | 4.00 | 4.31 | 2.00 |
-| 5000 | on | pan | 1 | 1.75 | 1.98 | 1.75 |
-| 5000 | on | zoom | 1 | 2.59 | 3.52 | 2.59 |
+| 1000 | off | drag | 2 | 31.78 | 33.14 | 15.89 |
+| 1000 | off | pan | 1 | 17.37 | 18.83 | 17.37 |
+| 1000 | off | zoom | 1 | 17.08 | 17.85 | 17.08 |
+| 1000 | on | drag | 2 | 2.14 | 2.20 | 1.07 |
+| 1000 | on | pan | 1 | 1.14 | 1.22 | 1.14 |
+| 1000 | on | zoom | 1 | 1.89 | 2.70 | 1.89 |
+| 1000 custom | off | drag | 2 | 31.92 | 32.84 | 15.96 |
+| 1000 custom | off | pan | 1 | 16.34 | 16.85 | 16.34 |
+| 1000 custom | off | zoom | 1 | 17.24 | 17.93 | 17.24 |
+| 5000 | off | drag | 2 | 245.01 | 255.90 | 122.50 |
+| 5000 | off | pan | 1 | 138.98 | 141.15 | 138.98 |
+| 5000 | off | zoom | 1 | 130.28 | 132.88 | 130.28 |
+| 5000 | on | drag | 2 | 4.02 | 4.37 | 2.01 |
+| 5000 | on | pan | 1 | 1.88 | 2.84 | 1.88 |
+| 5000 | on | zoom | 1 | 2.59 | 3.43 | 2.59 |
+| 5000 custom | off | drag | 2 | 247.40 | 257.84 | 123.70 |
+| 5000 custom | off | pan | 1 | 135.35 | 160.16 | 135.35 |
+| 5000 custom | off | zoom | 1 | 130.14 | 137.28 | 130.14 |
 
 ### After
 
 | nodes | only_render_visible_elements | gesture | frames per event | median ms | p95 ms | median ms per frame |
 |---|---|---|---|---|---|---|
-| 1000 | off | drag | 2 | 18.50 | 21.77 | 9.25 |
-| 1000 | off | pan | 1 | 9.18 | 9.68 | 9.18 |
-| 1000 | off | zoom | 1 | 10.96 | 11.59 | 10.96 |
-| 1000 | on | drag | 2 | 1.83 | 1.87 | 0.92 |
-| 1000 | on | pan | 1 | 1.03 | 1.18 | 1.03 |
-| 1000 | on | zoom | 1 | 1.72 | 2.52 | 1.72 |
-| 5000 | off | drag | 2 | 97.42 | 99.02 | 48.71 |
-| 5000 | off | pan | 1 | 51.03 | 51.67 | 51.03 |
-| 5000 | off | zoom | 1 | 58.70 | 64.66 | 58.70 |
-| 5000 | on | drag | 2 | 3.09 | 3.43 | 1.55 |
-| 5000 | on | pan | 1 | 1.36 | 1.45 | 1.36 |
-| 5000 | on | zoom | 1 | 2.27 | 3.21 | 2.27 |
+| 1000 | off | drag | 2 | 16.82 | 17.65 | 8.41 |
+| 1000 | off | pan | 1 | 8.92 | 9.34 | 8.92 |
+| 1000 | off | zoom | 1 | 10.73 | 12.20 | 10.73 |
+| 1000 | on | drag | 2 | 1.84 | 2.20 | 0.92 |
+| 1000 | on | pan | 1 | 1.03 | 1.15 | 1.03 |
+| 1000 | on | zoom | 1 | 1.72 | 2.51 | 1.72 |
+| 1000 custom | off | drag | 2 | 20.05 | 28.56 | 10.02 |
+| 1000 custom | off | pan | 1 | 10.96 | 16.16 | 10.96 |
+| 1000 custom | off | zoom | 1 | 12.20 | 13.51 | 12.20 |
+| 5000 | off | drag | 2 | 97.34 | 104.85 | 48.67 |
+| 5000 | off | pan | 1 | 50.97 | 54.21 | 50.97 |
+| 5000 | off | zoom | 1 | 57.98 | 60.42 | 57.98 |
+| 5000 | on | drag | 2 | 3.04 | 3.60 | 1.52 |
+| 5000 | on | pan | 1 | 1.38 | 1.59 | 1.38 |
+| 5000 | on | zoom | 1 | 2.26 | 3.36 | 2.26 |
+| 5000 custom | off | drag | 2 | 159.93 | 162.43 | 79.96 |
+| 5000 custom | off | pan | 1 | 90.30 | 93.28 | 90.30 |
+| 5000 custom | off | zoom | 1 | 77.79 | 80.41 | 77.79 |
 
 ## Custom node types
 
-The grid has built-in nodes. Each node of a type from `node_types` also gets a hitbox of the size of
-the pane, which tells whose `.occlude()` element is under the pointer. gpui goes through all hitboxes
-under the pointer in each `is_hovered` (gpui 0.3.0, `window.rs:823`), so time grows with the square of
-the number of custom nodes. With all nodes custom, a pan takes about 11 ms with 1,000 and 90 ms with
-5,000.
+`1000 custom` and `5000 custom` are the same grid with a renderer in `node_types` for the nodes. Each
+custom node also gets a hitbox of the size of the pane, which tells whose `.occlude()` element is
+under the pointer. gpui goes through all hitboxes under the pointer in each `is_hovered` (gpui 0.3.0,
+`window.rs:823`), so their time grows with the square of their number.
