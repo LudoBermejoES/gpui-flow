@@ -49,7 +49,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         Self { flow }
     }
 
-    /// The element of a node. `measuring` leaves out the measured size.
+    /// The element of a node, and whether a renderer of the app drew it. `measuring` leaves out
+    /// the measured size.
     fn node_element(
         &self,
         id: &str,
@@ -58,7 +59,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         handles: &HandleCollector,
         window: &mut Window,
         cx: &mut App,
-    ) -> Option<AnyElement> {
+    ) -> Option<(AnyElement, bool)> {
         let flow = self.flow.read(cx);
         let node = flow.node_lookup.get(id)?;
         let node_type = checked_node_type(flow, node).to_string();
@@ -86,19 +87,19 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             measured,
             handles: handles.clone(),
         };
+        let custom = renderer.is_some();
         let content = match renderer {
             Some(renderer) => renderer(props, window, cx),
             None => BuiltInNode::new(node_type, props).into_any_element(),
         };
         let scaled = |length: f64| px(length as f32 * zoom);
-        Some(
-            div()
-                .id(SharedString::from(id.to_string()))
-                .when_some(width, |this, width| this.w(scaled(width)))
-                .when_some(height, |this, height| this.h(scaled(height)))
-                .child(content)
-                .into_any_element(),
-        )
+        let element = div()
+            .id(SharedString::from(id.to_string()))
+            .when_some(width, |this, width| this.w(scaled(width)))
+            .when_some(height, |this, height| this.h(scaled(height)))
+            .child(content)
+            .into_any_element();
+        Some((element, custom))
     }
 
     /// Lays out new and changed nodes at zoom 1 without painting them.
@@ -108,7 +109,9 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         let mut updates = Vec::new();
         for id in self.flow.read(cx).nodes_to_measure() {
             let handles = HandleCollector::default();
-            let Some(mut element) = self.node_element(&id, 1.0, true, &handles, window, cx) else {
+            let Some((mut element, _)) =
+                self.node_element(&id, 1.0, true, &handles, window, cx)
+            else {
                 continue;
             };
             // the error rolls back the hitboxes of the prepaint, which only runs to find the handles
@@ -528,8 +531,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
 #[derive(Clone)]
 struct PaneHitboxes {
     pane: Hitbox,
-    /// One below each drawn node, in the order of painting. The first one is above the layers and
-    /// edge labels.
+    /// One below each drawn custom node, in the order of painting. The first one is above the
+    /// layers and edge labels.
     below_nodes: Vec<(String, Hitbox)>,
     above_nodes: Hitbox,
 }
@@ -771,11 +774,16 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 let position = position.map(|node| node.internals.position_absolute);
                 let first_handle = handles.borrow().handles.len();
                 let element = self.node_element(id, zoom, false, &handles, window, cx);
-                let (Some(position), Some(mut element)) = (position, element) else {
+                let (Some(position), Some((mut element, custom))) = (position, element) else {
                     continue;
                 };
-                let below = window.insert_hitbox(bounds, HitboxBehavior::Normal);
-                below_nodes.push((id.clone(), below));
+                // Only a renderer of the app can put something into a node that hides the pane.
+                // gpui goes through all hitboxes under the pointer in each `is_hovered`, so one of
+                // the size of the pane per node makes a frame quadratic.
+                if custom {
+                    let below = window.insert_hitbox(bounds, HitboxBehavior::Normal);
+                    below_nodes.push((id.clone(), below));
+                }
                 let origin = self.flow.read(cx).flow_to_screen_position(position);
                 window.with_rem_size(Some(rem_size * zoom), |window| {
                     let available = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
