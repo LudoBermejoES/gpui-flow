@@ -210,7 +210,9 @@ fn main() {
     println!("|---|---|---|---|---|---|---|");
     for count in [1000, 5000] {
         for only_visible in [false, true] {
-            if std::env::var("ONLY").is_ok_and(|o| o != format!("{count}{only_visible}")) { continue; }
+            if std::env::var("ONLY").is_ok_and(|o| o != format!("{count}{only_visible}")) {
+                continue;
+            }
             run(count, only_visible);
         }
     }

@@ -139,7 +139,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
     }
 
     /// The drawn edges and then the nodes, each with its z index.
-    fn visible_items(&self, cx: &App) -> Vec<(i64, RenderedItem, Option<BaseEdge>)> {
+    fn visible_items(&self, cx: &App) -> Vec<(i64, RenderedItem, Option<Box<BaseEdge>>)> {
         let flow = self.flow.read(cx);
         let props = &flow.props;
         let Viewport { x, y, zoom } = flow.viewport();
@@ -193,7 +193,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 interaction_width: flow.interaction_width(&base, edge),
                 label: None,
             };
-            Some((z, item, Some(base)))
+            // boxed, it is kilobytes with its styles and sorting would move it around
+            Some((z, item, Some(Box::new(base))))
         });
         let nodes = flow.node_lookup.iter().filter_map(|(id, node)| {
             // `getNodesInside` leaves hidden nodes out, without it they are wrapped too
@@ -824,7 +825,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 {
                     let flow = self.flow.read(cx);
                     let edge = flow.edge_lookup.get(id);
-                    base = edge.and_then(|edge| flow.base_edge(edge));
+                    base = edge.and_then(|edge| flow.base_edge(edge)).map(Box::new);
                     if let Some((base, edge)) = base.as_ref().zip(edge) {
                         *path = base.path.clone();
                         *interaction_width = flow.interaction_width(base, edge);
@@ -838,7 +839,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                         let (element, bounds) = text.unzip();
                         *label = bounds.filter(|_| has_background);
                         items.push(PaintItem::Edge {
-                            line: Box::new(self.edge_line(id, base, cx)),
+                            line: Box::new(self.edge_line(id, *base, cx)),
                             label: element,
                         });
                     }
