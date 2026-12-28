@@ -13,8 +13,7 @@ use gpui_flow_core::{
 
 use super::Panel;
 use crate::{
-    EdgeData, Node, NodeData, ReactFlow, TransitionOptions, WheelUnit, handle::node_rect,
-    wheel_delta,
+    EdgeData, Flow, Node, NodeData, TransitionOptions, WheelUnit, handle::node_rect, wheel_delta,
 };
 
 /// Color of a node on the minimap, `None` for the default.
@@ -68,11 +67,11 @@ pub struct MiniMap<N: NodeData, E: EdgeData = ()> {
     pub height: f64,
     pub aria_label: SharedString,
     pub style: StyleRefinement,
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
-    pub fn new(flow: &Entity<ReactFlow<N, E>>) -> Self {
+    pub fn new(flow: &Entity<Flow<N, E>>) -> Self {
         Self {
             node_color: None,
             node_stroke_color: None,

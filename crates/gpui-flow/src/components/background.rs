@@ -1,7 +1,7 @@
 use gpui::{App, Bounds, Entity, Hsla, Pixels, Window, canvas, fill, point, prelude::*, px, size};
 use gpui_flow_core::Viewport;
 
-use crate::{EdgeData, FlowTheme, NodeData, ReactFlow};
+use crate::{EdgeData, Flow, FlowTheme, NodeData};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum BackgroundVariant {
@@ -29,7 +29,7 @@ pub struct Background {
 }
 
 impl Background {
-    pub fn new<N: NodeData, E: EdgeData>(flow: &Entity<ReactFlow<N, E>>, cx: &App) -> Self {
+    pub fn new<N: NodeData, E: EdgeData>(flow: &Entity<Flow<N, E>>, cx: &App) -> Self {
         let flow = flow.read(cx);
         Self {
             variant: BackgroundVariant::Dots,

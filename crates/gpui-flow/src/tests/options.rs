@@ -50,7 +50,7 @@ fn default_edge_options_apply_to_new_and_existing_edges(cx: &mut TestAppContext)
         ..DefaultEdgeOptions::default()
     };
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             default_edge_options: Some(options),
             ..abc()
         },
@@ -121,7 +121,7 @@ fn on_before_delete_can_wait_cancel_and_change(cx: &mut TestAppContext) {
         })
     };
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             on_before_delete: Some(on_before_delete),
             ..abc()
         },

@@ -11,8 +11,8 @@ use gpui::{
     App, Context, Entity, Focusable, SharedString, Window, WindowOptions, div, prelude::*, px, rgb,
 };
 use gpui_flow::{
-    Edge, FitViewOptionsBase, FlowEvent, FlowTheme, Node, Padding, PaddingSides, PaddingWithUnit,
-    ReactFlow, ReactFlowProps, TransitionOptions, Viewport, XYPosition,
+    Edge, FitViewOptionsBase, Flow, FlowEvent, FlowProps, FlowTheme, Node, Padding, PaddingSides,
+    PaddingWithUnit, TransitionOptions, Viewport, XYPosition,
 };
 
 fn node(
@@ -30,13 +30,13 @@ fn random() -> f64 {
 }
 
 struct BasicFlow {
-    flow: Entity<ReactFlow<SharedString>>,
+    flow: Entity<Flow<SharedString>>,
     hidden: bool,
 }
 
 impl BasicFlow {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(vec![
                 Node {
                     r#type: Some("input".into()),
@@ -70,9 +70,9 @@ impl BasicFlow {
             select_nodes_on_drag: false,
             elevate_nodes_on_select: false,
             node_drag_threshold: 0.0,
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         cx.subscribe(&flow, |_, _, event, _| match event {
             FlowEvent::NodesChange(_)
             | FlowEvent::NodeClick(_)
@@ -96,7 +96,7 @@ impl BasicFlow {
     fn button(
         &self,
         label: &'static str,
-        on_click: impl Fn(&mut ReactFlow<SharedString>, &mut Context<ReactFlow<SharedString>>) + 'static,
+        on_click: impl Fn(&mut Flow<SharedString>, &mut Context<Flow<SharedString>>) + 'static,
     ) -> impl IntoElement {
         let flow = self.flow.clone();
         button(label).on_click(move |_, _, cx| flow.update(cx, |flow, cx| on_click(flow, cx)))

@@ -4,7 +4,7 @@ use gpui_flow_core::{
     get_internal_nodes_bounds, get_node_toolbar_placement,
 };
 
-use crate::{EdgeData, NodeData, ReactFlow};
+use crate::{EdgeData, Flow, NodeData};
 
 /// Content next to a node that does not scale with the zoom.
 ///
@@ -19,14 +19,14 @@ pub struct NodeToolbar<N: NodeData, E: EdgeData = ()> {
     pub align: Align,
     pub children: Vec<AnyElement>,
     pub node_ids: Vec<String>,
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
     pub style: StyleRefinement,
 }
 
 impl<N: NodeData, E: EdgeData> NodeToolbar<N, E> {
     /// Several ids give one toolbar for the whole group.
     pub fn new(
-        flow: &Entity<ReactFlow<N, E>>,
+        flow: &Entity<Flow<N, E>>,
         node_ids: impl IntoIterator<Item = impl Into<String>>,
     ) -> Self {
         Self {
@@ -83,12 +83,12 @@ pub struct EdgeToolbar<N: NodeData, E: EdgeData = ()> {
     pub align_y: AlignY,
     pub children: Vec<AnyElement>,
     pub edge_id: String,
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
     pub style: StyleRefinement,
 }
 
 impl<N: NodeData, E: EdgeData> EdgeToolbar<N, E> {
-    pub fn new(flow: &Entity<ReactFlow<N, E>>, edge_id: impl Into<String>) -> Self {
+    pub fn new(flow: &Entity<Flow<N, E>>, edge_id: impl Into<String>) -> Self {
         Self {
             is_visible: None,
             at: None,

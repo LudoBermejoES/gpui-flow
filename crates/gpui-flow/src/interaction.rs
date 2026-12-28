@@ -1,6 +1,6 @@
-//! Pointer and keyboard handling of [`ReactFlow`].
+//! Pointer and keyboard handling of [`Flow`].
 //!
-//! Instead of listeners per element, one listener on the pane asks [`ReactFlow::target_at`] what
+//! Instead of listeners per element, one listener on the pane asks [`Flow::target_at`] what
 //! is below the pointer. Elements inside nodes opt out by stopping the event or with `.occlude()`.
 
 use std::{collections::HashSet, sync::Arc, time::Duration};
@@ -12,8 +12,8 @@ use gpui::{
 use gpui_flow_core::*;
 
 use crate::{
-    DragContext, Edge, EdgeData, FinalConnectionState, FlowEvent, GestureState, HandleRef,
-    NodeData, NodeDrag, PanMove, ReactFlow, Target, WheelAction, WheelUnit,
+    DragContext, Edge, EdgeData, FinalConnectionState, Flow, FlowEvent, GestureState, HandleRef,
+    NodeData, NodeDrag, PanMove, Target, WheelAction, WheelUnit,
     flow::{RenderedItem, key_pressed},
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
@@ -79,7 +79,7 @@ fn button_number(button: MouseButton) -> u8 {
     }
 }
 
-impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
+impl<N: NodeData, E: EdgeData> Flow<N, E> {
     // --- what is below the pointer ---
 
     /// The topmost element at a position relative to the pane.

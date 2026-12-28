@@ -15,13 +15,12 @@ use gpui::{
 use gpui_flow::{
     AlignY, Background, Connection, ConnectionLineType, ConnectionMode, Controls,
     DefaultEdgeOptions, Dimensions, Edge, EdgeMarker, EdgeMarkerType, EdgeToolbar, FlowEvent,
-    HandleType, LayerPosition, LayerRenderer, MarkerType, Node, NodeData, NodeProps,
-    NodeResizeControl, NodeToolbar, Panel, PanelPosition, Position, ReactFlow, ReactFlowProps,
-    ResizeBoundaries, Viewport, XY_RESIZER_HANDLE_POSITIONS, XYPosition, get_edge_id,
-    snap_position,
+    FlowProps, HandleType, LayerPosition, LayerRenderer, MarkerType, Node, NodeData, NodeProps,
+    NodeResizeControl, NodeToolbar, Panel, PanelPosition, Position, ResizeBoundaries, Viewport,
+    XY_RESIZER_HANDLE_POSITIONS, XYPosition, get_edge_id, snap_position,
 };
 
-type Flow = ReactFlow<Shape>;
+type Flow = gpui_flow::Flow<Shape>;
 
 const ACCENT: u32 = 0x3367d9;
 const GRID: [f64; 2] = [10.0, 10.0];
@@ -525,7 +524,7 @@ impl Flowchart {
             let input = editor.read_with(cx, |this, _| this.input_of(&props.id));
             render_shape(props, input.ok().flatten(), cx)
         };
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(vec![
                 shape("start", Kind::Terminal, "Start", 0.0, 0.0),
                 shape("password", Kind::Data, "Enter password", 0.0, 100.0),
@@ -558,9 +557,9 @@ impl Flowchart {
             snap_grid: GRID,
             fit_view: true,
             layers: layers(this),
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         cx.subscribe_in(&flow, window, |this, flow, event, window, cx| match event {
             FlowEvent::NodeDoubleClick(node) => this.edit(node, window, cx),
             FlowEvent::Connect(connection) => {

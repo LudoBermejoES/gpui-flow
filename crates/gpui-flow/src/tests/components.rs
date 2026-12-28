@@ -7,8 +7,8 @@ use super::*;
 /// The flow of [`abc`] with one layer in the foreground.
 fn with_layer<Element: IntoElement>(
     render: impl Fn(&Entity<Flow>) -> Element + 'static,
-) -> ReactFlowProps<()> {
-    ReactFlowProps {
+) -> FlowProps<()> {
+    FlowProps {
         layers: vec![(
             LayerPosition::Foreground,
             Rc::new(move |flow, _, _| render(flow).into_any_element()),

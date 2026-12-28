@@ -12,7 +12,7 @@ use gpui_flow_core::{
     get_control_direction, get_resize_node_changes, snap_position,
 };
 
-use crate::{EdgeData, NodeData, ReactFlow, handle::node_rect};
+use crate::{EdgeData, Flow, NodeData, handle::node_rect};
 
 /// Called when a resize starts and ends.
 pub type OnResizeParams = Rc<dyn Fn(ResizeParams, &mut Window, &mut App)>;
@@ -40,11 +40,11 @@ pub struct NodeResizer<N: NodeData, E: EdgeData = ()> {
     pub on_resize: Option<OnResize>,
     pub on_resize_end: Option<OnResizeParams>,
     pub node_id: String,
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> NodeResizer<N, E> {
-    pub fn new(flow: &Entity<ReactFlow<N, E>>, node_id: impl Into<String>) -> Self {
+    pub fn new(flow: &Entity<Flow<N, E>>, node_id: impl Into<String>) -> Self {
         Self {
             is_visible: true,
             color: None,
@@ -108,12 +108,12 @@ pub struct NodeResizeControl<N: NodeData, E: EdgeData = ()> {
     pub on_resize_end: Option<OnResizeParams>,
     pub children: Vec<AnyElement>,
     pub node_id: String,
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
     pub style: StyleRefinement,
 }
 
 impl<N: NodeData, E: EdgeData> NodeResizeControl<N, E> {
-    pub fn new(flow: &Entity<ReactFlow<N, E>>, node_id: impl Into<String>) -> Self {
+    pub fn new(flow: &Entity<Flow<N, E>>, node_id: impl Into<String>) -> Self {
         Self {
             position: ControlPosition::BottomRight,
             variant: ResizeControlVariant::Handle,
@@ -286,7 +286,7 @@ struct Actions<N: NodeData, E: EdgeData> {
     on_resize: Option<OnResize>,
     on_resize_end: Option<OnResizeParams>,
     node_id: String,
-    flow: Entity<ReactFlow<N, E>>,
+    flow: Entity<Flow<N, E>>,
     /// The running resize.
     resizer: Entity<Option<XYResizer>>,
 }

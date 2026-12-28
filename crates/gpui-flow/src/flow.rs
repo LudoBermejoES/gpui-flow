@@ -1,4 +1,4 @@
-//! The [`ReactFlow`] entity: state, changes and methods.
+//! The [`Flow`] entity: state, changes and methods.
 
 use std::{
     collections::{HashMap, HashSet},
@@ -14,7 +14,7 @@ use web_time::Instant;
 
 use crate::{
     BaseEdge, ConnectableHandles, ConnectionLineProps, DragItems, Edge, EdgeData, EdgeProps,
-    FlowEvent, HandleRef, Node, NodeData, PanZoom, ReactFlowProps, TransitionOptions,
+    FlowEvent, FlowProps, HandleRef, Node, NodeData, PanZoom, TransitionOptions,
     canvas::FlowCanvas,
     edges::{built_in_type, get_edge_path},
     interaction::{Gesture, Press},
@@ -51,11 +51,11 @@ pub(crate) enum RenderedItem {
     },
 }
 
-/// A flow of nodes and edges. Create it with `cx.new(|cx| ReactFlow::new(props, cx))`, render it as a child
+/// A flow of nodes and edges. Create it with `cx.new(|cx| Flow::new(props, cx))`, render it as a child
 /// and subscribe to its [`FlowEvent`]s.
-pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
+pub struct Flow<N: NodeData, E: EdgeData = ()> {
     /// Call `cx.notify()` after changing these.
-    pub props: ReactFlowProps<N, E>,
+    pub props: FlowProps<N, E>,
     pub(crate) focus_handle: FocusHandle,
 
     nodes: Vec<Arc<Node<N>>>,
@@ -93,16 +93,16 @@ pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
     pub(crate) started_at: Instant,
 }
 
-impl<N: NodeData, E: EdgeData> EventEmitter<FlowEvent<N, E>> for ReactFlow<N, E> {}
+impl<N: NodeData, E: EdgeData> EventEmitter<FlowEvent<N, E>> for Flow<N, E> {}
 
-impl<N: NodeData, E: EdgeData> Focusable for ReactFlow<N, E> {
+impl<N: NodeData, E: EdgeData> Focusable for Flow<N, E> {
     fn focus_handle(&self, _: &gpui::App) -> FocusHandle {
         self.focus_handle.clone()
     }
 }
 
-impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
-    pub fn new(mut props: ReactFlowProps<N, E>, cx: &mut Context<Self>) -> Self {
+impl<N: NodeData, E: EdgeData> Flow<N, E> {
+    pub fn new(mut props: FlowProps<N, E>, cx: &mut Context<Self>) -> Self {
         let has_default_nodes = props.default_nodes.is_some();
         let has_default_edges = props.default_edges.is_some();
         let nodes = std::mem::take(&mut props.nodes);
@@ -786,7 +786,7 @@ fn select_changes<C>(
         .collect()
 }
 
-impl<N: NodeData, E: EdgeData> Render for ReactFlow<N, E> {
+impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut pane = div()
             .size_full()
@@ -794,7 +794,7 @@ impl<N: NodeData, E: EdgeData> Render for ReactFlow<N, E> {
             .bg(self.props.theme.background);
         pane.style().refine(&self.props.style);
         pane.track_focus(&self.focus_handle)
-            .key_context("ReactFlow")
+            .key_context("Flow")
             .on_key_down(cx.listener(Self::on_key_down))
             .on_key_up(cx.listener(Self::on_key_up))
             .child(FlowCanvas::new(cx.entity()))

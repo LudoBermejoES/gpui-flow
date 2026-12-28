@@ -7,7 +7,7 @@ use gpui::{
 use gpui_flow_core::{FitViewOptionsBase, PanelPosition};
 
 use super::Panel;
-use crate::{EdgeData, FlowTheme, NodeData, ReactFlow, TransitionOptions};
+use crate::{EdgeData, Flow, FlowTheme, NodeData, TransitionOptions};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Orientation {
@@ -43,11 +43,11 @@ pub struct Controls<N: NodeData, E: EdgeData = ()> {
     /// Renders the title of a button while it is hovered.
     pub tooltip: Option<RenderTooltip>,
     pub style: StyleRefinement,
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
 }
 
 impl<N: NodeData, E: EdgeData> Controls<N, E> {
-    pub fn new(flow: &Entity<ReactFlow<N, E>>) -> Self {
+    pub fn new(flow: &Entity<Flow<N, E>>) -> Self {
         Self {
             show_zoom: true,
             show_fit_view: true,
@@ -91,8 +91,8 @@ impl ControlButton {
     fn built_in<N: NodeData, E: EdgeData>(
         title: &'static str,
         icon: &'static [u8],
-        flow: &Entity<ReactFlow<N, E>>,
-        update: impl Fn(&mut ReactFlow<N, E>, &mut Context<ReactFlow<N, E>>) + 'static,
+        flow: &Entity<Flow<N, E>>,
+        update: impl Fn(&mut Flow<N, E>, &mut Context<Flow<N, E>>) + 'static,
         then: Option<Callback>,
     ) -> Self {
         let flow = flow.clone();

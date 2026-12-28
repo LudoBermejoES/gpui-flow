@@ -1,6 +1,6 @@
 //! Background, controls, minimap, panels, toolbars and resizers.
 //!
-//! They are elements for the [`layers`](crate::ReactFlowProps::layers) of a flow. Props are public
+//! They are elements for the [`layers`](crate::FlowProps::layers) of a flow. Props are public
 //! fields: `MiniMap { pannable: true, ..MiniMap::new(flow) }`.
 
 mod background;

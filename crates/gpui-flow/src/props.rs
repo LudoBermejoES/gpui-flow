@@ -1,4 +1,4 @@
-//! Props and events of [`ReactFlow`](crate::ReactFlow).
+//! Props and events of [`Flow`](crate::Flow).
 
 use std::{collections::HashMap, rc::Rc, sync::Arc};
 
@@ -14,7 +14,7 @@ use gpui_flow_core::{
 };
 
 use crate::{
-    HandleRef, PanZoomOptions, ReactFlow,
+    Flow, HandleRef, PanZoomOptions,
     edges::{BaseEdge, ConnectionLineProps, CustomMarker, EdgeProps},
     nodes::NodeProps,
 };
@@ -46,12 +46,12 @@ pub type NodeRenderer<N, E = ()> = Rc<dyn Fn(NodeProps<N, E>, &mut Window, &mut 
 /// `nodeTypes`. The names of the built-in types replace them.
 pub type NodeTypes<N, E = ()> = HashMap<String, NodeRenderer<N, E>>;
 /// Also gets the flow, to read e.g. the nodes at both ends or what is hovered.
-pub type EdgeRenderer<N, E = ()> = Rc<dyn Fn(&EdgeProps<E>, &ReactFlow<N, E>) -> BaseEdge>;
+pub type EdgeRenderer<N, E = ()> = Rc<dyn Fn(&EdgeProps<E>, &Flow<N, E>) -> BaseEdge>;
 /// `edgeTypes`. The names of the built-in types replace them.
 pub type EdgeTypes<N, E = ()> = HashMap<String, EdgeRenderer<N, E>>;
 /// `ConnectionLineComponent`
 pub type ConnectionLineRenderer<N, E = ()> =
-    Rc<dyn Fn(&ConnectionLineProps<N>, &ReactFlow<N, E>) -> BaseEdge>;
+    Rc<dyn Fn(&ConnectionLineProps<N>, &Flow<N, E>) -> BaseEdge>;
 pub type IsValidConnection = Rc<dyn Fn(&Connection) -> bool>;
 /// Gets the elements that are about to be deleted, with children and connected edges. Answer with
 /// `Task::ready(..)`, or with a task that waits, e.g. for a dialog.
@@ -60,7 +60,7 @@ pub type IsValidConnection = Rc<dyn Fn(&Connection) -> bool>;
 pub type OnBeforeDelete<N, E> =
     Rc<dyn Fn(DeleteElements<N, E>, &mut App) -> Task<OnBeforeDeleteResult<N, E>>>;
 
-/// Where a layer added with [`ReactFlowProps::layers`] is painted.
+/// Where a layer added with [`FlowProps::layers`] is painted.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LayerPosition {
     /// Below edges and nodes, e.g. a background.
@@ -74,8 +74,7 @@ pub enum LayerPosition {
 }
 
 /// Renders a layer that covers the whole pane, in pane coordinates. It can read everything from the entity.
-pub type LayerRenderer<N, E> =
-    Rc<dyn Fn(&Entity<ReactFlow<N, E>>, &mut Window, &mut App) -> AnyElement>;
+pub type LayerRenderer<N, E> = Rc<dyn Fn(&Entity<Flow<N, E>>, &mut Window, &mut App) -> AnyElement>;
 
 /// The few tokens that most themes have. [`FlowTheme::from`] makes a theme for the whole flow out
 /// of them, so that it looks like the rest of an app:
@@ -333,13 +332,13 @@ impl Default for FlowCursors {
     }
 }
 
-/// The options of a [`ReactFlow`]. What happens in it is reported as [`FlowEvent`]s.
+/// The options of a [`Flow`]. What happens in it is reported as [`FlowEvent`]s.
 ///
-/// All of them can be changed later through [`ReactFlow::props`], except the initial `nodes`,
+/// All of them can be changed later through [`Flow::props`], except the initial `nodes`,
 /// `edges`, `default_nodes`, `default_edges`, `default_viewport` and `fit_view`.
-pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
+pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     /// Nodes of a controlled flow: apply [`FlowEvent::NodesChange`] to your own list and hand it
-    /// back with [`ReactFlow::set_nodes`].
+    /// back with [`Flow::set_nodes`].
     pub nodes: Vec<Node<N>>,
     pub edges: Vec<Edge<E>>,
     /// Nodes of an uncontrolled flow, which applies all changes itself.
@@ -432,7 +431,7 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
     pub disable_keyboard_a11y: bool,
 }
 
-impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
+impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
     fn default() -> Self {
         let secondary = if cfg!(target_os = "macos") {
             Modifiers {
@@ -570,7 +569,7 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
 
     /// An end of an edge was dropped on a valid handle. The flow does not change its edges, not
     /// even an uncontrolled one: pass the result of [`reconnect_edge`](crate::reconnect_edge) to
-    /// [`ReactFlow::set_edges`].
+    /// [`Flow::set_edges`].
     Reconnect {
         edge: Arc<Edge<E>>,
         connection: Connection,
@@ -590,13 +589,13 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     PaneClick,
     PaneContextMenu,
 
-    /// A new viewport. An uncontrolled flow already shows it, see [`ReactFlowProps::viewport`].
+    /// A new viewport. An uncontrolled flow already shows it, see [`FlowProps::viewport`].
     ViewportChange(Viewport),
     MoveStart(Viewport),
     Move(Viewport),
     MoveEnd(Viewport),
 
-    /// Deleted by the delete key or [`ReactFlow::delete_elements`].
+    /// Deleted by the delete key or [`Flow::delete_elements`].
     Delete {
         nodes: Vec<Arc<Node<N>>>,
         edges: Vec<Arc<Edge<E>>>,

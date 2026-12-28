@@ -1,6 +1,6 @@
 //! Node based editors for gpui.
 //!
-//! Create a [`ReactFlow`] entity, render it as a child and subscribe to its [`FlowEvent`]s. See
+//! Create a [`Flow`] entity, render it as a child and subscribe to its [`FlowEvent`]s. See
 //! `examples/basic.rs`. Background, minimap and the other extras are [`LayerRenderer`]s, see
 //! `examples/components.rs`.
 
@@ -27,7 +27,7 @@ pub use edges::{
     BaseEdge, ConnectionLineProps, CustomMarker, EdgeLabelRenderer, EdgePaintProps, EdgePainter,
     EdgeProps, EdgeText, MarkerPaint, RenderEdgeLabel, get_edge_path, get_simple_bezier_path,
 };
-pub use flow::{ReactFlow, Target};
+pub use flow::{Flow, Target};
 pub use gpui_flow_core::*;
 pub use handle::{
     ConnectableHandles, HandleConnectable, HandleRef, HandleValidation, get_closest_handle,

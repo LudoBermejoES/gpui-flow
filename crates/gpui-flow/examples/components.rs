@@ -9,13 +9,13 @@ use gpui::{
     prelude::*, px, rgb, svg,
 };
 use gpui_flow::{
-    AlignX, AlignY, Background, BackgroundVariant, Controls, Edge, EdgeToolbar, FlowTheme,
-    LayerPosition, LayerRenderer, MiniMap, Node, NodeResizeControl, NodeResizer, NodeToolbar,
-    Panel, PanelPosition, Position, ReactFlow, ReactFlowProps, ResizeBoundaries,
-    ResizeControlDirection, XYPosition,
+    AlignX, AlignY, Background, BackgroundVariant, Controls, Edge, EdgeToolbar, FlowProps,
+    FlowTheme, LayerPosition, LayerRenderer, MiniMap, Node, NodeResizeControl, NodeResizer,
+    NodeToolbar, Panel, PanelPosition, Position, ResizeBoundaries, ResizeControlDirection,
+    XYPosition,
 };
 
-type Flow = ReactFlow<SharedString>;
+type Flow = gpui_flow::Flow<SharedString>;
 
 struct Components {
     flow: Entity<Flow>,
@@ -173,7 +173,7 @@ fn resizers(flow: &Entity<Flow>, _: &App) -> impl IntoElement + use<> {
 
 impl Components {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(vec![
                 Node {
                     r#type: Some("input".into()),
@@ -226,9 +226,9 @@ impl Components {
                 ),
                 (LayerPosition::Foreground, layer(panel)),
             ],
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         window.focus(&flow.focus_handle(cx), cx);
         Self { flow }
     }

@@ -3,7 +3,7 @@
 use gpui::Context;
 use gpui_flow_core::*;
 
-use crate::{Edge, EdgeData, NodeData, ReactFlow, TransitionOptions};
+use crate::{Edge, EdgeData, Flow, NodeData, TransitionOptions};
 
 /// A node by its id, or an area in flow coordinates.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -12,7 +12,7 @@ pub enum NodeOrRect<'a> {
     Rect(Rect),
 }
 
-impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
+impl<N: NodeData, E: EdgeData> Flow<N, E> {
     pub fn update_edge(
         &mut self,
         id: &str,

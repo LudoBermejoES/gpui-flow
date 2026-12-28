@@ -14,9 +14,9 @@ use gpui::{
 };
 use gpui_flow::{
     Background, BaseEdge, Connection, ConnectionLineType, Controls, DefaultEdgeOptions, Edge,
-    EdgeLabelRenderer, EdgePosition, EdgeProps, FlowEvent, HandleType, LayerPosition, MiniMap,
-    Node, NodeData, NodeProps, Panel, PanelPosition, PathCommand, Position, ReactFlow,
-    ReactFlowProps, XYPosition, get_edge_path, reconnect_edge,
+    EdgeLabelRenderer, EdgePosition, EdgeProps, FlowEvent, FlowProps, HandleType, LayerPosition,
+    MiniMap, Node, NodeData, NodeProps, Panel, PanelPosition, PathCommand, Position, XYPosition,
+    get_edge_path, reconnect_edge,
 };
 
 // https://lucide.dev, see ../icons/LICENSE
@@ -172,7 +172,7 @@ struct TableData {
 
 impl NodeData for TableData {}
 
-type Flow = ReactFlow<TableData, RelationData>;
+type Flow = gpui_flow::Flow<TableData, RelationData>;
 
 fn column(table: &str, column: Option<&str>) -> Option<&'static Column> {
     let table = TABLES.iter().find(|it| it.name == table)?;
@@ -493,7 +493,7 @@ impl Erd {
         });
         let notation = Rc::new(Cell::new(Notation::Text));
         let edge_notation = notation.clone();
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(nodes.collect()),
             default_edges: Some(edges.into()),
             node_types: [("table".to_string(), Rc::new(table_node) as _)].into(),
@@ -531,10 +531,10 @@ impl Erd {
                     Rc::new(move |flow, _, _| notation_panel(flow, &notation).into_any_element()),
                 ),
             ],
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
         let flow = cx.new(|cx| {
-            let mut flow = ReactFlow::new(props, cx);
+            let mut flow = Flow::new(props, cx);
             update_foreign_keys(&mut flow, cx);
             flow
         });

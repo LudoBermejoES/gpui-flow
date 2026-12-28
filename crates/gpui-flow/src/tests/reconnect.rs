@@ -6,8 +6,8 @@ use super::*;
 const SOURCE_END: (f32, f32) = (150.0, 152.0);
 const TARGET_END: (f32, f32) = (150.0, 288.0);
 
-fn reconnectable() -> ReactFlowProps<()> {
-    ReactFlowProps {
+fn reconnectable() -> FlowProps<()> {
+    FlowProps {
         edges_reconnectable: true,
         ..abc()
     }
@@ -71,7 +71,7 @@ fn drags_the_target_end_to_another_node(cx: &mut TestAppContext) {
 #[gpui::test]
 fn drags_the_source_end_at_any_zoom(cx: &mut TestAppContext) {
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             default_viewport: Viewport {
                 x: 0.0,
                 y: -100.0,
