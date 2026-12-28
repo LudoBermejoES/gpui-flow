@@ -1,6 +1,6 @@
 //! The element that lays out and paints a [`ReactFlow`]: edges, nodes, layers and selection.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use gpui::{
     AnyElement, App, AvailableSpace, BorderStyle, Bounds, ContentMask, CursorStyle, DispatchPhase,
@@ -102,7 +102,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     width: measured.width.as_f32().into(),
                     height: measured.height.as_f32().into(),
                 },
-                handle_bounds: handle_bounds(&handles.borrow().handles),
+                handle_bounds: handle_bounds(&handles.borrow().handles, Point::default(), 1.0),
                 force: true,
                 id,
             });
@@ -383,21 +383,22 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
     }
 }
 
-/// Handles of a node that was laid out at the window origin with zoom 1.
-fn handle_bounds(handles: &[RenderedHandle]) -> NodeHandleBounds {
+/// Handles of a node that was laid out at `origin`, in flow units relative to the node.
+fn handle_bounds(handles: &[RenderedHandle], origin: Point<Pixels>, zoom: f64) -> NodeHandleBounds {
     let of_type = |r#type| {
+        let in_flow = |length: Pixels| f64::from(length.as_f32()) / zoom;
         handles
             .iter()
             .filter(|rendered| rendered.handle.r#type == r#type)
             .map(|rendered| HandleBounds {
                 id: rendered.handle.id.clone(),
                 node_id: rendered.handle.node_id.clone(),
-                x: rendered.bounds.origin.x.as_f32().into(),
-                y: rendered.bounds.origin.y.as_f32().into(),
+                x: in_flow(rendered.bounds.origin.x - origin.x),
+                y: in_flow(rendered.bounds.origin.y - origin.y),
                 position: rendered.position,
                 r#type,
-                width: rendered.bounds.size.width.as_f32().into(),
-                height: rendered.bounds.size.height.as_f32().into(),
+                width: in_flow(rendered.bounds.size.width),
+                height: in_flow(rendered.bounds.size.height),
             })
             .collect()
     };
@@ -505,7 +506,60 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                     edge_labels.push(element);
                 }
             }
-            for (mut item, base) in visible_items {
+            let mut nodes = HashMap::new();
+            let mut handles_moved = false;
+            for (item, _) in &visible_items {
+                let RenderedItem::Node { id } = item else {
+                    continue;
+                };
+                let position = self.flow.read(cx).node_lookup.get(id);
+                let position = position.map(|node| node.internals.position_absolute);
+                let first_handle = handles.borrow().handles.len();
+                let element = self.node_element(id, zoom, false, &handles, window, cx);
+                let (Some(position), Some(mut element)) = (position, element) else {
+                    continue;
+                };
+                let origin = self.flow.read(cx).flow_to_screen_position(position);
+                window.with_rem_size(Some(rem_size * zoom), |window| {
+                    let available = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
+                    element.prepaint_as_root(origin, available, window, cx);
+                });
+                nodes.insert(id.clone(), element);
+                // gpui rounds lengths to pixels, so handles are not exactly where they were at zoom 1
+                let drawn = handle_bounds(
+                    &handles.borrow().handles[first_handle..],
+                    origin,
+                    viewport.zoom,
+                );
+                self.flow.update(cx, |flow, _| {
+                    let node = flow.node_lookup.get_mut(id);
+                    if let Some(bounds) =
+                        node.and_then(|node| node.internals.handle_bounds.as_mut())
+                        && *bounds != drawn
+                    {
+                        *bounds = drawn;
+                        handles_moved = true;
+                    }
+                });
+            }
+            if handles_moved && !edge_labels.is_empty() {
+                // these had to be placed before the nodes, to be below them
+                let flow = self.flow.downgrade();
+                window.on_next_frame(move |_, cx| {
+                    flow.update(cx, |_, cx| cx.notify()).ok();
+                });
+            }
+            for (mut item, mut base) in visible_items {
+                if handles_moved && let RenderedItem::Edge { id, path, .. } = &mut item {
+                    let flow = self.flow.read(cx);
+                    base = flow
+                        .edge_lookup
+                        .get(id)
+                        .and_then(|edge| flow.base_edge(edge));
+                    if let Some(base) = &base {
+                        *path = base.path.clone();
+                    }
+                }
                 match (&mut item, base) {
                     (RenderedItem::Edge { id, label, .. }, Some(base)) => {
                         let stroke = self.edge_stroke(id, &base, cx);
@@ -534,21 +588,10 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                             label: element,
                         });
                     }
-                    (RenderedItem::Node { id }, _) => {
-                        let position = self.flow.read(cx).node_lookup.get(id);
-                        let position = position.map(|node| node.internals.position_absolute);
-                        let element = self.node_element(id, zoom, false, &handles, window, cx);
-                        let (Some(position), Some(mut element)) = (position, element) else {
-                            continue;
-                        };
-                        let origin = self.flow.read(cx).flow_to_screen_position(position);
-                        window.with_rem_size(Some(rem_size * zoom), |window| {
-                            let available =
-                                size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
-                            element.prepaint_as_root(origin, available, window, cx);
-                        });
-                        items.push(PaintItem::Node(element));
-                    }
+                    (RenderedItem::Node { id }, _) => match nodes.remove(id) {
+                        Some(element) => items.push(PaintItem::Node(element)),
+                        None => continue,
+                    },
                     _ => {}
                 }
                 rendered.push(item);

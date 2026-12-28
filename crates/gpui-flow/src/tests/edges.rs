@@ -77,3 +77,57 @@ fn custom_edges_render_elements_that_scale_and_take_clicks(cx: &mut TestAppConte
     assert_eq!(*clicks.borrow(), 2);
     assert!(test.selected().is_empty(), "the button keeps the pointer");
 }
+
+#[gpui::test]
+fn edges_end_at_the_drawn_handles(cx: &mut TestAppContext) {
+    // the line height of the title is a different part of a pixel at every zoom
+    let renderer = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let row = div().relative().h(props.px(25.3));
+        let row = match &*props.id {
+            "a" => row
+                .debug_selector(|| "source".into())
+                .child(props.handle(HandleType::Source, Position::Right)),
+            _ => row
+                .debug_selector(|| "target".into())
+                .child(props.handle(HandleType::Target, Position::Left)),
+        };
+        let title = || div().py(props.px(5.3)).child("title");
+        div()
+            .w(props.px(100.0))
+            .text_size(props.px(12.0))
+            .children([title(), title(), title()])
+            .child(row)
+            .into_any_element()
+    };
+    let custom = |id: &str, x| Node {
+        r#type: Some("custom".into()),
+        ..Node::new(id, XYPosition { x, y: 0.0 }, ())
+    };
+    let props = ReactFlowProps {
+        default_nodes: Some(vec![custom("a", 0.0), custom("b", 200.0)]),
+        default_edges: Some(vec![Edge::new("a-b", "a", "b")]),
+        node_types: [("custom".to_string(), Rc::new(renderer) as _)].into(),
+        ..ReactFlowProps::default()
+    };
+    let mut test = Test::new(props, cx);
+    for zoom in [1.0, 0.518, 0.785, 1.189, 1.32, 1.625, 1.803, 2.0] {
+        let viewport = Viewport {
+            x: 3.4,
+            y: 7.7,
+            zoom,
+        };
+        test.update(|flow, cx| flow.set_viewport(viewport, TransitionOptions::default(), cx));
+        let (source, target) = test.read(|flow| {
+            let position = flow.edge_position(&flow.edges()[0]).unwrap();
+            (
+                flow.flow_to_screen_position(XYPosition::new(position.source_x, position.source_y)),
+                flow.flow_to_screen_position(XYPosition::new(position.target_x, position.target_y)),
+            )
+        });
+        for (end, selector) in [(source, "source"), (target, "target")] {
+            let row = test.cx.debug_bounds(selector).unwrap();
+            let distance = (end.y - row.center().y).abs();
+            assert!(distance <= px(1.0), "{selector} at {zoom}: {distance:?}");
+        }
+    }
+}
