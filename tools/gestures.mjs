@@ -1751,6 +1751,11 @@ const touch = [
   },
   // nothing is recorded after a box: React Flow then reports a `SelectionEnd` for every later touch
   {
+    name: 'tap on the pane unselects while the primary button is reserved for selecting',
+    flow: with_(reserved),
+    steps: [...tap(150, 120), wait(600), ...tap(600, 100)],
+  },
+  {
     name: 'touch selects when nothing pans',
     flow: with_({ selectionOnDrag: true, panOnDrag: false }),
     steps: swipe([600, 450], [350, 300], [50, 50]),

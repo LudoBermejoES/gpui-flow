@@ -438,6 +438,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     if phase != DispatchPhase::Bubble || window.default_prevented() {
                         return;
                     }
+                    // gpui follows one finger: of an earlier one the end got lost
+                    flow.on_touch_end(position, true, window, cx);
                     // an element that keeps the pointer gets the taps and scrolls of gpui
                     if flow.takes_finger()
                         && let Some((target, false)) = pointed_at(flow, position, &pane, window)

@@ -995,8 +995,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.double_click_zoom(at, modifiers, cx);
             return;
         }
+        // a pane that draws boxes with the mouse hears clicks from them only, and React Flow draws
+        // none for a finger that could pan
+        let no_click = target == Target::Pane
+            && self.is_selecting()
+            && !self.keys.selection.is_pressed()
+            && self.props.pan_zoom.pan_on_drag.is_enabled();
         self.update_hovered(Some(target), false, cx);
         self.pointer_moved(false, cx);
+        if no_click {
+            window.focus(&self.focus_handle, cx);
+            return;
+        }
         let click_count = if again { 2 } else { 1 };
         // as real events, so that the elements of the app get the click too
         window.defer(cx, move |window, cx| {
