@@ -1145,6 +1145,23 @@ fn escape_on_an_element_that_is_not_selectable_unselects_the_others(cx: &mut Tes
     });
 }
 
+/// Unlike React Flow, where only a focused node moves: here the flow and an edge do too.
+#[gpui::test]
+fn arrow_keys_move_the_selection_from_the_flow_and_an_edge(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    flow.update(cx, |flow, cx| flow.add_selected_nodes(&["a"], cx));
+    let x = |cx: &mut VisualTestContext| flow.read_with(cx, |flow, _| flow.nodes()[0].position.x);
+    cx.update(|window, cx| window.focus(&flow.focus_handle(cx), cx));
+    cx.simulate_keystrokes("right");
+    assert_eq!(x(cx), 105.0);
+    // the first stop is the edge
+    cx.simulate_keystrokes("tab right");
+    let focused = cx.update(|window, cx| flow.read(cx).focused_element(window));
+    assert_eq!(focused, Some(Target::Edge("a-b".into())));
+    assert_eq!(x(cx), 110.0);
+}
+
 #[gpui::test]
 fn an_edge_keeps_the_focus_while_it_is_reconnected(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];

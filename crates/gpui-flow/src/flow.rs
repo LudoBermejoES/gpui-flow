@@ -74,8 +74,11 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) focused: Option<Target>,
     /// Gives the focus back to the flow at the next draw: a click unselected it.
     pub(crate) blur: Option<Target>,
-    /// Where Tab goes on from after a blur, as the browser does.
-    pub(crate) tab_from: Option<FocusHandle>,
+    /// Where Tab goes on from after a blur, as the browser does: the stop that had the focus and
+    /// those before it, so that its place is known once its element is gone.
+    pub(crate) tab_from: Option<(FocusHandle, Vec<FocusHandle>)>,
+    /// The stops of the last draw in their order.
+    pub(crate) stop_order: Vec<FocusHandle>,
 
     nodes: Vec<Arc<Node<N>>>,
     pub(crate) node_lookup: NodeLookup<N>,
@@ -166,6 +169,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             focused: None,
             blur: None,
             tab_from: None,
+            stop_order: Vec::new(),
             nodes: Vec::new(),
             node_lookup: NodeLookup::new(),
             parent_lookup: ParentLookup::new(),

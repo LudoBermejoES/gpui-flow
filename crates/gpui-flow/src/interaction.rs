@@ -1783,6 +1783,15 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 }
                 _ => return,
             };
+            // `NodeWrapper`: a focused node moves the selection only if it is part of what moves
+            if let Some(Target::Node(id)) = &focused
+                && !self
+                    .node_lookup
+                    .get(id)
+                    .is_some_and(|node| node.selected == Some(true) && self.is_node_draggable(node))
+            {
+                return;
+            }
             if !self.move_selected_nodes(direction, modifiers.shift, cx) {
                 return;
             }

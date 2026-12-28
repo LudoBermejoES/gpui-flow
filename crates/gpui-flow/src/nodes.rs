@@ -57,8 +57,9 @@ pub struct NodeProps<N: NodeData, E: EdgeData = ()> {
     pub id: String,
     pub node: Arc<Node<N>>,
     pub selected: bool,
-    /// Whether the node has the focus, the built-in types look selected then.
-    pub(crate) focused: bool,
+    /// Whether the node has the focus, for a custom node to show where Tab went. The built-in
+    /// types look selected then.
+    pub focused: bool,
     pub dragging: bool,
     pub selectable: bool,
     pub draggable: bool,

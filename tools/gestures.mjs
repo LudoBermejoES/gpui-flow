@@ -66,7 +66,7 @@ const press = (name) => [key(name, true), key(name, false)];
 /** A keydown whose keyup never comes, so the following events do not report its modifiers. */
 const lost = (key, code, modifiers) => ({ type: 'lost', key, code, modifiers });
 const wait = (ms) => ({ type: 'wait', ms });
-/** React Flow moves with the arrow keys from a focused node; the replay has the flow focused. */
+/** React Flow moves with the arrow keys from a focused node. */
 const focus = (node) => ({ type: 'focus', node });
 /**
  * Steps of a transition. d3 and the port do not take the same frames, so the replay only compares
@@ -759,6 +759,14 @@ const keyboardMove = [
       ),
       ...press('ArrowRight')
     ),
+  },
+  {
+    name: 'arrow key on a node that is not selected',
+    ...arrows(only(node('a', 100, 100), selected('b', 100, 300)), ...press('ArrowRight')),
+  },
+  {
+    name: 'arrow key on a selected node that is not draggable',
+    ...arrows(only(selected('a', 100, 100, { draggable: false }), selected('b', 100, 300)), ...press('ArrowRight')),
   },
 ];
 
@@ -1561,6 +1569,16 @@ const focusing = [
     name: 'deleting the focused node',
     flow: with_({ deleteKeyCode: 'd' }),
     steps: [...click(150, 120), ...press('d'), ...tab, ...press('Enter'), ...press('d')],
+  },
+  {
+    name: 'deleting the focused node in the middle',
+    flow: triple({ deleteKeyCode: 'd' }),
+    steps: [...click(150, 320), ...press('d'), ...tab],
+  },
+  {
+    name: 'shift tab after deleting the focused node in the middle',
+    flow: triple({ deleteKeyCode: 'd' }),
+    steps: [...click(150, 320), ...press('d'), ...backTab],
   },
 ];
 

@@ -88,7 +88,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if let Some(target) = self.focused_element(window)
             && (self.is_hidden(&target) || !self.is_focusable(&target))
         {
-            window.focus(&self.focus_handle, cx);
+            self.blur_element(window, cx);
         }
     }
 
@@ -134,8 +134,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let gone = old.into_values().find(|handle| handle.is_focused(window));
         let blurred = blurred.filter(|handle| handle.is_focused(window));
         self.focused = self.focused_element(window);
-        if let Some(handle) = blurred.clone().or(gone) {
-            self.tab_from = blurred;
+        if let Some(handle) = blurred.or(gone) {
+            self.leave(handle.clone());
             self.focused = None;
             let flow = self.focus_handle.clone();
             window.defer(cx, move |window, cx| {
@@ -144,12 +144,31 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 }
             });
         }
+        self.stop_order.clone_from(&stops);
+        // a place in the order for what Tab goes on from and is not there anymore
+        if let Some((from, before)) = &self.tab_from
+            && !stops.contains(from)
+        {
+            let after = before
+                .iter()
+                .rev()
+                .find_map(|one| stops.iter().position(|stop| stop == one));
+            let at = after.map_or(0, |at| at + 1);
+            stops.insert(at, from.clone().tab_stop(false));
+        }
         stops
+    }
+
+    fn leave(&mut self, from: FocusHandle) {
+        let before = self.stop_order.iter().take_while(|stop| **stop != from);
+        self.tab_from = Some((from.clone(), before.cloned().collect()));
     }
 
     /// `blur()` of an element: the focus goes to the flow, Tab goes on from the element.
     fn blur_element(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.tab_from = window.focused(cx);
+        if let Some(focused) = window.focused(cx) {
+            self.leave(focused);
+        }
         window.focus(&self.focus_handle, cx);
     }
 
@@ -161,9 +180,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx: &mut Context<Self>,
     ) -> bool {
         let before = window.focused(cx);
-        if let Some(from) = self.tab_from.take()
+        if let Some((from, _)) = self.tab_from.take()
             && self.focus_handle.is_focused(window)
-            && self.focus_stops.values().any(|handle| *handle == from)
         {
             window.focus(&from, cx);
         }
