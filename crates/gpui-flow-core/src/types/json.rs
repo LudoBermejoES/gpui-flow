@@ -48,10 +48,12 @@ pub(super) fn read_extent<'de, D: Deserializer<'de>>(
 /// The fields of `pathOptions`, all numbers.
 const PATH_OPTIONS: [&str; 4] = ["curvature", "offset", "borderRadius", "stepPosition"];
 
+type Fits = fn(&Value) -> bool;
+
 /// Moves what a field cannot hold to `kept`: React's `label` can be a number, `zIndex` a
 /// fraction, `pathOptions` of a custom edge anything.
 fn set_aside(fields: &mut ExtraFields, kept: &mut ExtraFields) {
-    let typed: [(&str, fn(&Value) -> bool); 3] = [
+    let typed: [(&str, Fits); 3] = [
         ("label", Value::is_string),
         ("zIndex", Value::is_i64),
         ("pathOptions", Value::is_object),
