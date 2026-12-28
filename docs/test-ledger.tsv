@@ -72,19 +72,19 @@ e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a click releas
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a wheel event releases the zoom activation key	pending
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > the first drag after a lost keyup pans instead of selecting	pending
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup of the pan activation key > a key press releases the pan activation key	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a click releases a single modifier key in a list	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again after pressing the modifier again while the key is held	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again when the keyup of the key got lost	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again while the modifier stays pressed	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination with three keys gets pressed and released	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a key press releases a combination whose modifier keyup got lost	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > keys pressed with a lost Meta keyup do not block other keys	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing Meta releases a key whose keyup got lost	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing a key keeps another key of the list pressed	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing another key keeps a combination pressed	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing another key keeps a key pressed	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the second combination of a list gets released	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the space bar can be passed as a key	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a click releases a single modifier key in a list	ported:crates/gpui-flow-core/tests/keys.rs::a_click_releases_a_single_modifier_key_in_a_list
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again after pressing the modifier again while the key is held	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_after_pressing_the_modifier_again_while_the_key_is_held
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again when the keyup of the key got lost	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_when_the_keyup_of_the_key_got_lost
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again while the modifier stays pressed	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_while_the_modifier_stays_pressed
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination with three keys gets pressed and released	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_with_three_keys_gets_pressed_and_released
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a key press releases a combination whose modifier keyup got lost	ported:crates/gpui-flow-core/tests/keys.rs::a_key_press_releases_a_combination_whose_modifier_keyup_got_lost
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > keys pressed with a lost Meta keyup do not block other keys	ported:crates/gpui-flow-core/tests/keys.rs::keys_pressed_with_a_lost_meta_keyup_do_not_block_other_keys
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing Meta releases a key whose keyup got lost	ported:crates/gpui-flow-core/tests/keys.rs::releasing_meta_releases_a_key_whose_keyup_got_lost
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing a key keeps another key of the list pressed	ported:crates/gpui-flow-core/tests/keys.rs::releasing_a_key_keeps_another_key_of_the_list_pressed
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing another key keeps a combination pressed	ported:crates/gpui-flow-core/tests/keys.rs::releasing_another_key_keeps_a_combination_pressed
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing another key keeps a key pressed	ported:crates/gpui-flow-core/tests/keys.rs::releasing_another_key_keeps_a_key_pressed
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the second combination of a list gets released	ported:crates/gpui-flow-core/tests/keys.rs::the_second_combination_of_a_list_gets_released
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the space bar can be passed as a key	ported:crates/gpui-flow-core/tests/keys.rs::the_space_bar_can_be_passed_as_a_key
 e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=false	ported:crates/gpui-flow/src/tests/observe.rs::recovers_handle_bounds_of_nodes_set_again
 e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=true	ported:crates/gpui-flow/src/tests/observe.rs::recovers_handle_bounds_of_nodes_set_again
 e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > moves the minimap node when a node is dragged	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
