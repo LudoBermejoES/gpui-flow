@@ -67,11 +67,11 @@ e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a
 e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > rootId	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
 e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > rootObject	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
 e2e	tests/playwright/e2e/intersections.spec.ts	Intersection helpers > does not report nodes without a size as intersecting	ported:crates/gpui-flow/src/tests/instance.rs::a_node_without_a_size_intersects_nothing
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > key definition with a modifier > a click releases the key when its modifier is not pressed anymore	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a click releases the multi selection key	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a wheel event releases the zoom activation key	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > the first drag after a lost keyup pans instead of selecting	pending
-e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup of the pan activation key > a key press releases the pan activation key	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > key definition with a modifier > a click releases the key when its modifier is not pressed anymore	recorded:crates/gpui-flow/src/tests/recorded/keys.json
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a click releases the multi selection key	recorded:crates/gpui-flow/src/tests/recorded/keys.json
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a wheel event releases the zoom activation key	recorded:crates/gpui-flow/src/tests/recorded/keys.json
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > the first drag after a lost keyup pans instead of selecting	recorded:crates/gpui-flow/src/tests/recorded/keys.json
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup of the pan activation key > a key press releases the pan activation key	recorded:crates/gpui-flow/src/tests/recorded/keys.json
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a click releases a single modifier key in a list	ported:crates/gpui-flow-core/tests/keys.rs::a_click_releases_a_single_modifier_key_in_a_list
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again after pressing the modifier again while the key is held	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_after_pressing_the_modifier_again_while_the_key_is_held
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again when the keyup of the key got lost	ported:crates/gpui-flow-core/tests/keys.rs::a_combination_triggers_again_when_the_keyup_of_the_key_got_lost
@@ -105,8 +105,8 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connectable=false pr
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two input handles does not work	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two nodes	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two output handles does not work	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deletable=false prevents deletion	pending
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deleting a node and its edges	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deletable=false prevents deletion	recorded:crates/gpui-flow/src/tests/recorded/keys.json
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deleting a node and its edges	recorded:crates/gpui-flow/src/tests/recorded/keys.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > custom drag handle works	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > draggable=false prevents dragging	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging a node	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
@@ -120,7 +120,7 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selectable=false prev
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting a node by click	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting multiple nodes with shift drag	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > styles get applied	ported:crates/gpui-flow/src/tests/style.rs::the_style_of_a_node_wins_over_the_theme
-e2e	tests/playwright/e2e/pane.spec.ts	Pane activation keys > Control and primary-button drag pans the pane	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane activation keys > Control and primary-button drag pans the pane	ported:crates/gpui-flow/src/tests/keys.rs::control_and_primary_button_drag_pans_the_pane
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnConnect	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnNodeDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json

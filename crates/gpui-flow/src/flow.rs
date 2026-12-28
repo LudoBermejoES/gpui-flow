@@ -8,8 +8,8 @@ use std::{
 
 use futures_channel::oneshot;
 use gpui::{
-    Bounds, Context, EventEmitter, FocusHandle, Focusable, IntoElement, Modifiers, Pixels, Point,
-    Render, Task, Window, div, point, prelude::*, px,
+    Bounds, Context, EventEmitter, FocusHandle, Focusable, IntoElement, Pixels, Point, Render,
+    Subscription, Task, Window, div, point, prelude::*, px,
 };
 use gpui_flow_core::*;
 use web_time::Instant;
@@ -21,6 +21,7 @@ use crate::{
     components::attribution,
     edges::{built_in_type, edge_path_with, get_edge_path},
     interaction::{Gesture, Press},
+    keys::Keys,
     nodes::{HandleCallbacks, RenderedDragHandle},
 };
 
@@ -98,8 +99,9 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) rendered: Vec<RenderedItem>,
     pub(crate) drag_handles: Vec<RenderedDragHandle>,
 
-    pub(crate) modifiers: Modifiers,
-    pub(crate) pan_key_pressed: bool,
+    pub(crate) keys: Keys,
+    /// Releases the keys when the flow loses the focus.
+    focus_out: Option<Subscription>,
     pub(crate) gesture: Gesture<N, E>,
     pub(crate) press: Option<Press<N>>,
     pub(crate) hovered: Option<Target>,
@@ -173,8 +175,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             handle_callbacks: HashMap::new(),
             rendered: Vec::new(),
             drag_handles: Vec::new(),
-            modifiers: Modifiers::default(),
-            pan_key_pressed: false,
+            keys: Keys::default(),
+            focus_out: None,
             gesture: Gesture::None,
             press: None,
             hovered: None,
@@ -705,7 +707,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub(crate) fn multi_selection_active(&self) -> bool {
-        key_pressed(self.props.multi_selection_key, self.modifiers)
+        self.keys.multi_selection.is_pressed()
     }
 
     /// `SelectionListener`: compares after the running update, so that a selection that moves
@@ -1094,11 +1096,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 }
 
-/// Whether the modifiers of a key setting are held down.
-pub(crate) fn key_pressed(key: Option<Modifiers>, pressed: Modifiers) -> bool {
-    key.is_some_and(|key| key.modified() && key.is_subset_of(&pressed))
-}
-
 fn select_changes<C>(
     ids: HashSet<String>,
     selected: bool,
@@ -1110,7 +1107,14 @@ fn select_changes<C>(
 }
 
 impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // also when the window is deactivated
+        if self.focus_out.is_none() {
+            let focus = self.focus_handle.clone();
+            self.focus_out = Some(cx.on_focus_out(&focus, window, |this, _, _, cx| {
+                this.lose_keys(cx);
+            }));
+        }
         let mut pane = div()
             .size_full()
             .overflow_hidden()
@@ -1125,6 +1129,7 @@ impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
             .key_context("Flow")
             .on_key_down(cx.listener(Self::on_key_down))
             .on_key_up(cx.listener(Self::on_key_up))
+            .on_modifiers_changed(cx.listener(Self::on_modifiers_changed))
             .child(FlowCanvas::new(cx.entity()))
             .children(attribution)
     }

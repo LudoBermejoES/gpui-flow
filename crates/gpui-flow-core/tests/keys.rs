@@ -374,3 +374,15 @@ fn a_release_removes_also_the_key_that_the_code_was_pressed_as() {
     assert_eq!(release_key(&mut by_code, "KeyZ", "z"), ["z", "Z"]);
     assert_eq!(release_key(&mut by_code, "KeyZ", "z"), ["z"]);
 }
+
+/// The props of the flow can change while keys are down.
+#[test]
+fn another_key_code_applies_to_the_keys_that_are_down() {
+    let mut matcher = KeyMatcher::new("x".into());
+    matcher.key_down("Shift", "ShiftLeft", false, SHIFT);
+    assert!(!matcher.is_pressed());
+    matcher.set_key_code(&"Shift".into());
+    assert!(matcher.is_pressed());
+    matcher.set_key_code(&KeyCode::default());
+    assert!(!matcher.is_pressed());
+}

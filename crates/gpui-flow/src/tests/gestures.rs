@@ -13,6 +13,7 @@ use super::*;
 const VIEWPORT_CALLS: &str = include_str!("recorded/viewport-calls.json");
 const PAN_ZOOM: &str = include_str!("recorded/pan-zoom.json");
 const NODE_DRAG: &str = include_str!("recorded/node-drag.json");
+const KEYS: &str = include_str!("recorded/keys.json");
 const SELECTION: &str = include_str!("recorded/selection.json");
 const CONNECT: &str = include_str!("recorded/connect.json");
 const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
@@ -78,6 +79,7 @@ fn flow_node(value: &Value) -> Node<()> {
             "dragHandle",
             "connectable",
             "selectable",
+            "deletable",
         ];
         assert!(known.contains(&key.as_str()), "unknown node field {key}");
     }
@@ -96,6 +98,7 @@ fn flow_node(value: &Value) -> Node<()> {
         draggable: value["draggable"].as_bool(),
         connectable: value["connectable"].as_bool(),
         selectable: value["selectable"].as_bool(),
+        deletable: value["deletable"].as_bool(),
         parent_id: value["parentId"].as_str().map(String::from),
         extent: node_extent,
         expand_parent: value["expandParent"].as_bool(),
@@ -126,17 +129,15 @@ fn buttons(value: &Value) -> PanOnDrag {
     }
 }
 
-/// The modifiers of a `KeyCode` that names one of them.
-fn modifier(value: &Value) -> Option<Modifiers> {
-    let mut modifiers = NONE;
-    match text(value) {
-        "Shift" => modifiers.shift = true,
-        "Control" => modifiers.control = true,
-        "Alt" => modifiers.alt = true,
-        "Meta" => modifiers.platform = true,
-        other => panic!("unknown key {other}"),
+fn key_code(value: &Value) -> KeyCode {
+    match value {
+        Value::Null => KeyCode::default(),
+        Value::Array(codes) => match codes.as_slice() {
+            [a, b] => [text(a), text(b)].into(),
+            other => panic!("unknown key codes {other:?}"),
+        },
+        code => text(code).into(),
     }
-    Some(modifiers)
 }
 
 fn edge(value: &Value) -> Edge<()> {
@@ -169,7 +170,7 @@ fn edge(value: &Value) -> Edge<()> {
 /// The `flow` of a case. Panics on a prop that it does not know, so no case passes without it.
 fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
     // where React Flow runs decides on these, not where the test runs
-    let secondary = modifier(&json!(if mac { "Meta" } else { "Control" }));
+    let secondary = KeyCode::from(if mac { "Meta" } else { "Control" });
     let handled = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
         let grip = div().relative().w(px(20.0)).h(px(20.0));
         let grip = grip.child(props.drag_handle("drag-handle"));
@@ -231,8 +232,8 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
     node_types.insert("refusing".into(), Rc::new(refusing));
     let mut props = FlowProps {
         node_types,
-        multi_selection_key: secondary,
-        zoom_activation_key: secondary,
+        multi_selection_key_code: secondary.clone(),
+        zoom_activation_key_code: secondary,
         ..FlowProps::default()
     };
     for (key, value) in value.as_object().unwrap() {
@@ -258,7 +259,7 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             "zoomOnPinch" => props.pan_zoom.zoom_on_pinch = flag(),
             "zoomOnDoubleClick" => props.pan_zoom.zoom_on_double_click = flag(),
             "preventScrolling" => props.pan_zoom.prevent_scrolling = flag(),
-            "zoomActivationKeyCode" => props.zoom_activation_key = modifier(value),
+            "zoomActivationKeyCode" => props.zoom_activation_key_code = key_code(value),
             "connectionMode" => {
                 props.connection_mode = match text(value) {
                     "strict" => ConnectionMode::Strict,
@@ -270,9 +271,9 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             "connectionDragThreshold" => props.connection_drag_threshold = number(value),
             "connectOnClick" => props.connect_on_click = flag(),
             "selectionOnDrag" => props.selection_on_drag = flag(),
-            "selectionKeyCode" => {
-                props.selection_key = (!value.is_null()).then(|| modifier(value)).flatten()
-            }
+            "selectionKeyCode" => props.selection_key_code = key_code(value),
+            "deleteKeyCode" => props.delete_key_code = key_code(value),
+            "panActivationKeyCode" => props.pan_activation_key_code = key_code(value),
             "selectionMode" => {
                 props.selection_mode = match text(value) {
                     "partial" => SelectionMode::Partial,
@@ -299,7 +300,7 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             "reconnectRadius" => props.reconnect_radius = number(value),
             "autoPanOnConnect" => props.auto_pan_on_connect = flag(),
             "autoPanOnSelection" => props.auto_pan_on_selection = flag(),
-            "multiSelectionKeyCode" => props.multi_selection_key = modifier(value),
+            "multiSelectionKeyCode" => props.multi_selection_key_code = key_code(value),
             "nodesDraggable" => props.nodes_draggable = flag(),
             "nodeDragThreshold" => props.node_drag_threshold = number(value),
             "selectNodesOnDrag" => props.select_nodes_on_drag = flag(),
@@ -609,11 +610,15 @@ fn key_name(key: &str) -> &str {
     match key {
         " " => "space",
         "ArrowUp" => "up",
+        "Delete" => "delete",
         "ArrowDown" => "down",
         "ArrowLeft" => "left",
         "ArrowRight" => "right",
         "Escape" => "escape",
         "Backspace" => "backspace",
+        "a" | "A" => "a",
+        "d" => "d",
+        "s" => "s",
         other => panic!("unknown key {other}"),
     }
 }
@@ -763,6 +768,27 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                     }
                     if matches!(text(&input["key"]), "Shift" | "Control" | "Alt" | "Meta") {
                         cx.simulate_modifiers_change(modifiers);
+                    }
+                }
+                // what is lost is not held in the events that follow
+                "lost" => {
+                    let mut held = modifiers;
+                    let flag = |name: &str| input["modifiers"][name] == true;
+                    held.shift |= flag("shiftKey");
+                    held.control |= flag("ctrlKey");
+                    held.alt |= flag("altKey");
+                    held.platform |= flag("metaKey");
+                    match text(&input["key"]) {
+                        "Shift" | "Control" | "Alt" | "Meta" => cx.simulate_modifiers_change(held),
+                        key => cx.simulate_event(KeyDownEvent {
+                            keystroke: Keystroke {
+                                modifiers: held,
+                                key: key_name(key).into(),
+                                key_char: None,
+                            },
+                            is_held: false,
+                            prefer_character_input: false,
+                        }),
                     }
                 }
                 "call" => {
@@ -926,6 +952,11 @@ fn moves_nodes_with_the_arrow_keys_like_react_flow(cx: &mut TestAppContext) {
 #[gpui::test]
 fn connects_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(CONNECT, cx);
+}
+
+#[gpui::test]
+fn takes_key_codes_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(KEYS, cx);
 }
 
 #[gpui::test]

@@ -7,6 +7,7 @@ mod events;
 mod gestures;
 mod handles;
 mod instance;
+mod keys;
 mod middleware;
 mod observe;
 mod options;
@@ -168,6 +169,19 @@ impl<'a> Test<'a> {
         self.cx.simulate_click(position, modifiers);
     }
 
+    /// Presses and releases one key after the other; `simulate_keystrokes` sends no keyup.
+    fn type_keys(&mut self, keys: &'static str) {
+        for key in keys.split(' ') {
+            let keystroke = Keystroke::parse(key).unwrap();
+            self.cx.simulate_event(KeyDownEvent {
+                keystroke: keystroke.clone(),
+                is_held: false,
+                prefer_character_input: false,
+            });
+            self.cx.simulate_event(KeyUpEvent { keystroke });
+        }
+    }
+
     fn take_events(&mut self) -> Vec<String> {
         self.events.take()
     }
@@ -269,7 +283,11 @@ fn drags_a_node_at_any_zoom(cx: &mut TestAppContext) {
 #[gpui::test]
 fn clicks_select_and_the_multi_selection_key_toggles(cx: &mut TestAppContext) {
     let mut test = Test::new(abc(), cx);
-    let secondary = test.read(|flow| flow.props.multi_selection_key.unwrap());
+    let secondary = if cfg!(target_os = "macos") {
+        Modifiers::command()
+    } else {
+        Modifiers::control()
+    };
     test.click(at(150.0, 120.0), NONE);
     assert_eq!(test.selected(), ["a"]);
     test.click(at(150.0, 320.0), secondary);
@@ -370,12 +388,12 @@ fn connects_handles_with_two_clicks(cx: &mut TestAppContext) {
 fn keys_delete_move_and_unselect(cx: &mut TestAppContext) {
     let mut test = Test::new(abc(), cx);
     test.click(at(150.0, 120.0), NONE);
-    test.cx.simulate_keystrokes("right shift-down");
+    test.type_keys("right shift-down");
     assert_eq!(test.position("a"), (105.0, 120.0));
-    test.cx.simulate_keystrokes("escape backspace");
+    test.type_keys("escape backspace");
     assert_eq!(test.read(|flow| flow.nodes().len()), 3);
     test.click(at(150.0, 140.0), NONE);
-    test.cx.simulate_keystrokes("backspace");
+    test.type_keys("backspace");
     assert_eq!(test.read(|flow| flow.nodes().len()), 2);
     assert!(
         test.edges().is_empty(),

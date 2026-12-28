@@ -7,15 +7,16 @@
 use std::{cell::RefCell, collections::HashSet, sync::Arc, time::Duration};
 
 use gpui::{
-    Context, KeyDownEvent, KeyUpEvent, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, PinchEvent, Pixels, Point, ScrollDelta, ScrollEvent, Task, Window, px,
+    Context, KeyDownEvent, KeyUpEvent, Modifiers, ModifiersChangedEvent, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point, ScrollDelta,
+    ScrollEvent, Task, Window, px,
 };
 use gpui_flow_core::*;
 
 use crate::{
     DragContext, Edge, EdgeData, FinalConnectionState, Flow, FlowEvent, GestureState, HandleRef,
     Node, NodeData, NodeDrag, PanMove, Target, WheelAction, WheelUnit,
-    flow::{RenderedItem, key_pressed},
+    flow::RenderedItem,
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
     handle_at, is_connection_valid, is_valid_handle,
@@ -354,12 +355,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     fn gesture_state(&self) -> GestureState {
         GestureState {
-            zoom_activation_key_pressed: key_pressed(
-                self.props.zoom_activation_key,
-                self.modifiers,
-            ),
-            pan_activation_key_pressed: self.pan_key_pressed,
-            selection_key_pressed: key_pressed(self.props.selection_key, self.modifiers),
+            zoom_activation_key_pressed: self.keys.zoom_activation.is_pressed(),
+            pan_activation_key_pressed: self.keys.pan_activation.is_pressed(),
+            selection_key_pressed: self.keys.selection.is_pressed(),
             user_selection_active: matches!(self.gesture, Gesture::Select(_)),
             connection_in_progress: self.connection().is_some(),
         }
@@ -376,7 +374,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         on_child: bool,
         cx: &mut Context<Self>,
     ) {
-        self.modifiers = event.modifiers;
+        self.sync_press_modifiers(event.button, event.modifiers);
         // a second button does not interrupt a running gesture
         if !matches!(self.gesture, Gesture::None) {
             return;
@@ -492,6 +490,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     fn context_menu(&mut self, target: &Target, cx: &mut Context<Self>) {
+        // the menu takes the keyups
+        self.keys.reset();
         match target {
             Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. }) => {
                 if let Some(node) = self.node_lookup.get(id) {
@@ -518,7 +518,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub(crate) fn on_mouse_move(&mut self, event: &MouseMoveEvent, cx: &mut Context<Self>) {
-        self.modifiers = event.modifiers;
         let at = self.window_to_pane(event.position);
         if event.pressed_button.is_none() && !matches!(self.gesture, Gesture::None) {
             // the button was released where we could not see it
@@ -695,10 +694,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     fn is_selecting(&self) -> bool {
         // the pan activation key pans with every button
         let drags = self.props.selection_on_drag
-            && !self.pan_key_pressed
+            && !self.keys.pan_activation.is_pressed()
             && !self.props.pan_zoom.pan_on_drag.allows(0);
         self.props.elements_selectable
-            && (key_pressed(self.props.selection_key, self.modifiers)
+            && (self.keys.selection.is_pressed()
                 || matches!(self.gesture, Gesture::Select(_))
                 || drags)
     }
@@ -741,7 +740,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         pointed: Option<(Target, bool)>,
         cx: &mut Context<Self>,
     ) {
-        self.modifiers = event.modifiers;
+        self.add_modifiers(event.modifiers);
         let button = button_number(event.button);
         let Some(press) = self.press.take_if(|press| press.button == button) else {
             // the press became a gesture; a different button does not end it
@@ -1395,7 +1394,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     fn wheel_pans(&self) -> bool {
-        self.props.pan_zoom.pan_on_scroll || self.pan_key_pressed
+        self.props.pan_zoom.pan_on_scroll || self.keys.pan_activation.is_pressed()
     }
 
     /// Replaces a `MoveEnd` that still waits. While the wheel pans, it waits longer.
@@ -1445,7 +1444,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub(crate) fn on_scroll(&mut self, event: &ScrollEvent, cx: &mut Context<Self>) -> bool {
-        self.modifiers = event.modifiers;
+        self.sync_modifiers(event.modifiers);
         let options = self.props.pan_zoom.clone();
         let is_pinch = event.modifiers.control;
         let state = self.gesture_state();
@@ -1505,6 +1504,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// A trackpad pinch, which browsers report as a wheel event with ctrl.
     pub(crate) fn on_pinch(&mut self, event: &PinchEvent, cx: &mut Context<Self>) -> bool {
+        self.sync_modifiers(event.modifiers);
         let state = self.gesture_state();
         let at = self.window_to_pane(event.position);
         let on_pane = self.target_at(at) == Target::Pane;
@@ -1663,29 +1663,84 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     // --- keyboard ---
 
+    fn set_key_codes(&mut self) {
+        let props = &self.props;
+        self.keys.set_key_codes([
+            &props.delete_key_code,
+            &props.selection_key_code,
+            &props.multi_selection_key_code,
+            &props.pan_activation_key_code,
+            &props.zoom_activation_key_code,
+        ]);
+    }
+
+    /// For pointer moves and releases.
+    pub(crate) fn add_modifiers(&mut self, modifiers: Modifiers) {
+        self.set_key_codes();
+        self.keys.add_modifiers(modifiers);
+    }
+
+    /// The modifiers of a press or wheel event, which win over what was remembered.
+    pub(crate) fn sync_modifiers(&mut self, modifiers: Modifiers) {
+        self.set_key_codes();
+        self.keys.set_modifiers(modifiers, false);
+    }
+
+    fn sync_press_modifiers(&mut self, button: MouseButton, mut modifiers: Modifiers) {
+        // gpui on macOS reports Control with the left button as the right one without Control
+        if cfg!(target_os = "macos") && button == MouseButton::Right {
+            modifiers.control |= self.keys.modifiers.control;
+        }
+        self.sync_modifiers(modifiers);
+    }
+
+    /// Their keyups go elsewhere.
+    pub(crate) fn lose_keys(&mut self, cx: &mut Context<Self>) {
+        self.keys.reset();
+        self.keys.modifiers = Modifiers::default();
+        cx.notify();
+    }
+
+    fn delete_by_key(&mut self, cx: &mut Context<Self>) {
+        self.delete_selected_elements(cx);
+        self.nodes_selection_active = false;
+    }
+
+    pub(crate) fn on_modifiers_changed(
+        &mut self,
+        event: &ModifiersChangedEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_key_codes();
+        let pressed = self.keys.set_modifiers(event.modifiers, true);
+        if pressed.delete && self.focus_handle.is_focused(window) {
+            self.delete_by_key(cx);
+        }
+        cx.notify();
+    }
+
     pub(crate) fn on_key_down(
         &mut self,
         event: &KeyDownEvent,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let mut modifiers = event.keystroke.modifiers;
+        // gpui on macOS leaves Shift out of the keystroke of a symbol
+        modifiers.shift |= window.modifiers().shift;
         // keys typed into an input inside a node are not for us
         if !self.focus_handle.is_focused(window) {
+            self.sync_modifiers(modifiers);
             return;
         }
+        self.set_key_codes();
         let key = event.keystroke.key.as_str();
-        let modifiers = event.keystroke.modifiers;
-        let matches = |setting: &Option<gpui::SharedString>| {
-            !modifiers.modified() && setting.as_ref().is_some_and(|setting| setting == key)
-        };
-        if matches(&self.props.pan_activation_key) {
-            self.pan_key_pressed = true;
-        } else if matches(&self.props.delete_key) {
-            if event.is_held {
-                return;
-            }
-            self.delete_selected_elements(cx);
-            self.nodes_selection_active = false;
+        let pressed = self.keys.key_down(key, event.is_held, modifiers);
+        cx.notify();
+        if pressed.delete {
+            self.delete_by_key(cx);
+        } else if pressed.pan_activation {
         } else if !self.props.disable_keyboard_a11y {
             let direction = match key {
                 "up" => (0.0, -1.0),
@@ -1704,6 +1759,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     cx.stop_propagation();
                     return;
                 }
+                // a held pan key repeats
+                _ if event.is_held && self.keys.pan_activation.is_pressed() => {
+                    cx.stop_propagation();
+                    return;
+                }
                 _ => return,
             };
             if !self.move_selected_nodes(direction, modifiers.shift, cx) {
@@ -1716,11 +1776,20 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.notify();
     }
 
-    pub(crate) fn on_key_up(&mut self, event: &KeyUpEvent, _: &mut Window, cx: &mut Context<Self>) {
-        if self.props.pan_activation_key.as_deref() == Some(event.keystroke.key.as_str()) {
-            self.pan_key_pressed = false;
-            cx.notify();
+    pub(crate) fn on_key_up(
+        &mut self,
+        event: &KeyUpEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_key_codes();
+        let mut modifiers = event.keystroke.modifiers;
+        modifiers.shift |= window.modifiers().shift;
+        let pressed = self.keys.key_up(&event.keystroke.key, modifiers);
+        if pressed.delete && self.focus_handle.is_focused(window) {
+            self.delete_by_key(cx);
         }
+        cx.notify();
     }
 
     /// Moves the selected nodes: 5px per key press or one step of the snap grid, four times that

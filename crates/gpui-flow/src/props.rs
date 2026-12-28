@@ -3,14 +3,15 @@
 use std::{collections::HashMap, rc::Rc, sync::Arc};
 
 use gpui::{
-    AnyElement, App, CursorStyle, Entity, Hsla, Modifiers, Pixels, SharedString, StyleRefinement,
-    Task, Window, px, rgb, rgba,
+    AnyElement, App, CursorStyle, Entity, Hsla, Pixels, SharedString, StyleRefinement, Task,
+    Window, px, rgb, rgba,
 };
 use gpui_flow_core::{
     Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, DefaultEdgeOptions,
     DeleteElements, EdgeBase, EdgeChange, EdgeStyle, FitViewOptionsBase, HandleBounds, HandleType,
-    INFINITE_EXTENT, InternalNodeBase, NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult,
-    PanelPosition, Position, SelectionMode, SnapGrid, Viewport, XYPosition, ZIndexMode,
+    INFINITE_EXTENT, InternalNodeBase, KeyCode, NodeBase, NodeChange, NodeOrigin,
+    OnBeforeDeleteResult, PanelPosition, Position, SelectionMode, SnapGrid, Viewport, XYPosition,
+    ZIndexMode,
 };
 
 use crate::{
@@ -433,14 +434,16 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
 
     pub selection_on_drag: bool,
     pub selection_mode: SelectionMode,
-    /// A gpui key name, `None` turns it off.
-    pub delete_key: Option<SharedString>,
-    pub pan_activation_key: Option<SharedString>,
-    pub selection_key: Option<Modifiers>,
-    /// Defaults to cmd on macOS and ctrl elsewhere.
-    pub multi_selection_key: Option<Modifiers>,
-    /// Defaults to cmd on macOS and ctrl elsewhere.
-    pub zoom_activation_key: Option<Modifiers>,
+    /// The keys that delete the selection. Like the other key codes: a key with the name of the
+    /// DOM, a combination like `Meta+a` or a list of which one is enough, and empty turns it off.
+    /// Keys are heard while the flow has the focus.
+    pub delete_key_code: KeyCode,
+    pub pan_activation_key_code: KeyCode,
+    pub selection_key_code: KeyCode,
+    /// Defaults to Meta on macOS and Control elsewhere.
+    pub multi_selection_key_code: KeyCode,
+    /// Defaults to Meta on macOS and Control elsewhere.
+    pub zoom_activation_key_code: KeyCode,
     pub disable_keyboard_a11y: bool,
     /// Where the "React Flow" link of the xyflow authors is drawn. Unlike in React Flow it is off
     /// by default, `None`.
@@ -452,15 +455,9 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
 impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
     fn default() -> Self {
         let secondary = if cfg!(target_os = "macos") {
-            Modifiers {
-                platform: true,
-                ..Modifiers::default()
-            }
+            "Meta"
         } else {
-            Modifiers {
-                control: true,
-                ..Modifiers::default()
-            }
+            "Control"
         };
         Self {
             nodes: Vec::new(),
@@ -519,14 +516,11 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             auto_pan_speed: 15.0,
             selection_on_drag: false,
             selection_mode: SelectionMode::Full,
-            delete_key: Some("backspace".into()),
-            pan_activation_key: Some("space".into()),
-            selection_key: Some(Modifiers {
-                shift: true,
-                ..Modifiers::default()
-            }),
-            multi_selection_key: Some(secondary),
-            zoom_activation_key: Some(secondary),
+            delete_key_code: "Backspace".into(),
+            pan_activation_key_code: "Space".into(),
+            selection_key_code: "Shift".into(),
+            multi_selection_key_code: secondary.into(),
+            zoom_activation_key_code: secondary.into(),
             disable_keyboard_a11y: false,
             attribution_position: None,
             hide_attribution: false,

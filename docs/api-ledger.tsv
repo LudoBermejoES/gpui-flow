@@ -377,7 +377,7 @@ hook	react	useEdgesStore	n/a:React store subscription; read the Flow entity
 hook	react	useEqualSelector	n/a:React store subscription; read the Flow entity
 hook	react	useInternalNode	exists:Flow::node_lookup
 hook	react	useInternalNodes	exists:Flow::node_lookup
-hook	react	useKeyPress	pending
+hook	react	useKeyPress	n/a:no public key hook, gpui apps have actions and key bindings; its matcher is KeyMatcher, proven in crates/gpui-flow-core/tests/keys.rs
 hook	react	useNode	exists:Flow::node_lookup
 hook	react	useNodeConnections	ported:crates/gpui-flow/src/tests/observe.rs::reports_added_and_removed_connections_including_the_last_connection
 hook	react	useNodeId	exists:NodeProps::id
@@ -628,7 +628,7 @@ prop	ReactFlowProps	defaultEdges	recorded:crates/gpui-flow/src/tests/recorded/co
 prop	ReactFlowProps	defaultMarkerColor	exists:FlowProps::default_marker_color
 prop	ReactFlowProps	defaultNodes	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	defaultViewport	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
-prop	ReactFlowProps	deleteKeyCode	pending
+prop	ReactFlowProps	deleteKeyCode	recorded:crates/gpui-flow/src/tests/recorded/keys.json
 prop	ReactFlowProps	disableKeyboardA11y	exists:FlowProps::disable_keyboard_a11y
 prop	ReactFlowProps	edgeTypes	exists:FlowProps::edge_types
 prop	ReactFlowProps	edges	exists:FlowProps::edges
@@ -644,7 +644,7 @@ prop	ReactFlowProps	height	n/a:size for server rendering
 prop	ReactFlowProps	isValidConnection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	maxZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	minZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-prop	ReactFlowProps	multiSelectionKeyCode	pending
+prop	ReactFlowProps	multiSelectionKeyCode	recorded:crates/gpui-flow/src/tests/recorded/keys.json
 prop	ReactFlowProps	noDragClassName	recorded:crates/gpui-flow/src/tests/recorded/nodrag.json
 prop	ReactFlowProps	noPanClassName	exists:.occlude()
 prop	ReactFlowProps	noWheelClassName	exists:.occlude()
@@ -705,7 +705,7 @@ prop	ReactFlowProps	onSelectionEnd	recorded:crates/gpui-flow/src/tests/recorded/
 prop	ReactFlowProps	onSelectionStart	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onViewportChange	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onlyRenderVisibleElements	exists:FlowProps::only_render_visible_elements
-prop	ReactFlowProps	panActivationKeyCode	pending
+prop	ReactFlowProps	panActivationKeyCode	recorded:crates/gpui-flow/src/tests/recorded/keys.json
 prop	ReactFlowProps	panOnDrag	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	panOnScroll	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	panOnScrollMode	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
@@ -715,7 +715,7 @@ prop	ReactFlowProps	preventScrolling	recorded:crates/gpui-flow/src/tests/recorde
 prop	ReactFlowProps	proOptions	exists:FlowProps::hide_attribution
 prop	ReactFlowProps	reconnectRadius	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	selectNodesOnDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
-prop	ReactFlowProps	selectionKeyCode	pending
+prop	ReactFlowProps	selectionKeyCode	recorded:crates/gpui-flow/src/tests/recorded/keys.json
 prop	ReactFlowProps	selectionMode	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 prop	ReactFlowProps	selectionOnDrag	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	snapGrid	recorded:crates/gpui-flow/src/tests/recorded/keyboard-move.json
@@ -724,7 +724,7 @@ prop	ReactFlowProps	translateExtent	recorded:crates/gpui-flow/src/tests/recorded
 prop	ReactFlowProps	viewport	exists:FlowProps::viewport
 prop	ReactFlowProps	width	n/a:size for server rendering
 prop	ReactFlowProps	zIndexMode	exists:FlowProps::z_index_mode
-prop	ReactFlowProps	zoomActivationKeyCode	pending
+prop	ReactFlowProps	zoomActivationKeyCode	recorded:crates/gpui-flow/src/tests/recorded/keys.json
 prop	ReactFlowProps	zoomOnDoubleClick	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	zoomOnPinch	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	zoomOnScroll	recorded:crates/gpui-flow/src/tests/recorded/connect.json
