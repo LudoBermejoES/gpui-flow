@@ -105,7 +105,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -136,7 +146,15 @@
      "x": 151,
      "y": 139
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -153,6 +171,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "ConnectStart",
@@ -178,6 +199,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -209,6 +237,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -259,6 +295,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
      }
     ],
     "viewport": {
@@ -294,6 +337,9 @@
       "node": "b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "b",
@@ -317,6 +363,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -348,6 +401,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "b",
+       "fromPosition": "top",
+       "toNode": "a",
+       "toPosition": "bottom",
+       "pointer": {
+        "x": 150,
+        "y": 139
+       },
        "from": {
         "x": 150,
         "y": 300
@@ -497,7 +558,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -534,6 +605,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -554,7 +628,11 @@
      "x": 465,
      "y": 280
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -574,6 +652,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 465,
+        "y": 280
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -607,6 +692,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -642,6 +734,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -662,7 +757,11 @@
      "x": 462,
      "y": 284
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -691,6 +790,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 462,
+        "y": 284
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -836,7 +943,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -873,6 +990,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -893,7 +1013,11 @@
      "x": 450,
      "y": 245
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -906,7 +1030,11 @@
      "x": 500,
      "y": 270
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -935,6 +1063,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 500,
+        "y": 270
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -1080,7 +1216,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -1117,6 +1263,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -1140,6 +1289,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -1171,6 +1327,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 299
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -1221,6 +1385,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -1256,6 +1427,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -1279,6 +1453,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -1310,6 +1491,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -1448,7 +1637,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -1483,6 +1682,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -1532,6 +1734,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -1567,6 +1776,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -1587,7 +1799,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1607,6 +1823,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 300,
+        "y": 200
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -1738,7 +1961,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -1775,6 +2008,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -1799,6 +2035,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
      }
     ],
     "viewport": {
@@ -1820,6 +2063,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": false,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "b",
+       "toPosition": "top",
+       "pointer": {
+        "x": 150,
+        "y": 339
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -1855,7 +2106,15 @@
      "x": 150,
      "y": 301
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1889,6 +2148,9 @@
       "node": "b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "b",
@@ -1913,6 +2175,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -1934,6 +2203,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": false,
+       "fromNode": "b",
+       "fromPosition": "top",
+       "toNode": "a",
+       "toPosition": "bottom",
+       "pointer": {
+        "x": 150,
+        "y": 101
+       },
        "from": {
         "x": 150,
         "y": 300
@@ -2072,7 +2349,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -2109,6 +2396,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -2132,6 +2422,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "b"
      }
     ],
@@ -2163,6 +2460,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "b",
+       "toPosition": "bottom",
+       "pointer": {
+        "x": 150,
+        "y": 339
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -2205,7 +2510,15 @@
      "x": 150,
      "y": 301
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2239,6 +2552,9 @@
       "node": "b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "b",
@@ -2262,6 +2578,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -2293,6 +2616,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "b",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "bottom",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 340
@@ -2340,7 +2671,15 @@
      "x": 450,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2370,6 +2709,13 @@
     },
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "c",
@@ -2390,7 +2736,15 @@
      "x": 450,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2410,6 +2764,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "c",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 339
+       },
        "from": {
         "x": 450,
         "y": 340
@@ -2445,6 +2807,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -2562,7 +2931,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -2599,6 +2978,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -2623,6 +3005,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -2644,6 +3033,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": false,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -2687,6 +3084,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -2722,6 +3126,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -2745,6 +3152,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "b"
      }
     ],
@@ -2776,6 +3190,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "b",
+       "toPosition": "top",
+       "pointer": {
+        "x": 150,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -2921,7 +3343,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -2958,6 +3390,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -2982,6 +3417,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -3003,6 +3445,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": false,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -3038,7 +3488,15 @@
      "x": 450,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -3072,6 +3530,9 @@
       "node": "c"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -3099,6 +3560,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3117,6 +3585,9 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -3296,7 +3767,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -3333,6 +3814,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -3357,6 +3841,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -3378,6 +3869,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": false,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 300
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -3413,7 +3912,15 @@
      "x": 450,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -3447,6 +3954,9 @@
       "node": "c"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -3474,6 +3984,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3492,6 +4009,9 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -3592,6 +4112,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -3636,6 +4159,11 @@
         "selected": false
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3733,7 +4261,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -3770,6 +4308,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -3793,6 +4334,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -3824,6 +4372,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 300
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -3866,7 +4422,15 @@
      "x": 450,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -3900,6 +4464,9 @@
       "node": "c"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -3927,6 +4494,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3945,6 +4519,9 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -4045,6 +4622,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -4089,6 +4669,11 @@
         "selected": false
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -4186,7 +4771,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -4223,6 +4818,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -4247,6 +4845,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -4268,6 +4873,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": false,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 300
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -4303,7 +4916,15 @@
      "x": 450,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -4337,6 +4958,9 @@
       "node": "c"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "c",
@@ -4360,6 +4984,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -4391,6 +5022,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "c",
+       "fromPosition": "bottom",
+       "toNode": "a",
+       "toPosition": "top",
+       "pointer": {
+        "x": 150,
+        "y": 101
+       },
        "from": {
         "x": 450,
         "y": 340
@@ -4440,6 +5079,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -4494,6 +5140,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -4592,7 +5245,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -4629,6 +5292,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -4652,6 +5318,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -4683,6 +5356,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "left",
+       "pointer": {
+        "x": 400,
+        "y": 320
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -4734,6 +5415,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -4769,6 +5457,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -4792,6 +5483,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -4823,6 +5521,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "right",
+       "pointer": {
+        "x": 500,
+        "y": 320
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -4872,7 +5578,15 @@
      "x": 500,
      "y": 320
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -4906,6 +5620,9 @@
       "node": "c"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "c",
@@ -4929,6 +5646,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "b"
      }
     ],
@@ -4960,6 +5684,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "c",
+       "fromPosition": "right",
+       "toNode": "b",
+       "toPosition": "bottom",
+       "pointer": {
+        "x": 150,
+        "y": 301
+       },
        "from": {
         "x": 500,
         "y": 320
@@ -5121,7 +5853,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -5158,6 +5900,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -5181,6 +5926,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -5212,6 +5964,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -5359,7 +6119,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -5406,6 +6176,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 150,
+        "y": 139
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -5435,6 +6212,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -5449,7 +6233,15 @@
      "x": 150,
      "y": 139
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -5490,6 +6282,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -5507,6 +6302,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -5538,6 +6340,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -5683,7 +6493,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -5720,6 +6540,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -5744,6 +6567,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
      }
     ],
     "viewport": {
@@ -5765,6 +6595,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 150,
+        "y": 339
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -5802,6 +6639,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -5837,6 +6681,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -5861,6 +6708,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -5882,6 +6736,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "a",
+       "toPosition": "top",
+       "pointer": {
+        "x": 150,
+        "y": 139
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -5917,6 +6779,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6033,7 +6902,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -6088,6 +6967,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6109,6 +6995,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -6152,7 +7045,17 @@
       }
      },
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "NodesChange",
@@ -6172,6 +7075,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6200,6 +7110,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -6259,6 +7176,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6280,6 +7204,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "b"
      }
     ],
@@ -6331,6 +7262,13 @@
      {
       "name": "NodeClick",
       "node": "b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6345,7 +7283,15 @@
      "x": 150,
      "y": 301
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6386,7 +7332,17 @@
       }
      },
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "NodeClick",
@@ -6417,7 +7373,15 @@
      "x": 150,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6473,7 +7437,15 @@
      "x": 150,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6505,7 +7477,17 @@
     },
     "events": [
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "NodeClick",
@@ -6524,7 +7506,15 @@
      "x": 150,
      "y": 339
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6588,6 +7578,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -6621,7 +7618,17 @@
     },
     "events": [
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "NodesChange",
@@ -6641,6 +7648,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6655,7 +7669,15 @@
      "x": 450,
      "y": 301
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6813,7 +7835,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -6868,6 +7900,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6886,6 +7925,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -6919,7 +7961,17 @@
     },
     "events": [
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "PaneClick"
@@ -6933,6 +7985,11 @@
         "selected": false
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6950,6 +8007,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -7004,6 +8068,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7120,7 +8191,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -7175,6 +8256,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7193,6 +8281,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -7223,6 +8314,9 @@
      "y": 130
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -7288,6 +8382,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -7330,7 +8431,17 @@
       }
      },
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "NodesChange",
@@ -7350,6 +8461,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7473,7 +8591,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -7528,6 +8656,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7601,6 +8736,11 @@
      },
      {
       "name": "SelectionStart"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7651,6 +8791,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -7693,7 +8840,17 @@
       }
      },
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "NodesChange",
@@ -7708,6 +8865,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7835,6 +8999,10 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -7888,6 +9056,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7939,7 +9114,17 @@
     },
     "events": [
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "PaneClick"
@@ -7953,6 +9138,11 @@
         "selected": false
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7970,6 +9160,10 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -8024,6 +9218,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -8144,6 +9345,10 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -8197,6 +9402,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -8257,6 +9469,11 @@
      },
      {
       "name": "SelectionStart"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -8293,6 +9510,10 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -8336,7 +9557,17 @@
       }
      },
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "NodesChange",
@@ -8351,6 +9582,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -8455,7 +9693,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -8492,6 +9740,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -8512,7 +9763,11 @@
      "x": 600,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8532,6 +9787,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 600,
+        "y": 100
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -8564,6 +9826,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -8600,6 +9869,9 @@
       "node": "c"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "c",
@@ -8624,6 +9896,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -8645,6 +9924,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "c",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 340
+       },
        "from": {
         "x": 450,
         "y": 340
@@ -8680,6 +9967,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -8698,6 +9992,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -8742,6 +10039,11 @@
         "selected": false
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -8759,6 +10061,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -8813,6 +10122,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -8827,7 +10143,15 @@
      "x": 450,
      "y": 340
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8859,7 +10183,17 @@
     },
     "events": [
      {
-      "name": "ClickConnectEnd"
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
      },
      {
       "name": "NodeClick",
@@ -8878,7 +10212,15 @@
      "x": 450,
      "y": 340
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -9037,7 +10379,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -9084,6 +10436,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -9105,6 +10464,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -9156,6 +10522,13 @@
      {
       "name": "NodeClick",
       "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -9279,7 +10652,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "EdgeMouseEnter",
+      "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
       "edge": "a-b"
      }
     ],
@@ -9316,6 +10699,9 @@
       "edge": "a-b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ReconnectStart",
       "edge": "a-b",
       "handleType": "source"
@@ -9344,6 +10730,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -9376,6 +10769,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -9404,6 +10805,14 @@
       "handleType": "source",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -9548,7 +10957,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "EdgeMouseEnter",
+      "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
       "edge": "a-b"
      }
     ],
@@ -9585,6 +11004,9 @@
       "edge": "a-b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ReconnectStart",
       "edge": "a-b",
       "handleType": "target"
@@ -9613,6 +11035,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -9645,6 +11074,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "b",
+       "fromPosition": "top",
+       "toNode": "c",
+       "toPosition": "bottom",
+       "pointer": {
+        "x": 450,
+        "y": 339
+       },
        "from": {
         "x": 150,
         "y": 300
@@ -9673,6 +11110,14 @@
       "handleType": "target",
       "state": {
        "isValid": true,
+       "fromNode": "b",
+       "fromPosition": "top",
+       "toNode": "c",
+       "toPosition": "bottom",
+       "pointer": {
+        "x": 450,
+        "y": 339
+       },
        "from": {
         "x": 150,
         "y": 300
@@ -9817,7 +11262,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "EdgeMouseEnter",
+      "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
       "edge": "a-b"
      }
     ],
@@ -9854,6 +11309,9 @@
       "edge": "a-b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ReconnectStart",
       "edge": "a-b",
       "handleType": "source"
@@ -9879,7 +11337,11 @@
      "x": 600,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -9899,6 +11361,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 600,
+        "y": 100
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -9921,6 +11390,13 @@
       "handleType": "source",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 600,
+        "y": 100
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -9954,6 +11430,13 @@
      {
       "name": "EdgeMouseEnter",
       "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
+      "edge": "a-b"
      }
     ],
     "viewport": {
@@ -9989,6 +11472,9 @@
       "edge": "a-b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ReconnectStart",
       "edge": "a-b",
       "handleType": "source"
@@ -10018,6 +11504,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -10039,6 +11532,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": false,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 339
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -10067,6 +11568,14 @@
       "handleType": "source",
       "state": {
        "isValid": false,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 339
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -10212,7 +11721,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "EdgeMouseEnter",
+      "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
       "edge": "a-b"
      }
     ],
@@ -10249,6 +11768,9 @@
       "edge": "a-b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ReconnectStart",
       "edge": "a-b",
       "handleType": "source"
@@ -10277,6 +11799,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "c"
      }
     ],
@@ -10309,6 +11838,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -10337,6 +11874,14 @@
       "handleType": "source",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -10474,7 +12019,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -10509,6 +12064,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "ConnectStart",
@@ -10572,6 +12130,9 @@
      "y": 301
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveEnd",
       "viewport": {
@@ -10773,6 +12334,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 796,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -10925,7 +12493,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -10962,6 +12540,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -10982,7 +12563,11 @@
      "x": 796,
      "y": 301
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -11014,6 +12599,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 796,
+        "y": 301
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -11115,7 +12707,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -11152,6 +12754,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -11173,6 +12778,9 @@
      "y": 290
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "ViewportChange",
       "viewport": {
@@ -11279,6 +12887,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 790,
+        "y": 290
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -11413,7 +13029,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -11450,6 +13076,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "a",
@@ -11471,6 +13100,9 @@
      "y": 290
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "ViewportChange",
       "viewport": {
@@ -11616,6 +13248,13 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": null,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toPosition": null,
+       "pointer": {
+        "x": 796,
+        "y": 290
+       },
        "from": {
         "x": 150,
         "y": 140
@@ -11748,7 +13387,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -11807,6 +13456,13 @@
      {
       "name": "EdgeMouseEnter",
       "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
+      "edge": "a-b"
      }
     ],
     "viewport": {
@@ -11864,6 +13520,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -11897,6 +13560,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "MoveStart",
@@ -11967,6 +13633,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -11997,6 +13666,9 @@
      "y": 250
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -12035,6 +13707,9 @@
      "y": 101
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "ViewportChange",
       "viewport": {
@@ -12088,7 +13763,11 @@
      "x": 700,
      "y": 500
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 100,
      "y": -138,
@@ -12107,7 +13786,11 @@
      "shiftKey": false,
      "prevented": true
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": 100,
      "y": -138,
@@ -12132,7 +13815,11 @@
      "x": 700,
      "y": 500
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 100,
      "y": -138,
@@ -12303,7 +13990,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -12350,6 +14047,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -12371,6 +14075,13 @@
      },
      {
       "name": "EdgeMouseEnter",
+      "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
       "edge": "a-b"
      }
     ],
@@ -12427,6 +14138,13 @@
      {
       "name": "EdgeClick",
       "edge": "a-b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": [
+       "a-b"
+      ]
      }
     ],
     "viewport": {
@@ -12448,6 +14166,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "b"
      }
     ],
@@ -12488,6 +14213,13 @@
       "edge": "a-b"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
+      "edge": "a-b"
+     },
+     {
       "name": "ConnectStart",
       "handle": {
        "nodeId": "b",
@@ -12515,6 +14247,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -12546,6 +14285,14 @@
       "name": "ConnectEnd",
       "state": {
        "isValid": true,
+       "fromNode": "b",
+       "fromPosition": "bottom",
+       "toNode": "a",
+       "toPosition": "top",
+       "pointer": {
+        "x": 150,
+        "y": 101
+       },
        "from": {
         "x": 150,
         "y": 340

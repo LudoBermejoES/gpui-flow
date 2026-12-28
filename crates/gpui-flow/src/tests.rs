@@ -3,6 +3,7 @@
 mod components;
 mod edges;
 mod errors;
+mod events;
 mod gestures;
 mod instance;
 mod middleware;

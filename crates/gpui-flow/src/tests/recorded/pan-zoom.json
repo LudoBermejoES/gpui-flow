@@ -79,7 +79,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -107,7 +114,11 @@
      "x": 501,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -121,6 +132,9 @@
      "y": 130
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -159,6 +173,9 @@
      "y": 180
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "ViewportChange",
       "viewport": {
@@ -229,6 +246,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "MoveStart",
       "viewport": {
        "x": 100,
@@ -289,7 +309,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 60,
      "y": 50,
@@ -412,7 +436,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -526,7 +557,11 @@
      "x": 500,
      "y": 400
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -95.85237323186834,
      "y": -63.901582154578875,
@@ -604,7 +639,11 @@
      "x": 200,
      "y": 150
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 106.88403993387328,
      "y": 93.93909626348574,
@@ -718,7 +757,11 @@
      "x": 700,
      "y": 500
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -13.9243003038587,
      "y": 21.205864196437886,
@@ -802,7 +845,11 @@
      "shiftKey": false,
      "prevented": true
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": 521.5189249240353,
      "y": 380.3014660491095,
@@ -827,7 +874,11 @@
      "x": 400,
      "y": 300
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 521.5189249240353,
      "y": 380.3014660491095,
@@ -1011,7 +1062,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1039,7 +1097,11 @@
      "x": 560,
      "y": 130
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1071,7 +1133,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1100,6 +1166,9 @@
      "y": 130
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -1161,7 +1230,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 60,
      "y": 30,
@@ -1190,6 +1263,9 @@
      "y": 80
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -1251,7 +1327,11 @@
      "x": 500,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 20,
      "y": 10,
@@ -1298,7 +1378,11 @@
      "x": 90,
      "y": 140
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 20,
      "y": 10,
@@ -1326,7 +1410,11 @@
      "x": 90,
      "y": 140
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 20,
      "y": 10,
@@ -1358,7 +1446,11 @@
      "x": 150,
      "y": 90
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 20,
      "y": 10,
@@ -1390,6 +1482,9 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "MoveStart",
@@ -1456,7 +1551,11 @@
      "x": 150,
      "y": 150
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 60,
      "y": 40,
@@ -1580,7 +1679,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1608,7 +1714,11 @@
      "x": 560,
      "y": 130
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1640,7 +1750,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1687,7 +1801,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1810,7 +1928,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1860,6 +1985,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -1918,6 +2050,13 @@
      {
       "name": "EdgeMouseEnter",
       "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
+      "edge": "a-b"
      }
     ],
     "viewport": {
@@ -1971,6 +2110,9 @@
      {
       "name": "EdgeMouseLeave",
       "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -2004,7 +2146,11 @@
      "x": 540,
      "y": 130
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2109,7 +2255,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2173,7 +2326,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2211,6 +2368,9 @@
      "y": 100
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "ViewportChange",
       "viewport": {
@@ -2264,7 +2424,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 1,
      "y": 0,
@@ -2388,7 +2552,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2416,7 +2587,11 @@
      "x": 506,
      "y": 108
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2429,7 +2604,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2477,6 +2656,9 @@
      "y": 109
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -2615,7 +2797,14 @@
      "x": 500,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2862,7 +3051,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -35,
      "y": -120,
@@ -2891,6 +3084,9 @@
      "y": 130
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -3043,7 +3239,14 @@
      "x": 500,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -3191,7 +3394,14 @@
      "x": 500,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -3396,7 +3606,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -3572,7 +3789,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -69.34332400347495,
      "y": -46.22888266898332,
@@ -3712,7 +3933,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -3744,7 +3969,11 @@
      "shiftKey": false,
      "prevented": true
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -3860,7 +4089,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -4036,7 +4272,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -4176,7 +4416,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -4208,7 +4452,11 @@
      "shiftKey": false,
      "prevented": true
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -4325,7 +4573,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -4473,7 +4728,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -95.85237323186834,
      "y": -63.901582154578875,
@@ -4621,7 +4880,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -4725,7 +4988,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -4829,7 +5096,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 150,
      "y": 100,
@@ -5012,7 +5283,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -5160,7 +5438,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -5308,7 +5590,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -5412,7 +5698,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -300,
      "y": -200,
@@ -5516,7 +5806,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 150,
      "y": 100,
@@ -5698,7 +5992,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -5880,7 +6181,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6062,7 +6370,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6316,7 +6631,14 @@
      "x": 500,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6547,7 +6869,14 @@
      "x": 500,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -6778,7 +7107,14 @@
      "y": 100
     },
     "animated": true,
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7228,7 +7564,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7260,7 +7603,11 @@
      "shiftKey": false,
      "prevented": true
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7442,7 +7789,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7474,7 +7828,11 @@
      "shiftKey": false,
      "prevented": true
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7656,7 +8014,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7675,7 +8040,11 @@
      "shiftKey": false,
      "prevented": true
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7700,7 +8069,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7883,7 +8256,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7902,7 +8282,11 @@
      "shiftKey": false,
      "prevented": true
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7927,7 +8311,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8110,7 +8498,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8129,7 +8524,11 @@
      "shiftKey": false,
      "prevented": false
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8154,7 +8553,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8337,7 +8740,14 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8356,7 +8766,11 @@
      "shiftKey": false,
      "prevented": false
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneScroll"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8381,7 +8795,11 @@
      "x": 300,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8571,7 +8989,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8600,6 +9025,9 @@
      "y": 200
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -8661,7 +9089,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -8690,6 +9122,9 @@
      "y": 40
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -8751,7 +9186,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -100,
      "y": -60,
@@ -8780,6 +9219,9 @@
      "y": 50
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -8841,7 +9283,11 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -200,
      "y": -110,
@@ -9071,7 +9517,14 @@
      "x": 500,
      "y": 200
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -9276,7 +9729,14 @@
      "x": 400,
      "y": 300
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -9496,7 +9956,14 @@
      "y": 100
     },
     "animated": true,
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -10344,7 +10811,17 @@
     "animated": true,
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -10393,6 +10870,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -10470,6 +10954,13 @@
      {
       "name": "EdgeMouseEnter",
       "edge": "a-b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "EdgeMouseMove",
+      "edge": "a-b"
      }
     ],
     "viewport": {
@@ -10527,6 +11018,13 @@
      {
       "name": "EdgeClick",
       "edge": "a-b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": [
+       "a-b"
+      ]
      }
     ],
     "viewport": {
@@ -10675,7 +11173,17 @@
     "animated": true,
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -10724,6 +11232,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -11061,7 +11576,15 @@
      "x": 150,
      "y": 120
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
     "viewport": {
      "x": -150,
      "y": -120,
@@ -11090,6 +11613,9 @@
      "y": 150
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -11228,7 +11754,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -11398,7 +11931,14 @@
      "y": 100
     },
     "interrupted": true,
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -11704,7 +12244,14 @@
      "y": 100
     },
     "interrupted": true,
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -11878,6 +12425,9 @@
     "interrupted": true,
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "ViewportChange",
       "viewport": {
        "x": -47.55356124982882,
@@ -11933,6 +12483,9 @@
     },
     "interrupted": true,
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -12085,7 +12638,14 @@
      "y": 100
     },
     "interrupted": true,
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -12409,7 +12969,14 @@
      "y": 100
     },
     "interrupted": true,
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -12733,7 +13300,14 @@
      "x": 700,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -12934,7 +13508,11 @@
      "x": 100,
      "y": 500
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -361.00159655727884,
      "y": -51.57165665103983,
@@ -13182,7 +13760,14 @@
      "x": 500,
      "y": 100
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -13210,7 +13795,11 @@
      "x": 540,
      "y": 130
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -13245,6 +13834,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -13294,6 +13890,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -13321,6 +13920,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {

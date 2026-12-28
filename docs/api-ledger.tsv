@@ -92,7 +92,7 @@ export	system	fitViewport	recorded:crates/gpui-flow-core/tests/recorded/graph.js
 export	system	getBoundsOfBoxes	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	getBoundsOfRects	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	getConnectionLookupKey	recorded:crates/gpui-flow-core/tests/recorded/exports.json
-export	system	getConnectionStatus	pending
+export	system	getConnectionStatus	n/a:names the CSS class of the connection line; ConnectionLineProps::is_valid holds the state
 export	system	getConnectionsFromLookup	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getDeselectionChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	getDimensions	n/a:reads offsetWidth and offsetHeight of a DOM element
@@ -272,14 +272,14 @@ field	EdgeMarker	type	exists:EdgeMarker::type
 field	EdgeMarker	width	exists:EdgeMarker::width
 field	FinalConnectionState	from	exists:FinalConnectionState::from
 field	FinalConnectionState	fromHandle	exists:FinalConnectionState::from_handle
-field	FinalConnectionState	fromNode	pending
-field	FinalConnectionState	fromPosition	pending
+field	FinalConnectionState	fromNode	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+field	FinalConnectionState	fromPosition	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 field	FinalConnectionState	isValid	exists:FinalConnectionState::is_valid
-field	FinalConnectionState	pointer	pending
+field	FinalConnectionState	pointer	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 field	FinalConnectionState	to	exists:FinalConnectionState::to
 field	FinalConnectionState	toHandle	exists:FinalConnectionState::to_handle
-field	FinalConnectionState	toNode	pending
-field	FinalConnectionState	toPosition	pending
+field	FinalConnectionState	toNode	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+field	FinalConnectionState	toPosition	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 field	FitViewOptions	duration	exists:TransitionOptions::duration
 field	FitViewOptions	ease	exists:TransitionOptions::ease
 field	FitViewOptions	includeHiddenNodes	exists:FitViewOptionsBase::include_hidden_nodes
@@ -379,14 +379,14 @@ hook	react	useInternalNode	exists:Flow::node_lookup
 hook	react	useInternalNodes	exists:Flow::node_lookup
 hook	react	useKeyPress	pending
 hook	react	useNode	exists:Flow::node_lookup
-hook	react	useNodeConnections	pending
+hook	react	useNodeConnections	ported:crates/gpui-flow/src/tests/observe.rs::reports_added_and_removed_connections_including_the_last_connection
 hook	react	useNodeId	exists:NodeProps::id
 hook	react	useNodes	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
 hook	react	useNodesData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
 hook	react	useNodesInitialized	ported:crates/gpui-flow/src/tests/instance.rs::tells_when_viewport_and_nodes_are_initialized
 hook	react	useNodesState	exists:Flow::set_nodes
 hook	react	useNodesStore	n/a:React store subscription; read the Flow entity
-hook	react	useOnSelectionChange	pending
+hook	react	useOnSelectionChange	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 hook	react	useOnViewportChange	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
 hook	react	useOptionsStore	n/a:React store subscription; read the Flow entity
 hook	react	useReactFlow	exists:Flow
@@ -668,11 +668,11 @@ prop	ReactFlowProps	onEdgeContextMenu	recorded:crates/gpui-flow/src/tests/record
 prop	ReactFlowProps	onEdgeDoubleClick	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	onEdgeMouseEnter	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onEdgeMouseLeave	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-prop	ReactFlowProps	onEdgeMouseMove	pending
+prop	ReactFlowProps	onEdgeMouseMove	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onEdgesChange	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-prop	ReactFlowProps	onEdgesDelete	pending
+prop	ReactFlowProps	onEdgesDelete	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 prop	ReactFlowProps	onError	ported:crates/gpui-flow/src/tests/errors.rs::reports_008_for_a_missing_handle
-prop	ReactFlowProps	onInit	pending
+prop	ReactFlowProps	onInit	ported:crates/gpui-flow/src/tests/events.rs::init_and_the_first_selection_are_reported_once
 prop	ReactFlowProps	onMove	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onMoveEnd	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onMoveStart	recorded:crates/gpui-flow/src/tests/recorded/connect.json
@@ -684,19 +684,19 @@ prop	ReactFlowProps	onNodeDragStart	recorded:crates/gpui-flow/src/tests/recorded
 prop	ReactFlowProps	onNodeDragStop	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onNodeMouseEnter	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onNodeMouseLeave	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-prop	ReactFlowProps	onNodeMouseMove	pending
+prop	ReactFlowProps	onNodeMouseMove	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onNodesChange	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-prop	ReactFlowProps	onNodesDelete	pending
+prop	ReactFlowProps	onNodesDelete	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 prop	ReactFlowProps	onPaneClick	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onPaneContextMenu	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-prop	ReactFlowProps	onPaneMouseEnter	pending
-prop	ReactFlowProps	onPaneMouseLeave	pending
-prop	ReactFlowProps	onPaneMouseMove	pending
-prop	ReactFlowProps	onPaneScroll	pending
+prop	ReactFlowProps	onPaneMouseEnter	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
+prop	ReactFlowProps	onPaneMouseLeave	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
+prop	ReactFlowProps	onPaneMouseMove	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
+prop	ReactFlowProps	onPaneScroll	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	onReconnect	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onReconnectEnd	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	onReconnectStart	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-prop	ReactFlowProps	onSelectionChange	pending
+prop	ReactFlowProps	onSelectionChange	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 prop	ReactFlowProps	onSelectionContextMenu	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 prop	ReactFlowProps	onSelectionDrag	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 prop	ReactFlowProps	onSelectionDragStart	recorded:crates/gpui-flow/src/tests/recorded/selection.json

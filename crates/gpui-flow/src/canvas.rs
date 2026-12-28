@@ -346,7 +346,10 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 flow.update(cx, |flow, cx| {
                     // the browser reports enter and leave before the move
                     let target = pointed_at(flow, event.position, hovered);
+                    // enter depends on the keys of this event
+                    flow.modifiers = event.modifiers;
                     flow.update_hovered(target, cx);
+                    flow.pointer_moved(cx);
                     flow.on_mouse_move(event, cx);
                 });
             }

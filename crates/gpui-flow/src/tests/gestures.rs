@@ -396,6 +396,15 @@ fn connection_json(connection: &Connection) -> Value {
     })
 }
 
+fn position_name(position: Position) -> &'static str {
+    match position {
+        Position::Top => "top",
+        Position::Bottom => "bottom",
+        Position::Left => "left",
+        Position::Right => "right",
+    }
+}
+
 fn state_json(state: &FinalConnectionState) -> Value {
     let point = |XYPosition { x, y }| json!({ "x": x, "y": y });
     let to_handle = state.to_handle.as_ref().map(|handle| {
@@ -410,6 +419,11 @@ fn state_json(state: &FinalConnectionState) -> Value {
         "fromHandle": handle_json(&state.from_handle),
         "to": point(state.to),
         "toHandle": to_handle,
+        "fromNode": state.from_node.id,
+        "fromPosition": position_name(state.from_position),
+        "toNode": state.to_node.as_ref().map(|node| &node.id),
+        "toPosition": state.to_position.map(position_name),
+        "pointer": point(state.pointer),
     })
 }
 
@@ -449,7 +463,11 @@ fn event_json(event: &FlowEvent<()>) -> Value {
         ConnectStart(handle) | ClickConnectStart(handle) => {
             json!({ "handle": handle_json(handle) })
         }
-        ClickConnectEnd => json!({}),
+        // a state whose fields are all null is `None`
+        ClickConnectEnd(state) => {
+            let empty = json!({ "isValid": null });
+            json!({ "state": state.as_ref().map_or(empty, state_json) })
+        }
         ConnectEnd(state) => json!({ "state": state_json(state) }),
         Reconnect { edge, connection } => {
             json!({ "edge": edge.id, "connection": connection_json(connection) })
@@ -497,13 +515,25 @@ fn event_json(event: &FlowEvent<()>) -> Value {
             let changes = NodeChangeset::new(changes.iter().cloned());
             json!({ "changes": changes.iter().map(change).collect::<Vec<_>>() })
         }
+        SelectionChange { nodes, edges } => json!({
+            "nodes": nodes.iter().map(|node| &node.id).collect::<Vec<_>>(),
+            "edges": edges.iter().map(|edge| &edge.id).collect::<Vec<_>>(),
+        }),
+        NodesDelete(nodes) => {
+            json!({ "nodes": nodes.iter().map(|node| &node.id).collect::<Vec<_>>() })
+        }
+        EdgesDelete(edges) => {
+            json!({ "edges": edges.iter().map(|edge| &edge.id).collect::<Vec<_>>() })
+        }
         NodeClick(node)
+        | NodeMouseMove(node)
         | NodeDoubleClick(node)
         | NodeContextMenu(node)
         | NodeMouseEnter(node)
         | NodeMouseLeave(node) => json!({ "node": node.id }),
         EdgeClick(edge)
         | EdgeDoubleClick(edge)
+        | EdgeMouseMove(edge)
         | EdgeContextMenu(edge)
         | EdgeMouseEnter(edge)
         | EdgeMouseLeave(edge) => json!({ "edge": edge.id }),
@@ -522,7 +552,8 @@ fn event_json(event: &FlowEvent<()>) -> Value {
         ViewportChange(viewport) | MoveStart(viewport) | Move(viewport) | MoveEnd(viewport) => {
             json!({ "viewport": viewport_json(*viewport) })
         }
-        SelectionStart | SelectionEnd | PaneClick | PaneContextMenu => json!({}),
+        SelectionStart | SelectionEnd | PaneClick | PaneContextMenu | PaneMouseEnter
+        | PaneMouseMove | PaneMouseLeave | PaneScroll | Init => json!({}),
         Error { id, .. } => json!({ "id": id }),
     };
     json["name"] = name.into();

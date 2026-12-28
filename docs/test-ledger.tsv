@@ -11,7 +11,7 @@ e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > handle with i
 e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect)	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect-selection)	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > panning does not cancel a pending click connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-e2e	tests/playwright/e2e/connection-hooks.spec.ts	React hooks > reports added and removed connections, including the last connection	pending
+e2e	tests/playwright/e2e/connection-hooks.spec.ts	React hooks > reports added and removed connections, including the last connection	ported:crates/gpui-flow/src/tests/observe.rs::reports_added_and_removed_connections_including_the_last_connection
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > fits the view	ported:crates/gpui-flow/src/tests/components.rs::controls_fit_the_view
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > renders the control buttons	ported:crates/gpui-flow/src/tests/components.rs::controls_change_the_flow
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > toggles the interactivity	ported:crates/gpui-flow/src/tests/components.rs::controls_lock_the_flow_and_disable_zoom

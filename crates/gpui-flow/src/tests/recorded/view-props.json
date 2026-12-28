@@ -508,7 +508,14 @@
      "x": 600,
      "y": 400
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -537,6 +544,9 @@
      "y": 500
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -598,7 +608,11 @@
      "x": 600,
      "y": 400
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -627,6 +641,9 @@
      "y": 300
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -734,7 +751,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -771,6 +798,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -798,6 +828,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -813,6 +850,9 @@
      "y": 350
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -959,7 +999,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -996,6 +1046,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -1023,6 +1076,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {

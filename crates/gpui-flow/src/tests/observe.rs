@@ -512,3 +512,51 @@ fn observes_the_viewport(cx: &mut TestAppContext) {
     assert_eq!(last, test.viewport());
     assert_ne!(last.zoom, 1.0);
 }
+
+/// `connection-hooks.spec`: the `ConnectionUpdatesNode` probe of the generic tests.
+#[gpui::test]
+fn reports_added_and_removed_connections_including_the_last_connection(cx: &mut TestAppContext) {
+    let mut test = Test::new(
+        FlowProps {
+            default_edges: Some(vec![Edge::new("ab", "a", "b")]),
+            ..abc()
+        },
+        cx,
+    );
+    struct Probe(Vec<String>);
+    let report = |kind: &'static str| {
+        move |probe: &mut Probe, connections: Vec<NodeConnection>, _: &mut Context<Probe>| {
+            let edges = connections.iter().map(|c| format!("{kind}:{}", c.edge_id));
+            probe.0.extend(edges);
+        }
+    };
+    let flow = test.flow.clone();
+    let probe = test.cx.update(|_, cx| {
+        cx.new(|cx| {
+            let (connect, disconnect) = (report("connect"), report("disconnect"));
+            crate::Flow::observe_node_connections(&flow, "a", None, None, cx, connect, disconnect)
+                .detach();
+            Probe(Vec::new())
+        })
+    });
+    let connections = |test: &mut Test| {
+        let list = test.read(|flow| flow.get_node_connections("a", None, None));
+        let ids: Vec<_> = list.into_iter().map(|c| c.edge_id).collect();
+        ids.join(",")
+    };
+    let events = |test: &mut Test| probe.read_with(test.cx, |probe, _| probe.0.join(","));
+    assert_eq!(connections(&mut test), "ab");
+    assert_eq!(events(&mut test), "");
+
+    test.update(|flow, cx| flow.add_edges(vec![Edge::new("ac", "a", "c")], cx));
+    assert_eq!(connections(&mut test), "ab,ac");
+    assert_eq!(events(&mut test), "connect:ac");
+
+    test.update(|flow, cx| flow.delete_elements(&[], &["ab"], cx));
+    assert_eq!(connections(&mut test), "ac");
+    assert_eq!(events(&mut test), "connect:ac,disconnect:ab");
+
+    test.update(|flow, cx| flow.set_edges(Vec::new(), cx));
+    assert_eq!(connections(&mut test), "");
+    assert_eq!(events(&mut test), "connect:ac,disconnect:ab,disconnect:ac");
+}
