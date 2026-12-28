@@ -468,7 +468,7 @@ prop	ConnectionLineComponentProps	toY	ported:crates/gpui-flow/src/tests/proofs.r
 prop	ControlProps	aria-label	ported:crates/gpui-flow/src/tests/proofs.rs::controls_take_their_props
 prop	ControlProps	children	ported:crates/gpui-flow/src/tests/proofs.rs::controls_take_their_props
 prop	ControlProps	className	n/a:CSS class; gpui styles elements directly
-prop	ControlProps	fitViewOptions	ported:crates/gpui-flow/src/tests/proofs.rs::controls_take_their_props
+prop	ControlProps	fitViewOptions	ported:crates/gpui-flow/src/tests/viewport.rs::the_first_fit_and_that_of_the_controls_take_a_transition
 prop	ControlProps	onFitView	ported:crates/gpui-flow/src/tests/proofs.rs::controls_take_their_props
 prop	ControlProps	onInteractiveChange	ported:crates/gpui-flow/src/tests/proofs.rs::controls_report_that_the_flow_was_locked
 prop	ControlProps	onZoomIn	ported:crates/gpui-flow/src/tests/components.rs::controls_lock_the_flow_and_disable_zoom

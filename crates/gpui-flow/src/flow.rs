@@ -171,7 +171,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         );
         let fit_view_queued = props
             .fit_view
-            .then(|| (props.fit_view_options.clone(), TransitionOptions::default()));
+            .then(|| (props.fit_view_options.clone(), props.fit_view_transition));
 
         let mut this = Self {
             props,

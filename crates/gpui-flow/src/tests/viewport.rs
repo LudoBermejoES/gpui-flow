@@ -50,6 +50,56 @@ fn finish_transition(test: &mut Test) {
     }
 }
 
+/// `fitViewOptions` with a `duration`, of the flow and of `Controls`.
+#[gpui::test]
+fn the_first_fit_and_that_of_the_controls_take_a_transition(cx: &mut TestAppContext) {
+    let fitted = |fit_view_transition| FlowProps {
+        fit_view: true,
+        fit_view_transition,
+        ..abc()
+    };
+    let target = Test::new(fitted(TransitionOptions::default()), &mut cx.clone()).viewport();
+    assert_ne!(target, Viewport::default());
+    let mut own = cx.clone();
+    let mut test = Test::new(fitted(slow()), &mut own);
+    assert_ne!(test.viewport(), target);
+    finish_transition(&mut test);
+    assert_eq!(test.viewport(), target);
+
+    let controls = |flow: &Entity<Flow>| Controls {
+        show_zoom: false,
+        position: PanelPosition::TopLeft,
+        fit_view_transition: slow(),
+        ..Controls::new(flow)
+    };
+    let props = FlowProps {
+        layers: vec![(
+            LayerPosition::Foreground,
+            Rc::new(move |flow, _, _| controls(flow).into_any_element()),
+        )],
+        ..abc()
+    };
+    let mut test = Test::new(props, cx);
+    // the window has another size than at the first fit
+    test.update(|flow, cx| {
+        flow.fit_view(
+            FitViewOptionsBase::default(),
+            TransitionOptions::default(),
+            cx,
+        )
+        .detach()
+    });
+    let target = test.viewport();
+    test.update(|flow, cx| {
+        flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+            .detach()
+    });
+    test.click(at(28.0, 28.0), NONE);
+    assert_ne!(test.viewport(), target);
+    finish_transition(&mut test);
+    assert_eq!(test.viewport(), target);
+}
+
 #[gpui::test]
 fn an_app_that_accepts_changes_gets_the_uncontrolled_behavior(cx: &mut TestAppContext) {
     let steps = |mut test: Test| {

@@ -109,7 +109,7 @@ Listen with `cx.subscribe(&flow, ..)`; each handler is a variant of `FlowEvent`.
 | `screenToFlowPosition`, `flowToScreenPosition` | `screen_to_flow_position` (`screen_to_flow_position_with` for `snapToGrid` and `snapGrid`), `flow_to_screen_position`; screen means window pixels |
 | `viewportInitialized` | `viewport_initialized()` |
 
-The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionOptions`. The other `FitViewOptions` (`padding`, `includeHiddenNodes`, `minZoom`, `maxZoom`, `nodes`) are `FitViewOptionsBase`. The `fit_view_options` fields of `FlowProps` and `Controls` take only `FitViewOptionsBase`, so those fits are not animated.
+The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionOptions`. The other `FitViewOptions` (`padding`, `includeHiddenNodes`, `minZoom`, `maxZoom`, `nodes`) are `FitViewOptionsBase`. `FlowProps` and `Controls` have a field for each, `fit_view_options` and `fit_view_transition`.
 
 ## Hooks
 
@@ -185,7 +185,7 @@ The keys of `AriaLabelConfig` become fields with `_` for `.`: `node_a11y_descrip
 |---|---|
 | `id`, `selected`, `dragging`, `selectable`, `draggable`, `isConnectable`, `zIndex` | the same fields of `NodeProps` |
 | `positionAbsoluteX`, `positionAbsoluteY` | `position_absolute` |
-| `data`, `type`, `deletable`, `dragHandle`, `parentId`, `sourcePosition`, `targetPosition`, `width`, `height` | fields of `NodeProps::node`; the measured size is in `node.measured` |
+| `data`, `type`, `deletable`, `dragHandle`, `parentId`, `sourcePosition`, `targetPosition`, `width`, `height` | fields of `NodeProps::node`; the measured size is in `node.measured`. `type` is `None` when unset, React Flow passes `'default'` |
 
 ### `EdgeProps`
 
@@ -219,7 +219,7 @@ The keys of `AriaLabelConfig` become fields with `_` for `.`: `node_a11y_descrip
 
 ### `Handle`
 
-`type` and `position` are the arguments of `NodeProps::handle`. `id`, `isConnectable`, `isConnectableStart`, `isConnectableEnd`, `isValidConnection` and `onConnect` are builder methods of `Handle`.
+`type` and `position` are the arguments of `NodeProps::handle`. `id`, `isConnectable`, `isConnectableStart`, `isConnectableEnd`, `isValidConnection` and `onConnect` are builder methods of `Handle`. `isConnectable` defaults to the `is_connectable` of the node, not to `true`.
 
 ### `Background`, `Controls`, `MiniMap`, `Panel`
 
@@ -235,6 +235,8 @@ Props are fields of the same name in `snake_case`, set with `Background { gap: [
 `MiniMap::node_component` returns no element: it paints the node with the `Window`. It gets `MiniMapNodeProps`: `borderRadius`, `color`, `selected`, `strokeColor` and `strokeWidth` are its fields; `x`, `y`, `width` and `height` are `bounds`, in window pixels; `id` and `style` are in `node`; `onClick` is `MiniMap::on_node_click`; `className` and `shapeRendering`: none.
 
 ### `NodeResizer`, `NodeResizeControl`, `NodeToolbar`, `EdgeToolbar`
+
+`className`: none. `style` of the toolbars: the methods of `Styled`.
 
 | Component | Fields | Other |
 |---|---|---|
