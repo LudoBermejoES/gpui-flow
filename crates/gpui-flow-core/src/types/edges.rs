@@ -58,7 +58,7 @@ pub struct EdgeBase<D = ()> {
     )]
     pub aria_label: Option<Option<String>>,
     /// Role for screen readers, a name of ARIA like `"button"`.
-    /// An unknown name counts as none.
+    /// An unknown name counts as not set, and so do `none` and `presentation`.
     pub aria_role: Option<String>,
     /// Width of the invisible area around the edge that makes it easier to click.
     pub interaction_width: Option<f64>,

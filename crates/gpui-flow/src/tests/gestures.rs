@@ -1146,6 +1146,41 @@ fn takes_a_press_on_a_nodrag_child_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(NODRAG, cx);
 }
 
+/// In React Flow the wrapper is an `application` and the label is text in the node.
+#[gpui::test]
+fn a_screen_reader_gets_the_flow_and_the_text_of_its_nodes(cx: &mut TestAppContext) {
+    let node = |id: &str, y| {
+        Node::new(
+            id,
+            XYPosition::new(100.0, y),
+            gpui::SharedString::from("Text"),
+        )
+    };
+    let mut group = node("group", 300.0);
+    group.r#type = Some("group".into());
+    let props = FlowProps::<gpui::SharedString> {
+        default_nodes: Some(vec![node("a", 100.0), group]),
+        ..FlowProps::default()
+    };
+    let (flow, cx) = cx.add_window_view(|_, cx| crate::Flow::new(props, cx));
+    cx.simulate_accessibility_activation();
+    cx.update(|window, cx| {
+        window.focus(&flow.focus_handle(cx), cx);
+        window.refresh();
+    });
+    cx.run_until_parked();
+    let tree = cx.update(|window, _| window.debug_a11y_tree_json());
+    let tree = parse(&tree.expect("a tree"));
+    let nodes = tree["nodes"].as_object().unwrap();
+    let count = |key: &str, value: &str| {
+        let nodes = nodes.values();
+        nodes.filter(|node| node["aria"][key] == value).count()
+    };
+    assert_eq!(count("role", "Application"), 1);
+    assert_eq!(count("role_description", "node"), 2);
+    assert_eq!(count("value", "Text"), 1);
+}
+
 /// The labels of the children of each node in the accessibility tree.
 fn handle_labels(cx: &mut VisualTestContext) -> Vec<Vec<String>> {
     let tree = cx.update(|window, _| window.debug_a11y_tree_json());

@@ -9,7 +9,7 @@ use std::{
 use futures_channel::oneshot;
 use gpui::{
     Bounds, Context, EventEmitter, FocusHandle, Focusable, IntoElement, Pixels, Point, Render,
-    Subscription, Task, Window, div, point, prelude::*, px,
+    Role, Subscription, Task, Window, div, point, prelude::*, px,
 };
 use gpui_flow_core::*;
 use web_time::Instant;
@@ -1149,7 +1149,9 @@ impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
             .attribution_position
             .filter(|_| !self.props.hide_attribution)
             .map(|position| attribution(position, &self.props.theme));
-        pane.track_focus(&self.focus_handle)
+        pane.id("flow")
+            .role(Role::Application)
+            .track_focus(&self.focus_handle)
             .key_context("Flow")
             .on_key_down(cx.listener(Self::on_key_down))
             .on_key_up(cx.listener(Self::on_key_up))

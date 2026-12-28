@@ -1,19 +1,24 @@
 //! What a screen reader gets of the flow: roles, names and descriptions as `NodeWrapper`,
 //! `EdgeWrapper`, `A11yDescriptions` and `Handle` set them.
 
+use std::collections::HashMap;
+
 use gpui::{
-    AnyElement, App, FocusHandle, Pixels, Point, Role, SharedString, Window,
+    AnyElement, FocusHandle, Pixels, Point, Role, SharedString, Window,
     accesskit::{self, Live},
     div,
     prelude::*,
 };
 use gpui_flow_core::*;
 
-use crate::{EdgeData, Flow, NodeData, Target, handle::HandleRef};
+use crate::{EdgeData, Flow, NodeData, Target};
 
 /// A drawn node or edge, `None` for the place of a gone element in the order of Tab, with its tab
 /// stop if it can take the focus.
 pub(crate) type FocusStop = (Option<Target>, Option<FocusHandle>);
+
+/// The corners of the drawn handles by the id of their node, in window coordinates.
+pub(crate) type HandleRects = HashMap<String, Vec<(Point<Pixels>, Point<Pixels>)>>;
 
 /// The role of an ARIA name. `none` and `presentation` have none, like an unknown name.
 fn role_of(name: &str) -> Option<Role> {
@@ -95,6 +100,8 @@ struct Entry {
     role: Role,
     label: Option<String>,
     description: Option<String>,
+    /// What a sighted user reads in it. gpui leaves plain text out of the tree.
+    text: Option<SharedString>,
     /// In window coordinates, like `handles`.
     bounds: Option<(Point<Pixels>, Point<Pixels>)>,
     handles: Vec<(Point<Pixels>, Point<Pixels>)>,
@@ -110,7 +117,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         &self,
         target: &Target,
         labels: &AriaLabelConfig,
-        handles: &[(&HandleRef, Point<Pixels>, Point<Pixels>)],
+        handles: &mut HandleRects,
     ) -> Option<Entry> {
         match target {
             Target::Node(id) => {
@@ -128,15 +135,15 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     label: node.aria_label.clone(),
                     description: (!self.props.disable_keyboard_a11y)
                         .then(|| labels.node_a11y_description_default.clone()),
+                    // the built-in group does not draw its label
+                    text: (node.r#type.as_deref() != Some("group"))
+                        .then(|| node.data.label())
+                        .flatten(),
                     bounds: Some((
                         self.flow_to_screen_position(at),
                         self.flow_to_screen_position(end),
                     )),
-                    handles: handles
-                        .iter()
-                        .filter(|(handle, ..)| handle.node_id == *id)
-                        .map(|&(_, from, to)| (from, to))
-                        .collect(),
+                    handles: handles.remove(id).unwrap_or_default(),
                 })
             }
             Target::Edge(id) => {
@@ -164,6 +171,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     role: role.unwrap_or(if focusable { Role::Group } else { Role::Image }),
                     label,
                     description: focusable.then(|| labels.edge_a11y_description_default.clone()),
+                    text: None,
                     bounds,
                     handles: Vec::new(),
                 })
@@ -178,9 +186,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     pub(crate) fn focus_elements(
         &self,
         stops: Vec<FocusStop>,
-        handles: &[(&HandleRef, Point<Pixels>, Point<Pixels>)],
-        window: &mut Window,
-        _: &mut App,
+        mut handles: HandleRects,
+        window: &Window,
     ) -> Vec<AnyElement> {
         let active = window.is_a11y_active();
         let labels = active.then(|| self.aria_labels());
@@ -195,7 +202,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         for (target, focus) in stops {
             let element = div().when_some(focus.as_ref(), |div, focus| div.track_focus(focus));
             let entry = labels.as_ref().zip(target.as_ref());
-            let entry = entry.and_then(|(labels, target)| self.a11y_entry(target, labels, handles));
+            let entry =
+                entry.and_then(|(labels, target)| self.a11y_entry(target, labels, &mut handles));
             let Some(entry) = entry else {
                 if focus.is_some() {
                     elements.push(element.into_any_element());
@@ -218,6 +226,15 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     node.set_role_description(entry.kind);
                     if let Some(bounds) = entry.bounds {
                         node.set_bounds(rect(bounds));
+                    }
+                    if let Some(text) = entry.text {
+                        let mut label = accesskit::Node::new(Role::Label);
+                        label.set_value(text.to_string());
+                        if let Some(bounds) = entry.bounds {
+                            label.set_bounds(rect(bounds));
+                        }
+                        let id = builder.synthetic_node_id("text");
+                        builder.push_child(id, label);
                     }
                     for (index, bounds) in entry.handles.into_iter().enumerate() {
                         // React's handles have no role or name, those of Svelte and Vue do

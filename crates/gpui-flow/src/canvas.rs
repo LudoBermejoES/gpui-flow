@@ -13,6 +13,7 @@ use gpui_flow_core::*;
 
 use crate::{
     BaseEdge, EdgeData, Flow, LayerPosition, NodeData, NodeProps, Target,
+    a11y::HandleRects,
     edges::{EdgePaintProps, EdgePainter, Markers, PathEnd, paint_marker},
     flow::RenderedItem,
     handle::node_rect,
@@ -821,18 +822,15 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let selection_boxes = self.selection_boxes(window, cx);
             // after the nodes, whose handles they tell
             let mut focus_stops = {
-                let handles = handles.borrow();
-                let handles: Vec<_> = handles
-                    .handles
-                    .iter()
-                    .map(|drawn| {
-                        let end = drawn.bounds.bottom_right();
-                        (&drawn.handle, drawn.bounds.origin, end)
-                    })
-                    .collect();
-                self.flow.update(cx, |flow, cx| {
-                    flow.focus_elements(stops, &handles, window, cx)
-                })
+                let mut rects = HandleRects::new();
+                if window.is_a11y_active() {
+                    for drawn in &handles.borrow().handles {
+                        let rect = (drawn.bounds.origin, drawn.bounds.bottom_right());
+                        let node_id = drawn.handle.node_id.clone();
+                        rects.entry(node_id).or_default().push(rect);
+                    }
+                }
+                self.flow.read(cx).focus_elements(stops, rects, window)
             };
             for element in &mut focus_stops {
                 let available = size(AvailableSpace::MinContent, AvailableSpace::MinContent);
