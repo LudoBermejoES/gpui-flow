@@ -12,7 +12,7 @@
 // input and by the `ms` of a `wait`; the replay does the same.
 //
 // The page is Chromium on Linux, where React Flow has other default keys and wheel factors than on
-// macOS. A case with `os: 'mac'` is recorded and replayed only there.
+// macOS. A case with `os: 'linux'` or `os: 'mac'` is recorded as there and replayed only there.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { reference } from './reference.mjs';
@@ -73,7 +73,8 @@ const focus = (node) => ({ type: 'focus', node });
 const animated = (...steps) => steps.flat().map((step) => ({ ...step, animated: true }));
 /**
  * Steps with a transition that a gesture cuts off. Where it is cut depends on the frames, so the
- * replay only compares the events other than the moves, up to the end of the case.
+ * replay only compares the events other than the moves, up to the end of the case, and what the
+ * gestures from the one that cuts it off on add to the viewport.
  */
 const interrupted = (...steps) => steps.flat().map((step) => ({ ...step, interrupted: true }));
 /** A double click on the pane and what happens while it zooms. */
@@ -91,6 +92,25 @@ const pinch = (x, y, ...deltas) => [
   key('Control', false),
   wait(400),
 ];
+
+/** Held while `steps` happen. */
+const holding = (name, ...steps) => [key(name, true), ...steps.flat(), key(name, false)];
+/** The same case as on Linux and as on macOS, for what React Flow does differently there. */
+const perSystem = (one) => [
+  { ...one, os: 'linux' },
+  { ...one, name: `${one.name} on macOS`, os: 'mac' },
+];
+/** Shift with a wheel while it pans. */
+const shiftWheel = {
+  name: 'shift and wheel with pan on scroll',
+  flow: with_({ panOnScroll: true }),
+  steps: [move(500, 200), ...holding('Shift', ...scroll(500, 200, 100), ...scroll(500, 200, 100, 40))],
+};
+const zoomKey = (name) => ({
+  name: 'zoom activation key with pan on scroll',
+  flow: with_({ panOnScroll: true }),
+  steps: [move(300, 200), key(name, true), wheel(300, 200, -100), key(name, false), wait(400)],
+});
 
 const panZoom = [
   {
@@ -165,12 +185,12 @@ const panZoom = [
     flow: with_({ panOnScroll: true, panOnScrollMode: 'horizontal' }),
     steps: [move(500, 200), ...scroll(500, 200, 100, 40), ...scroll(500, 200, 100)],
   },
-  {
+  ...perSystem({
     name: 'pinch',
     flow: with_({ zoomActivationKeyCode: 'Meta' }),
     steps: [...pinch(300, 200, -100, -100, 50), ...pinch(300, 200, -5000, -100), ...pinch(300, 200, -100)],
-  },
-  {
+  }),
+  ...perSystem({
     name: 'pinch with pan on scroll',
     flow: with_({ panOnScroll: true, zoomActivationKeyCode: 'Meta' }),
     steps: [
@@ -181,27 +201,37 @@ const panZoom = [
       ...pinch(300, 200, 5000),
       ...pinch(300, 200, 100),
     ],
-  },
+  }),
+  { ...zoomKey('Control'), os: 'linux' },
+  { ...zoomKey('Meta'), name: 'zoom activation key with pan on scroll on macOS', os: 'mac' },
+  // macOS zooms ten times as far for a pinch
   {
-    name: 'zoom activation key with pan on scroll',
-    flow: with_({ panOnScroll: true }),
-    steps: [move(300, 200), key('Control', true), wheel(300, 200, -100), key('Control', false), wait(400)],
+    name: 'small pinch',
+    os: 'mac',
+    flow: with_({ zoomActivationKeyCode: 'Meta' }),
+    steps: [...pinch(300, 200, -5, -5, 3)],
   },
+  ...perSystem(shiftWheel),
   {
+    name: 'double click at the zoom limit',
+    flow: with_({ maxZoom: 1 }),
+    steps: animated(doubleClick(500, 100), wait(400)),
+  },
+  ...perSystem({
     name: 'no zoom on pinch',
     flow: with_({ zoomOnPinch: false, zoomActivationKeyCode: 'Meta' }),
     steps: [...pinch(300, 200, -100), ...scroll(300, 200, -100)],
-  },
-  {
+  }),
+  ...perSystem({
     name: 'no zoom on scroll',
     flow: with_({ zoomOnScroll: false, zoomActivationKeyCode: 'Meta' }),
     steps: [move(300, 200), ...scroll(300, 200, -100), ...pinch(300, 200, -100)],
-  },
-  {
+  }),
+  ...perSystem({
     name: 'no prevent scrolling',
     flow: with_({ preventScrolling: false, zoomActivationKeyCode: 'Meta' }),
     steps: [move(300, 200), ...scroll(300, 200, 100), ...pinch(300, 200, -100)],
-  },
+  }),
   {
     name: 'translate extent',
     flow: with_({
@@ -327,8 +357,6 @@ const with__ = (id, x, y, fields) => ({ ...node(id, x, y), ...fields });
 /** A parent without handles, as the built-in group. */
 const group = (id, x, y, width, height) => ({ id, type: 'group', position: { x, y }, data: {}, width, height });
 const only = (...defaultNodes) => ({ defaultNodes });
-/** Held while `steps` happen. */
-const holding = (name, ...steps) => [key(name, true), ...steps.flat(), key(name, false)];
 /** Meta, because Chromium on macOS opens the context menu for a click with Control. */
 const multiSelect = { multiSelectionKeyCode: 'Meta' };
 /**
@@ -536,6 +564,33 @@ const nodeDrag = [
     name: 'auto pan with the parent',
     flow: childInParent(),
     steps: [...rest([100, 80], [795, 80], wait(96))],
+  },
+  {
+    name: 'auto pan against the translate extent on both axes',
+    flow: {
+      ...autoPanNodes(),
+      translateExtent: [
+        [0, 0],
+        [800, 600],
+      ],
+    },
+    steps: [...rest([150, 120], [796, 590], wait(96))],
+  },
+  {
+    // the first pan is for where the pointer was pressed
+    name: 'auto pan from a press at the edge',
+    flow: only(node('dragged', 720, 200), node('remaining', 100, 100)),
+    steps: [move(780, 220), down(780, 220), move(770, 225), move(760, 230), wait(32), up(760, 230), wait(100)],
+  },
+  {
+    name: 'multi selection key with node drag threshold 0',
+    flow: { ...multiSelect, nodeDragThreshold: 0, ...only(node('a', 100, 100), node('b', 100, 300)) },
+    steps: [...click(150, 120), ...holding('Meta', ...click(150, 320), ...click(150, 120))],
+  },
+  {
+    name: 'multi selection key and a drag that moves nothing',
+    flow: { ...multiSelect, snapToGrid: true, snapGrid: [20, 20], ...only(node('a', 100, 100), node('b', 100, 300)) },
+    steps: [...click(150, 120), ...holding('Meta', ...drag([150, 120], [153, 121]), ...drag([150, 320], [153, 321]))],
   },
   {
     name: 'out of the pane',
@@ -923,6 +978,18 @@ const connect = [
     steps: [...rest(HANDLE.aOut, [796, 300], wait(96))],
   },
   {
+    // `c` pans away from the resting pointer, the connection of the last move stays
+    name: 'drop on a handle that pans away',
+    flow: triple({ defaultNodes: [node('a', 100, 100), node('c', 740, 300)] }),
+    steps: [...path(HANDLE.aOut, [300, 200], [790, 290]).slice(0, -1), wait(32), up(790, 290), wait(100)],
+  },
+  {
+    // `c` pans under the resting pointer, which does not look for it
+    name: 'a handle that pans under the pointer',
+    flow: triple({ defaultNodes: [node('a', 100, 100), node('c', 800, 300)] }),
+    steps: [...path(HANDLE.aOut, [300, 200], [796, 290]).slice(0, -1), wait(64), up(796, 290), wait(100)],
+  },
+  {
     name: 'interaction disabled',
     flow: with_({
       nodesDraggable: false,
@@ -1000,6 +1067,28 @@ const selection = [
     flow: square({ defaultNodes: [node('a', 520, 200)], defaultEdges: [] }),
     cover: { x: 500, y: 100, width: 200, height: 400 },
     steps: holding('Shift', ...drag([400, 80], [570, 220])),
+  },
+  {
+    name: 'pane press released outside the pane',
+    flow: square({ panOnDrag: false }),
+    steps: [...click(130, 120), ...drag([700, 500], [900, 500])],
+  },
+  {
+    name: 'pane press released on an element over the pane',
+    flow: square({ panOnDrag: false }),
+    cover: { x: 500, y: 100, width: 200, height: 400 },
+    steps: [...click(130, 120), ...drag([450, 300], [550, 300])],
+  },
+  {
+    name: 'press on a node that does not drag, released outside the pane',
+    flow: square({ panOnDrag: false, nodesDraggable: false }),
+    steps: [...click(130, 120), ...drag([350, 120], [900, 120])],
+  },
+  {
+    name: 'press on a node that does not drag, released on an element over the pane',
+    flow: square({ panOnDrag: false, nodesDraggable: false }),
+    cover: { x: 500, y: 100, width: 200, height: 400 },
+    steps: [...click(130, 120), ...drag([350, 120], [550, 120])],
   },
   {
     name: 'auto pan while selecting',

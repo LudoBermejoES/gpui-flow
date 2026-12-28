@@ -577,6 +577,13 @@ fn without_moves(events: &[Value]) -> Value {
     Value::Array(names.collect())
 }
 
+/// What a step added to the viewport: the zoom factor and the pan on top of it.
+fn added(before: &Value, after: &Value) -> Value {
+    let factor = number(&after["zoom"]) / number(&before["zoom"]);
+    let pan = |axis| number(&after[axis]) - factor * number(&before[axis]);
+    json!({ "x": pan("x"), "y": pan("y"), "zoom": factor })
+}
+
 /// Runs the cases and returns the first difference of each.
 fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
     assert!(!list(cases).is_empty());
@@ -605,6 +612,10 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
         let steps = list(&case["steps"]);
         let mut expected = Vec::new();
         let mut edges = flow.read_with(cx, |flow, _| edges_json(flow.edges()));
+        // the viewports of xyflow and of the port after the last step
+        let mut previous = (Value::Null, Value::Null);
+        // set from the gesture that cuts off a transition on
+        let (mut waited, mut cut) = (false, false);
         for (index, step) in steps.iter().enumerate() {
             let input = &step["input"];
             let position = || at(number(&input["x"]) as f32, number(&input["y"]) as f32);
@@ -703,6 +714,39 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
             cx.run_until_parked();
 
             expected.extend(list(&step["events"]).iter().cloned());
+            // How far a transition got when it is cut off depends on the frames. What the gesture
+            // that cuts it off adds to the viewport does not.
+            if step["interrupted"] == true {
+                let now = (
+                    step["viewport"].clone(),
+                    viewport_json(flow.read_with(cx, |flow, _| flow.viewport())),
+                );
+                let cuts = !cut && waited && matches!(kind, "down" | "wheel");
+                waited |= kind == "wait";
+                if cuts {
+                    cut = true;
+                    let zoom = |viewport: &Value| number(&viewport["zoom"]);
+                    assert!(
+                        [&previous.0, &previous.1]
+                            .iter()
+                            .all(|viewport| 1.0 < zoom(viewport) && zoom(viewport) < 2.0),
+                        "{}, step {index}: not cut off while zooming: {previous:?}",
+                        text(&case["name"]),
+                    );
+                }
+                if cut && !same(&added(&previous.0, &now.0), &added(&previous.1, &now.1)) {
+                    differences.push(format!(
+                        "{}, step {index}: {input}\nxyflow from {} to {}\nport   from {} to {}",
+                        text(&case["name"]),
+                        previous.0,
+                        now.0,
+                        previous.1,
+                        now.1,
+                    ));
+                    break;
+                }
+                previous = now;
+            }
             let animated = step["animated"] == true;
             let more = steps.get(index + 1);
             let interrupted = step["interrupted"] == true;

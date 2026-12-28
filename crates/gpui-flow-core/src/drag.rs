@@ -197,7 +197,8 @@ pub struct NodeDrag {
     /// `None` when dragging the box around the selection.
     pub node_id: Option<String>,
     pub items: DragItems,
-    /// Pointer position relative to the pane, in pixels.
+    /// `mousePosition` of `XYDrag`, relative to the pane, in pixels: where the pointer last moved
+    /// the nodes, at first where it was pressed.
     pub pointer: XYPosition,
     initial_pointer: XYPosition,
     last_position: XYPosition,

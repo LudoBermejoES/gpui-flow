@@ -11040,6 +11040,628 @@
   ]
  },
  {
+  "name": "drop on a handle that pans away",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 740,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": []
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 139
+    },
+    "events": [
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 139,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "a"
+     },
+     {
+      "name": "ConnectStart",
+      "handle": {
+       "nodeId": "a",
+       "id": null,
+       "type": "source"
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 790,
+     "y": 290
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -11.25,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -11.25,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -11.25,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 32
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -11.25,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -22.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -22.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -22.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -33.75,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -33.75,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -33.75,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 790,
+     "y": 290,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "Connect",
+      "connection": {
+       "source": "a",
+       "sourceHandle": null,
+       "target": "c",
+       "targetHandle": null
+      }
+     },
+     {
+      "name": "ConnectEnd",
+      "state": {
+       "isValid": true,
+       "from": {
+        "x": 150,
+        "y": 140
+       },
+       "fromHandle": {
+        "nodeId": "a",
+        "id": null,
+        "type": "source"
+       },
+       "to": {
+        "x": 823.75,
+        "y": 300
+       },
+       "toHandle": {
+        "nodeId": "c",
+        "id": null,
+        "type": "target",
+        "x": 790,
+        "y": 300
+       }
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -33.75,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -33.75,
+     "y": 0,
+     "zoom": 1
+    },
+    "edges": [
+     {
+      "id": "xy-edge__a-c",
+      "source": "a",
+      "target": "c"
+     }
+    ]
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 100
+    },
+    "events": [],
+    "viewport": {
+     "x": -33.75,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "a handle that pans under the pointer",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 800,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": []
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 150,
+     "y": 139
+    },
+    "events": [
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 150,
+     "y": 139,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "a"
+     },
+     {
+      "name": "ConnectStart",
+      "handle": {
+       "nodeId": "a",
+       "id": null,
+       "type": "source"
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 796,
+     "y": 290
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -13.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -13.5,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -13.5,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 64
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -13.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -27,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -27,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -27,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -40.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -40.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -40.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -54,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -54,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -54,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -67.5,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -67.5,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -67.5,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 796,
+     "y": 290,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "ConnectEnd",
+      "state": {
+       "isValid": null,
+       "from": {
+        "x": 150,
+        "y": 140
+       },
+       "fromHandle": {
+        "nodeId": "a",
+        "id": null,
+        "type": "source"
+       },
+       "to": {
+        "x": 863.5,
+        "y": 290
+       },
+       "toHandle": null
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -67.5,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -67.5,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 100
+    },
+    "events": [],
+    "viewport": {
+     "x": -67.5,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
   "name": "interaction disabled",
   "flow": {
    "defaultNodes": [

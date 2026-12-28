@@ -3388,6 +3388,7 @@
    ],
    "zoomActivationKeyCode": "Meta"
   },
+  "os": "linux",
   "steps": [
    {
     "input": {
@@ -3778,6 +3779,470 @@
   ]
  },
  {
+  "name": "pinch on macOS",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "zoomActivationKeyCode": "Meta"
+  },
+  "os": "mac",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": 50,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -5000,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   }
+  ]
+ },
+ {
   "name": "pinch with pan on scroll",
   "flow": {
    "defaultNodes": [
@@ -3852,6 +4317,7 @@
    "panOnScroll": true,
    "zoomActivationKeyCode": "Meta"
   },
+  "os": "linux",
   "steps": [
    {
     "input": {
@@ -4464,6 +4930,693 @@
   ]
  },
  {
+  "name": "pinch with pan on scroll on macOS",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "panOnScroll": true,
+   "zoomActivationKeyCode": "Meta"
+  },
+  "os": "mac",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -5000,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": 5000,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 150,
+       "y": 100,
+       "zoom": 0.5
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 150,
+       "y": 100,
+       "zoom": 0.5
+      }
+     }
+    ],
+    "viewport": {
+     "x": 150,
+     "y": 100,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 150,
+     "y": 100,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 150,
+       "y": 100,
+       "zoom": 0.5
+      }
+     }
+    ],
+    "viewport": {
+     "x": 150,
+     "y": 100,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 150,
+     "y": 100,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 150,
+     "y": 100,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 150,
+       "y": 100,
+       "zoom": 0.5
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 150,
+       "y": 100,
+       "zoom": 0.5
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 150,
+       "y": 100,
+       "zoom": 0.5
+      }
+     }
+    ],
+    "viewport": {
+     "x": 150,
+     "y": 100,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 150,
+     "y": 100,
+     "zoom": 0.5
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 150,
+       "y": 100,
+       "zoom": 0.5
+      }
+     }
+    ],
+    "viewport": {
+     "x": 150,
+     "y": 100,
+     "zoom": 0.5
+    }
+   }
+  ]
+ },
+ {
   "name": "zoom activation key with pan on scroll",
   "flow": {
    "defaultNodes": [
@@ -4537,6 +5690,7 @@
    ],
    "panOnScroll": true
   },
+  "os": "linux",
   "steps": [
    {
     "input": {
@@ -4645,6 +5799,1353 @@
   ]
  },
  {
+  "name": "zoom activation key with pan on scroll on macOS",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "panOnScroll": true
+  },
+  "os": "mac",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Meta",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -44.60950649911052,
+       "y": -29.739670999407025,
+       "zoom": 1.148698354997035
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -44.60950649911052,
+       "y": -29.739670999407025,
+       "zoom": 1.148698354997035
+      }
+     }
+    ],
+    "viewport": {
+     "x": -44.60950649911052,
+     "y": -29.739670999407025,
+     "zoom": 1.148698354997035
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Meta",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -44.60950649911052,
+     "y": -29.739670999407025,
+     "zoom": 1.148698354997035
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -44.60950649911052,
+       "y": -29.739670999407025,
+       "zoom": 1.148698354997035
+      }
+     }
+    ],
+    "viewport": {
+     "x": -44.60950649911052,
+     "y": -29.739670999407025,
+     "zoom": 1.148698354997035
+    }
+   }
+  ]
+ },
+ {
+  "name": "small pinch",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "zoomActivationKeyCode": "Meta"
+  },
+  "os": "mac",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -5,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -21.53203876088793,
+       "y": -14.35469250725862,
+       "zoom": 1.0717734625362931
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -21.53203876088793,
+       "y": -14.35469250725862,
+       "zoom": 1.0717734625362931
+      }
+     }
+    ],
+    "viewport": {
+     "x": -21.53203876088793,
+     "y": -14.35469250725862,
+     "zoom": 1.0717734625362931
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -5,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -44.609506499110466,
+       "y": -29.739670999406968,
+       "zoom": 1.1486983549970349
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -44.609506499110466,
+       "y": -29.739670999406968,
+       "zoom": 1.1486983549970349
+      }
+     }
+    ],
+    "viewport": {
+     "x": -44.609506499110466,
+     "y": -29.739670999406968,
+     "zoom": 1.1486983549970349
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": 3,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -30.571534762983106,
+       "y": -20.3810231753221,
+       "zoom": 1.1019051158766104
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -30.571534762983106,
+       "y": -20.3810231753221,
+       "zoom": 1.1019051158766104
+      }
+     }
+    ],
+    "viewport": {
+     "x": -30.571534762983106,
+     "y": -20.3810231753221,
+     "zoom": 1.1019051158766104
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -30.571534762983106,
+     "y": -20.3810231753221,
+     "zoom": 1.1019051158766104
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -30.571534762983106,
+       "y": -20.3810231753221,
+       "zoom": 1.1019051158766104
+      }
+     }
+    ],
+    "viewport": {
+     "x": -30.571534762983106,
+     "y": -20.3810231753221,
+     "zoom": 1.1019051158766104
+    }
+   }
+  ]
+ },
+ {
+  "name": "shift and wheel with pan on scroll",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "panOnScroll": true
+  },
+  "os": "linux",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 500,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": true,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -50,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -50,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -50,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -50,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -50,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 500,
+     "y": 200,
+     "deltaX": 40,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": true,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -100,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -100,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -100,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -100,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -100,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -100,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "shift and wheel with pan on scroll on macOS",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "panOnScroll": true
+  },
+  "os": "mac",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 500,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": true,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": -50,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": -50,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": -50,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": -50,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": -50,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 500,
+     "y": 200,
+     "deltaX": 40,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": true,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -20,
+       "y": -100,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": -20,
+       "y": -100,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -20,
+     "y": -100,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -20,
+       "y": -100,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -20,
+     "y": -100,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -20,
+     "y": -100,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "double click at the zoom limit",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "maxZoom": 1
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "animated": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "animated": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 1
+    },
+    "animated": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "animated": true,
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 500,
+     "y": 100,
+     "button": 0,
+     "count": 2
+    },
+    "animated": true,
+    "events": [
+     {
+      "name": "PaneClick"
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "animated": true,
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
   "name": "no zoom on pinch",
   "flow": {
    "defaultNodes": [
@@ -4719,6 +7220,221 @@
    "zoomOnPinch": false,
    "zoomActivationKeyCode": "Meta"
   },
+  "os": "linux",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -44.60950649911052,
+       "y": -29.739670999407025,
+       "zoom": 1.148698354997035
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -44.60950649911052,
+       "y": -29.739670999407025,
+       "zoom": 1.148698354997035
+      }
+     }
+    ],
+    "viewport": {
+     "x": -44.60950649911052,
+     "y": -29.739670999407025,
+     "zoom": 1.148698354997035
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -44.60950649911052,
+       "y": -29.739670999407025,
+       "zoom": 1.148698354997035
+      }
+     }
+    ],
+    "viewport": {
+     "x": -44.60950649911052,
+     "y": -29.739670999407025,
+     "zoom": 1.148698354997035
+    }
+   }
+  ]
+ },
+ {
+  "name": "no zoom on pinch on macOS",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "zoomOnPinch": false,
+   "zoomActivationKeyCode": "Meta"
+  },
+  "os": "mac",
   "steps": [
    {
     "input": {
@@ -4932,6 +7648,7 @@
    "zoomOnScroll": false,
    "zoomActivationKeyCode": "Meta"
   },
+  "os": "linux",
   "steps": [
    {
     "input": {
@@ -5084,6 +7801,233 @@
   ]
  },
  {
+  "name": "no zoom on scroll on macOS",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "zoomOnScroll": false,
+   "zoomActivationKeyCode": "Meta"
+  },
+  "os": "mac",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   }
+  ]
+ },
+ {
   "name": "no prevent scrolling",
   "flow": {
    "defaultNodes": [
@@ -5158,6 +8102,7 @@
    "preventScrolling": false,
    "zoomActivationKeyCode": "Meta"
   },
+  "os": "linux",
   "steps": [
    {
     "input": {
@@ -5305,6 +8250,233 @@
      "x": -44.60950649911052,
      "y": -29.739670999407025,
      "zoom": 1.148698354997035
+    }
+   }
+  ]
+ },
+ {
+  "name": "no prevent scrolling on macOS",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "preventScrolling": false,
+   "zoomActivationKeyCode": "Meta"
+  },
+  "os": "mac",
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": 100,
+     "deltaMode": 0,
+     "ctrlKey": false,
+     "shiftKey": false,
+     "prevented": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 300,
+     "y": 200
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wheel",
+     "x": 300,
+     "y": 200,
+     "deltaX": 0,
+     "deltaY": -100,
+     "deltaMode": 0,
+     "ctrlKey": true,
+     "shiftKey": false,
+     "prevented": true
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Control",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 400
+    },
+    "events": [
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -300,
+       "y": -200,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -300,
+     "y": -200,
+     "zoom": 2
     }
    }
   ]
