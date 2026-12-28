@@ -611,7 +611,7 @@ prop	ReactFlowProps	ariaLabelConfig	pending
 prop	ReactFlowProps	attributionPosition	ported:crates/gpui-flow/src/tests/components.rs::the_attribution_sits_at_its_position
 prop	ReactFlowProps	autoPanOnConnect	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	autoPanOnNodeDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
-prop	ReactFlowProps	autoPanOnNodeFocus	pending
+prop	ReactFlowProps	autoPanOnNodeFocus	recorded:crates/gpui-flow/src/tests/recorded/node-focus.json
 prop	ReactFlowProps	autoPanOnSelection	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 prop	ReactFlowProps	autoPanSpeed	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 prop	ReactFlowProps	connectOnClick	recorded:crates/gpui-flow/src/tests/recorded/connect.json

@@ -1605,7 +1605,40 @@ const focusing = [
   { name: 'a press on the end of an edge focuses the edge', flow: reconnectable(), steps: [...drag([150, 291], [400, 400]), ...tab] },
 ];
 
+/** `autoPanOnNodeFocus`: only the keyboard brings a focused node that is wholly outside into view. */
+const spread = (nodes, props) => with_({ defaultNodes: nodes, defaultEdges: [], ...props });
+const outside = (props) => spread([node('a', 100, 100), node('b', 1500, 300)], props);
+const panning = [
+  { name: 'tab to a node outside the view and back', flow: outside(), steps: [...tabs(2), ...backTab] },
+  {
+    name: 'tab to nodes at the border of the view',
+    // `b` shows a strip of 1px, `c` only touches the border
+    flow: spread([node('a', 100, 100), node('b', 799, 200), node('c', 800, 400)]),
+    steps: [...tabs(3)],
+  },
+  {
+    name: 'tab to a node outside a zoomed view',
+    flow: spread([node('a', 100, 100), node('b', 1700, 300)], { defaultViewport: { x: 10, y: 20, zoom: 0.5 } }),
+    steps: [...tabs(2)],
+  },
+  {
+    name: 'tab to a child node outside the view',
+    // React Flow centres on `position`, which is relative to the parent
+    flow: spread([node('p', 200, 1000), with__('c', 1500, 100, { parentId: 'p' })]),
+    steps: [...tabs(2)],
+  },
+  { name: 'no auto pan on node focus', flow: outside({ autoPanOnNodeFocus: false }), steps: [...tabs(2)] },
+  { name: 'no auto pan without keyboard accessibility', flow: outside({ disableKeyboardA11y: true }), steps: [...tabs(2)] },
+  {
+    name: 'a click on a node outside the view',
+    // its handle reaches 3px into the view
+    flow: spread([node('a', 100, 601)]),
+    steps: [...click(150, 599), ...press('Enter')],
+  },
+];
+
 const areas = {
+  'node-focus': panning.map((one) => ({ ...one, focus: true })),
   focus: focusing.map((one) => ({ ...one, focus: true })),
   keys,
   selection,

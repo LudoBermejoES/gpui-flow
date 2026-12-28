@@ -20,6 +20,7 @@ const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
 const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
 const NODRAG: &str = include_str!("recorded/nodrag.json");
 const FOCUS: &str = include_str!("recorded/focus.json");
+const NODE_FOCUS: &str = include_str!("recorded/node-focus.json");
 
 /// As `FRAME` of the recorder.
 const FRAME: Duration = Duration::from_millis(16);
@@ -302,6 +303,7 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             }
             "nodesFocusable" => props.nodes_focusable = flag(),
             "edgesFocusable" => props.edges_focusable = flag(),
+            "autoPanOnNodeFocus" => props.auto_pan_on_node_focus = flag(),
             "disableKeyboardA11y" => props.disable_keyboard_a11y = flag(),
             "nodesConnectable" => props.nodes_connectable = flag(),
             "elementsSelectable" => props.elements_selectable = flag(),
@@ -1002,6 +1004,11 @@ fn shows_the_viewport_of_react_flow_for_its_props(cx: &mut TestAppContext) {
 #[gpui::test]
 fn focuses_and_selects_with_the_keys_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(FOCUS, cx);
+}
+
+#[gpui::test]
+fn shows_a_node_that_the_keyboard_focuses_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(NODE_FOCUS, cx);
 }
 
 #[gpui::test]

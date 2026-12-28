@@ -436,6 +436,8 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
 
     pub auto_pan_on_connect: bool,
     pub auto_pan_on_node_drag: bool,
+    /// Centers a node that the keyboard focuses outside the view.
+    pub auto_pan_on_node_focus: bool,
     pub auto_pan_on_selection: bool,
     /// Pixels per 60th of a second.
     pub auto_pan_speed: f64,
@@ -522,6 +524,7 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             on_edges_change_middleware: Vec::new(),
             auto_pan_on_connect: true,
             auto_pan_on_node_drag: true,
+            auto_pan_on_node_focus: true,
             auto_pan_on_selection: true,
             auto_pan_speed: 15.0,
             selection_on_drag: false,

@@ -6,7 +6,7 @@ use std::collections::HashSet;
 use gpui::{Context, FocusHandle, Window};
 use gpui_flow_core::*;
 
-use crate::{BaseEdge, EdgeData, Flow, NodeData, Target, flow::RenderedItem};
+use crate::{BaseEdge, EdgeData, Flow, NodeData, Target, TransitionOptions, flow::RenderedItem};
 
 impl<N: NodeData, E: EdgeData> Flow<N, E> {
     /// The node or edge that has the focus.
@@ -82,6 +82,41 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
     }
 
+    /// `onFocus` of `NodeWrapper`: a node that the keyboard focuses wholly outside the view is
+    /// centred. By `position` even for a child node, as React Flow does.
+    fn show_focused_node(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let focused = self.focused_element(window);
+        if focused == self.focused || !window.last_input_was_keyboard() {
+            return;
+        }
+        let Some(Target::Node(id)) = focused else {
+            return;
+        };
+        if self.props.disable_keyboard_a11y || !self.props.auto_pan_on_node_focus {
+            return;
+        }
+        let Some(node) = self.node_lookup.get(&id) else {
+            return;
+        };
+        let Dimensions { width, height } = self.dimensions();
+        let pane = Rect {
+            x: 0.0,
+            y: 0.0,
+            width,
+            height,
+        };
+        let Viewport { x, y, zoom } = self.viewport();
+        let within = get_nodes_inside(&self.node_lookup, pane, [x, y, zoom], true, false);
+        if within.iter().any(|node| node.id == id) {
+            return;
+        }
+        let Dimensions { width, height } = get_node_dimensions(&**node);
+        let XYPosition { x, y } = node.position;
+        let center = XYPosition::new(x + width / 2.0, y + height / 2.0);
+        self.set_center(center, Some(zoom), TransitionOptions::default(), cx)
+            .detach();
+    }
+
     /// Before the draw, so that the focus of an element that is deleted, hidden or no longer
     /// focusable is never lost: the app would hear `on_focus_lost` and the keys be released.
     pub(crate) fn keep_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -94,6 +129,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         {
             self.blur_element(window, cx);
         }
+        self.show_focused_node(window, cx);
     }
 
     /// Keeps a tab stop for each drawn element that can take the focus, and returns them in the
