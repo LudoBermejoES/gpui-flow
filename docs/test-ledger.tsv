@@ -1,0 +1,230 @@
+kind	file	test	status
+e2e	tests/playwright/e2e/background.spec.ts	Background > applies both the offset and the half-cell centering for a non-zero offset	pending
+e2e	tests/playwright/e2e/background.spec.ts	Background > centers the dot pattern with default gap and no offset (zoom 1, pan 0,0)	pending
+e2e	tests/playwright/e2e/background.spec.ts	Background with a negative offset > creates a valid pattern transform	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > clicking a node does not cancel a pending click connection	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > clicking another handle still completes a connection	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > dragging a selection does not cancel a pending click connection	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > dropping a dragged connection on the pane does not fire pane click	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > handle with isConnectableEnd false > releasing a connection drag on it does not start a click connection	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > handle with isConnectableEnd false > stays clickable while it is the click connection source	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect)	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect-selection)	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > panning does not cancel a pending click connection	pending
+e2e	tests/playwright/e2e/connection-hooks.spec.ts	React hooks > reports added and removed connections, including the last connection	pending
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > fits the view	pending
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > renders the control buttons	pending
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > toggles the interactivity	pending
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms in	pending
+e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms out	pending
+e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > returns null for an unknown edge id	pending
+e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > skips selection renders but updates for changed data	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > animated=true add "animated" class	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > aria-lable is working	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > classes get applied	n/a:CSS classes
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > deletable=false prevents deleting of edges	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > deleting edges is possible	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > hidden=true hides edge	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > interactionWidth is working	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > marker-start, marker-end set markers	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > selectable=false prevents selecting of edges	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > styles get applied	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > sub flow: child node to child node, z-index	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > sub flow: normal node to child node, z-index	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > z-index	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > zIndex sets z-index of edge svgs	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > selection > selecting an edge by click	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > selection > selecting multiple edges by meta-click	pending
+e2e	tests/playwright/e2e/edges.spec.ts	elevate edges on select for overlapping reconnect anchors > selected edge gets elevated z-index above non-selected overlapping edge	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useEdges > returns the edges	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useEdges > updates when an edge is deleted	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > returns the measured nodes	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > updates when a node is added	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > updates when a node is dragged	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodesInitialized > is true again after a node was added and measured	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodesInitialized > switches from false to true once the nodes are measured	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > returns the default viewport	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > updates when the pane is dragged	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > updates when the pane is zoomed	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > viewport change events > fire start, change and end when the pane is dragged	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > viewport change events > fire start, change and end when the pane is zoomed	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not connect two nodes	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not drag a node	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not select a node by click	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not select an edge by click	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not zoom on double click	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not zoom on scroll	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > connects two nodes	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > drags a node	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects a node by click	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects an edge by click	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on double click	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on scroll	pending
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > child	pending
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > explicitTargets	pending
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > implicitTargets	pending
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > ownOrigin	pending
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > rootId	pending
+e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > rootObject	pending
+e2e	tests/playwright/e2e/intersections.spec.ts	Intersection helpers > does not report nodes without a size as intersecting	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > key definition with a modifier > a click releases the key when its modifier is not pressed anymore	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a click releases the multi selection key	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > a wheel event releases the zoom activation key	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup > the first drag after a lost keyup pans instead of selecting	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > lost keyup of the pan activation key > a key press releases the pan activation key	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a click releases a single modifier key in a list	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again after pressing the modifier again while the key is held	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again when the keyup of the key got lost	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination triggers again while the modifier stays pressed	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a combination with three keys gets pressed and released	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > a key press releases a combination whose modifier keyup got lost	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > keys pressed with a lost Meta keyup do not block other keys	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing Meta releases a key whose keyup got lost	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing a key keeps another key of the list pressed	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing another key keeps a combination pressed	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing another key keeps a key pressed	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the second combination of a list gets released	pending
+e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the space bar can be passed as a key	pending
+e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=false	pending
+e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=true	pending
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > moves the minimap node when a node is dragged	pending
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > renders one minimap node per visible node	pending
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > renders the minimap with a viewport mask	pending
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > updates the viewport mask when the pane is dragged	pending
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > updates the viewport mask when the pane is zoomed	pending
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap size > supports string width and height in the style prop	pending
+e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap size > uses the width and height props for the minimap svg	pending
+e2e	tests/playwright/e2e/node-resizer.spec.ts	NodeResizer > expands the parent and clamps the child at 0 when resized past the parent edge	pending
+e2e	tests/playwright/e2e/node-resizer.spec.ts	NodeResizer > moves a child with expandParent to the parent edge when resized to position 0	pending
+e2e	tests/playwright/e2e/node-toolbar.spec.ts	Node Toolbar > all toolbars are positioned correctly	pending
+e2e	tests/playwright/e2e/node-toolbar.spec.ts	Node Toolbar > toolbar default behaviour	pending
+e2e	tests/playwright/e2e/nodes-data-hooks.spec.ts	useNodesData > returns null when there is no node id to look up	pending
+e2e	tests/playwright/e2e/nodes-data-hooks.spec.ts	useNodesData > skips position and selection renders but updates for changed data	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > classes get applied	n/a:CSS classes
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connectable=false prevents connections	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two input handles does not work	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two nodes	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two output handles does not work	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deletable=false prevents deletion	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deleting a node and its edges	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > custom drag handle works	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > draggable=false prevents dragging	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging a node	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging one node of a selection moves the whole selection	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > stops auto-panning when the dragged node is deleted	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > touch > dragging a node with a touch gesture	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > hidden=true hides the node	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > keyboard > moving a selected node with arrow keys announces its new position	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > panning from a multi-selection rectangle with the middle mouse button	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selectable=false prevents selection	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting a node by click	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting multiple nodes with shift drag	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > styles get applied	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane activation keys > Control and primary-button drag pans the pane	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnConnect	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnNodeDrag	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > minZoom	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > panning the pane moves it	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > pan & zoom > scrolling the default pane zooms it	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > intialViewport	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > panOnScroll pans the pane on scrolling	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > primary mouse drag still creates a selection marquee	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > right mouse drag pans the pane	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch input > selection key keeps touch drag in selection mode	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch input > touch drag pans when primary mouse drag is reserved for selection	pending
+e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > keeps the viewport still at a corner that blocks both axes	pending
+e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > only pans in the direction a child can still move	pending
+e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > still auto-pans when dragging the parent	pending
+e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > forceColorMode overrides the page theme	pending
+e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > render dark page theme via html data-theme	pending
+e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > render without forced theme on the flow wrapper	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	Controlled nodes without a change handler > does not drag a node	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	Controlled nodes without a change handler > falls back to the default node and edge type for unknown types	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	Multiple instances > each provider renders its own edge labels	n/a:React portals
+e2e	tests/playwright/e2e/react-wiring.spec.ts	Store availability after a <ReactFlow> key remount > custom nodes see a populated store in useEffect with defaultNodes	n/a:React effects order
+e2e	tests/playwright/e2e/react-wiring.spec.ts	Store availability after a <ReactFlow> key remount > custom nodes see a populated store in useEffect with nodes	n/a:React effects order
+e2e	tests/playwright/e2e/react-wiring.spec.ts	Store availability after a <ReactFlow> key remount > custom nodes see a populated store in useLayoutEffect with nodes	n/a:React effects order
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives a remove change	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives a replace and a dimensions change when a node gets updated	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives position changes	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives select changes	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives the initial dimensions change	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > stays false with controlled-without-handler nodes	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > stays false with empty nodes	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > switches to true with controlled nodes	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > switches to true with default nodes	pending
+e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > keeps the id when shouldReplaceId is false	pending
+e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id when no options are passed	pending
+e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id when only onError is passed	pending
+e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id with getEdgeId when shouldReplaceId is omitted	pending
+e2e	tests/playwright/e2e/shadow-dom.spec.ts	Shadow DOM node clicks > selects a node and calls onNodeClick	n/a:Shadow DOM
+e2e	tests/playwright/e2e/shadow-dom.spec.ts	Shadow DOM node clicks > still suppresses a click when the mouse is released outside the node	n/a:Shadow DOM
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the bottom right corner by default	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the given position	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > clamps a default viewport zoom above maxZoom	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > clamps a default viewport zoom below minZoom	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > fitView fits nodes that are initially outside of the view	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > fitViewOptions applies the padding	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > nodeExtent keeps nodes inside of the extent	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > onlyRenderVisibleElements only renders nodes inside of the view	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > binds a non-passive wheel listener by default	n/a:browser listener option
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > does not bind a non-passive wheel listener when no wheel interaction is enabled	n/a:browser listener option
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > lets the page scroll and does not zoom when disabled	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > prevents page scrolling by default	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > snapToGrid snaps dragged nodes to the snapGrid	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > translateExtent restricts panning	pending
+e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > calls the handlers while the component is mounted	pending
+e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > does not call the handlers after the component unmounts	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition resolves with false when a viewport change cancels it before it starts	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition that runs to the end resolves with true	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > an interrupted fit view does not run again when a node is dragged	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view called again during its transition interrupts the first fit	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view called again during its transition settles when the last fit ends	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > fit view resolves with false when a scroll interrupts it	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > set center resolves with false when a scroll interrupts it	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > zoom in resolves with false when a scroll interrupts it	pending
+e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > zoom to resolves with false when a scroll interrupts it	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset adds a node/edge	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset adds multiple nodes/edges	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset deselects a node/edge	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset removes a node/edge without mutating the input	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset removes multiple nodes/edges without mutating the input	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset replaces nodes/edges	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset selects a node/edge	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node dimensions	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node position	pending
+unit	packages/system/src/changes/changeset.test.ts	NodeChangeset / EdgeChangeset updates node position and dimensions	pending
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots detects an edge reversing direction while keeping its id and handles	pending
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots keeps a replacement edge with the same endpoints and reports its new id	pending
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots preserves previous node, type and handle snapshots when adding or removing a connection	pending
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots removes all old connections before reconnecting edges to each other's endpoints	pending
+unit	packages/system/src/utils/connections.test.ts	connection lookup snapshots reuses all connection maps for data, style and selection changes	pending
+unit	packages/system/src/utils/edges/general.test.ts	addEdge adds an edge	pending
+unit	packages/system/src/utils/edges/general.test.ts	addEdge does not add an edge for an existing connection	pending
+unit	packages/system/src/utils/edges/general.test.ts	addEdge reports an error and returns the edges unchanged when source or target is missing	pending
+unit	packages/system/src/utils/graph.test.ts	calculateNodePosition clamps a child with extent 'parent' to a parent that has an intrinsic size but is not measured yet	pending
+unit	packages/system/src/utils/graph.test.ts	fitViewport fits the given nodes	pending
+unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when an empty nodes array is passed	pending
+unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when hidden nodes only is passed	pending
+unit	packages/system/src/utils/graph.test.ts	fitViewport keeps the current viewport when ids that do not exist is passed	pending
+unit	packages/system/src/utils/graph.test.ts	getElementsToRemove passes the complete unordered subtree to onBeforeDelete and respects a veto	pending
+unit	packages/system/src/utils/graph.test.ts	getElementsToRemove preserves protected subtrees but allows explicitly selected descendants to be removed	pending
+unit	packages/system/src/utils/graph.test.ts	getElementsToRemove removes the full subtree in input order: {"id":"child","data":{},"position":{"x":0,"y":0},"parentId":"parent"}, {"id":"parent","data":{},"position":{"x":0,"y":0}}, {"id":"grandchild","data":{},"position":{"x":0,"y":0},"parentId":"child"}	pending
+unit	packages/system/src/utils/graph.test.ts	getElementsToRemove removes the full subtree in input order: {"id":"parent","data":{},"position":{"x":0,"y":0}}, {"id":"grandchild","data":{},"position":{"x":0,"y":0},"parentId":"child"}, {"id":"child","data":{},"position":{"x":0,"y":0},"parentId":"parent"}	pending
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a node with child nodes	pending
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a single node	pending
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of a single node at (-x, -y)	pending
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of child nodes only	pending
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds calculates the bounds of multiple nodes	pending
+unit	packages/system/src/utils/graph.test.ts	getNodesBounds ignores unresolvable ids instead of stretching the bounds to the origin	pending
+unit	packages/system/src/utils/graph.test.ts	graph helpers getIncomers returns the sources of a node	pending
+unit	packages/system/src/utils/graph.test.ts	graph helpers getOutgoers returns the targets of a node	pending
+unit	packages/system/src/utils/graph.test.ts	graph helpers isNodeBase / isEdgeBase distinguish nodes and edges	pending
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes builds the node lookup	pending
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow	pending
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow with nodeExtent	pending
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute for a sub flow with nodeOrigin	pending
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute with nodeExtent	pending
+unit	packages/system/src/utils/store.test.ts	adoptUserNodes calculates positionAbsolute with nodeOrigin	pending
+unit	packages/system/src/utils/store.test.ts	updateNodeInternals does not crash when a node parent is absent from nodeLookup	pending

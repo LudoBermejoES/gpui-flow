@@ -1,0 +1,14 @@
+schema: spec-beads
+
+context: |
+  gpui-flow: the port of xyflow (React Flow 13.1.0, @xyflow/system 1.0.2) to gpui 0.3.0. Public fork of alexnguyen03/gpui-flow.
+  Cargo workspace: crates/gpui-flow-core (logic without a UI), crates/gpui-flow (the Flow entity), crates/gpui-flow-demo (web page).
+  Goal: every feature of xyflow that a native app can have. docs/api-ledger.tsv and docs/test-ledger.tsv list each one with its proof.
+  Behaviour is checked against xyflow itself: tools/*.mjs record cases from a built checkout in .ref/xyflow,
+  and Rust tests replay them.
+
+rules:
+  proposal:
+    - Keep proposals under 500 words and include a Non-goals section
+  beads:
+    - Each issue is small (max ~2h), has acceptance criteria saying how to verify it, and lands its own tests

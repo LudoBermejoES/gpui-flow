@@ -1,5 +1,7 @@
 # gpui-flow
 
+> A fork of [alexnguyen03/gpui-flow](https://github.com/alexnguyen03/gpui-flow) that takes the port to every feature of [React Flow](https://github.com/xyflow/xyflow) 13.1.0. [docs/api-ledger.tsv](docs/api-ledger.tsv) lists each of them: done and compared with React Flow (`ported`, `recorded`), done but not compared yet (`exists`) or missing (`pending`).
+
 Node based editors for [gpui](https://github.com/zed-industries/gpui): flowcharts, workflow editors, database diagrams and more.
 
 [![The workflow editor example](docs/workflow.png)](https://alexnguyen03.github.io/gpui-flow/?example=workflow)

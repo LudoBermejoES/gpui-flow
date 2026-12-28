@@ -1,0 +1,748 @@
+area	owner	name	status
+export	react	Background	exists:Background
+export	react	BackgroundVariant	exists:BackgroundVariant
+export	react	BaseEdge	exists:base_edge
+export	react	BezierEdge	exists:get_edge_path
+export	react	ConnectionLineType	exists:ConnectionLineType
+export	react	ConnectionMode	exists:ConnectionMode
+export	react	ControlButton	exists:ControlButton
+export	react	Controls	exists:Controls
+export	react	EdgeChangeset	exists:EdgeChangeset
+export	react	EdgeLabelRenderer	exists:EdgeLabelRenderer
+export	react	EdgeText	exists:EdgeText
+export	react	EdgeToolbar	exists:EdgeToolbar
+export	react	Handle	exists:handle
+export	react	MarkerType	exists:MarkerType
+export	react	MiniMap	exists:MiniMap
+export	react	MiniMapNode	exists:MiniMapNodeProps
+export	react	NodeChangeset	exists:NodeChangeset
+export	react	NodeResizeControl	exists:NodeResizeControl
+export	react	NodeResizer	exists:NodeResizer
+export	react	NodeToolbar	exists:NodeToolbar
+export	react	PanOnScrollMode	exists:PanOnScrollMode
+export	react	Panel	exists:Panel
+export	react	Position	exists:Position
+export	react	ReactFlow	exists:Flow
+export	react	ReactFlowProvider	exists:Flow
+export	react	ResizeControlVariant	exists:ResizeControlVariant
+export	react	SelectionMode	exists:SelectionMode
+export	react	SimpleBezierEdge	exists:get_edge_path
+export	react	SmoothStepEdge	exists:get_edge_path
+export	react	StepEdge	exists:get_edge_path
+export	react	StraightEdge	exists:get_edge_path
+export	react	ViewportPortal	exists:ViewportPortal
+export	react	addEdge	exists:add_edge
+export	react	getBezierEdgeCenter	exists:get_bezier_edge_center
+export	react	getBezierPath	exists:get_bezier_path
+export	react	getConnectedEdges	exists:get_connected_edges
+export	react	getEdgeCenter	exists:get_edge_center
+export	react	getIncomers	exists:get_incomers
+export	react	getNodesBounds	exists:get_nodes_bounds
+export	react	getOutgoers	exists:get_outgoers
+export	react	getSimpleBezierPath	exists:get_simple_bezier_path
+export	react	getSmoothStepPath	exists:get_smooth_step_path
+export	react	getStraightPath	exists:get_straight_path
+export	react	getViewportForBounds	exists:get_viewport_for_bounds
+export	react	isEdge	n/a:tells JavaScript values apart
+export	react	isNode	n/a:tells JavaScript values apart
+export	react	reconnectEdge	exists:reconnect_edge
+export	svelte	EdgeLabel	exists:EdgeLabelRenderer
+export	svelte	EdgeReconnectAnchor	pending
+export	svelte	SvelteFlow	n/a:Svelte binding
+export	svelte	SvelteFlowProvider	n/a:Svelte binding
+export	svelte	arrowKeyDiffs	n/a:internal table
+export	svelte	hideOnSSR	n/a:Svelte binding
+export	svelte	portal	n/a:Svelte binding
+export	svelte	toPxString	n/a:Svelte binding
+export	svelte	useSvelteFlow	n/a:Svelte binding
+export	svelte	useSvelteFlowStore	n/a:Svelte binding
+export	svelte	useViewportInitialized	pending
+export	system	Changeset	exists:Changeset
+export	system	XYDrag	exists:NodeDrag
+export	system	XYHandle	exists:is_valid_handle
+export	system	XYMinimap	exists:MiniMapView
+export	system	XYPanZoom	exists:PanZoom
+export	system	XYResizer	exists:XYResizer
+export	system	XY_RESIZER_HANDLE_POSITIONS	exists:XY_RESIZER_HANDLE_POSITIONS
+export	system	XY_RESIZER_LINE_POSITIONS	exists:XY_RESIZER_LINE_POSITIONS
+export	system	addChange	exists:add_change
+export	system	adoptUserNodes	exists:adopt_user_nodes
+export	system	applyEdgeChange	exists:apply_edge_changes
+export	system	applyEdgeChanges	exists:apply_edge_changes
+export	system	applyNodeChanges	exists:apply_node_changes
+export	system	areConnectionMapsEqual	exists:are_connection_maps_equal
+export	system	areSetsEqual	pending
+export	system	boxToRect	exists:box_to_rect
+export	system	calcAutoPan	exists:calc_auto_pan
+export	system	calculateNodePosition	exists:calculate_node_position
+export	system	changeParentNode	exists:change_parent_node
+export	system	clamp	exists:clamp
+export	system	clampPosition	exists:clamp_position
+export	system	clampPositionToParent	exists:clamp_position_to_parent
+export	system	createDevWarn	n/a:development helper of the web build
+export	system	createMarkerIds	n/a:SVG ids
+export	system	dataChange	exists:data_change
+export	system	defaultAriaLabelConfig	pending
+export	system	defaultFitViewPadding	exists:DEFAULT_FIT_VIEW_PADDING
+export	system	dimensionChange	exists:dimension_change
+export	system	elementSelectionKeys	pending
+export	system	errorMessages	pending
+export	system	evaluateAbsolutePosition	exists:evaluate_absolute_position
+export	system	fitViewport	exists:fit_viewport
+export	system	getBoundsOfBoxes	exists:get_bounds_of_boxes
+export	system	getBoundsOfRects	exists:get_bounds_of_rects
+export	system	getConnectionLookupKey	exists:get_connection_lookup_key
+export	system	getConnectionStatus	pending
+export	system	getConnectionsFromLookup	exists:get_connections_from_lookup
+export	system	getDeselectionChanges	exists:get_deselection_changes
+export	system	getDimensions	exists:Flow::dimensions
+export	system	getEdgeId	exists:get_edge_id
+export	system	getEdgePosition	exists:get_edge_position
+export	system	getEdgeToolbarTransform	exists:get_edge_toolbar_placement
+export	system	getElementsData	pending
+export	system	getElementsToRemove	exists:get_elements_to_remove
+export	system	getElevatedEdgeZIndex	exists:get_elevated_edge_z_index
+export	system	getEventPosition	exists:Flow::target_at
+export	system	getHandleBounds	exists:Handle
+export	system	getHandlePosition	exists:get_handle_position
+export	system	getHostForElement	n/a:DOM or browser API
+export	system	getInternalNodesBounds	exists:get_internal_nodes_bounds
+export	system	getMarkerId	n/a:SVG ids
+export	system	getNodeDimensions	exists:get_node_dimensions
+export	system	getNodeExtent	exists:get_node_extent
+export	system	getNodePositionWithOrigin	exists:get_node_position_with_origin
+export	system	getNodeToolbarTransform	exists:get_node_toolbar_placement
+export	system	getNodesInside	exists:get_nodes_inside
+export	system	getOverlappingArea	exists:get_overlapping_area
+export	system	getPointerPosition	pending
+export	system	getRectsOverlappingArea	pending
+export	system	getSelectionChanges	exists:get_selection_changes
+export	system	getTouchPoint	n/a:DOM or browser API
+export	system	handleAttributionWarning	n/a:DOM or browser API
+export	system	handleConnectionChange	exists:handle_connection_change
+export	system	handleExpandParent	exists:handle_expand_parent
+export	system	hasReliableModifierState	n/a:DOM or browser API
+export	system	infiniteExtent	exists:INFINITE_EXTENT
+export	system	initialConnection	exists:Flow::connection
+export	system	isAttributionVisible	pending
+export	system	isCoordinateExtent	n/a:tells JavaScript values apart
+export	system	isEdgeBase	n/a:tells JavaScript values apart
+export	system	isEdgeVisible	exists:is_edge_visible
+export	system	isInputDOMNode	n/a:DOM or browser API
+export	system	isInternalNodeBase	n/a:tells JavaScript values apart
+export	system	isLeftClickPan	pending
+export	system	isMacOs	n/a:DOM or browser API
+export	system	isManualZIndexMode	exists:ZIndexMode
+export	system	isModifierKey	pending
+export	system	isMouseEvent	n/a:DOM or browser API
+export	system	isNodeBase	n/a:tells JavaScript values apart
+export	system	isNumeric	n/a:tells JavaScript values apart
+export	system	isPointerEvent	n/a:DOM or browser API
+export	system	isRectFullyOverlapped	exists:is_rect_fully_overlapped
+export	system	isRectObject	n/a:tells JavaScript values apart
+export	system	isReleasedKeyCode	pending
+export	system	isReleasedModifierKey	pending
+export	system	isTouchEvent	n/a:DOM or browser API
+export	system	isWheelEvent	n/a:DOM or browser API
+export	system	mergeAriaLabelConfig	pending
+export	system	nodeHasDimensions	exists:node_has_dimensions
+export	system	nodeToBox	exists:node_to_box
+export	system	nodeToRect	exists:node_to_rect
+export	system	oppositePosition	exists:Position::opposite
+export	system	panBy	exists:pan_by
+export	system	parseKeyCombination	pending
+export	system	parsePixelValue	pending
+export	system	pointToRendererPoint	exists:point_to_renderer_point
+export	system	positionChange	exists:position_change
+export	system	pressKey	pending
+export	system	rectToBox	exists:rect_to_box
+export	system	releaseKey	pending
+export	system	releaseStaleModifierKeys	pending
+export	system	removeChange	exists:remove_change
+export	system	rendererPointToPoint	exists:renderer_point_to_point
+export	system	replaceChange	exists:replace_change
+export	system	selectionChange	exists:selection_change
+export	system	shallowElementData	pending
+export	system	shallowNodeData	pending
+export	system	snapPosition	exists:snap_position
+export	system	updateAbsolutePositions	exists:update_absolute_positions
+export	system	updateChange	exists:update_change
+export	system	updateConnectionLookup	exists:update_connection_lookup
+export	system	updateNodeInternals	exists:update_node_internals
+export	system	withResolvers	n/a:DOM or browser API
+export	vue	ErrorCode	pending
+export	vue	NodeIdInjection	n/a:Vue binding
+export	vue	VueFlow	n/a:Vue binding
+export	vue	VueFlowError	pending
+export	vue	VueFlowInjection	n/a:Vue binding
+export	vue	VueFlowProvider	n/a:Vue binding
+export	vue	connectionExists	pending
+export	vue	connectionLineProps	n/a:Vue binding
+export	vue	defaultEdgeTypes	n/a:Vue binding
+export	vue	defaultNodeTypes	n/a:Vue binding
+export	vue	edgeProps	n/a:Vue binding
+export	vue	isErrorOfType	pending
+export	vue	isInternalNode	n/a:Vue binding
+export	vue	nodeProps	n/a:Vue binding
+export	vue	setupVueFlow	n/a:Vue binding
+export	vue	storeToRefs	n/a:Vue binding
+export	vue	useHandle	n/a:Vue binding
+export	vue	useVueFlow	n/a:Vue binding
+export	vue	useVueFlowStore	n/a:Vue binding
+field	AriaLabelConfig	controls.ariaLabel	pending
+field	AriaLabelConfig	controls.fitView.ariaLabel	pending
+field	AriaLabelConfig	controls.interactive.ariaLabel	pending
+field	AriaLabelConfig	controls.zoomIn.ariaLabel	pending
+field	AriaLabelConfig	controls.zoomOut.ariaLabel	pending
+field	AriaLabelConfig	edge.a11yDescription.default	pending
+field	AriaLabelConfig	handle.ariaLabel	pending
+field	AriaLabelConfig	minimap.ariaLabel	pending
+field	AriaLabelConfig	node.a11yDescription.ariaLiveMessage	pending
+field	AriaLabelConfig	node.a11yDescription.default	pending
+field	AriaLabelConfig	node.a11yDescription.keyboardDisabled	pending
+field	ConnectionInProgress	from	exists:ConnectionInProgress::from
+field	ConnectionInProgress	fromHandle	exists:ConnectionInProgress::from_handle
+field	ConnectionInProgress	fromNode	exists:ConnectionInProgress::from_node
+field	ConnectionInProgress	fromPosition	exists:ConnectionInProgress::from_position
+field	ConnectionInProgress	inProgress	exists:Flow::connection
+field	ConnectionInProgress	isValid	exists:ConnectionInProgress::is_valid
+field	ConnectionInProgress	pointer	exists:ConnectionInProgress::pointer
+field	ConnectionInProgress	to	exists:ConnectionInProgress::to
+field	ConnectionInProgress	toHandle	exists:ConnectionInProgress::to_handle
+field	ConnectionInProgress	toNode	exists:ConnectionInProgress::to_node
+field	ConnectionInProgress	toPosition	exists:ConnectionInProgress::to_position
+field	DefaultEdgeOptions	animated	exists:DefaultEdgeOptions::animated
+field	DefaultEdgeOptions	ariaLabel	exists:DefaultEdgeOptions::aria_label
+field	DefaultEdgeOptions	ariaRole	pending
+field	DefaultEdgeOptions	className	n/a:CSS class; gpui styles elements directly
+field	DefaultEdgeOptions	data	exists:DefaultEdgeOptions::data
+field	DefaultEdgeOptions	deletable	exists:DefaultEdgeOptions::deletable
+field	DefaultEdgeOptions	domAttributes	n/a:DOM attributes
+field	DefaultEdgeOptions	focusable	pending
+field	DefaultEdgeOptions	hidden	exists:DefaultEdgeOptions::hidden
+field	DefaultEdgeOptions	interactionWidth	exists:DefaultEdgeOptions::interaction_width
+field	DefaultEdgeOptions	label	exists:DefaultEdgeOptions::label
+field	DefaultEdgeOptions	labelBgBorderRadius	exists:DefaultEdgeOptions::label_bg_border_radius
+field	DefaultEdgeOptions	labelBgPadding	exists:DefaultEdgeOptions::label_bg_padding
+field	DefaultEdgeOptions	labelBgStyle	exists:DefaultEdgeOptions::label_bg_style
+field	DefaultEdgeOptions	labelShowBg	exists:DefaultEdgeOptions::label_show_bg
+field	DefaultEdgeOptions	labelStyle	exists:DefaultEdgeOptions::label_style
+field	DefaultEdgeOptions	markerEnd	exists:DefaultEdgeOptions::marker_end
+field	DefaultEdgeOptions	markerStart	exists:DefaultEdgeOptions::marker_start
+field	DefaultEdgeOptions	reconnectable	exists:DefaultEdgeOptions::reconnectable
+field	DefaultEdgeOptions	selectable	exists:DefaultEdgeOptions::selectable
+field	DefaultEdgeOptions	style	exists:DefaultEdgeOptions::style
+field	DefaultEdgeOptions	type	exists:DefaultEdgeOptions::type
+field	DefaultEdgeOptions	zIndex	exists:DefaultEdgeOptions::z_index
+field	Edge	animated	exists:EdgeBase::animated
+field	Edge	ariaLabel	exists:EdgeBase::aria_label
+field	Edge	ariaRole	pending
+field	Edge	className	n/a:CSS class; gpui styles elements directly
+field	Edge	data	exists:EdgeBase::data
+field	Edge	deletable	exists:EdgeBase::deletable
+field	Edge	domAttributes	n/a:DOM attributes
+field	Edge	focusable	pending
+field	Edge	hidden	exists:EdgeBase::hidden
+field	Edge	id	exists:EdgeBase::id
+field	Edge	interactionWidth	exists:EdgeBase::interaction_width
+field	Edge	label	exists:EdgeBase::label
+field	Edge	labelBgBorderRadius	exists:EdgeBase::label_bg_border_radius
+field	Edge	labelBgPadding	exists:EdgeBase::label_bg_padding
+field	Edge	labelBgStyle	exists:EdgeBase::label_bg_style
+field	Edge	labelShowBg	exists:EdgeBase::label_show_bg
+field	Edge	labelStyle	exists:EdgeBase::label_style
+field	Edge	markerEnd	exists:EdgeBase::marker_end
+field	Edge	markerStart	exists:EdgeBase::marker_start
+field	Edge	reconnectable	exists:EdgeBase::reconnectable
+field	Edge	selectable	exists:EdgeBase::selectable
+field	Edge	selected	exists:EdgeBase::selected
+field	Edge	source	exists:EdgeBase::source
+field	Edge	sourceHandle	exists:EdgeBase::source_handle
+field	Edge	style	exists:EdgeBase::style
+field	Edge	target	exists:EdgeBase::target
+field	Edge	targetHandle	exists:EdgeBase::target_handle
+field	Edge	type	exists:EdgeBase::type
+field	Edge	zIndex	exists:EdgeBase::z_index
+field	EdgeMarker	color	exists:EdgeMarker::color
+field	EdgeMarker	height	exists:EdgeMarker::height
+field	EdgeMarker	markerUnits	exists:EdgeMarker::marker_units
+field	EdgeMarker	orient	exists:EdgeMarker::orient
+field	EdgeMarker	strokeWidth	exists:EdgeMarker::stroke_width
+field	EdgeMarker	type	exists:EdgeMarker::type
+field	EdgeMarker	width	exists:EdgeMarker::width
+field	FinalConnectionState	from	exists:FinalConnectionState::from
+field	FinalConnectionState	fromHandle	exists:FinalConnectionState::from_handle
+field	FinalConnectionState	fromNode	pending
+field	FinalConnectionState	fromPosition	pending
+field	FinalConnectionState	isValid	exists:FinalConnectionState::is_valid
+field	FinalConnectionState	pointer	pending
+field	FinalConnectionState	to	exists:FinalConnectionState::to
+field	FinalConnectionState	toHandle	exists:FinalConnectionState::to_handle
+field	FinalConnectionState	toNode	pending
+field	FinalConnectionState	toPosition	pending
+field	FitViewOptions	duration	exists:TransitionOptions::duration
+field	FitViewOptions	ease	exists:TransitionOptions::ease
+field	FitViewOptions	includeHiddenNodes	exists:FitViewOptionsBase::include_hidden_nodes
+field	FitViewOptions	interpolate	exists:TransitionOptions::interpolate
+field	FitViewOptions	maxZoom	exists:FitViewOptionsBase::max_zoom
+field	FitViewOptions	minZoom	exists:FitViewOptionsBase::min_zoom
+field	FitViewOptions	nodes	exists:FitViewOptionsBase::nodes
+field	FitViewOptions	padding	exists:FitViewOptionsBase::padding
+field	InternalNode	ariaLabel	exists:NodeBase::aria_label
+field	InternalNode	ariaRole	pending
+field	InternalNode	className	n/a:CSS class; gpui styles elements directly
+field	InternalNode	connectable	exists:NodeBase::connectable
+field	InternalNode	data	exists:NodeBase::data
+field	InternalNode	deletable	exists:NodeBase::deletable
+field	InternalNode	domAttributes	n/a:DOM attributes
+field	InternalNode	dragHandle	exists:NodeBase::drag_handle
+field	InternalNode	draggable	exists:NodeBase::draggable
+field	InternalNode	dragging	exists:NodeBase::dragging
+field	InternalNode	expandParent	exists:NodeBase::expand_parent
+field	InternalNode	extent	exists:NodeBase::extent
+field	InternalNode	focusable	pending
+field	InternalNode	handles	exists:NodeBase::handles
+field	InternalNode	height	exists:NodeBase::height
+field	InternalNode	hidden	exists:NodeBase::hidden
+field	InternalNode	id	exists:NodeBase::id
+field	InternalNode	initialHeight	exists:NodeBase::initial_height
+field	InternalNode	initialWidth	exists:NodeBase::initial_width
+field	InternalNode	internals	exists:InternalNodeBase
+field	InternalNode	measured	exists:InternalNodeBase
+field	InternalNode	origin	exists:NodeBase::origin
+field	InternalNode	parentId	exists:NodeBase::parent_id
+field	InternalNode	position	exists:NodeBase::position
+field	InternalNode	resizing	exists:NodeBase::resizing
+field	InternalNode	selectable	exists:NodeBase::selectable
+field	InternalNode	selected	exists:NodeBase::selected
+field	InternalNode	sourcePosition	exists:NodeBase::source_position
+field	InternalNode	style	exists:NodeBase::style
+field	InternalNode	targetPosition	exists:NodeBase::target_position
+field	InternalNode	type	exists:NodeBase::type
+field	InternalNode	width	exists:NodeBase::width
+field	InternalNode	zIndex	exists:NodeBase::z_index
+field	Node	ariaLabel	exists:NodeBase::aria_label
+field	Node	ariaRole	pending
+field	Node	className	n/a:CSS class; gpui styles elements directly
+field	Node	connectable	exists:NodeBase::connectable
+field	Node	data	exists:NodeBase::data
+field	Node	deletable	exists:NodeBase::deletable
+field	Node	domAttributes	n/a:DOM attributes
+field	Node	dragHandle	exists:NodeBase::drag_handle
+field	Node	draggable	exists:NodeBase::draggable
+field	Node	dragging	exists:NodeBase::dragging
+field	Node	expandParent	exists:NodeBase::expand_parent
+field	Node	extent	exists:NodeBase::extent
+field	Node	focusable	pending
+field	Node	handles	exists:NodeBase::handles
+field	Node	height	exists:NodeBase::height
+field	Node	hidden	exists:NodeBase::hidden
+field	Node	id	exists:NodeBase::id
+field	Node	initialHeight	exists:NodeBase::initial_height
+field	Node	initialWidth	exists:NodeBase::initial_width
+field	Node	measured	exists:NodeBase::measured
+field	Node	origin	exists:NodeBase::origin
+field	Node	parentId	exists:NodeBase::parent_id
+field	Node	position	exists:NodeBase::position
+field	Node	resizing	exists:NodeBase::resizing
+field	Node	selectable	exists:NodeBase::selectable
+field	Node	selected	exists:NodeBase::selected
+field	Node	sourcePosition	exists:NodeBase::source_position
+field	Node	style	exists:NodeBase::style
+field	Node	targetPosition	exists:NodeBase::target_position
+field	Node	type	exists:NodeBase::type
+field	Node	width	exists:NodeBase::width
+field	Node	zIndex	exists:NodeBase::z_index
+field	NodeHandle	height	exists:NodeHandle::height
+field	NodeHandle	id	exists:NodeHandle::id
+field	NodeHandle	position	exists:NodeHandle::position
+field	NodeHandle	type	exists:NodeHandle::type
+field	NodeHandle	width	exists:NodeHandle::width
+field	NodeHandle	x	exists:NodeHandle::x
+field	NodeHandle	y	exists:NodeHandle::y
+field	ProOptions	account	n/a:not read by xyflow
+field	ProOptions	hideAttribution	pending
+field	ViewportHelperFunctionOptions	duration	exists:TransitionOptions::duration
+field	ViewportHelperFunctionOptions	ease	exists:TransitionOptions::ease
+field	ViewportHelperFunctionOptions	interpolate	exists:TransitionOptions::interpolate
+hook	react	experimental_useOnEdgesChangeMiddleware	pending
+hook	react	experimental_useOnNodesChangeMiddleware	pending
+hook	react	useConnection	exists:Flow::connection
+hook	react	useConnectionStore	n/a:React store subscription; read the Flow entity
+hook	react	useEdge	exists:Flow::edge_lookup
+hook	react	useEdges	exists:Flow::edges
+hook	react	useEdgesData	exists:Flow::edge_lookup
+hook	react	useEdgesState	exists:Flow::set_edges
+hook	react	useEdgesStore	n/a:React store subscription; read the Flow entity
+hook	react	useEqualSelector	n/a:React store subscription; read the Flow entity
+hook	react	useInternalNode	exists:Flow::node_lookup
+hook	react	useInternalNodes	exists:Flow::node_lookup
+hook	react	useKeyPress	pending
+hook	react	useNode	exists:Flow::node_lookup
+hook	react	useNodeConnections	pending
+hook	react	useNodeId	exists:NodeProps::id
+hook	react	useNodes	exists:Flow::nodes
+hook	react	useNodesData	exists:Flow::node_lookup
+hook	react	useNodesInitialized	pending
+hook	react	useNodesState	exists:Flow::set_nodes
+hook	react	useNodesStore	n/a:React store subscription; read the Flow entity
+hook	react	useOnSelectionChange	pending
+hook	react	useOnViewportChange	exists:FlowEvent::MoveStart
+hook	react	useOptionsStore	n/a:React store subscription; read the Flow entity
+hook	react	useReactFlow	exists:Flow
+hook	react	useReactFlowStoreApi	n/a:React store subscription; read the Flow entity
+hook	react	useSelectionStore	n/a:React store subscription; read the Flow entity
+hook	react	useShallow	n/a:React store subscription; read the Flow entity
+hook	react	useUpdateNodeInternals	exists:Flow::update_node_internals
+hook	react	useViewport	exists:Flow::viewport
+hook	react	useViewportStore	n/a:React store subscription; read the Flow entity
+method	ReactFlowInstance	addEdges	exists:Flow::add_edges
+method	ReactFlowInstance	addNodes	exists:Flow::add_nodes
+method	ReactFlowInstance	changeParent	exists:Flow::change_parent
+method	ReactFlowInstance	deleteElements	exists:Flow::delete_elements
+method	ReactFlowInstance	fitBounds	exists:Flow::fit_bounds
+method	ReactFlowInstance	fitView	exists:Flow::fit_view
+method	ReactFlowInstance	flowToScreenPosition	exists:Flow::flow_to_screen_position
+method	ReactFlowInstance	getEdge	exists:Flow::edge_lookup
+method	ReactFlowInstance	getEdges	exists:Flow::edges
+method	ReactFlowInstance	getInternalNode	exists:Flow::node_lookup
+method	ReactFlowInstance	getIntersectingNodes	exists:Flow::get_intersecting_nodes
+method	ReactFlowInstance	getNode	exists:Flow::node_lookup
+method	ReactFlowInstance	getNodeConnections	exists:Flow::get_node_connections
+method	ReactFlowInstance	getNodes	exists:Flow::nodes
+method	ReactFlowInstance	getNodesBounds	exists:get_nodes_bounds
+method	ReactFlowInstance	getViewport	exists:Flow::viewport
+method	ReactFlowInstance	getZoom	exists:Flow::viewport
+method	ReactFlowInstance	isNodeIntersecting	exists:Flow::is_node_intersecting
+method	ReactFlowInstance	screenToFlowPosition	exists:Flow::screen_to_flow_position
+method	ReactFlowInstance	setCenter	exists:Flow::set_center
+method	ReactFlowInstance	setEdges	exists:Flow::set_edges
+method	ReactFlowInstance	setNodes	exists:Flow::set_nodes
+method	ReactFlowInstance	setViewport	exists:Flow::set_viewport
+method	ReactFlowInstance	toObject	pending
+method	ReactFlowInstance	updateEdge	exists:Flow::update_edge
+method	ReactFlowInstance	updateEdgeData	exists:Flow::update_edge_data
+method	ReactFlowInstance	updateNode	exists:Flow::update_node
+method	ReactFlowInstance	updateNodeData	exists:Flow::update_node_data
+method	ReactFlowInstance	viewportInitialized	pending
+method	ReactFlowInstance	zoomIn	exists:Flow::zoom_in
+method	ReactFlowInstance	zoomOut	exists:Flow::zoom_out
+method	ReactFlowInstance	zoomTo	exists:Flow::zoom_to
+prop	BackgroundProps	bgColor	exists:Background::bg_color
+prop	BackgroundProps	className	n/a:CSS class; gpui styles elements directly
+prop	BackgroundProps	color	exists:Background::color
+prop	BackgroundProps	gap	exists:Background::gap
+prop	BackgroundProps	id	n/a:id of an SVG pattern
+prop	BackgroundProps	lineWidth	exists:Background::line_width
+prop	BackgroundProps	offset	exists:Background::offset
+prop	BackgroundProps	patternClassName	n/a:CSS class; gpui styles elements directly
+prop	BackgroundProps	size	exists:Background::size
+prop	BackgroundProps	style	exists:FlowProps::style
+prop	BackgroundProps	variant	exists:Background::variant
+prop	BaseEdgeProps	interactionWidth	exists:EdgeBase::interaction_width
+prop	BaseEdgeProps	label	exists:BaseEdge::label
+prop	BaseEdgeProps	labelBgBorderRadius	exists:BaseEdge::label
+prop	BaseEdgeProps	labelBgPadding	exists:BaseEdge::label
+prop	BaseEdgeProps	labelBgStyle	exists:BaseEdge::label
+prop	BaseEdgeProps	labelShowBg	exists:BaseEdge::label
+prop	BaseEdgeProps	labelStyle	exists:BaseEdge::label
+prop	BaseEdgeProps	labelX	exists:BaseEdge::label
+prop	BaseEdgeProps	labelY	exists:BaseEdge::label
+prop	BaseEdgeProps	markerEnd	exists:BaseEdge::marker_end
+prop	BaseEdgeProps	markerStart	exists:BaseEdge::marker_start
+prop	BaseEdgeProps	path	exists:BaseEdge::path
+prop	ConnectionLineComponentProps	connectionLineStyle	exists:Flow::props
+prop	ConnectionLineComponentProps	connectionLineType	exists:Flow::props
+prop	ConnectionLineComponentProps	connectionStatus	exists:ConnectionLineProps::is_valid
+prop	ConnectionLineComponentProps	fromHandle	exists:ConnectionLineProps::connection
+prop	ConnectionLineComponentProps	fromNode	exists:ConnectionLineProps::connection
+prop	ConnectionLineComponentProps	fromPosition	exists:ConnectionLineProps::position
+prop	ConnectionLineComponentProps	fromX	exists:ConnectionLineProps::position
+prop	ConnectionLineComponentProps	fromY	exists:ConnectionLineProps::position
+prop	ConnectionLineComponentProps	pointer	exists:ConnectionLineProps::connection
+prop	ConnectionLineComponentProps	toHandle	exists:ConnectionLineProps::connection
+prop	ConnectionLineComponentProps	toNode	exists:ConnectionLineProps::connection
+prop	ConnectionLineComponentProps	toPosition	exists:ConnectionLineProps::position
+prop	ConnectionLineComponentProps	toX	exists:ConnectionLineProps::position
+prop	ConnectionLineComponentProps	toY	exists:ConnectionLineProps::position
+prop	ControlProps	aria-label	exists:Controls::aria_label
+prop	ControlProps	children	exists:Controls::buttons
+prop	ControlProps	className	n/a:CSS class; gpui styles elements directly
+prop	ControlProps	fitViewOptions	exists:Controls::fit_view_options
+prop	ControlProps	onFitView	exists:Controls::on_fit_view
+prop	ControlProps	onInteractiveChange	exists:Controls::on_interactive_change
+prop	ControlProps	onZoomIn	exists:Controls::on_zoom_in
+prop	ControlProps	onZoomOut	exists:Controls::on_zoom_out
+prop	ControlProps	orientation	exists:Controls::orientation
+prop	ControlProps	position	exists:Controls::position
+prop	ControlProps	showFitView	exists:Controls::show_fit_view
+prop	ControlProps	showInteractive	exists:Controls::show_interactive
+prop	ControlProps	showZoom	exists:Controls::show_zoom
+prop	ControlProps	style	exists:Controls::style
+prop	EdgeLabelRendererProps	children	exists:EdgeLabelRenderer::render
+prop	EdgeProps	animated	exists:EdgeProps::edge
+prop	EdgeProps	data	exists:EdgeProps::edge
+prop	EdgeProps	deletable	pending
+prop	EdgeProps	id	exists:EdgeProps::edge
+prop	EdgeProps	interactionWidth	exists:EdgeProps::edge
+prop	EdgeProps	label	exists:EdgeProps::edge
+prop	EdgeProps	labelBgBorderRadius	exists:EdgeProps::edge
+prop	EdgeProps	labelBgPadding	exists:EdgeProps::edge
+prop	EdgeProps	labelBgStyle	exists:EdgeProps::edge
+prop	EdgeProps	labelShowBg	exists:EdgeProps::edge
+prop	EdgeProps	labelStyle	exists:EdgeProps::edge
+prop	EdgeProps	markerEnd	exists:EdgeProps::edge
+prop	EdgeProps	markerStart	exists:EdgeProps::edge
+prop	EdgeProps	pathOptions	pending
+prop	EdgeProps	selectable	pending
+prop	EdgeProps	selected	exists:EdgeProps::selected
+prop	EdgeProps	source	exists:EdgeProps::edge
+prop	EdgeProps	sourceHandleId	exists:EdgeProps::edge
+prop	EdgeProps	sourcePosition	exists:EdgeProps::position
+prop	EdgeProps	sourceX	exists:EdgeProps::position
+prop	EdgeProps	sourceY	exists:EdgeProps::position
+prop	EdgeProps	style	exists:EdgeProps::edge
+prop	EdgeProps	target	exists:EdgeProps::edge
+prop	EdgeProps	targetHandleId	exists:EdgeProps::edge
+prop	EdgeProps	targetPosition	exists:EdgeProps::position
+prop	EdgeProps	targetX	exists:EdgeProps::position
+prop	EdgeProps	targetY	exists:EdgeProps::position
+prop	EdgeProps	type	exists:EdgeProps::edge
+prop	EdgeTextProps	label	exists:EdgeText::label
+prop	EdgeTextProps	labelBgBorderRadius	exists:EdgeText::label_bg_border_radius
+prop	EdgeTextProps	labelBgPadding	exists:EdgeText::label_bg_padding
+prop	EdgeTextProps	labelBgStyle	exists:EdgeText::label_bg_style
+prop	EdgeTextProps	labelShowBg	exists:EdgeText::label_show_bg
+prop	EdgeTextProps	labelStyle	exists:EdgeText::label_style
+prop	EdgeTextProps	x	exists:EdgeText::x
+prop	EdgeTextProps	y	exists:EdgeText::y
+prop	EdgeToolbarProps	alignX	exists:EdgeToolbar::align_x
+prop	EdgeToolbarProps	alignY	exists:EdgeToolbar::align_y
+prop	EdgeToolbarProps	children	exists:EdgeToolbar::children
+prop	EdgeToolbarProps	edgeId	exists:EdgeToolbar::edge_id
+prop	EdgeToolbarProps	isVisible	exists:EdgeToolbar::is_visible
+prop	EdgeToolbarProps	x	exists:EdgeToolbar::at
+prop	EdgeToolbarProps	y	exists:EdgeToolbar::at
+prop	HandleProps	id	exists:Handle
+prop	HandleProps	isConnectable	exists:Handle
+prop	HandleProps	isConnectableEnd	exists:Handle
+prop	HandleProps	isConnectableStart	exists:Handle
+prop	HandleProps	isValidConnection	pending
+prop	HandleProps	onConnect	pending
+prop	HandleProps	position	exists:NodeProps::handle
+prop	HandleProps	type	exists:NodeProps::handle
+prop	MiniMapNodeProps	borderRadius	exists:MiniMapNodeProps::border_radius
+prop	MiniMapNodeProps	className	n/a:CSS class; gpui styles elements directly
+prop	MiniMapNodeProps	color	exists:MiniMapNodeProps::color
+prop	MiniMapNodeProps	height	exists:MiniMapNodeProps::bounds
+prop	MiniMapNodeProps	id	exists:MiniMapNodeProps::node
+prop	MiniMapNodeProps	onClick	exists:MiniMap::on_node_click
+prop	MiniMapNodeProps	selected	exists:MiniMapNodeProps::selected
+prop	MiniMapNodeProps	shapeRendering	n/a:SVG attribute
+prop	MiniMapNodeProps	strokeColor	exists:MiniMapNodeProps::stroke_color
+prop	MiniMapNodeProps	strokeWidth	exists:MiniMapNodeProps::stroke_width
+prop	MiniMapNodeProps	style	exists:MiniMap::node_component
+prop	MiniMapNodeProps	width	exists:MiniMapNodeProps::bounds
+prop	MiniMapNodeProps	x	exists:MiniMapNodeProps::bounds
+prop	MiniMapNodeProps	y	exists:MiniMapNodeProps::bounds
+prop	MiniMapProps	ariaLabel	exists:MiniMap::aria_label
+prop	MiniMapProps	bgColor	exists:MiniMap::bg_color
+prop	MiniMapProps	height	exists:MiniMap::height
+prop	MiniMapProps	inversePan	exists:MiniMap::inverse_pan
+prop	MiniMapProps	maskColor	exists:MiniMap::mask_color
+prop	MiniMapProps	maskStrokeColor	exists:MiniMap::mask_stroke_color
+prop	MiniMapProps	maskStrokeWidth	exists:MiniMap::mask_stroke_width
+prop	MiniMapProps	nodeBorderRadius	exists:MiniMap::node_border_radius
+prop	MiniMapProps	nodeClassName	n/a:CSS class; gpui styles elements directly
+prop	MiniMapProps	nodeColor	exists:MiniMap::node_color
+prop	MiniMapProps	nodeComponent	exists:MiniMap::node_component
+prop	MiniMapProps	nodeStrokeColor	exists:MiniMap::node_stroke_color
+prop	MiniMapProps	nodeStrokeWidth	exists:MiniMap::node_stroke_width
+prop	MiniMapProps	offsetScale	exists:MiniMap::offset_scale
+prop	MiniMapProps	onClick	exists:MiniMap::on_click
+prop	MiniMapProps	onNodeClick	exists:MiniMap::on_node_click
+prop	MiniMapProps	pannable	exists:MiniMap::pannable
+prop	MiniMapProps	position	exists:MiniMap::position
+prop	MiniMapProps	width	exists:MiniMap::width
+prop	MiniMapProps	zoomStep	exists:MiniMap::zoom_step
+prop	MiniMapProps	zoomable	exists:MiniMap::zoomable
+prop	NodeProps	data	exists:NodeProps::node
+prop	NodeProps	deletable	exists:NodeProps::node
+prop	NodeProps	dragHandle	exists:NodeProps::node
+prop	NodeProps	draggable	exists:NodeProps::draggable
+prop	NodeProps	dragging	exists:NodeProps::dragging
+prop	NodeProps	height	exists:NodeProps::node
+prop	NodeProps	id	exists:NodeProps::id
+prop	NodeProps	isConnectable	exists:NodeProps::is_connectable
+prop	NodeProps	parentId	exists:NodeProps::node
+prop	NodeProps	positionAbsoluteX	exists:NodeProps::position_absolute
+prop	NodeProps	positionAbsoluteY	exists:NodeProps::position_absolute
+prop	NodeProps	selectable	exists:NodeProps::selectable
+prop	NodeProps	selected	exists:NodeProps::selected
+prop	NodeProps	sourcePosition	exists:NodeProps::node
+prop	NodeProps	targetPosition	exists:NodeProps::node
+prop	NodeProps	type	exists:NodeProps::node
+prop	NodeProps	width	exists:NodeProps::node
+prop	NodeProps	zIndex	exists:NodeProps::z_index
+prop	NodeResizerProps	autoScale	exists:NodeResizer::auto_scale
+prop	NodeResizerProps	color	exists:NodeResizer::color
+prop	NodeResizerProps	handleClassName	n/a:CSS class; gpui styles elements directly
+prop	NodeResizerProps	handleStyle	exists:NodeResizer::handle_style
+prop	NodeResizerProps	isVisible	exists:NodeResizer::is_visible
+prop	NodeResizerProps	keepAspectRatio	exists:NodeResizer::keep_aspect_ratio
+prop	NodeResizerProps	lineClassName	n/a:CSS class; gpui styles elements directly
+prop	NodeResizerProps	lineStyle	exists:NodeResizer::line_style
+prop	NodeResizerProps	maxHeight	exists:ResizeBoundaries
+prop	NodeResizerProps	maxWidth	exists:ResizeBoundaries
+prop	NodeResizerProps	minHeight	exists:ResizeBoundaries
+prop	NodeResizerProps	minWidth	exists:ResizeBoundaries
+prop	NodeResizerProps	nodeId	exists:NodeResizer::node_id
+prop	NodeResizerProps	onResize	exists:NodeResizer::on_resize
+prop	NodeResizerProps	onResizeEnd	exists:NodeResizer::on_resize_end
+prop	NodeResizerProps	onResizeStart	exists:NodeResizer::on_resize_start
+prop	NodeResizerProps	shouldResize	exists:NodeResizer::should_resize
+prop	NodeToolbarProps	align	exists:NodeToolbar::align
+prop	NodeToolbarProps	isVisible	exists:NodeToolbar::is_visible
+prop	NodeToolbarProps	nodeId	exists:NodeToolbar::node_ids
+prop	NodeToolbarProps	offset	exists:NodeToolbar::offset
+prop	NodeToolbarProps	position	exists:NodeToolbar::position
+prop	PanelProps	position	exists:Panel::new
+prop	ReactFlowProps	ariaLabelConfig	pending
+prop	ReactFlowProps	attributionPosition	pending
+prop	ReactFlowProps	autoPanOnConnect	exists:FlowProps::auto_pan_on_connect
+prop	ReactFlowProps	autoPanOnNodeDrag	exists:FlowProps::auto_pan_on_node_drag
+prop	ReactFlowProps	autoPanOnNodeFocus	pending
+prop	ReactFlowProps	autoPanOnSelection	exists:FlowProps::auto_pan_on_selection
+prop	ReactFlowProps	autoPanSpeed	exists:FlowProps::auto_pan_speed
+prop	ReactFlowProps	connectOnClick	exists:FlowProps::connect_on_click
+prop	ReactFlowProps	connectionDragThreshold	exists:FlowProps::connection_drag_threshold
+prop	ReactFlowProps	connectionLineComponent	exists:FlowProps::connection_line_component
+prop	ReactFlowProps	connectionLineContainerStyle	n/a:style of the SVG around the line; there is no container in gpui
+prop	ReactFlowProps	connectionLineStyle	exists:FlowProps::connection_line_style
+prop	ReactFlowProps	connectionLineType	exists:FlowProps::connection_line_type
+prop	ReactFlowProps	connectionMode	exists:FlowProps::connection_mode
+prop	ReactFlowProps	connectionRadius	exists:FlowProps::connection_radius
+prop	ReactFlowProps	debug	pending
+prop	ReactFlowProps	defaultEdgeOptions	exists:FlowProps::default_edge_options
+prop	ReactFlowProps	defaultEdges	exists:FlowProps::default_edges
+prop	ReactFlowProps	defaultMarkerColor	exists:FlowProps::default_marker_color
+prop	ReactFlowProps	defaultNodes	exists:FlowProps::default_nodes
+prop	ReactFlowProps	defaultViewport	exists:FlowProps::default_viewport
+prop	ReactFlowProps	deleteKeyCode	pending
+prop	ReactFlowProps	disableKeyboardA11y	exists:FlowProps::disable_keyboard_a11y
+prop	ReactFlowProps	edgeTypes	exists:FlowProps::edge_types
+prop	ReactFlowProps	edges	exists:FlowProps::edges
+prop	ReactFlowProps	edgesFocusable	pending
+prop	ReactFlowProps	edgesReconnectable	exists:FlowProps::edges_reconnectable
+prop	ReactFlowProps	elementsSelectable	exists:FlowProps::elements_selectable
+prop	ReactFlowProps	elevateEdgesOnSelect	exists:FlowProps::elevate_edges_on_select
+prop	ReactFlowProps	elevateNodesOnSelect	exists:FlowProps::elevate_nodes_on_select
+prop	ReactFlowProps	fitView	exists:FlowProps::fit_view
+prop	ReactFlowProps	fitViewOptions	exists:FlowProps::fit_view_options
+prop	ReactFlowProps	forceColorMode	exists:FlowProps::theme
+prop	ReactFlowProps	height	n/a:size for server rendering
+prop	ReactFlowProps	isValidConnection	exists:FlowProps::is_valid_connection
+prop	ReactFlowProps	maxZoom	exists:FlowProps::max_zoom
+prop	ReactFlowProps	minZoom	exists:FlowProps::min_zoom
+prop	ReactFlowProps	multiSelectionKeyCode	pending
+prop	ReactFlowProps	noDragClassName	exists:.occlude()
+prop	ReactFlowProps	noPanClassName	exists:.occlude()
+prop	ReactFlowProps	noWheelClassName	exists:.occlude()
+prop	ReactFlowProps	nodeDragThreshold	exists:FlowProps::node_drag_threshold
+prop	ReactFlowProps	nodeExtent	exists:FlowProps::node_extent
+prop	ReactFlowProps	nodeOrigin	exists:FlowProps::node_origin
+prop	ReactFlowProps	nodeTypes	exists:FlowProps::node_types
+prop	ReactFlowProps	nodes	exists:FlowProps::nodes
+prop	ReactFlowProps	nodesConnectable	exists:FlowProps::nodes_connectable
+prop	ReactFlowProps	nodesDraggable	exists:FlowProps::nodes_draggable
+prop	ReactFlowProps	nodesFocusable	pending
+prop	ReactFlowProps	onBeforeDelete	exists:FlowProps::on_before_delete
+prop	ReactFlowProps	onClickConnectEnd	exists:FlowEvent::ClickConnectEnd
+prop	ReactFlowProps	onClickConnectStart	exists:FlowEvent::ClickConnectStart
+prop	ReactFlowProps	onConnect	exists:FlowEvent::Connect
+prop	ReactFlowProps	onConnectEnd	exists:FlowEvent::ConnectEnd
+prop	ReactFlowProps	onConnectStart	exists:FlowEvent::ConnectStart
+prop	ReactFlowProps	onDelete	exists:FlowEvent::Delete
+prop	ReactFlowProps	onEdgeClick	exists:FlowEvent::EdgeClick
+prop	ReactFlowProps	onEdgeContextMenu	exists:FlowEvent::EdgeContextMenu
+prop	ReactFlowProps	onEdgeDoubleClick	exists:FlowEvent::EdgeDoubleClick
+prop	ReactFlowProps	onEdgeMouseEnter	exists:FlowEvent::EdgeMouseEnter
+prop	ReactFlowProps	onEdgeMouseLeave	exists:FlowEvent::EdgeMouseLeave
+prop	ReactFlowProps	onEdgeMouseMove	pending
+prop	ReactFlowProps	onEdgesChange	exists:FlowEvent::EdgesChange
+prop	ReactFlowProps	onEdgesDelete	pending
+prop	ReactFlowProps	onError	pending
+prop	ReactFlowProps	onInit	pending
+prop	ReactFlowProps	onMove	exists:FlowEvent::Move
+prop	ReactFlowProps	onMoveEnd	exists:FlowEvent::MoveEnd
+prop	ReactFlowProps	onMoveStart	exists:FlowEvent::MoveStart
+prop	ReactFlowProps	onNodeClick	exists:FlowEvent::NodeClick
+prop	ReactFlowProps	onNodeContextMenu	exists:FlowEvent::NodeContextMenu
+prop	ReactFlowProps	onNodeDoubleClick	exists:FlowEvent::NodeDoubleClick
+prop	ReactFlowProps	onNodeDrag	exists:FlowEvent::NodeDrag
+prop	ReactFlowProps	onNodeDragStart	exists:FlowEvent::NodeDragStart
+prop	ReactFlowProps	onNodeDragStop	exists:FlowEvent::NodeDragStop
+prop	ReactFlowProps	onNodeMouseEnter	exists:FlowEvent::NodeMouseEnter
+prop	ReactFlowProps	onNodeMouseLeave	exists:FlowEvent::NodeMouseLeave
+prop	ReactFlowProps	onNodeMouseMove	pending
+prop	ReactFlowProps	onNodesChange	exists:FlowEvent::NodesChange
+prop	ReactFlowProps	onNodesDelete	pending
+prop	ReactFlowProps	onPaneClick	exists:FlowEvent::PaneClick
+prop	ReactFlowProps	onPaneContextMenu	exists:FlowEvent::PaneContextMenu
+prop	ReactFlowProps	onPaneMouseEnter	pending
+prop	ReactFlowProps	onPaneMouseLeave	pending
+prop	ReactFlowProps	onPaneMouseMove	pending
+prop	ReactFlowProps	onPaneScroll	pending
+prop	ReactFlowProps	onReconnect	exists:FlowEvent::Reconnect
+prop	ReactFlowProps	onReconnectEnd	exists:FlowEvent::ReconnectEnd
+prop	ReactFlowProps	onReconnectStart	exists:FlowEvent::ReconnectStart
+prop	ReactFlowProps	onSelectionChange	pending
+prop	ReactFlowProps	onSelectionContextMenu	exists:FlowEvent::SelectionContextMenu
+prop	ReactFlowProps	onSelectionDrag	exists:FlowEvent::SelectionDrag
+prop	ReactFlowProps	onSelectionDragStart	exists:FlowEvent::SelectionDragStart
+prop	ReactFlowProps	onSelectionDragStop	exists:FlowEvent::SelectionDragStop
+prop	ReactFlowProps	onSelectionEnd	exists:FlowEvent::SelectionEnd
+prop	ReactFlowProps	onSelectionStart	exists:FlowEvent::SelectionStart
+prop	ReactFlowProps	onViewportChange	exists:FlowEvent::ViewportChange
+prop	ReactFlowProps	onlyRenderVisibleElements	exists:FlowProps::only_render_visible_elements
+prop	ReactFlowProps	panActivationKeyCode	pending
+prop	ReactFlowProps	panOnDrag	exists:PanZoomOptions::pan_on_drag
+prop	ReactFlowProps	panOnScroll	exists:PanZoomOptions::pan_on_scroll
+prop	ReactFlowProps	panOnScrollMode	exists:PanZoomOptions::pan_on_scroll_mode
+prop	ReactFlowProps	panOnScrollSpeed	exists:PanZoomOptions::pan_on_scroll_speed
+prop	ReactFlowProps	paneDragThreshold	exists:PanZoomOptions::pane_drag_threshold
+prop	ReactFlowProps	preventScrolling	pending
+prop	ReactFlowProps	proOptions	pending
+prop	ReactFlowProps	reconnectRadius	exists:FlowProps::reconnect_radius
+prop	ReactFlowProps	selectNodesOnDrag	exists:FlowProps::select_nodes_on_drag
+prop	ReactFlowProps	selectionKeyCode	pending
+prop	ReactFlowProps	selectionMode	exists:FlowProps::selection_mode
+prop	ReactFlowProps	selectionOnDrag	exists:FlowProps::selection_on_drag
+prop	ReactFlowProps	snapGrid	exists:FlowProps::snap_grid
+prop	ReactFlowProps	snapToGrid	exists:FlowProps::snap_to_grid
+prop	ReactFlowProps	translateExtent	exists:FlowProps::translate_extent
+prop	ReactFlowProps	viewport	exists:FlowProps::viewport
+prop	ReactFlowProps	width	n/a:size for server rendering
+prop	ReactFlowProps	zIndexMode	exists:FlowProps::z_index_mode
+prop	ReactFlowProps	zoomActivationKeyCode	pending
+prop	ReactFlowProps	zoomOnDoubleClick	exists:PanZoomOptions::zoom_on_double_click
+prop	ReactFlowProps	zoomOnPinch	exists:PanZoomOptions::zoom_on_pinch
+prop	ReactFlowProps	zoomOnScroll	exists:PanZoomOptions::zoom_on_scroll
+prop	ResizeControlProps	autoScale	exists:NodeResizeControl::auto_scale
+prop	ResizeControlProps	children	exists:NodeResizeControl::children
+prop	ResizeControlProps	className	n/a:CSS class; gpui styles elements directly
+prop	ResizeControlProps	color	exists:NodeResizeControl::color
+prop	ResizeControlProps	keepAspectRatio	exists:NodeResizeControl::keep_aspect_ratio
+prop	ResizeControlProps	maxHeight	exists:ResizeBoundaries
+prop	ResizeControlProps	maxWidth	exists:ResizeBoundaries
+prop	ResizeControlProps	minHeight	exists:ResizeBoundaries
+prop	ResizeControlProps	minWidth	exists:ResizeBoundaries
+prop	ResizeControlProps	nodeId	exists:NodeResizeControl::node_id
+prop	ResizeControlProps	onResize	exists:NodeResizeControl::on_resize
+prop	ResizeControlProps	onResizeEnd	exists:NodeResizeControl::on_resize_end
+prop	ResizeControlProps	onResizeStart	exists:NodeResizeControl::on_resize_start
+prop	ResizeControlProps	position	exists:NodeResizeControl::position
+prop	ResizeControlProps	resizeDirection	exists:NodeResizeControl::resize_direction
+prop	ResizeControlProps	shouldResize	exists:NodeResizeControl::should_resize
+prop	ResizeControlProps	style	exists:NodeResizeControl::style
+prop	ResizeControlProps	variant	exists:NodeResizeControl::variant
