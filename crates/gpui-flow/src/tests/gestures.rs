@@ -12,6 +12,7 @@ use super::*;
 
 const PAN_ZOOM: &str = include_str!("recorded/pan-zoom.json");
 const NODE_DRAG: &str = include_str!("recorded/node-drag.json");
+const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
 const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
 
 /// As `FRAME` of the recorder.
@@ -518,6 +519,8 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                         cx.simulate_modifiers_change(modifiers);
                     }
                 }
+                // the flow has the focus, not each node
+                "focus" => {}
                 "wait" => pass(
                     &flow,
                     Duration::from_millis(number(&input["ms"]) as u64),
@@ -578,6 +581,11 @@ fn pans_and_zooms_like_react_flow(cx: &mut TestAppContext) {
 #[gpui::test]
 fn drags_a_node_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(NODE_DRAG, cx);
+}
+
+#[gpui::test]
+fn moves_nodes_with_the_arrow_keys_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(KEYBOARD_MOVE, cx);
 }
 
 #[gpui::test]

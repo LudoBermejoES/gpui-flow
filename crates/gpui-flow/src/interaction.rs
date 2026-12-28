@@ -1383,23 +1383,23 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         fast: bool,
         cx: &mut Context<Self>,
     ) -> bool {
-        let [x, y] = if self.props.snap_to_grid {
-            self.props.snap_grid
-        } else {
-            [5.0, 5.0]
-        };
+        let grid = self.drag_context().snap_grid;
+        let [x, y] = grid.unwrap_or([5.0, 5.0]);
         let factor = if fast { 4.0 } else { 1.0 };
-        let mut drag = NodeDrag::new(None, XYPosition::default());
-        drag.start(XYPosition::default(), false, self.drag_context());
-        if drag.items.is_empty() {
-            return false;
-        }
         let by = XYPosition {
             x: direction.0 * x * factor,
             y: direction.1 * y * factor,
         };
-        drag.update(by, self.drag_context());
-        self.update_node_positions(&drag.items, false, cx);
-        true
+        let items = move_selected_nodes(
+            &mut self.node_lookup,
+            by,
+            self.props.node_extent,
+            self.props.node_origin,
+            grid,
+            self.props.nodes_draggable,
+            None,
+        );
+        self.update_node_positions(&items, false, cx);
+        !items.is_empty()
     }
 }

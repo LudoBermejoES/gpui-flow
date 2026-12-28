@@ -63,6 +63,8 @@ const wheel = (x, y, deltaY, deltaX = 0) => ({ type: 'wheel', x, y, deltaX, delt
 const key = (key, down) => ({ type: 'key', key, down });
 const press = (name) => [key(name, true), key(name, false)];
 const wait = (ms) => ({ type: 'wait', ms });
+/** React Flow moves with the arrow keys from a focused node; the replay has the flow focused. */
+const focus = (node) => ({ type: 'focus', node });
 /**
  * Steps of a transition. d3 and the port do not take the same frames, so the replay only compares
  * which events the run of animated steps had and where it ended.
@@ -564,7 +566,70 @@ const viewProps = [
   },
 ];
 
+/** Selected nodes, the first one gets the focus. */
+const arrows = (flow, ...keys) => ({ flow, steps: [focus('a'), ...keys] });
+const selected = (id, x, y, fields) => with__(id, x, y, { selected: true, ...fields });
+
+const keyboardMove = [
+  {
+    name: 'two nodes off the grid and a node extent',
+    ...arrows(
+      {
+        snapToGrid: true,
+        snapGrid: [20, 20],
+        nodeExtent: [
+          [0, 0],
+          [360, 380],
+        ],
+        ...only(selected('a', 103, 107), selected('b', 251, 333)),
+      },
+      ...press('ArrowRight'),
+      ...press('ArrowDown'),
+      ...holding('Shift', ...press('ArrowLeft'))
+    ),
+  },
+  {
+    name: 'one node at the node extent',
+    ...arrows(
+      {
+        nodeExtent: [
+          [0, 0],
+          [362, 400],
+        ],
+        ...only(selected('a', 100, 100), selected('b', 258, 200)),
+      },
+      ...press('ArrowRight'),
+      ...press('ArrowRight'),
+      ...holding('Shift', ...press('ArrowUp'))
+    ),
+  },
+  {
+    name: 'selected parent and child',
+    ...arrows(
+      only(
+        { ...group('a', 50, 50, 400, 300), selected: true },
+        selected('child', 20, 30, { parentId: 'a', extent: 'parent' }),
+        node('other', 500, 400),
+        selected('fixed', 600, 100, { draggable: false })
+      ),
+      ...press('ArrowRight'),
+      ...press('ArrowDown')
+    ),
+  },
+  {
+    name: 'arrow key into the edge of a parent',
+    ...arrows(
+      only(
+        group('p', 100, 100, 300, 200),
+        selected('a', 196, 100, { parentId: 'p', expandParent: true })
+      ),
+      ...press('ArrowRight')
+    ),
+  },
+];
+
 const areas = {
+  'keyboard-move': keyboardMove,
   'view-props': viewProps,
   'pan-zoom': [
     {
@@ -789,6 +854,8 @@ async function record({ name, flow, os, cover, steps }) {
           window.wheels.at(-1);
         return { type: 'wheel', x, y, deltaX, deltaY, deltaMode, ctrlKey, shiftKey, prevented: defaultPrevented };
       });
+    } else if (input.type === 'focus') {
+      await page.locator(`[data-id="${input.node}"]`).focus();
     } else if (input.type === 'key') {
       await page.keyboard[input.down ? 'down' : 'up'](input.key);
     } else {

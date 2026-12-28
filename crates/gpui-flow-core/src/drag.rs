@@ -60,29 +60,81 @@ pub fn get_drag_items<D>(
                 && (only_drag_node || !is_parent_selected(node, node_lookup))
                 && node.draggable.unwrap_or(nodes_draggable)
         })
-        .map(|(id, node)| {
-            let position_absolute = node.internals.position_absolute;
-            let item = NodeDragItem {
-                id: id.clone(),
-                position: node.position,
-                distance: XYPosition {
-                    x: pointer.x - position_absolute.x,
-                    y: pointer.y - position_absolute.y,
-                },
-                measured: Dimensions {
-                    width: node.measured.width.unwrap_or(0.0),
-                    height: node.measured.height.unwrap_or(0.0),
-                },
-                position_absolute,
-                extent: node.extent,
-                parent_id: node.parent_id.clone(),
-                origin: node.origin,
-                expand_parent: node.expand_parent,
-                dragging: None,
-            };
-            (id.clone(), item)
-        })
+        .map(|(id, node)| (id.clone(), drag_item(node, pointer)))
         .collect()
+}
+
+fn drag_item<D>(node: &InternalNodeBase<D>, pointer: XYPosition) -> NodeDragItem {
+    let position_absolute = node.internals.position_absolute;
+    NodeDragItem {
+        id: node.id.clone(),
+        position: node.position,
+        distance: XYPosition {
+            x: pointer.x - position_absolute.x,
+            y: pointer.y - position_absolute.y,
+        },
+        measured: Dimensions {
+            width: node.measured.width.unwrap_or(0.0),
+            height: node.measured.height.unwrap_or(0.0),
+        },
+        position_absolute,
+        extent: node.extent,
+        parent_id: node.parent_id.clone(),
+        origin: node.origin,
+        expand_parent: node.expand_parent,
+        dragging: None,
+    }
+}
+
+/// `useMoveSelectedNodes`: moves every selected draggable node by `by`, each snapped and clamped
+/// on its own. A moved parent is already where its children are moved from, so they are written
+/// to `node_lookup` one after the other. The other fields are those of [`DragContext`].
+pub fn move_selected_nodes<D>(
+    node_lookup: &mut NodeLookup<D>,
+    by: XYPosition,
+    node_extent: CoordinateExtent,
+    node_origin: NodeOrigin,
+    snap_grid: Option<SnapGrid>,
+    nodes_draggable: bool,
+    on_error: Option<OnError>,
+) -> DragItems {
+    let selected: Vec<String> = node_lookup
+        .iter()
+        .filter(|(_, node)| {
+            node.selected == Some(true) && node.draggable.unwrap_or(nodes_draggable)
+        })
+        .map(|(id, _)| id.clone())
+        .collect();
+    let mut items = DragItems::new();
+    for id in selected {
+        let Some(node) = node_lookup.get(&id) else {
+            continue;
+        };
+        let mut item = drag_item(node, XYPosition::default());
+        let mut next = XYPosition {
+            x: item.position_absolute.x + by.x,
+            y: item.position_absolute.y + by.y,
+        };
+        if let Some(grid) = snap_grid {
+            next = snap_position(next, grid);
+        }
+        if let Some(result) = calculate_node_position(
+            &id,
+            next,
+            node_lookup,
+            node_origin,
+            Some(node_extent),
+            on_error,
+        ) {
+            item.position = result.position;
+            item.position_absolute = result.position_absolute;
+            if let Some(node) = node_lookup.get_mut(&id) {
+                node.internals.position_absolute = result.position_absolute;
+            }
+            items.insert(id, item);
+        }
+    }
+    items
 }
 
 /// `calculateSnapOffset`: snaps a selection as a whole, based on its first node.
