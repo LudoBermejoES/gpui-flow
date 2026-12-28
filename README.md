@@ -147,6 +147,8 @@ Props and defaults:
 - The "React Flow" attribution is off by default. `attribution_position: Some(PanelPosition::BottomRight)` shows it where React Flow does.
 - `BaseEdge::interaction_width` of a custom edge falls back to the width of the edge, then of `default_edge_options`, then 20. In React Flow it is 20 unless the custom edge passes the width on.
 - There are no CSS classes. `style` of a node is a gpui `StyleRefinement` whose pixels are flow units: the built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for. `style` and `className` in JSON are written back, not applied.
+- The flow does not follow the light or dark scheme by itself: the app sets `FlowProps::theme`.
+- Without a counterpart: `domAttributes` (JSON keeps them), `connectionLineContainerStyle`, `width` and `height` for server rendering, and CSS length strings for the size of the minimap, `MiniMap::width` and `height` are numbers.
 - Nodes render at the current zoom, gpui cannot scale an element tree. In a custom node, use lengths in rem or `NodeProps::px`.
 
 Events and methods:
@@ -154,8 +156,9 @@ Events and methods:
 - `Connect` and `Handle::on_connect` get the connection without `default_edge_options`.
 - `ClickConnectEnd` holds `None`, where React Flow hands out a state with every field null.
 - The change middleware runs on every change that is reported, of nodes and edges. React Flow runs it on drags, `setNodes` and `updateNode` only, and on no edge. `set_nodes`, `set_edges` and the edge that an uncontrolled flow adds on connect report no change and skip it.
+- `delete_elements` returns nothing, what was deleted comes as `FlowEvent::Delete`. `get_intersecting_nodes` returns ids, not nodes.
 - `observe_nodes_data` and `observe_edges_data` compare data with `PartialEq`, React Flow with `Object.is`.
-- `FlowEvent::Error` has the ids and texts of the [errors of React Flow](https://reactflow.dev/error). Errors that only a browser or React can cause (001, 002, 004, 010, 013, 014) do not happen. An error is reported when it appears, not on every render, and always logged with `log::warn!` too.
+- `FlowEvent::Error` has the ids and texts of the [errors of React Flow](https://reactflow.dev/error). Errors that only a browser or React can cause (001, 002, 004, 010, 013, 014) do not happen. An error is reported when it appears, not on every render, and always logged with `log::warn!` too. An unknown node type (003) is reported before an unknown edge type (011), in React Flow after it.
 
 Keyboard and focus:
 
@@ -163,6 +166,8 @@ Keyboard and focus:
 - Arrow keys move the selection also when the flow or an edge has the focus, not only a node.
 - gpui does not tell left from right modifiers, so `ShiftRight` never matches, letter codes like `KeyZ` follow the keyboard layout, and `Digit1` does not match with Shift.
 - An input in a node takes its Tab stop after all nodes and edges, not after its node. A node takes no key while something in it has the focus; in React Flow only an input keeps its keys.
+- A selection box that starts on a node or edge gives the flow the focus; in React Flow it stays where it was. The flow also takes it from a node that is no longer drawn, where React Flow leaves it to the page.
+- Two edges with the same id share one Tab stop.
 - There is no `useKeyPress`; use the actions and key bindings of gpui.
 - Handles are buttons with a name for screen readers, as in Svelte Flow and Vue Flow. A node that cannot take the focus is a group, as gpui leaves out an element without a role.
 - On macOS, gpui reports Control with the left button as the right button, which pans only if `pan_on_drag` names it: with `"Control"` as `pan_activation_key_code`, that drag opens the context menu. Use another key there.
@@ -172,7 +177,7 @@ Touch, which is only tested with simulated input:
 - A second finger is ignored, so two do not zoom: gpui 0.3.0 does not report it to the elements.
 - After a selection box of a finger, React Flow reports a `SelectionEnd` for every later touch; gpui-flow does not.
 - A finger does not reconnect edges and has no context menu.
-- It drags after 8px also with a drag threshold of 0, where React Flow starts at once.
+- A finger drags after 8px also with a drag threshold of 0, where React Flow starts at once.
 - A cancelled touch ends a connection; React Flow does not listen for that.
 
 ## Good to know

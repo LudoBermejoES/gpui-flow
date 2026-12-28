@@ -59,6 +59,8 @@ The others:
 | `connectionLineContainerStyle` | none |
 | `width`, `height` | none, there is no server rendering |
 | `style` | `FlowProps::style` |
+| `children` | `FlowProps::layers` |
+| `className`, `id`, `onScroll` | none |
 
 ### Events
 
@@ -161,9 +163,9 @@ Same names in `snake_case`: `id`, `position`, `data`, `type`, `sourcePosition`, 
 
 ### `Edge`, `DefaultEdgeOptions`, `EdgeMarker`
 
-`DefaultEdgeOptions` has the fields below that are not about one edge.
+`DefaultEdgeOptions` has all of these except `id`, `source`, `target`, `sourceHandle`, `targetHandle` and `selected`.
 
-Same names in `snake_case`: `id`, `type`, `source`, `target`, `sourceHandle`, `targetHandle`, `animated`, `hidden`, `deletable`, `selectable`, `selected`, `focusable`, `reconnectable`, `data`, `zIndex`, `style`, `interactionWidth`, `ariaLabel`, `ariaRole`, `markerStart`, `markerEnd`, `label`, `labelStyle`, `labelShowBg`, `labelBgStyle`, `labelBgPadding`, `labelBgBorderRadius`. `style` is an `EdgeStyle`, the label styles are a gpui `StyleRefinement`.
+Same names in `snake_case`: `id`, `type`, `source`, `target`, `sourceHandle`, `targetHandle`, `animated`, `hidden`, `deletable`, `selectable`, `selected`, `focusable`, `reconnectable`, `data`, `zIndex`, `style`, `interactionWidth`, `ariaLabel`, `ariaRole`, `markerStart`, `markerEnd`, `pathOptions`, `label`, `labelStyle`, `labelShowBg`, `labelBgStyle`, `labelBgPadding`, `labelBgBorderRadius`. `style` is an `EdgeStyle`, the label styles are a gpui `StyleRefinement`.
 
 `className` and `domAttributes`: none.
 
