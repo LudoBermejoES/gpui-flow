@@ -63,14 +63,14 @@ export	system	XYHandle	exists:is_valid_handle
 export	system	XYMinimap	exists:MiniMapView
 export	system	XYPanZoom	exists:PanZoom
 export	system	XYResizer	exists:XYResizer
-export	system	XY_RESIZER_HANDLE_POSITIONS	exists:XY_RESIZER_HANDLE_POSITIONS
-export	system	XY_RESIZER_LINE_POSITIONS	exists:XY_RESIZER_LINE_POSITIONS
-export	system	addChange	exists:add_change
+export	system	XY_RESIZER_HANDLE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+export	system	XY_RESIZER_LINE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+export	system	addChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	adoptUserNodes	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	applyEdgeChange	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	applyEdgeChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	applyNodeChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
-export	system	areConnectionMapsEqual	exists:are_connection_maps_equal
+export	system	areConnectionMapsEqual	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	areSetsEqual	pending
 export	system	boxToRect	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	calcAutoPan	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
@@ -78,20 +78,20 @@ export	system	calculateNodePosition	recorded:crates/gpui-flow-core/tests/recorde
 export	system	changeParentNode	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	clamp	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	clampPosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	clampPositionToParent	exists:clamp_position_to_parent
+export	system	clampPositionToParent	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	createDevWarn	n/a:development helper of the web build
 export	system	createMarkerIds	n/a:SVG ids
-export	system	dataChange	exists:data_change
+export	system	dataChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	defaultAriaLabelConfig	pending
-export	system	defaultFitViewPadding	exists:DEFAULT_FIT_VIEW_PADDING
-export	system	dimensionChange	exists:dimension_change
+export	system	defaultFitViewPadding	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+export	system	dimensionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	elementSelectionKeys	pending
 export	system	errorMessages	pending
 export	system	evaluateAbsolutePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	fitViewport	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getBoundsOfBoxes	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	getBoundsOfRects	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	getConnectionLookupKey	exists:get_connection_lookup_key
+export	system	getConnectionLookupKey	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	getConnectionStatus	pending
 export	system	getConnectionsFromLookup	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getDeselectionChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
@@ -108,9 +108,9 @@ export	system	getHandlePosition	recorded:crates/gpui-flow-core/tests/recorded/gr
 export	system	getHostForElement	n/a:DOM or browser API
 export	system	getInternalNodesBounds	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getMarkerId	n/a:SVG ids
-export	system	getNodeDimensions	exists:get_node_dimensions
-export	system	getNodeExtent	exists:get_node_extent
-export	system	getNodePositionWithOrigin	exists:get_node_position_with_origin
+export	system	getNodeDimensions	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+export	system	getNodeExtent	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+export	system	getNodePositionWithOrigin	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	getNodeToolbarTransform	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	getNodesInside	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getOverlappingArea	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
@@ -122,7 +122,7 @@ export	system	handleAttributionWarning	n/a:DOM or browser API
 export	system	handleConnectionChange	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	handleExpandParent	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	hasReliableModifierState	n/a:DOM or browser API
-export	system	infiniteExtent	exists:INFINITE_EXTENT
+export	system	infiniteExtent	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	initialConnection	exists:Flow::connection
 export	system	isAttributionVisible	pending
 export	system	isCoordinateExtent	n/a:tells JavaScript values apart
@@ -132,7 +132,7 @@ export	system	isInputDOMNode	n/a:DOM or browser API
 export	system	isInternalNodeBase	n/a:tells JavaScript values apart
 export	system	isLeftClickPan	pending
 export	system	isMacOs	n/a:DOM or browser API
-export	system	isManualZIndexMode	exists:ZIndexMode
+export	system	isManualZIndexMode	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	isModifierKey	pending
 export	system	isMouseEvent	n/a:DOM or browser API
 export	system	isNodeBase	n/a:tells JavaScript values apart
@@ -145,28 +145,28 @@ export	system	isReleasedModifierKey	pending
 export	system	isTouchEvent	n/a:DOM or browser API
 export	system	isWheelEvent	n/a:DOM or browser API
 export	system	mergeAriaLabelConfig	pending
-export	system	nodeHasDimensions	exists:node_has_dimensions
-export	system	nodeToBox	exists:node_to_box
-export	system	nodeToRect	exists:node_to_rect
+export	system	nodeHasDimensions	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+export	system	nodeToBox	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+export	system	nodeToRect	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	oppositePosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	panBy	exists:pan_by
 export	system	parseKeyCombination	pending
 export	system	parsePixelValue	pending
 export	system	pointToRendererPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	positionChange	exists:position_change
+export	system	positionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	pressKey	pending
 export	system	rectToBox	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	releaseKey	pending
 export	system	releaseStaleModifierKeys	pending
-export	system	removeChange	exists:remove_change
+export	system	removeChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	rendererPointToPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	replaceChange	exists:replace_change
-export	system	selectionChange	exists:selection_change
+export	system	replaceChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+export	system	selectionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	shallowElementData	pending
 export	system	shallowNodeData	pending
 export	system	snapPosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	updateAbsolutePositions	recorded:crates/gpui-flow-core/tests/recorded/graph.json
-export	system	updateChange	exists:update_change
+export	system	updateChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	updateConnectionLookup	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	updateNodeInternals	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	withResolvers	n/a:DOM or browser API
