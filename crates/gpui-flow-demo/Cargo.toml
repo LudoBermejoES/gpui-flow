@@ -12,4 +12,5 @@ gpui = "0.3.0"
 gpui-flow = { path = "../gpui-flow" }
 # without the default `multithreaded`: it needs nightly Rust, and headers that GitHub Pages cannot send
 gpui_platform = { version = "0.3.0", default-features = false }
-web-sys = { version = "0.3", features = ["Location", "Window"] }
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = ["Location", "UrlSearchParams", "Window"] }

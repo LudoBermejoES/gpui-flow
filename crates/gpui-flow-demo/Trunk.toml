@@ -1,3 +1,11 @@
 [build]
 cargo_profile = "web"
 locked = true
+# page.js decides whether to load the 4 MB of the flow, see `loadFlow` there
+pattern_preload = ""
+pattern_script = """
+<script type="module">
+  window.flowUrls = { js: '{base}{js}', wasm: '{base}{wasm}' };
+  window.dispatchEvent(new Event('flowurls'));
+</script>
+"""

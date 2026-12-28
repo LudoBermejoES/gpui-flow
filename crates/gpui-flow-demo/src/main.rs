@@ -15,23 +15,28 @@ mod examples {
 }
 
 #[cfg(target_family = "wasm")]
+mod hero;
+
+#[cfg(target_family = "wasm")]
 fn main() {
     use examples::{basic, components, custom, edges, erd, flowchart, themes, workflow};
 
     gpui_platform::web_init();
-    let search = web_sys::window()
+    let example = web_sys::window()
         .and_then(|window| window.location().search().ok())
-        .unwrap_or_default();
+        .and_then(|search| web_sys::UrlSearchParams::new_with_str(&search).ok())
+        .and_then(|params| params.get("example"));
     // the names are the links in index.html
-    let open = match search.as_str() {
-        "?example=components" => components::open,
-        "?example=custom" => custom::open,
-        "?example=edges" => edges::open,
-        "?example=erd" => erd::open,
-        "?example=flowchart" => flowchart::open,
-        "?example=themes" => themes::open,
-        "?example=workflow" => workflow::open,
-        _ => basic::open,
+    let open = match example.as_deref() {
+        None => hero::open,
+        Some("components") => components::open,
+        Some("custom") => custom::open,
+        Some("edges") => edges::open,
+        Some("erd") => erd::open,
+        Some("flowchart") => flowchart::open,
+        Some("themes") => themes::open,
+        Some("workflow") => workflow::open,
+        Some(_) => basic::open,
     };
     gpui_platform::single_threaded_web().run(move |cx| {
         // the browser gives gpui no fonts, and this is its default family
