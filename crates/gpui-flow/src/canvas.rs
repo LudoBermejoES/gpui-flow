@@ -613,7 +613,9 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                     viewport.zoom,
                 );
                 self.flow.update(cx, |flow, _| {
+                    // declared handles win, as in React Flow
                     let node = flow.node_lookup.get_mut(id);
+                    let node = node.filter(|node| node.handles.is_none());
                     if let Some(bounds) =
                         node.and_then(|node| node.internals.handle_bounds.as_mut())
                         && *bounds != drawn

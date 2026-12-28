@@ -4,14 +4,15 @@
 // the JSON of gpui, so that the tests need no dependency of their own
 use gpui::private::serde_json::{Value, json};
 use gpui_flow_core::{
-    CoordinateExtent, Dimensions, EdgeChange, HandleType, NodeChange, NodeChangeset, NodeExtent,
-    NodeHandle, PanOnScrollMode, Position,
+    Connection, ConnectionMode, CoordinateExtent, DefaultEdgeOptions, Dimensions, EdgeChange,
+    HandleType, NodeChange, NodeChangeset, NodeExtent, NodeHandle, PanOnScrollMode, Position,
 };
 
 use super::*;
 
 const PAN_ZOOM: &str = include_str!("recorded/pan-zoom.json");
 const NODE_DRAG: &str = include_str!("recorded/node-drag.json");
+const CONNECT: &str = include_str!("recorded/connect.json");
 const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
 const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
 
@@ -71,6 +72,7 @@ fn flow_node(value: &Value) -> Node<()> {
             "extent",
             "expandParent",
             "dragHandle",
+            "connectable",
         ];
         assert!(known.contains(&key.as_str()), "unknown node field {key}");
     }
@@ -87,6 +89,7 @@ fn flow_node(value: &Value) -> Node<()> {
         r#type: value["type"].as_str().map(String::from),
         selected: value["selected"].as_bool(),
         draggable: value["draggable"].as_bool(),
+        connectable: value["connectable"].as_bool(),
         parent_id: value["parentId"].as_str().map(String::from),
         extent: node_extent,
         expand_parent: value["expandParent"].as_bool(),
@@ -151,8 +154,33 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
         let grip = grip.child(props.drag_handle("drag-handle"));
         div().size_full().child(grip).into_any_element()
     };
+    let mut node_types: NodeTypes<()> = [("handled".into(), Rc::new(handled) as _)].into();
+    for (name, flag) in [("off", 0), ("no start", 1), ("no end", 2)] {
+        let renderer = move |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+            let restricted = |handle: Handle| match flag {
+                0 => handle.is_connectable(false),
+                1 => handle.is_connectable_start(false),
+                _ => handle.is_connectable_end(false),
+            };
+            let node = div().relative().size_full();
+            node.child(restricted(props.handle(HandleType::Target, Position::Top)))
+                .child(restricted(
+                    props.handle(HandleType::Source, Position::Bottom),
+                ))
+                .into_any_element()
+        };
+        node_types.insert(name.into(), Rc::new(renderer));
+    }
+    let sides = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let side = |position, id| props.handle(HandleType::Source, position).id(id);
+        let node = div().relative().size_full();
+        node.child(side(Position::Left, "l"))
+            .child(side(Position::Right, "r"))
+            .into_any_element()
+    };
+    node_types.insert("sides".into(), Rc::new(sides));
     let mut props = FlowProps {
-        node_types: [("handled".into(), Rc::new(handled) as _)].into(),
+        node_types,
         multi_selection_key: secondary,
         zoom_activation_key: secondary,
         ..FlowProps::default()
@@ -181,6 +209,33 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             "zoomOnDoubleClick" => props.pan_zoom.zoom_on_double_click = flag(),
             "preventScrolling" => props.pan_zoom.prevent_scrolling = flag(),
             "zoomActivationKeyCode" => props.zoom_activation_key = modifier(value),
+            "connectionMode" => {
+                props.connection_mode = match text(value) {
+                    "strict" => ConnectionMode::Strict,
+                    "loose" => ConnectionMode::Loose,
+                    other => panic!("unknown mode {other}"),
+                };
+            }
+            "connectionRadius" => props.connection_radius = number(value),
+            "connectionDragThreshold" => props.connection_drag_threshold = number(value),
+            "connectOnClick" => props.connect_on_click = flag(),
+            "selectionOnDrag" => props.selection_on_drag = flag(),
+            "isValidConnection" => {
+                assert_eq!(text(value), "not to c");
+                props.is_valid_connection = Some(Rc::new(|connection| connection.target != "c"));
+            }
+            "defaultEdgeOptions" => {
+                props.default_edge_options = Some(DefaultEdgeOptions {
+                    animated: value["animated"].as_bool(),
+                    r#type: value["type"].as_str().map(String::from),
+                    ..DefaultEdgeOptions::default()
+                });
+            }
+            "nodesConnectable" => props.nodes_connectable = flag(),
+            "elementsSelectable" => props.elements_selectable = flag(),
+            "edgesReconnectable" => props.edges_reconnectable = flag(),
+            "reconnectRadius" => props.reconnect_radius = number(value),
+            "autoPanOnConnect" => props.auto_pan_on_connect = flag(),
             "multiSelectionKeyCode" => props.multi_selection_key = modifier(value),
             "nodesDraggable" => props.nodes_draggable = flag(),
             "nodeDragThreshold" => props.node_drag_threshold = number(value),
@@ -288,7 +343,59 @@ fn node_json(node: &Arc<Node<()>>) -> Value {
     json!({ "id": node.id, "position": { "x": x, "y": y } })
 }
 
-/// An event as the recorder writes it. What it does not know here differs from every recording.
+fn type_name(r#type: HandleType) -> &'static str {
+    match r#type {
+        HandleType::Source => "source",
+        HandleType::Target => "target",
+    }
+}
+
+fn handle_json(handle: &HandleRef) -> Value {
+    json!({ "nodeId": handle.node_id, "id": handle.id, "type": type_name(handle.r#type) })
+}
+
+fn connection_json(connection: &Connection) -> Value {
+    json!({
+        "source": connection.source,
+        "sourceHandle": connection.source_handle,
+        "target": connection.target,
+        "targetHandle": connection.target_handle,
+    })
+}
+
+fn state_json(state: &FinalConnectionState) -> Value {
+    let point = |XYPosition { x, y }| json!({ "x": x, "y": y });
+    let to_handle = state.to_handle.as_ref().map(|handle| {
+        let mut json = handle_json(&handle.into());
+        json["x"] = handle.x.into();
+        json["y"] = handle.y.into();
+        json
+    });
+    json!({
+        "isValid": state.is_valid,
+        "from": point(state.from),
+        "fromHandle": handle_json(&state.from_handle),
+        "to": point(state.to),
+        "toHandle": to_handle,
+    })
+}
+
+fn edges_json(edges: &[Arc<Edge<()>>]) -> Value {
+    let edge = |edge: &Arc<Edge<()>>| {
+        json!({
+            "id": edge.id,
+            "source": edge.source,
+            "sourceHandle": edge.source_handle,
+            "target": edge.target,
+            "targetHandle": edge.target_handle,
+            "type": edge.r#type,
+            "animated": edge.animated,
+        })
+    };
+    edges.iter().map(edge).collect::<Vec<_>>().into()
+}
+
+/// An event as the recorder writes it.
 fn event_json(event: &FlowEvent<()>) -> Value {
     use FlowEvent::*;
 
@@ -305,6 +412,27 @@ fn event_json(event: &FlowEvent<()>) -> Value {
             };
             json!({ "changes": changes.iter().map(change).collect::<Vec<_>>() })
         }
+        Connect(connection) => json!({ "connection": connection_json(connection) }),
+        ConnectStart(handle) | ClickConnectStart(handle) => {
+            json!({ "handle": handle_json(handle) })
+        }
+        ClickConnectEnd => json!({}),
+        ConnectEnd(state) => json!({ "state": state_json(state) }),
+        Reconnect { edge, connection } => {
+            json!({ "edge": edge.id, "connection": connection_json(connection) })
+        }
+        ReconnectStart { edge, handle_type } => {
+            json!({ "edge": edge.id, "handleType": type_name(*handle_type) })
+        }
+        ReconnectEnd {
+            edge,
+            handle_type,
+            state,
+        } => json!({
+            "edge": edge.id,
+            "handleType": type_name(*handle_type),
+            "state": state_json(state),
+        }),
         Delete { nodes, edges } => json!({
             "nodes": nodes.iter().map(|node| &node.id).collect::<Vec<_>>(),
             "edges": edges.iter().map(|edge| &edge.id).collect::<Vec<_>>(),
@@ -362,7 +490,6 @@ fn event_json(event: &FlowEvent<()>) -> Value {
             json!({ "viewport": viewport_json(*viewport) })
         }
         SelectionStart | SelectionEnd | PaneClick | PaneContextMenu => json!({}),
-        _ => json!({ "unknown": debug }),
     };
     json["name"] = name.into();
     json
@@ -436,6 +563,7 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
         let mut modifiers = NONE;
         let steps = list(&case["steps"]);
         let mut expected = Vec::new();
+        let mut edges = flow.read_with(cx, |flow, _| edges_json(flow.edges()));
         for (index, step) in steps.iter().enumerate() {
             let input = &step["input"];
             let position = || at(number(&input["x"]) as f32, number(&input["y"]) as f32);
@@ -549,6 +677,17 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                 )
             };
             let viewport = viewport_json(flow.read_with(cx, |flow, _| flow.viewport()));
+            if let Some(changed) = step.get("edges") {
+                edges = changed.clone();
+            }
+            let port_edges = flow.read_with(cx, |flow, _| edges_json(flow.edges()));
+            if !same(&edges, &port_edges) {
+                differences.push(format!(
+                    "{}, step {index}: {input}\nxyflow edges {edges}\nport   edges {port_edges}",
+                    text(&case["name"]),
+                ));
+                break;
+            }
             let same_prevented = prevented.is_none_or(|prevented| input["prevented"] == prevented);
             if !same(&expected_events, &events)
                 || !same(&step["viewport"], &viewport)
@@ -586,6 +725,11 @@ fn drags_a_node_like_react_flow(cx: &mut TestAppContext) {
 #[gpui::test]
 fn moves_nodes_with_the_arrow_keys_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(KEYBOARD_MOVE, cx);
+}
+
+#[gpui::test]
+fn connects_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(CONNECT, cx);
 }
 
 #[gpui::test]

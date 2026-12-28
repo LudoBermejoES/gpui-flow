@@ -2,15 +2,15 @@ kind	file	test	status
 e2e	tests/playwright/e2e/background.spec.ts	Background > applies both the offset and the half-cell centering for a non-zero offset	pending
 e2e	tests/playwright/e2e/background.spec.ts	Background > centers the dot pattern with default gap and no offset (zoom 1, pan 0,0)	pending
 e2e	tests/playwright/e2e/background.spec.ts	Background with a negative offset > creates a valid pattern transform	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > clicking a node does not cancel a pending click connection	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > clicking another handle still completes a connection	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > dragging a selection does not cancel a pending click connection	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > dropping a dragged connection on the pane does not fire pane click	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > handle with isConnectableEnd false > releasing a connection drag on it does not start a click connection	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > handle with isConnectableEnd false > stays clickable while it is the click connection source	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect)	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect-selection)	pending
-e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > panning does not cancel a pending click connection	pending
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > clicking a node does not cancel a pending click connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > clicking another handle still completes a connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > dragging a selection does not cancel a pending click connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > dropping a dragged connection on the pane does not fire pane click	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > handle with isConnectableEnd false > releasing a connection drag on it does not start a click connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > handle with isConnectableEnd false > stays clickable while it is the click connection source	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect)	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > pane click cancels a pending connection (click-connect-selection)	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/click-connect.spec.ts	Click connections > panning does not cancel a pending click connection	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/connection-hooks.spec.ts	React hooks > reports added and removed connections, including the last connection	pending
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > fits the view	pending
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > renders the control buttons	pending
@@ -48,17 +48,17 @@ e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > updates when the pa
 e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > updates when the pane is zoomed	pending
 e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > viewport change events > fire start, change and end when the pane is dragged	pending
 e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > viewport change events > fire start, change and end when the pane is zoomed	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not connect two nodes	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not drag a node	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not select a node by click	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not select an edge by click	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not zoom on double click	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not zoom on scroll	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > connects two nodes	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not connect two nodes	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not drag a node	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not select a node by click	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not select an edge by click	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not zoom on double click	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not zoom on scroll	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > connects two nodes	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > drags a node	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects a node by click	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects an edge by click	pending
-e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on double click	pending
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects a node by click	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > selects an edge by click	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on double click	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (enabled) > zooms on scroll	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > child	pending
 e2e	tests/playwright/e2e/intersection-origin.spec.ts	intersection helpers with a non-default node origin > explicitTargets	pending
@@ -101,10 +101,10 @@ e2e	tests/playwright/e2e/node-toolbar.spec.ts	Node Toolbar > toolbar default beh
 e2e	tests/playwright/e2e/nodes-data-hooks.spec.ts	useNodesData > returns null when there is no node id to look up	pending
 e2e	tests/playwright/e2e/nodes-data-hooks.spec.ts	useNodesData > skips position and selection renders but updates for changed data	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > classes get applied	n/a:CSS classes
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connectable=false prevents connections	pending
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two input handles does not work	pending
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two nodes	pending
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two output handles does not work	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connectable=false prevents connections	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two input handles does not work	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two nodes	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two output handles does not work	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deletable=false prevents deletion	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > deleting > deleting a node and its edges	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > custom drag handle works	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
@@ -121,7 +121,7 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting a node by c
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting multiple nodes with shift drag	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > styles get applied	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane activation keys > Control and primary-button drag pans the pane	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnConnect	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnConnect	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnNodeDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > maxZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > minZoom & maxZoom > minZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json

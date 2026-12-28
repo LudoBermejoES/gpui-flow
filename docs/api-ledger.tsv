@@ -59,7 +59,7 @@ export	svelte	useSvelteFlowStore	n/a:Svelte binding
 export	svelte	useViewportInitialized	pending
 export	system	Changeset	recorded:crates/gpui-flow-core/tests/recorded/changes.json
 export	system	XYDrag	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
-export	system	XYHandle	exists:is_valid_handle
+export	system	XYHandle	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 export	system	XYMinimap	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
 export	system	XYPanZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 export	system	XYResizer	exists:XYResizer
@@ -103,7 +103,7 @@ export	system	getElementsData	pending
 export	system	getElementsToRemove	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getElevatedEdgeZIndex	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEventPosition	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-export	system	getHandleBounds	exists:Handle
+export	system	getHandleBounds	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 export	system	getHandlePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getHostForElement	n/a:DOM or browser API
 export	system	getInternalNodesBounds	recorded:crates/gpui-flow-core/tests/recorded/graph.json

@@ -481,7 +481,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if self.multi_selection_active() {
             self.emit_edge_changes(select_changes(ids, true, EdgeChange::Select), cx);
         } else {
-            self.select_only(&HashSet::new(), &ids, cx);
+            // React Flow reports the edges first here
+            let edges = get_selection_changes(&self.edge_lookup, &ids);
+            let nodes = get_selection_changes(&self.node_lookup, &HashSet::new());
+            self.emit_edge_changes(edges.into_iter().map(EdgeChange::Select).collect(), cx);
+            self.emit_node_changes(nodes.into_iter().map(NodeChange::Select).collect(), cx);
         }
     }
 
@@ -726,13 +730,22 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     pub(crate) fn apply_measurements(
         &mut self,
-        updates: Vec<InternalNodeUpdate>,
+        mut updates: Vec<InternalNodeUpdate>,
         cx: &mut Context<Self>,
     ) {
-        for update in &updates {
+        for update in &mut updates {
             if let Some(node) = self.node_lookup.get(&update.id) {
                 let node = node.internals.user_node.clone();
-                self.measured_nodes.insert(update.id.clone(), node);
+                let declared = node.handles.is_some();
+                // React Flow keeps declared handles when only the node changed
+                if self
+                    .measured_nodes
+                    .insert(update.id.clone(), node)
+                    .is_some()
+                    && declared
+                {
+                    update.force = false;
+                }
             }
         }
         self.measured_nodes

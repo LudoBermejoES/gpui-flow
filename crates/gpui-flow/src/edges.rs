@@ -465,22 +465,26 @@ fn flatten(path: &Path) -> Vec<Vec<XYPosition>> {
 
 /// Distance from a flow position to a path.
 pub(crate) fn distance_to_path(path: &EdgePath, position: XYPosition) -> f64 {
-    flatten(&path.path)
+    let lines = flatten(&path.path);
+    let segments: Vec<_> = lines
         .iter()
         .flat_map(|line| line.windows(2))
-        .map(|pair| distance_to_segment(position, pair[0], pair[1]))
-        .fold(f64::INFINITY, f64::min)
-}
-
-fn distance_to_segment(p: XYPosition, a: XYPosition, b: XYPosition) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let length2 = dx * dx + dy * dy;
-    let t = if length2 == 0.0 {
-        0.0
-    } else {
-        (((p.x - a.x) * dx + (p.y - a.y) * dy) / length2).clamp(0.0, 1.0)
-    };
-    (p.x - a.x - t * dx).hypot(p.y - a.y - t * dy)
+        .filter(|pair| pair[0] != pair[1])
+        .collect();
+    let mut closest = f64::INFINITY;
+    for (index, pair) in segments.iter().enumerate() {
+        let (a, b) = (pair[0], pair[1]);
+        let (dx, dy) = (b.x - a.x, b.y - a.y);
+        let t = ((position.x - a.x) * dx + (position.y - a.y) * dy) / (dx * dx + dy * dy);
+        // the stroke has butt caps in the browser: nothing beyond its ends is hit
+        if (index == 0 && t < 0.0) || (index + 1 == segments.len() && t > 1.0) {
+            continue;
+        }
+        let t = t.clamp(0.0, 1.0);
+        let distance = (position.x - a.x - t * dx).hypot(position.y - a.y - t * dy);
+        closest = closest.min(distance);
+    }
+    closest
 }
 
 /// Paints a path. `origin` is the window position of the pane.
@@ -800,7 +804,8 @@ mod tests {
             for (x, y) in [(0.0, 0.0), (50.0, 50.0), (100.0, 100.0)] {
                 assert!(distance_to_path(&path, pos(x, y)) < 1e-6, "{line_type:?}");
             }
-            assert!((distance_to_path(&path, pos(0.0, -10.0)) - 10.0).abs() < 1e-9);
+            // the stroke ends with the path
+            assert!(distance_to_path(&path, pos(0.0, -10.0)) > 9.0);
             assert!(distance_to_path(&path, pos(100.0, 0.0)) > 40.0);
         }
     }

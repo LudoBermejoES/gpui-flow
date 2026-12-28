@@ -40,8 +40,9 @@ const node = (id, x, y) => ({
   width: 100,
   height: 40,
   handles: [
-    { type: 'target', position: 'top', x: 47, y: -3, width: 6, height: 6 },
-    { type: 'source', position: 'bottom', x: 47, y: 37, width: 6, height: 6 },
+    // without `id: null` React Flow looks for a handle with the id "undefined" and finds none
+    { id: null, type: 'target', position: 'top', x: 47, y: -3, width: 6, height: 6 },
+    { id: null, type: 'source', position: 'bottom', x: 47, y: 37, width: 6, height: 6 },
   ],
 });
 
@@ -418,7 +419,7 @@ const nodeDrag = [
   },
   {
     name: 'drag handle',
-    flow: only(with__('a', 100, 100, { type: 'handled', dragHandle: '.drag-handle', handles: [] })),
+    flow: only(with__('a', 100, 100, { type: 'handled', dragHandle: '.drag-handle', handles: undefined })),
     steps: [...drag([180, 130], [220, 160]), ...drag([110, 110], [150, 145])],
   },
   {
@@ -628,7 +629,249 @@ const keyboardMove = [
   },
 ];
 
+/** Centers of the handles of the nodes of `triple`. */
+const HANDLE = {
+  aIn: [150, 101],
+  aOut: [150, 139],
+  bIn: [150, 301],
+  bOut: [150, 339],
+  cIn: [450, 301],
+  cOut: [450, 339],
+};
+const triple = (props) => ({
+  defaultNodes: [node('a', 100, 100), node('b', 100, 300), node('c', 400, 300)],
+  defaultEdges: [],
+  ...props,
+});
+/** A drag from `from` through every other point, released at the last one. */
+const path = (from, ...points) => [
+  move(...from),
+  down(...from),
+  ...points.map((point) => move(...point)),
+  up(...points.at(-1)),
+];
+/** `c` is replaced by a node with another kind of handles. */
+const custom = (type, props) =>
+  triple({
+    defaultNodes: [node('a', 100, 100), node('b', 100, 300), with__('c', 400, 300, { type, handles: undefined })],
+    ...props,
+  });
+const reconnectable = (props) =>
+  triple({
+    edgesReconnectable: true,
+    defaultEdges: [{ id: 'a-b', source: 'a', target: 'b' }],
+    ...props,
+  });
+
+const connect = [
+  {
+    name: 'connect two nodes',
+    flow: triple(),
+    steps: [...path(HANDLE.aOut, [151, 139], [300, 200], HANDLE.cIn), ...path(HANDLE.bIn, [200, 250], HANDLE.aOut)],
+  },
+  {
+    name: 'connection radius',
+    flow: triple(),
+    steps: [
+      // just outside and just inside of 20 from the handle point
+      ...path(HANDLE.aOut, [300, 200], [450, 275]),
+      ...path(HANDLE.aOut, [300, 200], [450, 280]),
+    ],
+  },
+  {
+    name: 'connection radius 60',
+    flow: triple({ connectionRadius: 60 }),
+    steps: [...path(HANDLE.aOut, [450, 350], [450, 245], [500, 270])],
+  },
+  {
+    name: 'connection radius 0',
+    flow: triple({ connectionRadius: 0 }),
+    steps: [...path(HANDLE.aOut, [300, 200], [450, 299]), ...path(HANDLE.aOut, [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'connection drag threshold 10',
+    flow: triple({ connectionDragThreshold: 10 }),
+    steps: [...path(HANDLE.aOut, [156, 147]), wait(400), ...path(HANDLE.aOut, [157, 148], [300, 200])],
+  },
+  {
+    name: 'strict mode',
+    flow: triple(),
+    steps: [...path(HANDLE.aOut, [300, 200], HANDLE.bOut), ...path(HANDLE.bIn, [200, 200], HANDLE.aIn)],
+  },
+  {
+    name: 'loose mode',
+    flow: triple({ connectionMode: 'loose' }),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], HANDLE.bOut),
+      ...path(HANDLE.bIn, [200, 200], HANDLE.cIn),
+      ...path(HANDLE.cOut, [450, 320], HANDLE.cOut),
+    ],
+  },
+  {
+    name: 'is valid connection',
+    flow: triple({ isValidConnection: 'not to c' }),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], HANDLE.cIn),
+      ...path(HANDLE.aOut, [300, 200], HANDLE.bIn),
+    ],
+  },
+  {
+    name: 'node that is not connectable',
+    flow: triple({
+      defaultNodes: [node('a', 100, 100), node('b', 100, 300), with__('c', 400, 300, { connectable: false })],
+    }),
+    steps: [...path(HANDLE.aOut, [300, 200], HANDLE.cIn), ...path(HANDLE.cOut, [300, 200], HANDLE.aIn)],
+  },
+  ...['off', 'no start', 'no end'].map((type) => ({
+    name: `handles with ${type}`,
+    flow: custom(type),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], [450, 300]),
+      // 339, because the browser does not count the lower edge of a node as part of it
+      ...path([450, 339], [300, 200], HANDLE.aIn),
+      ...click(450, 339),
+    ],
+  })),
+  {
+    name: 'handles with ids',
+    flow: custom('sides', { connectionMode: 'loose' }),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], [400, 320]),
+      ...path(HANDLE.aOut, [300, 200], [500, 320]),
+      ...path([500, 320], [300, 200], HANDLE.bIn),
+    ],
+  },
+  {
+    name: 'default edge options',
+    flow: triple({ defaultEdgeOptions: { animated: true, type: 'step' } }),
+    steps: [...path(HANDLE.aOut, [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'click connect',
+    flow: triple(),
+    steps: [
+      ...click(...HANDLE.aOut),
+      ...click(...HANDLE.cIn),
+      // clicking a node does not cancel
+      ...click(...HANDLE.aOut),
+      ...click(130, 320),
+      ...click(...HANDLE.bIn),
+      // clicking the source handle again ends it
+      ...click(...HANDLE.bOut),
+      ...click(...HANDLE.bOut),
+      // and so does a handle that does not fit
+      ...click(...HANDLE.bOut),
+      ...click(...HANDLE.cOut),
+      ...click(...HANDLE.cIn),
+    ],
+  },
+  {
+    name: 'pane click cancels a click connection',
+    flow: triple(),
+    steps: [...click(...HANDLE.aOut), ...click(600, 100), ...click(...HANDLE.cIn)],
+  },
+  {
+    name: 'panning keeps a click connection',
+    flow: triple(),
+    steps: [...click(...HANDLE.aOut), ...drag([600, 100], [640, 130]), ...click(490, 331)],
+  },
+  {
+    name: 'selecting keeps a click connection',
+    flow: triple(),
+    steps: [
+      ...click(...HANDLE.aOut),
+      ...holding('Shift', ...drag([600, 100], [640, 130])),
+      ...click(...HANDLE.cIn),
+    ],
+  },
+  // click-connect-selection of the examples of xyflow
+  {
+    name: 'pane click cancels a click connection with selection on drag',
+    flow: triple({ panOnDrag: false, selectionOnDrag: true }),
+    steps: [...click(...HANDLE.aOut), ...click(600, 100), ...click(...HANDLE.cIn)],
+  },
+  {
+    name: 'a selection on drag keeps a click connection',
+    flow: triple({ panOnDrag: false, selectionOnDrag: true }),
+    steps: [...click(...HANDLE.aOut), ...drag([600, 100], [640, 130]), ...click(...HANDLE.cIn)],
+  },
+  {
+    name: 'a dropped or returned connection is no click',
+    flow: custom('no end'),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], [600, 100]),
+      ...path([450, 340], [530, 420], [450, 340]),
+      ...click(600, 100),
+      // the source handle stays clickable and a second click ends the connection
+      ...click(450, 340),
+      ...click(450, 340),
+      ...click(450, 340),
+    ],
+  },
+  {
+    name: 'no connect on click',
+    flow: triple({ connectOnClick: false }),
+    steps: [...click(...HANDLE.aOut), ...click(...HANDLE.cIn)],
+  },
+  {
+    name: 'reconnect the target',
+    flow: reconnectable(),
+    steps: [...path([150, 290], [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'reconnect the source',
+    flow: reconnectable(),
+    steps: [...path([150, 150], [300, 200], HANDLE.cOut)],
+  },
+  {
+    name: 'reconnect to nothing',
+    flow: reconnectable(),
+    steps: [...path([150, 290], [300, 200], [600, 100]), ...path([150, 290], [300, 200], HANDLE.cOut)],
+  },
+  {
+    name: 'reconnect radius 30',
+    flow: reconnectable({ reconnectRadius: 30 }),
+    steps: [...path([150, 250], [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'auto pan while connecting',
+    flow: triple(),
+    steps: [...rest(HANDLE.aOut, [796, 300], wait(96)), wait(100)],
+  },
+  {
+    name: 'no auto pan while connecting',
+    flow: triple({ autoPanOnConnect: false }),
+    steps: [...rest(HANDLE.aOut, [796, 300], wait(96))],
+  },
+  {
+    name: 'interaction disabled',
+    flow: with_({
+      nodesDraggable: false,
+      nodesConnectable: false,
+      elementsSelectable: false,
+      zoomOnScroll: false,
+      zoomOnDoubleClick: false,
+    }),
+    steps: [
+      ...click(130, 120),
+      ...click(150, 220),
+      ...drag([130, 120], [230, 220]),
+      ...path([150, 339], [150, 250], [150, 101]),
+      move(700, 500),
+      ...scroll(700, 500, -100),
+      ...doubleClick(700, 500),
+      wait(400),
+    ],
+  },
+  {
+    name: 'interaction enabled',
+    flow: flow(),
+    steps: [...click(130, 120), ...click(150, 220), ...path(HANDLE.bOut, [150, 250], HANDLE.aIn)],
+  },
+];
+
 const areas = {
+  connect,
   'keyboard-move': keyboardMove,
   'view-props': viewProps,
   'pan-zoom': [
@@ -720,7 +963,7 @@ const areas = {
 function app() {
   const React = require('react');
   const { createRoot } = require('react-dom/client');
-  const { ReactFlow } = require('./dist/index.js');
+  const { ReactFlow, Handle } = require('./dist/index.js');
 
   window.log = [];
   window.wheels = [];
@@ -752,6 +995,23 @@ function app() {
   for (const name of ['MoveStart', 'Move', 'MoveEnd']) on(name, (_, viewport) => ({ viewport }));
   on('ViewportChange', (viewport) => ({ viewport }));
 
+  const handleRef = (handle) => handle && { nodeId: handle.nodeId, id: handle.id, type: handle.type };
+  const connectionOf = ({ source, sourceHandle, target, targetHandle }) => ({ source, sourceHandle, target, targetHandle });
+  const state = ({ isValid, from, fromHandle, to, toHandle }) => ({
+    isValid,
+    from,
+    fromHandle: handleRef(fromHandle),
+    to,
+    toHandle: toHandle && { ...handleRef(toHandle), x: toHandle.x, y: toHandle.y },
+  });
+  on('Connect', (connection) => ({ connection: connectionOf(connection) }));
+  on('ConnectStart', (_, handle) => ({ handle: { nodeId: handle.nodeId, id: handle.handleId, type: handle.handleType } }));
+  on('ConnectEnd', (_, end) => ({ state: state(end) }));
+  on('ClickConnectStart', (_, handle) => ({ handle: { nodeId: handle.nodeId, id: handle.handleId, type: handle.handleType } }));
+  on('ClickConnectEnd');
+  on('Reconnect', (edge, connection) => ({ edge: edge.id, connection: connectionOf(connection) }));
+  on('ReconnectStart', (_, edge, handleType) => ({ edge: edge.id, handleType }));
+  on('ReconnectEnd', (_, edge, handleType, end) => ({ edge: edge.id, handleType, state: state(end) }));
   on('Delete', ({ nodes, edges }) => ({
     nodes: nodes.map(({ id }) => id),
     edges: edges.map(({ id }) => id),
@@ -762,13 +1022,30 @@ function app() {
     React.createElement('div', { className, style: { width, height } });
   const handled = () =>
     React.createElement('div', { style: { width: '100%', height: '100%' } }, fill('drag-handle', 20, 20));
-  const nodeTypes = { handled };
+  // nodes whose handles differ from the built-in ones
+  const withHandles = (...handles) => () =>
+    React.createElement(
+      'div',
+      { style: { width: '100%', height: '100%' } },
+      handles.map((handle, index) => React.createElement(Handle, { key: index, ...handle }))
+    );
+  const top = { type: 'target', position: 'top' };
+  const bottom = { type: 'source', position: 'bottom' };
+  const both = (flag) => withHandles({ ...top, [flag]: false }, { ...bottom, [flag]: false });
+  const nodeTypes = {
+    handled,
+    off: both('isConnectable'),
+    'no start': both('isConnectableStart'),
+    'no end': both('isConnectableEnd'),
+    sides: withHandles({ type: 'source', position: 'left', id: 'l' }, { type: 'source', position: 'right', id: 'r' }),
+  };
 
   window.mount = (flow) =>
     createRoot(document.getElementById('root')).render(
       React.createElement(ReactFlow, {
         nodeTypes,
         ...flow,
+        ...(flow.isValidConnection && { isValidConnection: ({ target }) => target !== 'c' }),
         ...callbacks,
         onInit: (instance) => (window.instance = instance),
       })
@@ -831,6 +1108,19 @@ async function record({ name, flow, os, cover, steps }) {
   await page.evaluate(() => (window.log = []));
 
   const buttons = ['left', 'middle', 'right'];
+  const edgesNow = () =>
+    page.evaluate(() =>
+      window.instance.getEdges().map(({ id, source, sourceHandle, target, targetHandle, type, animated }) => ({
+        id,
+        source,
+        sourceHandle,
+        target,
+        targetHandle,
+        type,
+        animated,
+      }))
+    );
+  let edges = JSON.stringify(await edgesNow());
   const recorded = [];
   let pointer;
   for (let input of steps.flat()) {
@@ -866,7 +1156,10 @@ async function record({ name, flow, os, cover, steps }) {
       events: window.log.splice(0),
       viewport: window.instance.getViewport(),
     }));
-    recorded.push({ input, ...(animated && { animated }), ...result });
+    const after = await edgesNow();
+    const changed = JSON.stringify(after) !== edges;
+    edges = JSON.stringify(after);
+    recorded.push({ input, ...(animated && { animated }), ...result, ...(changed && { edges: after }) });
   }
   await page.close();
   if (errors.length) throw errors[0];
