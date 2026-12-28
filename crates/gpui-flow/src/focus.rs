@@ -3,12 +3,15 @@
 
 use std::collections::HashSet;
 
-use gpui::{Context, FocusHandle, Window};
+use gpui::{Bounds, Context, FocusHandle, Point, Window, point, px, size};
 use gpui_flow_core::*;
 
 use crate::{
-    EdgeData, Flow, NodeData, Target, TransitionOptions, a11y::FocusStop, flow::RenderedItem,
-    handle::node_rect,
+    EdgeData, Flow, NodeData, Target, TransitionOptions,
+    a11y::FocusStop,
+    edges::{points_of, reaches},
+    flow::RenderedItem,
+    handle::{all_handles, node_rect},
 };
 
 impl<N: NodeData, E: EdgeData> Flow<N, E> {
@@ -217,16 +220,24 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             });
             elements.insert(at, (None, Some(from.clone().tab_stop(false))));
         }
-        if !window.is_a11y_active() {
-            self.leave_out_far_stops(&mut elements, window);
-        }
         elements
     }
 
     /// Without a screen reader an element is only there to take the focus. Of those far from the
     /// view, Tab can reach only the ones at both ends of the order and beside where it is now, and
-    /// gpui paints and searches every one that is drawn.
-    fn leave_out_far_stops(&self, elements: &mut Vec<FocusStop>, window: &Window) {
+    /// gpui paints and searches every one that is drawn. `drawn` is what a press is matched with.
+    ///
+    /// Several moves of the focus in one update, without a frame between them, can therefore skip
+    /// stops that are not drawn.
+    pub(crate) fn leave_out_far_stops(
+        &self,
+        elements: &mut Vec<FocusStop>,
+        drawn: &[RenderedItem],
+        window: &Window,
+    ) {
+        if window.is_a11y_active() {
+            return;
+        }
         elements.retain(|(_, stop)| stop.is_some());
         let from = self.tab_from.as_ref().map(|(from, _)| from);
         let anchors: Vec<usize> = (elements.iter().enumerate())
@@ -236,6 +247,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             })
             .map(|(index, _)| index)
             .collect();
+        let near = self.near_view(drawn);
         let count = elements.len();
         let mut index = 0;
         elements.retain(|(target, _)| {
@@ -245,42 +257,84 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             at < 2
                 || at + 2 >= count
                 || anchors.iter().any(|anchor| anchor.abs_diff(at) <= 2)
-                || target
-                    .as_ref()
-                    .is_some_and(|target| self.is_near_view(target))
+                || target.as_ref().is_some_and(|target| near.contains(target))
         });
     }
 
-    /// Whether a press can reach the element. Its stop has to be in the frame by then, or until the
-    /// next one gpui does not find the focus within the flow.
-    fn is_near_view(&self, target: &Target) -> bool {
-        const MARGIN: f64 = 100.0;
-        let Viewport { x, y, zoom } = self.viewport();
+    /// The elements that a press can reach, by what `target_at` matches it with. Their stops have
+    /// to be in the frame by then, or until the next one gpui does not find the focus within the
+    /// flow.
+    fn near_view(&self, drawn: &[RenderedItem]) -> HashSet<Target> {
+        // an element of a custom node can reach out of the node
+        const MARGIN: f32 = 100.0;
+        let viewport = self.viewport();
         let pane = self.dimensions();
-        let pane = Dimensions {
-            width: pane.width + 2.0 * MARGIN,
-            height: pane.height + 2.0 * MARGIN,
+        let view = Bounds {
+            origin: point(px(-MARGIN), px(-MARGIN)),
+            size: size(
+                px(pane.width as f32 + 2.0 * MARGIN),
+                px(pane.height as f32 + 2.0 * MARGIN),
+            ),
         };
-        let transform = [x + MARGIN, y + MARGIN, zoom];
-        match target {
-            Target::Node(id) => self.node_lookup.get(id).is_some_and(|node| {
-                let view = Rect {
-                    x: -transform[0] / zoom,
-                    y: -transform[1] / zoom,
-                    width: pane.width / zoom,
-                    height: pane.height / zoom,
-                };
-                get_overlapping_area(view, node_rect(node)) > 0.0
-            }),
-            Target::Edge(id) => self.edge_lookup.get(id).is_some_and(|edge| {
-                let source = self.node_lookup.get(&edge.source);
-                let ends = source.zip(self.node_lookup.get(&edge.target));
-                ends.is_some_and(|(source, target)| {
-                    is_edge_visible(source, target, pane, transform)
-                })
-            }),
-            _ => false,
-        }
+        let shows = |points: &mut dyn Iterator<Item = XYPosition>, width: f64| {
+            reaches(points, width, view, Point::default(), viewport)
+        };
+        let corners = |x: f64, y: f64, width: f64, height: f64| {
+            [
+                XYPosition::new(x, y),
+                XYPosition::new(x + width, y + height),
+            ]
+        };
+        let rect_shows = |rect: Rect| {
+            let Rect {
+                x,
+                y,
+                width,
+                height,
+            } = rect;
+            shows(&mut corners(x, y, width, height).into_iter(), 0.0)
+        };
+        let near = drawn.iter().filter_map(|item| match item {
+            RenderedItem::Node { id } => {
+                let node = self.node_lookup.get(id)?;
+                let at = node.internals.position_absolute;
+                let near = rect_shows(node_rect(node))
+                    || all_handles(node).any(|handle| {
+                        rect_shows(Rect {
+                            x: at.x + handle.x,
+                            y: at.y + handle.y,
+                            width: handle.width,
+                            height: handle.height,
+                        })
+                    });
+                near.then(|| Target::Node(id.clone()))
+            }
+            RenderedItem::Edge {
+                id,
+                path,
+                interaction_width,
+                label,
+            } => {
+                let near = shows(
+                    &mut points_of(&path.path),
+                    interaction_width.unwrap_or(20.0),
+                ) || label.is_some_and(rect_shows)
+                    || self.edge_lookup.get(id).is_some_and(|edge| {
+                        let radius = self.props.reconnect_radius;
+                        let mut anchors = self.edge_anchors(edge).into_iter().flatten();
+                        anchors.any(|(_, center)| {
+                            rect_shows(Rect {
+                                x: center.x - radius,
+                                y: center.y - radius,
+                                width: 2.0 * radius,
+                                height: 2.0 * radius,
+                            })
+                        })
+                    });
+                near.then(|| Target::Edge(id.clone()))
+            }
+        });
+        near.collect()
     }
 
     fn leave(&mut self, from: FocusHandle) {

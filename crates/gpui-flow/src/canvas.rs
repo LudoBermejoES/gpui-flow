@@ -880,7 +880,10 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                         rects.entry(node_id).or_default().push(rect);
                     }
                 }
-                self.flow.read(cx).focus_elements(stops, rects, window)
+                let flow = self.flow.read(cx);
+                let mut stops = stops;
+                flow.leave_out_far_stops(&mut stops, &rendered, window);
+                flow.focus_elements(stops, rects, window)
             };
             for element in &mut focus_stops {
                 let available = size(AvailableSpace::MinContent, AvailableSpace::MinContent);

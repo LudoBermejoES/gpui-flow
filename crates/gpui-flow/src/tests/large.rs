@@ -90,29 +90,124 @@ fn a_painter_of_an_edge_outside_the_view_still_runs(cx: &mut TestAppContext) {
     assert!(painted.get());
 }
 
-/// Before the next frame, gpui looks for the focused element in the last one: for
-/// `contains_focused` and for the actions that are dispatched.
-#[gpui::test]
-fn a_pressed_node_is_within_the_flow_before_the_next_frame(cx: &mut TestAppContext) {
-    // `n4` and `n5` are in view, away from both ends of the order
-    let mut props = row();
-    props.default_viewport.x = -1600.0;
-    let test = Test::new(props, cx);
+/// Presses and returns what took the focus, and whether gpui finds it within the flow before the
+/// next frame, for `contains_focused` and for the actions that are dispatched.
+fn press_before_a_frame(test: &mut Test, position: Point<Pixels>) -> (Option<String>, bool) {
     let flow = test.flow.clone();
-    let within = test.cx.update(|window, cx| {
+    test.cx.update(|window, cx| {
         let press = MouseDownEvent {
-            position: at(150.0, 120.0),
+            position,
             button: MouseButton::Left,
             modifiers: NONE,
             click_count: 1,
             first_mouse: false,
         };
         window.dispatch_event(press.to_platform_input(), cx);
-        let handle = flow.focus_handle(cx);
-        assert!(!handle.is_focused(window), "the node takes the focus");
-        handle.contains_focused(window, cx)
+        let focused = match flow.read(cx).focused_element(window) {
+            Some(Target::Node(id) | Target::Edge(id)) => Some(id),
+            _ => None,
+        };
+        (focused, flow.focus_handle(cx).contains_focused(window, cx))
+    })
+}
+
+#[gpui::test]
+fn a_pressed_node_is_within_the_flow_before_the_next_frame(cx: &mut TestAppContext) {
+    // `n4` and `n5` are in view, away from both ends of the order
+    let mut props = row();
+    props.default_viewport.x = -1600.0;
+    let mut test = Test::new(props, cx);
+    let pressed = press_before_a_frame(&mut test, at(150.0, 120.0));
+    assert_eq!(pressed, (Some("n4".into()), true));
+}
+
+/// `edge` among three edges and six nodes far to the right, so that it is at neither end of the
+/// order. Its ends `s` and `t` are 500 above the pane.
+fn above_the_pane(edge: Edge<()>) -> FlowProps<()> {
+    let mut nodes: Vec<_> = (0..6)
+        .map(|i| node(&format!("f{i}"), 3000.0 + 200.0 * f64::from(i), 100.0))
+        .collect();
+    for (id, x) in [("s", 100.0), ("t", 500.0)] {
+        nodes.push(Node {
+            source_position: Some(Position::Bottom),
+            target_position: Some(Position::Bottom),
+            ..node(id, x, -500.0)
+        });
+    }
+    let filler = |i: usize| Edge::new(format!("e{i}"), format!("f{i}"), format!("f{}", i + 1));
+    FlowProps {
+        default_nodes: Some(nodes),
+        default_edges: Some(vec![filler(0), filler(1), edge, filler(2)]),
+        ..FlowProps::default()
+    }
+}
+
+fn far_edge() -> Edge<()> {
+    Edge::new("far", "s", "t")
+}
+
+#[gpui::test]
+fn a_step_edge_that_reaches_into_the_view_can_be_pressed(cx: &mut TestAppContext) {
+    let edge = Edge {
+        r#type: Some("smoothstep".into()),
+        path_options: Some(PathOptions {
+            offset: Some(700.0),
+            ..PathOptions::default()
+        }),
+        ..far_edge()
+    };
+    let mut test = Test::new(above_the_pane(edge), cx);
+    // the path goes 700 down from the handles at -460
+    let pressed = press_before_a_frame(&mut test, at(350.0, 240.0));
+    assert_eq!(pressed, (Some("far".into()), true));
+}
+
+#[gpui::test]
+fn the_label_of_an_edge_can_be_pressed_far_from_its_path(cx: &mut TestAppContext) {
+    let renderer: EdgeRenderer<()> = Rc::new(|props: &EdgeProps<()>, _: &crate::Flow<()>| {
+        let path = get_edge_path(ConnectionLineType::Straight, props.position);
+        BaseEdge {
+            label: Some(EdgeText::new(350.0, 200.0, "label")),
+            ..BaseEdge::new(path)
+        }
     });
-    assert!(within);
+    let edge = Edge {
+        r#type: Some("away".into()),
+        ..far_edge()
+    };
+    let mut props = above_the_pane(edge);
+    props.edge_types.insert("away".into(), renderer);
+    let mut test = Test::new(props, cx);
+    let pressed = press_before_a_frame(&mut test, at(350.0, 200.0));
+    assert_eq!(pressed, (Some("far".into()), true));
+}
+
+#[gpui::test]
+fn the_end_of_a_reconnectable_edge_can_be_pressed_far_from_the_node(cx: &mut TestAppContext) {
+    let edge = Edge {
+        r#type: Some("straight".into()),
+        ..far_edge()
+    };
+    let mut props = above_the_pane(edge);
+    props.edges_reconnectable = true;
+    // the circle at the source reaches 600 down from its handle at -460
+    props.reconnect_radius = 300.0;
+    let mut test = Test::new(props, cx);
+    let pressed = press_before_a_frame(&mut test, at(150.0, 100.0));
+    assert_eq!(pressed, (Some("far".into()), true));
+}
+
+#[gpui::test]
+fn the_handle_of_a_node_without_a_width_can_be_pressed(cx: &mut TestAppContext) {
+    let mut props = above_the_pane(far_edge());
+    let flat = Node {
+        width: Some(0.0),
+        ..node("flat", 300.0, 100.0)
+    };
+    props.default_nodes.as_mut().unwrap().insert(3, flat);
+    let mut test = Test::new(props, cx);
+    let pressed = press_before_a_frame(&mut test, at(300.0, 101.0));
+    assert_eq!(pressed, (Some("flat".into()), true));
 }
 
 /// Two edges with one id have one element, also in front of an edge that is reconnected and not

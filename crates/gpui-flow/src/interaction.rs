@@ -206,6 +206,18 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// The end of an edge whose `EdgeAnchor` is at a flow position. The circle touches the handle.
     fn edge_anchor_at(&self, edge: &Edge<E>, at: XYPosition) -> Option<HandleType> {
+        let radius = self.props.reconnect_radius;
+        let mut anchors = self.edge_anchors(edge).into_iter().flatten();
+        anchors
+            .find(|(_, center)| (at.x - center.x).hypot(at.y - center.y) <= radius)
+            .map(|(end, _)| end)
+    }
+
+    /// The centers of the `EdgeAnchor` circles of a reconnectable edge, the topmost first.
+    pub(crate) fn edge_anchors(
+        &self,
+        edge: &Edge<E>,
+    ) -> Option<impl Iterator<Item = (HandleType, XYPosition)> + use<N, E>> {
         let default = if self.props.edges_reconnectable {
             Reconnectable::Both
         } else {
@@ -221,7 +233,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let ends = self.edge_position(edge)?;
         let radius = self.props.reconnect_radius;
         // the target is painted last
-        [
+        let anchors = [
             (
                 HandleType::Target,
                 ends.target_x,
@@ -234,19 +246,19 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 ends.source_y,
                 ends.source_position,
             ),
-        ]
-        .into_iter()
-        .find(|&(end, x, y, position)| {
-            let (x, y) = match position {
-                Position::Left => (x - radius, y),
-                Position::Right => (x + radius, y),
-                Position::Top => (x, y - radius),
-                Position::Bottom => (x, y + radius),
+        ];
+        let anchors = anchors.into_iter().filter(move |&(end, ..)| {
+            reconnectable == Reconnectable::Both || reconnectable == Reconnectable::Only(end)
+        });
+        Some(anchors.map(move |(end, x, y, position)| {
+            let center = match position {
+                Position::Left => XYPosition::new(x - radius, y),
+                Position::Right => XYPosition::new(x + radius, y),
+                Position::Top => XYPosition::new(x, y - radius),
+                Position::Bottom => XYPosition::new(x, y + radius),
             };
-            (reconnectable == Reconnectable::Both || reconnectable == Reconnectable::Only(end))
-                && (at.x - x).hypot(at.y - y) <= radius
-        })
-        .map(|(end, ..)| end)
+            (end, center)
+        }))
     }
 
     /// Whether a handle reacts to the pointer.

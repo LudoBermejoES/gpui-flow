@@ -524,7 +524,7 @@ fn distance_to_line(line: &[XYPosition], position: XYPosition) -> f64 {
     closest
 }
 
-fn points_of(path: &Path) -> impl Iterator<Item = XYPosition> {
+pub(crate) fn points_of(path: &Path) -> impl Iterator<Item = XYPosition> {
     path.0.iter().flat_map(|command| {
         let (first, second, to) = match *command {
             PathCommand::MoveTo(to) | PathCommand::LineTo(to) => (None, None, to),
@@ -541,7 +541,7 @@ fn points_of(path: &Path) -> impl Iterator<Item = XYPosition> {
 
 /// Whether a line of `width` flow units along these points can show within `clip`. A curve stays
 /// within its control points. What cannot show is not tessellated, which costs far more than this.
-fn reaches(
+pub(crate) fn reaches(
     points: impl Iterator<Item = XYPosition>,
     width: f64,
     clip: gpui::Bounds<Pixels>,
