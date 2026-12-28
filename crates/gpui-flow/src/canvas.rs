@@ -419,6 +419,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
 
 /// What the pointer is over. An element in a node that keeps the pointer with `.occlude()` hides
 /// the pane but is a part of its node, as in the DOM. What lies over the nodes hides both hitboxes.
+// shortcut: the node is guessed from its rectangle, so an element that reaches out of its node counts
+// for what is below it; keep a hitbox per node when that matters
 fn pointed_at<N: NodeData, E: EdgeData>(
     flow: &Flow<N, E>,
     position: Point<Pixels>,

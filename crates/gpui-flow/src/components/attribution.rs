@@ -17,7 +17,7 @@ pub(crate) fn attribution(position: PanelPosition, theme: &FlowTheme) -> impl In
         .text_size(px(10.0))
         .text_color(theme.edge_label.opacity(0.6))
         .cursor_pointer()
-        .on_click(|_, _, cx| cx.open_url("https://reactflow.dev"))
+        .on_click(|_, _, cx| cx.open_url("https://reactflow.dev?utm_source=attribution"))
         .child("React Flow");
     // flush with the pane, unlike other panels
     Panel::new(position).m(px(0.0)).child(link)

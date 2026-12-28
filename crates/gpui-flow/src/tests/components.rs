@@ -515,7 +515,7 @@ fn the_attribution_sits_at_its_position(cx: &mut TestAppContext) {
         let url = test.cx.opened_url();
         assert_eq!(
             url.as_deref(),
-            Some("https://reactflow.dev"),
+            Some("https://reactflow.dev?utm_source=attribution"),
             "{position:?}"
         );
     }

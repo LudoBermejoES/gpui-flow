@@ -36,7 +36,7 @@ fn nodes_and_edges_are_written_back_unchanged() {
         let edge = json!({
             "id": "e", "source": "1", "target": "2", "sourceHandle": "a", "data": {"x": 1},
             "reconnectable": reconnectable, "markerEnd": marker, "labelBgPadding": [2.0, 4.0],
-            "pathOptions": {"offset": 5.0, "borderRadius": 0.0, "stepPosition": 0.5},
+            "pathOptions": {"curvature": 0.25, "offset": 5.0, "borderRadius": 0.0, "stepPosition": 0.5},
         });
         let read: EdgeBase<Value> = serde_json::from_value(edge.clone()).unwrap();
         assert_eq!(serde_json::to_value(read).unwrap(), edge);

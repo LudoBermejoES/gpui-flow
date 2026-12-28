@@ -793,9 +793,10 @@ const connect = [
     name: 'connection radius',
     flow: triple(),
     steps: [
-      // just outside and just inside of 20 from the handle point
-      ...path(HANDLE.aOut, [300, 200], [450, 275]),
-      ...path(HANDLE.aOut, [300, 200], [450, 280]),
+      // 25 and 20 from the handle point. Beside the new edge: if one appears under the pointer,
+      // Chromium moves the mouse by itself at a time that the page clock does not control.
+      ...path(HANDLE.aOut, [300, 200], [465, 280]),
+      ...path(HANDLE.aOut, [300, 200], [462, 284]),
     ],
   },
   {
@@ -1559,7 +1560,13 @@ for (const [area, cases] of Object.entries(areas)) {
   const file = new URL(`${area}.json`, folder);
   if (!check) writeFileSync(file, text);
   else if (readFileSync(file, 'utf8') !== text) {
+    const old = JSON.parse(readFileSync(file, 'utf8'));
     console.error(`${area}.json differs`);
+    recorded.forEach(({ name, steps }, index) => {
+      const before = old[index]?.steps ?? [];
+      const at = steps.findIndex((step, at) => JSON.stringify(step) !== JSON.stringify(before[at]));
+      if (at >= 0) console.error(`${name}, step ${at}\n  file ${JSON.stringify(before[at])}\n  now  ${JSON.stringify(steps[at])}`);
+    });
     differs = true;
   }
 }
