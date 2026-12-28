@@ -358,3 +358,11 @@ fn reset_forgets_the_pressed_keys() {
     assert!(!matcher.is_pressed());
     assert!(matcher.key_down("a", "KeyA", false, ModifierKeyState::default()));
 }
+
+#[test]
+fn an_auto_repeated_keydown_is_not_a_new_press() {
+    let mut matcher = KeyMatcher::new("a".into());
+    assert!(matcher.key_down("a", "KeyA", false, ModifierKeyState::default()));
+    assert!(!matcher.key_down("a", "KeyA", true, ModifierKeyState::default()));
+    assert!(matcher.is_pressed());
+}
