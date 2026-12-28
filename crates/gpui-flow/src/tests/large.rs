@@ -69,3 +69,23 @@ fn a_screen_reader_gets_the_nodes_outside_the_view(cx: &mut TestAppContext) {
     let tree = tree.expect("a tree");
     assert_eq!(tree.matches("\"role_description\": \"node\"").count(), 10);
 }
+
+#[gpui::test]
+fn a_painter_of_an_edge_outside_the_view_still_runs(cx: &mut TestAppContext) {
+    let painted = Rc::new(Cell::new(false));
+    let seen = painted.clone();
+    let paint = move |_: &EdgePaintProps, _: &mut Window, _: &mut App| seen.set(true);
+    let renderer: EdgeRenderer<()> =
+        Rc::new(move |props: &EdgeProps<()>, _: &crate::Flow<()>| BaseEdge {
+            painter: Some(EdgePainter::new(paint.clone())),
+            ..BaseEdge::new(get_edge_path(ConnectionLineType::Straight, props.position))
+        });
+    let mut props = row();
+    props.default_edges = Some(vec![Edge {
+        r#type: Some("own".into()),
+        ..Edge::new("far", "n8", "n9")
+    }]);
+    props.edge_types.insert("own".into(), renderer);
+    Test::new(props, cx);
+    assert!(painted.get());
+}

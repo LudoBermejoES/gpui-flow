@@ -109,8 +109,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         let mut updates = Vec::new();
         for id in self.flow.read(cx).nodes_to_measure() {
             let handles = HandleCollector::default();
-            let Some((mut element, _)) =
-                self.node_element(&id, 1.0, true, &handles, window, cx)
+            let Some((mut element, _)) = self.node_element(&id, 1.0, true, &handles, window, cx)
             else {
                 continue;
             };

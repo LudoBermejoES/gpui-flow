@@ -242,7 +242,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             at < 2
                 || at + 2 >= count
                 || anchors.iter().any(|anchor| anchor.abs_diff(at) <= 2)
-                || target.as_ref().is_some_and(|target| self.is_near_view(target))
+                || target
+                    .as_ref()
+                    .is_some_and(|target| self.is_near_view(target))
         });
     }
 
