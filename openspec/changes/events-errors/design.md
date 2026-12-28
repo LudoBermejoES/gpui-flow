@@ -3,7 +3,7 @@
 ## Decisions
 
 - One `FlowEvent` variant per handler, as today. Mouse move events are only emitted while something subscribes to them, if measuring shows a cost.
-- Without a subscriber, errors go to `log::warn!`, like the console warning of xyflow in development.
+- Errors always go to `log::warn!` too, because gpui cannot tell whether anything subscribes.
 
 ## Risks / Trade-offs
 
