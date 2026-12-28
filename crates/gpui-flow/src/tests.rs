@@ -2,6 +2,7 @@
 
 mod components;
 mod edges;
+mod gestures;
 mod instance;
 mod options;
 mod reconnect;
