@@ -552,7 +552,7 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     EdgeMouseEnter(Arc<Edge<E>>),
     EdgeMouseLeave(Arc<Edge<E>>),
 
-    /// Emitted when dragging the box around a selection, `on_node_drag` is not in that case.
+    /// Emitted when dragging the box around a selection, each after its `NodeDrag` event.
     SelectionDragStart(Vec<Arc<Node<N>>>),
     SelectionDrag(Vec<Arc<Node<N>>>),
     SelectionDragStop(Vec<Arc<Node<N>>>),
@@ -561,6 +561,10 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     SelectionEnd,
 
     /// A new connection. An uncontrolled flow has already added the edge.
+    ///
+    /// xyflow merges `defaultEdgeOptions` into what `onConnect` gets. This is only the
+    /// connection, so that the event has one type; read `FlowProps::default_edge_options` to
+    /// build the edge yourself.
     Connect(Connection),
     ConnectStart(HandleRef),
     ConnectEnd(FinalConnectionState),

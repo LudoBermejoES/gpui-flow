@@ -61,7 +61,7 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     nodes: Vec<Arc<Node<N>>>,
     pub(crate) node_lookup: NodeLookup<N>,
     pub(crate) parent_lookup: ParentLookup,
-    has_default_nodes: bool,
+    pub(crate) has_default_nodes: bool,
     edges: Vec<Arc<Edge<E>>>,
     pub(crate) edge_lookup: EdgeLookup<E>,
     pub(crate) connection_lookup: ConnectionLookup,
@@ -87,8 +87,14 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) press: Option<Press>,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
+    /// Ids of the nodes and edges in the last selection box. React Flow keeps them for the next
+    /// box, which reports nothing while it holds the same ones.
+    pub(crate) box_selection: (HashSet<String>, HashSet<String>),
     pub(crate) connection_click_start: Option<HandleRef>,
     pub(crate) wheel_end: Option<Task<()>>,
+    pub(crate) pan_scroll_end: Option<Task<()>>,
+    /// A `MoveEnd` that waits, see `end_move`.
+    pub(crate) move_end: Option<Task<()>>,
     pub(crate) last_tick: Option<Instant>,
     pub(crate) started_at: Instant,
 }
@@ -145,8 +151,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             press: None,
             hovered: None,
             nodes_selection_active: false,
+            box_selection: Default::default(),
             connection_click_start: None,
             wheel_end: None,
+            pan_scroll_end: None,
+            move_end: None,
             last_tick: None,
             started_at: cx.background_executor().now(),
         };
@@ -420,11 +429,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let mut changes = Vec::with_capacity(items.len());
         let mut expand = Vec::new();
         for (id, item) in items {
-            let Some(node) = self.node_lookup.get(id) else {
-                continue;
-            };
+            // a node that was deleted while dragged is still reported
+            let node = self.node_lookup.get(id);
             let mut position = item.position;
-            if let (Some(true), Some(parent_id)) = (node.expand_parent, &node.parent_id) {
+            if let Some(node) = node
+                && let (Some(true), Some(parent_id)) = (node.expand_parent, &node.parent_id)
+            {
                 position = XYPosition {
                     x: position.x.max(0.0),
                     y: position.y.max(0.0),
@@ -475,7 +485,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if self.multi_selection_active() {
             self.emit_edge_changes(select_changes(ids, true, EdgeChange::Select), cx);
         } else {
-            self.select_only(&HashSet::new(), &ids, cx);
+            // React Flow reports the edges first here
+            let edges = get_selection_changes(&self.edge_lookup, &ids);
+            let nodes = get_selection_changes(&self.node_lookup, &HashSet::new());
+            self.emit_edge_changes(edges.into_iter().map(EdgeChange::Select).collect(), cx);
+            self.emit_node_changes(nodes.into_iter().map(NodeChange::Select).collect(), cx);
         }
     }
 
@@ -720,13 +734,22 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     pub(crate) fn apply_measurements(
         &mut self,
-        updates: Vec<InternalNodeUpdate>,
+        mut updates: Vec<InternalNodeUpdate>,
         cx: &mut Context<Self>,
     ) {
-        for update in &updates {
+        for update in &mut updates {
             if let Some(node) = self.node_lookup.get(&update.id) {
                 let node = node.internals.user_node.clone();
-                self.measured_nodes.insert(update.id.clone(), node);
+                let declared = node.handles.is_some();
+                // React Flow keeps declared handles when only the node changed
+                if self
+                    .measured_nodes
+                    .insert(update.id.clone(), node)
+                    .is_some()
+                    && declared
+                {
+                    update.force = false;
+                }
             }
         }
         self.measured_nodes

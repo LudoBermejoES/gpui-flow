@@ -465,22 +465,34 @@ fn flatten(path: &Path) -> Vec<Vec<XYPosition>> {
 
 /// Distance from a flow position to a path.
 pub(crate) fn distance_to_path(path: &EdgePath, position: XYPosition) -> f64 {
-    flatten(&path.path)
+    let lines = flatten(&path.path);
+    let segments: Vec<_> = lines
         .iter()
         .flat_map(|line| line.windows(2))
-        .map(|pair| distance_to_segment(position, pair[0], pair[1]))
-        .fold(f64::INFINITY, f64::min)
-}
-
-fn distance_to_segment(p: XYPosition, a: XYPosition, b: XYPosition) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let length2 = dx * dx + dy * dy;
-    let t = if length2 == 0.0 {
-        0.0
-    } else {
-        (((p.x - a.x) * dx + (p.y - a.y) * dy) / length2).clamp(0.0, 1.0)
-    };
-    (p.x - a.x - t * dx).hypot(p.y - a.y - t * dy)
+        .filter(|pair| pair[0] != pair[1])
+        .collect();
+    // where the position is along each segment, 0 at its start and 1 at its end
+    let along: Vec<_> = segments
+        .iter()
+        .map(|pair| {
+            let (a, b) = (pair[0], pair[1]);
+            let (dx, dy) = (b.x - a.x, b.y - a.y);
+            ((position.x - a.x) * dx + (position.y - a.y) * dy) / (dx * dx + dy * dy)
+        })
+        .collect();
+    let mut closest = f64::INFINITY;
+    for (index, (pair, &t)) in segments.iter().zip(&along).enumerate() {
+        let (a, b) = (pair[0], pair[1]);
+        // The stroke has butt caps in the browser: nothing beyond its ends is hit. Past the end
+        // of a segment, only the joint to the next one is left.
+        let joint = t > 1.0 && along.get(index + 1).is_some_and(|&next| next < 0.0);
+        if (0.0..=1.0).contains(&t) || joint {
+            let t = t.min(1.0);
+            let (x, y) = (a.x + t * (b.x - a.x), a.y + t * (b.y - a.y));
+            closest = closest.min((position.x - x).hypot(position.y - y));
+        }
+    }
+    closest
 }
 
 /// Paints a path. `origin` is the window position of the pane.
@@ -780,6 +792,27 @@ mod tests {
     }
 
     #[test]
+    fn a_path_that_bends_back_is_hit_beside_its_end() {
+        let ends = EdgePosition {
+            source_x: 0.0,
+            source_y: 0.0,
+            target_x: 90.0,
+            target_y: 10.0,
+            source_position: Position::Bottom,
+            target_position: Position::Top,
+        };
+        let mut path = get_edge_path(ConnectionLineType::Straight, ends);
+        path.path.0 = vec![
+            PathCommand::MoveTo(pos(0.0, 0.0)),
+            PathCommand::LineTo(pos(100.0, 0.0)),
+            PathCommand::LineTo(pos(100.0, 10.0)),
+            PathCommand::LineTo(pos(90.0, 10.0)),
+        ];
+        // beyond the end of the last segment, which is closer than the first one
+        assert_eq!(distance_to_path(&path, pos(85.0, 8.0)), 8.0);
+    }
+
+    #[test]
     fn measures_the_distance_to_the_curve() {
         let position = EdgePosition {
             source_x: 0.0,
@@ -800,7 +833,10 @@ mod tests {
             for (x, y) in [(0.0, 0.0), (50.0, 50.0), (100.0, 100.0)] {
                 assert!(distance_to_path(&path, pos(x, y)) < 1e-6, "{line_type:?}");
             }
-            assert!((distance_to_path(&path, pos(0.0, -10.0)) - 10.0).abs() < 1e-9);
+            // the stroke ends with the path
+            for (x, y) in [(0.0, -1.0), (100.0, 101.0)] {
+                assert!(distance_to_path(&path, pos(x, y)) > 40.0, "{line_type:?}");
+            }
             assert!(distance_to_path(&path, pos(100.0, 0.0)) > 40.0);
         }
     }

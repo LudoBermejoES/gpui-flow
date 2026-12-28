@@ -164,3 +164,21 @@ fn dragged_nodes_follow_only_an_accepted_auto_pan(cx: &mut TestAppContext) {
     assert!((position - (-45.0 - x)).abs() < 1e-6);
     assert_eq!(auto_pan(controlled(cx, |_| None)), (0.0, -45.0));
 }
+
+#[gpui::test]
+fn only_visible_nodes_are_rendered(cx: &mut TestAppContext) {
+    let props = FlowProps {
+        default_nodes: Some(vec![node("a", 0.0, 0.0), node("b", 1000.0, 0.0)]),
+        only_render_visible_elements: true,
+        ..FlowProps::default()
+    };
+    let mut test = Test::new(props, cx);
+    assert_eq!(test.read(|flow| flow.rendered.len()), 1);
+    // zooming out brings the other node into view
+    let zoomed_out = Viewport {
+        zoom: 0.5,
+        ..Viewport::default()
+    };
+    test.update(|flow, cx| flow.set_viewport(zoomed_out, TransitionOptions::default(), cx));
+    assert_eq!(test.read(|flow| flow.rendered.len()), 2);
+}

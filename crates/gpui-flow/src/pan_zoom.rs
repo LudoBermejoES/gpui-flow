@@ -42,6 +42,9 @@ pub struct PanZoomOptions {
     pub zoom_on_pinch: bool,
     pub zoom_on_double_click: bool,
     pub pane_drag_threshold: f64,
+    /// `preventScrolling`: without it, the wheel that would zoom is left to what the flow is in.
+    /// The wheel with ctrl, which is how browsers report pinches, still zooms.
+    pub prevent_scrolling: bool,
 }
 
 impl Default for PanZoomOptions {
@@ -55,6 +58,7 @@ impl Default for PanZoomOptions {
             zoom_on_pinch: true,
             zoom_on_double_click: true,
             pane_drag_threshold: 1.0,
+            prevent_scrolling: true,
         }
     }
 }
@@ -79,6 +83,22 @@ pub enum WheelAction {
 impl PanZoomOptions {
     fn effective_pan_on_scroll(&self, state: GestureState) -> bool {
         self.pan_on_scroll || state.pan_activation_key_pressed
+    }
+
+    /// Whether the wheel is handled by the pan on scroll of React Flow instead of d3-zoom.
+    pub(crate) fn pans_on_scroll(&self, state: GestureState) -> bool {
+        self.effective_pan_on_scroll(state)
+            && !state.zoom_activation_key_pressed
+            && !state.user_selection_active
+    }
+
+    /// Whether the flow takes a wheel event, or what it is in gets it.
+    pub(crate) fn takes_wheel(&self, state: GestureState, is_pinch: bool) -> bool {
+        let listens = self.pan_on_scroll
+            || self.zoom_on_scroll
+            || self.zoom_on_pinch
+            || self.prevent_scrolling;
+        self.pans_on_scroll(state) || (listens && (self.prevent_scrolling || is_pinch))
     }
 
     /// What the wheel does.
@@ -205,7 +225,10 @@ struct PointerDrag {
     start: XYPosition,
     /// The flow position under the pointer, which stays under it while dragging.
     anchor: XYPosition,
+    /// The move was reported as started, which with a threshold of 0 is before the pointer moves.
     dragging: bool,
+    /// The pointer went further than the threshold, so there is no click.
+    moved: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -220,8 +243,10 @@ pub enum PanMove {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PanEnd {
     pub button: u8,
-    /// False when the pointer stayed within the threshold, so the gesture was a click.
+    /// Whether the move started, so it has to end.
     pub dragged: bool,
+    /// False when the pointer stayed within the threshold, so the gesture was a click.
+    pub moved: bool,
 }
 
 /// `XYPanZoom`: owns the viewport and applies gestures and transitions to it.
@@ -234,6 +259,17 @@ pub struct PanZoom {
     translate_extent: CoordinateExtent,
     transition: Option<Transition>,
     drag: Option<PointerDrag>,
+    wheel: Option<WheelMove>,
+}
+
+/// The running wheel gesture.
+#[derive(Clone, Debug)]
+struct WheelMove {
+    at: XYPosition,
+    /// The flow position that stays under `at`, also when `translate_extent` shifts it away.
+    anchor: XYPosition,
+    /// The viewport of the last event.
+    left: Viewport,
 }
 
 impl PanZoom {
@@ -251,6 +287,7 @@ impl PanZoom {
             translate_extent,
             transition: None,
             drag: None,
+            wheel: None,
         };
         this.viewport.zoom = this.clamp_zoom(viewport.zoom);
         this
@@ -392,14 +429,30 @@ impl PanZoom {
         })
     }
 
-    /// Zooms around `at` by 2^`delta`, see [`wheel_delta`].
+    /// Zooms around `at` by 2^`delta`, see [`wheel_delta`]. Until [`Self::end_wheel`], the flow
+    /// position of the first event stays the anchor while the pointer does not move.
     pub fn wheel_zoom(&mut self, at: XYPosition, delta: f64) -> bool {
         let zoom = self.clamp_zoom(self.viewport.zoom * delta.exp2());
-        if zoom == self.viewport.zoom {
+        if self.wheel.is_none() && zoom == self.viewport.zoom {
             return false;
         }
-        let viewport = self.anchored(zoom, at, self.invert(at));
+        let anchor = self
+            .wheel
+            .as_ref()
+            .filter(|wheel| wheel.at == at && wheel.left == self.viewport)
+            .map_or_else(|| self.invert(at), |wheel| wheel.anchor);
+        let viewport = self.anchored(zoom, at, anchor);
+        self.wheel = Some(WheelMove {
+            at,
+            anchor,
+            left: viewport,
+        });
         self.apply(viewport)
+    }
+
+    /// Ends the gesture of [`Self::wheel_zoom`].
+    pub fn end_wheel(&mut self) {
+        self.wheel = None;
     }
 
     /// Pan on scroll. Deltas are in pixels, positive ones scroll down and to the right.
@@ -446,7 +499,15 @@ impl PanZoom {
             start: at,
             anchor: self.invert(at),
             dragging: false,
+            moved: false,
         });
+    }
+
+    /// Starts the move of a press before the pointer moves, as a `pane_drag_threshold` of 0 does.
+    pub fn start_move(&mut self) {
+        if let Some(drag) = &mut self.drag {
+            drag.dragging = true;
+        }
     }
 
     pub fn pan_move(&mut self, at: XYPosition, threshold: f64) -> PanMove {
@@ -455,10 +516,12 @@ impl PanZoom {
         };
         let (dx, dy) = (at.x - drag.start.x, at.y - drag.start.y);
         let started = !drag.dragging;
-        if started && dx * dx + dy * dy <= threshold * threshold {
+        let past = dx * dx + dy * dy > threshold * threshold;
+        if started && !past {
             return PanMove::Idle;
         }
         drag.dragging = true;
+        drag.moved |= past;
         let anchor = drag.anchor;
         let viewport = self.anchored(self.viewport.zoom, at, anchor);
         self.apply(viewport);
@@ -469,6 +532,7 @@ impl PanZoom {
         self.drag.take().map(|drag| PanEnd {
             button: drag.button,
             dragged: drag.dragging,
+            moved: drag.moved,
         })
     }
 
@@ -620,7 +684,8 @@ mod tests {
             pz.pan_end(),
             Some(PanEnd {
                 button: 0,
-                dragged: true
+                dragged: true,
+                moved: true
             })
         );
 

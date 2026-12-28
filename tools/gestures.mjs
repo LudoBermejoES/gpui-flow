@@ -10,6 +10,9 @@
 // `input`, the `events` that React Flow reported for it in their order, and the `viewport` after it.
 // Coordinates are relative to the pane. The clock of the page only moves by `FRAME` after every
 // input and by the `ms` of a `wait`; the replay does the same.
+//
+// The page is Chromium on Linux, where React Flow has other default keys and wheel factors than on
+// macOS. A case with `os: 'linux'` or `os: 'mac'` is recorded as there and replayed only there.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { reference } from './reference.mjs';
@@ -17,9 +20,16 @@ import { reference } from './reference.mjs';
 const ref = reference();
 const folder = new URL('../crates/gpui-flow/src/tests/recorded/', import.meta.url);
 
-/** Also the pane of the replay. */
+/** Also the pane and the window of the replay. There is room around the pane to leave it. */
 const PANE = { width: 800, height: 600 };
+const WINDOW = { width: 1000, height: 800 };
 const FRAME = 16;
+/** Real milliseconds that the page gets for what does not follow its clock. */
+const PATIENCE = 5000;
+const AGENTS = {
+  linux: 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130.0.0.0',
+  mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/130.0.0.0',
+};
 
 /* ---------------------------------------------------------------- cases */
 
@@ -30,8 +40,9 @@ const node = (id, x, y) => ({
   width: 100,
   height: 40,
   handles: [
-    { type: 'target', position: 'top', x: 47, y: -3, width: 6, height: 6 },
-    { type: 'source', position: 'bottom', x: 47, y: 37, width: 6, height: 6 },
+    // without `id: null` React Flow looks for a handle with the id "undefined" and finds none
+    { id: null, type: 'target', position: 'top', x: 47, y: -3, width: 6, height: 6 },
+    { id: null, type: 'source', position: 'bottom', x: 47, y: 37, width: 6, height: 6 },
   ],
 });
 
@@ -42,14 +53,1204 @@ const flow = () => ({
 });
 
 const move = (x, y) => ({ type: 'move', x, y });
-const down = (x, y, button = 0) => ({ type: 'down', x, y, button });
-const up = (x, y, button = 0) => ({ type: 'up', x, y, button });
+/** `count` is the number of the click, 2 for the second one of a double click. */
+const down = (x, y, button = 0, count = 1) => ({ type: 'down', x, y, button, count });
+const up = (x, y, button = 0, count = 1) => ({ type: 'up', x, y, button, count });
+const click = (x, y, button = 0) => [move(x, y), down(x, y, button), up(x, y, button)];
+const doubleClick = (x, y) => [...click(x, y), down(x, y, 0, 2), up(x, y, 0, 2)];
+const drag = (from, to, button = 0) => [move(...from), down(...from, button), move(...to), up(...to, button)];
 /** What React Flow received replaces these values in the file. */
 const wheel = (x, y, deltaY, deltaX = 0) => ({ type: 'wheel', x, y, deltaX, deltaY });
 const key = (key, down) => ({ type: 'key', key, down });
+const press = (name) => [key(name, true), key(name, false)];
 const wait = (ms) => ({ type: 'wait', ms });
+/** React Flow moves with the arrow keys from a focused node; the replay has the flow focused. */
+const focus = (node) => ({ type: 'focus', node });
+/**
+ * Steps of a transition. d3 and the port do not take the same frames, so the replay only compares
+ * which events the run of animated steps had and where it ended.
+ */
+const animated = (...steps) => steps.flat().map((step) => ({ ...step, animated: true }));
+/**
+ * Steps with a transition that a gesture cuts off. Where it is cut depends on the frames, so the
+ * replay only compares the events other than the moves, up to the end of the case, and what the
+ * gestures from the one that cuts it off on add to the viewport.
+ */
+const interrupted = (...steps) => steps.flat().map((step) => ({ ...step, interrupted: true }));
+/** A double click on the pane and what happens while it zooms. */
+const cutOff = (...then) => interrupted(doubleClick(500, 100), wait(50), ...then, wait(400));
+
+/** `flow` with other props. */
+const with_ = (props) => ({ ...flow(), ...props });
+/** A wheel move and its end. */
+const scroll = (x, y, deltaY, deltaX = 0) => [wheel(x, y, deltaY, deltaX), wait(400)];
+/** A pinch, as browsers report it. Meta, so that Control is not the zoom activation key. */
+const pinch = (x, y, ...deltas) => [
+  move(x, y),
+  key('Control', true),
+  ...deltas.map((delta) => wheel(x, y, delta)),
+  key('Control', false),
+  wait(400),
+];
+
+/** Held while `steps` happen. */
+const holding = (name, ...steps) => [key(name, true), ...steps.flat(), key(name, false)];
+/** The same case as on Linux and as on macOS, for what React Flow does differently there. */
+const perSystem = (one) => [
+  { ...one, os: 'linux' },
+  { ...one, name: `${one.name} on macOS`, os: 'mac' },
+];
+/** Shift with a wheel while it pans. */
+const shiftWheel = {
+  name: 'shift and wheel with pan on scroll',
+  flow: with_({ panOnScroll: true }),
+  steps: [move(500, 200), ...holding('Shift', ...scroll(500, 200, 100), ...scroll(500, 200, 100, 40))],
+};
+const zoomKey = (name) => ({
+  name: 'zoom activation key with pan on scroll',
+  flow: with_({ panOnScroll: true }),
+  steps: [move(300, 200), key(name, true), wheel(300, 200, -100), key(name, false), wait(400)],
+});
+
+const panZoom = [
+  {
+    name: 'pan with the middle and the right button',
+    flow: with_({ panOnDrag: [1, 2] }),
+    steps: [
+      ...drag([500, 100], [560, 130], 0),
+      ...drag([500, 100], [560, 130], 1),
+      ...drag([500, 100], [460, 80], 2),
+      // a right click that does not move opens the context menu of the pane
+      ...click(500, 200, 2),
+      // the middle button also pans over a node and an edge
+      ...drag([90, 140], [90, 140], 0),
+      ...drag([150, 90], [190, 120], 1),
+      // the right button does not
+      ...click(150, 150, 2),
+    ],
+  },
+  {
+    name: 'no pan on drag',
+    flow: with_({ panOnDrag: false }),
+    steps: [...drag([500, 100], [560, 130]), ...click(500, 100), ...click(500, 100, 2)],
+  },
+  {
+    name: 'context menus',
+    flow: flow(),
+    steps: [...click(500, 100, 2), ...click(150, 120, 2), ...click(150, 220, 2), ...drag([500, 100], [540, 130], 2)],
+  },
+  {
+    name: 'pane drag threshold 0',
+    flow: with_({ paneDragThreshold: 0 }),
+    steps: [...click(500, 100), ...drag([500, 100], [501, 100]), ...click(500, 100, 2)],
+  },
+  {
+    name: 'pane drag threshold 10',
+    flow: with_({ paneDragThreshold: 10 }),
+    steps: [
+      move(500, 100),
+      down(500, 100),
+      move(506, 108),
+      move(500, 100),
+      up(500, 100),
+      down(500, 100),
+      move(506, 109),
+      up(506, 109),
+    ],
+  },
+  {
+    name: 'pan on scroll',
+    flow: with_({ panOnScroll: true }),
+    steps: [
+      move(500, 200),
+      wheel(500, 200, 100),
+      wheel(500, 200, 50, 30),
+      wheel(500, 200, -20),
+      wait(100),
+      wheel(500, 200, 10),
+      wait(400),
+      ...scroll(500, 200, 100, 40),
+      // the end of a pan by drag waits too
+      ...drag([500, 100], [540, 130]),
+      wait(400),
+    ],
+  },
+  {
+    name: 'pan on scroll, vertical and faster',
+    flow: with_({ panOnScroll: true, panOnScrollMode: 'vertical', panOnScrollSpeed: 2 }),
+    steps: [move(500, 200), ...scroll(500, 200, 100, 40)],
+  },
+  {
+    name: 'pan on scroll, horizontal',
+    flow: with_({ panOnScroll: true, panOnScrollMode: 'horizontal' }),
+    steps: [move(500, 200), ...scroll(500, 200, 100, 40), ...scroll(500, 200, 100)],
+  },
+  ...perSystem({
+    name: 'pinch',
+    flow: with_({ zoomActivationKeyCode: 'Meta' }),
+    steps: [...pinch(300, 200, -100, -100, 50), ...pinch(300, 200, -5000, -100), ...pinch(300, 200, -100)],
+  }),
+  ...perSystem({
+    name: 'pinch with pan on scroll',
+    flow: with_({ panOnScroll: true, zoomActivationKeyCode: 'Meta' }),
+    steps: [
+      ...pinch(300, 200, -100, -100),
+      ...pinch(300, 200, -5000, -100),
+      // at the limit
+      ...pinch(300, 200, -100),
+      ...pinch(300, 200, 5000),
+      ...pinch(300, 200, 100),
+    ],
+  }),
+  { ...zoomKey('Control'), os: 'linux' },
+  { ...zoomKey('Meta'), name: 'zoom activation key with pan on scroll on macOS', os: 'mac' },
+  // macOS zooms ten times as far for a pinch
+  {
+    name: 'small pinch',
+    os: 'mac',
+    flow: with_({ zoomActivationKeyCode: 'Meta' }),
+    steps: [...pinch(300, 200, -5, -5, 3)],
+  },
+  ...perSystem(shiftWheel),
+  {
+    name: 'double click at the zoom limit',
+    flow: with_({ maxZoom: 1 }),
+    steps: animated(doubleClick(500, 100), wait(400)),
+  },
+  ...perSystem({
+    name: 'no zoom on pinch',
+    flow: with_({ zoomOnPinch: false, zoomActivationKeyCode: 'Meta' }),
+    steps: [...pinch(300, 200, -100), ...scroll(300, 200, -100)],
+  }),
+  ...perSystem({
+    name: 'no zoom on scroll',
+    flow: with_({ zoomOnScroll: false, zoomActivationKeyCode: 'Meta' }),
+    steps: [move(300, 200), ...scroll(300, 200, -100), ...pinch(300, 200, -100)],
+  }),
+  ...perSystem({
+    name: 'no prevent scrolling',
+    flow: with_({ preventScrolling: false, zoomActivationKeyCode: 'Meta' }),
+    steps: [move(300, 200), ...scroll(300, 200, 100), ...pinch(300, 200, -100)],
+  }),
+  {
+    name: 'translate extent',
+    flow: with_({
+      translateExtent: [
+        [0, 0],
+        [1000, 800],
+      ],
+    }),
+    steps: [
+      ...drag([500, 100], [600, 200]),
+      ...drag([500, 100], [400, 40]),
+      ...drag([500, 100], [120, 50]),
+      move(500, 100),
+      ...scroll(500, 100, -100),
+      ...scroll(500, 100, 500),
+    ],
+  },
+  {
+    name: 'translate extent with pan on scroll',
+    flow: with_({
+      panOnScroll: true,
+      translateExtent: [
+        [0, 0],
+        [1000, 800],
+      ],
+    }),
+    steps: [move(500, 200), ...scroll(500, 200, -100, -100), ...scroll(500, 200, 100)],
+  },
+  {
+    name: 'min and max zoom',
+    flow: with_({ minZoom: 0.25, maxZoom: 4 }),
+    steps: [move(400, 300), ...scroll(400, 300, 5000, 5000), ...scroll(400, 300, -5000, -5000)],
+  },
+  {
+    name: 'double click',
+    flow: flow(),
+    steps: [
+      ...animated(doubleClick(500, 100), wait(400)),
+      key('Shift', true),
+      ...animated(doubleClick(500, 100), wait(400)),
+      key('Shift', false),
+    ],
+  },
+  {
+    name: 'double click on a node and an edge',
+    flow: flow(),
+    steps: [...animated(doubleClick(150, 120), wait(400)), ...animated(doubleClick(150, 220), wait(400))],
+  },
+  {
+    name: 'double click on a node that cannot be dragged',
+    flow: with_({ nodesDraggable: false }),
+    steps: [...animated(doubleClick(150, 120), wait(400)), ...drag([150, 120], [190, 150])],
+  },
+  {
+    name: 'no zoom on double click',
+    flow: with_({ zoomOnDoubleClick: false }),
+    steps: [...doubleClick(500, 100), wait(400)],
+  },
+  {
+    name: 'press while a double click zooms',
+    flow: flow(),
+    steps: cutOff(down(500, 100, 0, 3), up(500, 100, 0, 3)),
+  },
+  {
+    name: 'drag while a double click zooms',
+    flow: flow(),
+    steps: cutOff(drag([500, 100], [540, 130])),
+  },
+  {
+    name: 'wheel while a double click zooms',
+    flow: flow(),
+    steps: cutOff(wheel(500, 100, -100)),
+  },
+  {
+    name: 'pan on scroll while a double click zooms',
+    flow: with_({ panOnScroll: true }),
+    steps: cutOff(wheel(500, 100, 100)),
+  },
+  {
+    name: 'several wheel events at the translate extent',
+    flow: with_({
+      translateExtent: [
+        [0, 0],
+        [1000, 800],
+      ],
+    }),
+    steps: [
+      move(700, 100),
+      wheel(700, 100, -200),
+      wheel(700, 100, -200),
+      wheel(700, 100, 300),
+      // shifted by the extent, the point under the pointer is another one than at the start
+      wheel(700, 100, -100),
+      wheel(700, 100, -100),
+      move(100, 500),
+      wheel(100, 500, 100),
+      wheel(100, 500, -100),
+      wait(400),
+      wheel(100, 500, -100),
+      wait(400),
+    ],
+  },
+  {
+    name: 'pan activation key',
+    flow: with_({ panOnDrag: false }),
+    steps: [
+      ...drag([500, 100], [540, 130]),
+      move(150, 120),
+      key(' ', true),
+      down(150, 120),
+      move(190, 160),
+      up(190, 160),
+      wait(400),
+      ...scroll(190, 160, 100),
+      key(' ', false),
+      ...scroll(190, 160, 100),
+    ],
+  },
+];
+
+/** A node with other fields. */
+const with__ = (id, x, y, fields) => ({ ...node(id, x, y), ...fields });
+/** A parent without handles, as the built-in group. */
+const group = (id, x, y, width, height) => ({ id, type: 'group', position: { x, y }, data: {}, width, height });
+const only = (...defaultNodes) => ({ defaultNodes });
+/** Meta, because Chromium on macOS opens the context menu for a click with Control. */
+const multiSelect = { multiSelectionKeyCode: 'Meta' };
+/**
+ * A drag that stays at `to` while frames pass. It takes a second move there to start the auto pan.
+ */
+const rest = (from, to, ...frames) => {
+  const [x, y] = to;
+  return [move(...from), down(...from), move(x, y), move(x, y + 1), ...frames, up(x, y + 1)];
+};
+
+const autoPanNodes = () => only(node('dragged', 100, 100), node('remaining', 350, 250));
+/** The nodes of `nodes/parent-extent-autopan` of the examples of xyflow. */
+const childInParent = () =>
+  only(
+    group('parent', 80, 60, 320, 1000),
+    with__('child', 60, 50, { parentId: 'parent', extent: 'parent', width: 80, height: 50, handles: [] })
+  );
+
+const nodeDrag = [
+  {
+    name: 'node drag threshold 10',
+    flow: with_({ nodeDragThreshold: 10 }),
+    steps: [
+      ...drag([150, 120], [156, 128]),
+      ...drag([150, 120], [156, 129]),
+      move(200, 170),
+    ],
+  },
+  {
+    name: 'node drag threshold 0',
+    flow: with_({ nodeDragThreshold: 0 }),
+    steps: [...click(150, 120), ...drag([150, 320], [170, 330]), ...click(170, 330)],
+  },
+  {
+    name: 'no selection on drag',
+    flow: with_({ selectNodesOnDrag: false }),
+    steps: [...click(150, 320), ...drag([150, 120], [190, 150]), ...click(190, 150)],
+  },
+  {
+    name: 'several nodes',
+    flow: { ...multiSelect, ...only(node('a', 100, 100), node('b', 100, 300), node('c', 400, 300)) },
+    steps: [
+      ...click(150, 120),
+      ...holding('Meta', ...click(150, 320)),
+      ...drag([150, 120], [190, 150]),
+      // a node outside of the selection moves alone
+      ...drag([450, 320], [480, 360]),
+    ],
+  },
+  {
+    name: 'snap to grid off the grid',
+    flow: { ...multiSelect, snapToGrid: true, snapGrid: [20, 20], ...only(node('a', 103, 107), node('b', 251, 333)) },
+    steps: [
+      move(150, 120),
+      down(150, 120),
+      move(153, 121),
+      move(154, 122),
+      move(171, 137),
+      up(171, 137),
+      ...holding('Meta', ...click(300, 350)),
+      move(310, 350),
+      down(310, 350),
+      move(319, 362),
+      move(347, 391),
+      up(347, 391),
+    ],
+  },
+  {
+    name: 'selection at the node extent',
+    flow: {
+      nodeExtent: [
+        [0, 0],
+        [500, 400],
+      ],
+      ...only(
+        with__('a', 100, 100, { selected: true }),
+        with__('b', 250, 200, { selected: true }),
+        with__('c', 20, 300, {
+          extent: [
+            [0, 0],
+            [200, 400],
+          ],
+        })
+      ),
+    },
+    steps: [
+      ...drag([150, 120], [700, 500]),
+      ...drag([350, 340], [10, 10]),
+      // its own extent wins over the one of the flow
+      ...drag([70, 320], [600, 580]),
+    ],
+  },
+  {
+    name: 'sub flow',
+    flow: {
+      ...multiSelect,
+      ...only(
+        group('p', 50, 50, 400, 300),
+        with__('inside', 20, 30, { parentId: 'p', extent: 'parent' }),
+        with__('free', 200, 150, { parentId: 'p' })
+      ),
+    },
+    steps: [
+      ...drag([120, 100], [600, 500]),
+      ...drag([300, 220], [600, 500]),
+      // the parent takes its children along
+      ...drag([80, 330], [100, 345]),
+      // and a selected child stays with its selected parent
+      ...holding('Meta', ...click(580, 500)),
+      ...drag([100, 330], [130, 340]),
+    ],
+  },
+  {
+    name: 'expand parent',
+    flow: only(
+      group('p', 100, 100, 300, 200),
+      with__('child', 20, 30, { parentId: 'p', expandParent: true }),
+      with__('sibling', 150, 120, { parentId: 'p' })
+    ),
+    steps: [
+      move(170, 150),
+      down(170, 150),
+      move(200, 175),
+      move(500, 400),
+      up(500, 400),
+      move(500, 390),
+      down(500, 390),
+      move(490, 380),
+      move(80, 90),
+      up(80, 90),
+    ],
+  },
+  {
+    name: 'not draggable',
+    flow: {
+      defaultNodes: [with__('a', 100, 100, { draggable: false }), node('b', 100, 300)],
+    },
+    steps: [...drag([150, 120], [190, 150]), ...click(190, 150)],
+  },
+  {
+    name: 'drag handle',
+    flow: only(with__('a', 100, 100, { type: 'handled', dragHandle: '.drag-handle', handles: undefined })),
+    steps: [...drag([180, 130], [220, 160]), ...drag([110, 110], [150, 145])],
+  },
+  {
+    name: 'auto pan',
+    flow: autoPanNodes(),
+    steps: [
+      ...click(150, 120),
+      ...rest([150, 120], [796, 300], wait(64), wait(64)),
+      ...rest([400, 300], [20, 20], wait(96)),
+      wait(100),
+    ],
+  },
+  {
+    name: 'no auto pan',
+    flow: { ...autoPanNodes(), autoPanOnNodeDrag: false },
+    steps: [...rest([150, 120], [796, 300], wait(96))],
+  },
+  {
+    name: 'auto pan speed',
+    flow: { ...autoPanNodes(), autoPanSpeed: 30 },
+    steps: [...rest([150, 120], [790, 590], wait(96))],
+  },
+  {
+    name: 'auto pan against the translate extent',
+    flow: {
+      ...autoPanNodes(),
+      translateExtent: [
+        [0, 0],
+        [800, 1200],
+      ],
+    },
+    steps: [...rest([150, 120], [796, 590], wait(96))],
+  },
+  {
+    name: 'deleted while dragged',
+    flow: autoPanNodes(),
+    steps: [
+      ...click(150, 120),
+      move(150, 120),
+      down(150, 120),
+      move(400, 300),
+      move(796, 300),
+      wait(64),
+      ...press('Backspace'),
+      wait(160),
+      move(796, 301),
+      wait(96),
+      up(796, 301),
+      wait(96),
+    ],
+  },
+  {
+    name: 'auto pan with a child at the side of its parent',
+    flow: childInParent(),
+    steps: [...rest([180, 135], [795, 595], wait(96))],
+  },
+  {
+    name: 'auto pan with a child at a corner of its parent',
+    flow: childInParent(),
+    steps: [...rest([180, 135], [5, 5], wait(96))],
+  },
+  {
+    name: 'auto pan with the parent',
+    flow: childInParent(),
+    steps: [...rest([100, 80], [795, 80], wait(96))],
+  },
+  {
+    name: 'auto pan against the translate extent on both axes',
+    flow: {
+      ...autoPanNodes(),
+      translateExtent: [
+        [0, 0],
+        [800, 600],
+      ],
+    },
+    steps: [...rest([150, 120], [796, 590], wait(96))],
+  },
+  {
+    // the first pan is for where the pointer was pressed
+    name: 'auto pan from a press at the edge',
+    flow: only(node('dragged', 720, 200), node('remaining', 100, 100)),
+    steps: [move(780, 220), down(780, 220), move(770, 225), move(760, 230), wait(32), up(760, 230), wait(100)],
+  },
+  {
+    name: 'multi selection key with node drag threshold 0',
+    flow: { ...multiSelect, nodeDragThreshold: 0, ...only(node('a', 100, 100), node('b', 100, 300)) },
+    steps: [...click(150, 120), ...holding('Meta', ...click(150, 320), ...click(150, 120))],
+  },
+  {
+    name: 'multi selection key and a drag that moves nothing',
+    flow: { ...multiSelect, snapToGrid: true, snapGrid: [20, 20], ...only(node('a', 100, 100), node('b', 100, 300)) },
+    steps: [...click(150, 120), ...holding('Meta', ...drag([150, 120], [153, 121]), ...drag([150, 320], [153, 321]))],
+  },
+  {
+    name: 'out of the pane',
+    flow: { ...autoPanNodes(), autoPanOnNodeDrag: false },
+    steps: [
+      move(150, 120),
+      down(150, 120),
+      // a small move starts the drag, so that the node is under the pointer when it leaves
+      move(155, 123),
+      move(400, 300),
+      move(900, 300),
+      move(910, 310),
+      move(600, 300),
+      up(600, 300),
+      // and without a drag
+      move(900, 300),
+      move(600, 300),
+    ],
+  },
+  {
+    name: 'onto an element over the pane',
+    flow: { ...autoPanNodes(), autoPanOnNodeDrag: false },
+    cover: { x: 500, y: 100, width: 200, height: 400 },
+    steps: [
+      move(150, 120),
+      down(150, 120),
+      move(155, 123),
+      move(400, 300),
+      move(600, 300),
+      move(610, 310),
+      move(450, 300),
+      up(450, 300),
+      // and without a drag
+      move(600, 300),
+      move(450, 300),
+    ],
+  },
+];
+
+/** A step, so that what was reported while React Flow mounted ends here. */
+const look = [wait(400)];
+
+const viewProps = [
+  {
+    name: 'default viewport below the minimum zoom',
+    flow: with_({ defaultViewport: { x: 10, y: 20, zoom: 0.1 }, minZoom: 1 }),
+    steps: look,
+  },
+  {
+    name: 'default viewport above the maximum zoom',
+    flow: with_({ defaultViewport: { x: 10, y: 20, zoom: 3 }, maxZoom: 1.5 }),
+    steps: look,
+  },
+  {
+    name: 'initial viewport',
+    flow: with_({ defaultViewport: { x: 1.23, y: 9.87, zoom: 1.234 } }),
+    steps: look,
+  },
+  {
+    name: 'fit view',
+    flow: { fitView: true, defaultNodes: [node('a', -500, -300), node('b', 900, 700)] },
+    steps: look,
+  },
+  {
+    name: 'fit view with a padding',
+    flow: { fitView: true, fitViewOptions: { padding: '100px' }, maxZoom: 10, defaultNodes: [node('a', 100, 100)] },
+    steps: look,
+  },
+  {
+    name: 'translate extent at its corner',
+    flow: with_({
+      translateExtent: [
+        [0, 0],
+        [1200, 1200],
+      ],
+    }),
+    steps: [...drag([600, 400], [700, 500]), ...drag([600, 400], [500, 300])],
+  },
+  {
+    name: 'snap to grid',
+    flow: { snapToGrid: true, snapGrid: [100, 100], defaultNodes: [node('a', 200, 200)] },
+    steps: [move(250, 220), down(250, 220), move(315, 285), move(380, 350), up(380, 350)],
+  },
+  {
+    name: 'node extent',
+    flow: {
+      nodeExtent: [
+        [0, 0],
+        [300, 300],
+      ],
+      defaultNodes: [node('a', 500, 500)],
+    },
+    steps: [move(250, 280), down(250, 280), move(550, 580), up(550, 580)],
+  },
+];
+
+/** Selected nodes, the first one gets the focus. */
+const arrows = (flow, ...keys) => ({ flow, steps: [focus('a'), ...keys] });
+const selected = (id, x, y, fields) => with__(id, x, y, { selected: true, ...fields });
+
+const keyboardMove = [
+  {
+    name: 'two nodes off the grid and a node extent',
+    ...arrows(
+      {
+        snapToGrid: true,
+        snapGrid: [20, 20],
+        nodeExtent: [
+          [0, 0],
+          [360, 380],
+        ],
+        ...only(selected('a', 103, 107), selected('b', 251, 333)),
+      },
+      ...press('ArrowRight'),
+      ...press('ArrowDown'),
+      ...holding('Shift', ...press('ArrowLeft'))
+    ),
+  },
+  {
+    name: 'one node at the node extent',
+    ...arrows(
+      {
+        nodeExtent: [
+          [0, 0],
+          [362, 400],
+        ],
+        ...only(selected('a', 100, 100), selected('b', 258, 200)),
+      },
+      ...press('ArrowRight'),
+      ...press('ArrowRight'),
+      ...holding('Shift', ...press('ArrowUp'))
+    ),
+  },
+  {
+    name: 'selected parent and child',
+    ...arrows(
+      only(
+        { ...group('a', 50, 50, 400, 300), selected: true },
+        selected('child', 20, 30, { parentId: 'a', extent: 'parent' }),
+        node('other', 500, 400),
+        selected('fixed', 600, 100, { draggable: false })
+      ),
+      ...press('ArrowRight'),
+      ...press('ArrowDown')
+    ),
+  },
+  {
+    name: 'arrow key into the edge of a parent',
+    ...arrows(
+      only(
+        group('p', 100, 100, 300, 200),
+        selected('a', 196, 100, { parentId: 'p', expandParent: true })
+      ),
+      ...press('ArrowRight')
+    ),
+  },
+];
+
+/** Centers of the handles of the nodes of `triple`. */
+const HANDLE = {
+  aIn: [150, 101],
+  aOut: [150, 139],
+  bIn: [150, 301],
+  bOut: [150, 339],
+  cIn: [450, 301],
+  cOut: [450, 339],
+};
+const triple = (props) => ({
+  defaultNodes: [node('a', 100, 100), node('b', 100, 300), node('c', 400, 300)],
+  defaultEdges: [],
+  ...props,
+});
+/** A drag from `from` through every other point, released at the last one. */
+const path = (from, ...points) => [
+  move(...from),
+  down(...from),
+  ...points.map((point) => move(...point)),
+  up(...points.at(-1)),
+];
+/** `c` is replaced by a node with another kind of handles. */
+const custom = (type, props) =>
+  triple({
+    defaultNodes: [node('a', 100, 100), node('b', 100, 300), with__('c', 400, 300, { type, handles: undefined })],
+    ...props,
+  });
+const reconnectable = (props) =>
+  triple({
+    edgesReconnectable: true,
+    defaultEdges: [{ id: 'a-b', source: 'a', target: 'b' }],
+    ...props,
+  });
+
+const connect = [
+  {
+    name: 'connect two nodes',
+    flow: triple(),
+    steps: [...path(HANDLE.aOut, [151, 139], [300, 200], HANDLE.cIn), ...path(HANDLE.bIn, [200, 250], HANDLE.aOut)],
+  },
+  {
+    name: 'connection radius',
+    flow: triple(),
+    steps: [
+      // just outside and just inside of 20 from the handle point
+      ...path(HANDLE.aOut, [300, 200], [450, 275]),
+      ...path(HANDLE.aOut, [300, 200], [450, 280]),
+    ],
+  },
+  {
+    name: 'connection radius 60',
+    flow: triple({ connectionRadius: 60 }),
+    steps: [...path(HANDLE.aOut, [450, 350], [450, 245], [500, 270])],
+  },
+  {
+    name: 'connection radius 0',
+    flow: triple({ connectionRadius: 0 }),
+    steps: [...path(HANDLE.aOut, [300, 200], [450, 299]), ...path(HANDLE.aOut, [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'connection drag threshold 10',
+    flow: triple({ connectionDragThreshold: 10 }),
+    steps: [...path(HANDLE.aOut, [156, 147]), wait(400), ...path(HANDLE.aOut, [157, 148], [300, 200])],
+  },
+  {
+    name: 'strict mode',
+    flow: triple(),
+    steps: [...path(HANDLE.aOut, [300, 200], HANDLE.bOut), ...path(HANDLE.bIn, [200, 200], HANDLE.aIn)],
+  },
+  {
+    name: 'loose mode',
+    flow: triple({ connectionMode: 'loose' }),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], HANDLE.bOut),
+      ...path(HANDLE.bIn, [200, 200], HANDLE.cIn),
+      ...path(HANDLE.cOut, [450, 320], HANDLE.cOut),
+    ],
+  },
+  {
+    name: 'is valid connection',
+    flow: triple({ isValidConnection: 'not to c' }),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], HANDLE.cIn),
+      ...path(HANDLE.aOut, [300, 200], HANDLE.bIn),
+    ],
+  },
+  {
+    name: 'node that is not connectable',
+    flow: triple({
+      defaultNodes: [node('a', 100, 100), node('b', 100, 300), with__('c', 400, 300, { connectable: false })],
+    }),
+    steps: [...path(HANDLE.aOut, [300, 200], HANDLE.cIn), ...path(HANDLE.cOut, [300, 200], HANDLE.aIn)],
+  },
+  ...['off', 'no start', 'no end'].map((type) => ({
+    name: `handles with ${type}`,
+    flow: custom(type),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], [450, 300]),
+      // 339, because the browser does not count the lower edge of a node as part of it
+      ...path([450, 339], [300, 200], HANDLE.aIn),
+      ...click(450, 339),
+    ],
+  })),
+  {
+    name: 'handles with ids',
+    flow: custom('sides', { connectionMode: 'loose' }),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], [400, 320]),
+      ...path(HANDLE.aOut, [300, 200], [500, 320]),
+      ...path([500, 320], [300, 200], HANDLE.bIn),
+    ],
+  },
+  {
+    name: 'default edge options',
+    flow: triple({ defaultEdgeOptions: { animated: true, type: 'step' } }),
+    steps: [...path(HANDLE.aOut, [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'connection drag threshold 0',
+    flow: triple({
+      connectionDragThreshold: 0,
+      // the target of `e` is within the radius of the source of `a`
+      defaultNodes: [node('a', 100, 100), node('e', 100, 154), node('c', 400, 300)],
+    }),
+    steps: [...click(...HANDLE.aOut), ...path(HANDLE.aOut, [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'connection radius 0 over a handle that cannot be the end',
+    flow: triple({ connectionRadius: 0 }),
+    steps: [...path(HANDLE.aOut, [300, 200], HANDLE.bOut), ...path(HANDLE.aOut, [300, 200], HANDLE.aOut)],
+  },
+  {
+    name: 'click connect',
+    flow: triple(),
+    steps: [
+      ...click(...HANDLE.aOut),
+      ...click(...HANDLE.cIn),
+      // clicking a node does not cancel
+      ...click(...HANDLE.aOut),
+      ...click(130, 320),
+      ...click(...HANDLE.bIn),
+      // clicking the source handle again ends it
+      ...click(...HANDLE.bOut),
+      ...click(...HANDLE.bOut),
+      // and so does a handle that does not fit
+      ...click(...HANDLE.bOut),
+      ...click(...HANDLE.cOut),
+      ...click(...HANDLE.cIn),
+    ],
+  },
+  {
+    name: 'pane click cancels a click connection',
+    flow: triple(),
+    steps: [...click(...HANDLE.aOut), ...click(600, 100), ...click(...HANDLE.cIn)],
+  },
+  {
+    name: 'panning keeps a click connection',
+    flow: triple(),
+    steps: [...click(...HANDLE.aOut), ...drag([600, 100], [640, 130]), ...click(490, 331)],
+  },
+  {
+    name: 'selecting keeps a click connection',
+    flow: triple(),
+    steps: [
+      ...click(...HANDLE.aOut),
+      ...holding('Shift', ...drag([600, 100], [640, 130])),
+      ...click(...HANDLE.cIn),
+    ],
+  },
+  // click-connect-selection of the examples of xyflow
+  {
+    name: 'pane click cancels a click connection with selection on drag',
+    flow: triple({ panOnDrag: false, selectionOnDrag: true }),
+    steps: [...click(...HANDLE.aOut), ...click(600, 100), ...click(...HANDLE.cIn)],
+  },
+  {
+    name: 'a selection on drag keeps a click connection',
+    flow: triple({ panOnDrag: false, selectionOnDrag: true }),
+    steps: [...click(...HANDLE.aOut), ...drag([600, 100], [640, 130]), ...click(...HANDLE.cIn)],
+  },
+  {
+    name: 'a dropped or returned connection is no click',
+    flow: custom('no end'),
+    steps: [
+      ...path(HANDLE.aOut, [300, 200], [600, 100]),
+      ...path([450, 340], [530, 420], [450, 340]),
+      ...click(600, 100),
+      // the source handle stays clickable and a second click ends the connection
+      ...click(450, 340),
+      ...click(450, 340),
+      ...click(450, 340),
+    ],
+  },
+  {
+    name: 'no connect on click',
+    flow: triple({ connectOnClick: false }),
+    steps: [...click(...HANDLE.aOut), ...click(...HANDLE.cIn)],
+  },
+  {
+    name: 'reconnect the target',
+    flow: reconnectable(),
+    steps: [...path([150, 290], [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'reconnect the source',
+    flow: reconnectable(),
+    steps: [...path([150, 150], [300, 200], HANDLE.cOut)],
+  },
+  {
+    name: 'reconnect to nothing',
+    flow: reconnectable(),
+    steps: [...path([150, 290], [300, 200], [600, 100]), ...path([150, 290], [300, 200], HANDLE.cOut)],
+  },
+  {
+    name: 'reconnect radius 30',
+    flow: reconnectable({ reconnectRadius: 30 }),
+    steps: [...path([150, 250], [300, 200], HANDLE.cIn)],
+  },
+  {
+    name: 'auto pan while connecting',
+    flow: triple(),
+    steps: [...rest(HANDLE.aOut, [796, 300], wait(96)), wait(100)],
+  },
+  {
+    name: 'no auto pan while connecting',
+    flow: triple({ autoPanOnConnect: false }),
+    steps: [...rest(HANDLE.aOut, [796, 300], wait(96))],
+  },
+  {
+    // `c` pans away from the resting pointer, the connection of the last move stays
+    name: 'drop on a handle that pans away',
+    flow: triple({ defaultNodes: [node('a', 100, 100), node('c', 740, 300)] }),
+    steps: [...path(HANDLE.aOut, [300, 200], [790, 290]).slice(0, -1), wait(32), up(790, 290), wait(100)],
+  },
+  {
+    // `c` pans under the resting pointer, which does not look for it
+    name: 'a handle that pans under the pointer',
+    flow: triple({ defaultNodes: [node('a', 100, 100), node('c', 800, 300)] }),
+    steps: [...path(HANDLE.aOut, [300, 200], [796, 290]).slice(0, -1), wait(64), up(796, 290), wait(100)],
+  },
+  {
+    name: 'interaction disabled',
+    flow: with_({
+      nodesDraggable: false,
+      nodesConnectable: false,
+      elementsSelectable: false,
+      zoomOnScroll: false,
+      zoomOnDoubleClick: false,
+    }),
+    steps: [
+      ...click(130, 120),
+      ...click(150, 220),
+      ...drag([130, 120], [230, 220]),
+      ...path([150, 339], [150, 250], [150, 101]),
+      move(700, 500),
+      ...scroll(700, 500, -100),
+      ...doubleClick(700, 500),
+      wait(400),
+    ],
+  },
+  {
+    name: 'interaction enabled',
+    flow: flow(),
+    steps: [...click(130, 120), ...click(150, 220), ...path(HANDLE.bOut, [150, 250], HANDLE.aIn)],
+  },
+];
+
+/** `a` and `b` side by side, `c` and `d` below them, edges from top to bottom. */
+const square = (props) => ({
+  defaultNodes: [node('a', 100, 100), node('b', 300, 100), node('c', 100, 300), node('d', 300, 300)],
+  defaultEdges: [
+    { id: 'a-c', source: 'a', target: 'c' },
+    { id: 'b-d', source: 'b', target: 'd' },
+  ],
+  ...props,
+});
+/** A selection box around `a` and half of `b`, one around both, and one in the other direction. */
+const boxes = [
+  ...drag([80, 80], [320, 160]),
+  ...drag([60, 60], [420, 170]),
+  ...drag([420, 250], [80, 80]),
+];
+const shiftBoxes = [...holding('Shift', ...boxes), ...click(600, 100)];
+/** `a` and `b` overlap. */
+const overlap = (props) => ({
+  defaultNodes: [node('a', 100, 100), node('b', 150, 120)],
+  defaultEdges: [],
+  ...props,
+});
+/** `a-b` and `d-c` cross at (250, 220). */
+const crossing = (props) => ({
+  defaultNodes: [node('a', 100, 100), node('b', 300, 300), node('c', 100, 300), node('d', 300, 100)],
+  defaultEdges: [
+    { id: 'a-b', source: 'a', target: 'b' },
+    { id: 'd-c', source: 'd', target: 'c' },
+  ],
+  ...props,
+});
+const crossingSteps = [...click(171, 180), ...click(250, 220), ...click(600, 100), ...click(250, 220)];
+/** One vertical edge from `a` to `b`, its middle is (150, 220). */
+const oneEdge = (fields, props) => ({
+  ...flow(),
+  defaultEdges: [{ id: 'a-b', source: 'a', target: 'b', ...fields }],
+  ...props,
+});
+
+const selection = [
+  {
+    name: 'selection box released outside the pane',
+    // where it is released there is a node that the pane does not show
+    flow: square({ autoPanOnSelection: false, defaultNodes: [node('a', 780, 300)], defaultEdges: [] }),
+    steps: holding('Shift', ...drag([500, 200], [850, 320])),
+  },
+  {
+    name: 'selection box released on an element over the pane',
+    flow: square({ defaultNodes: [node('a', 520, 200)], defaultEdges: [] }),
+    cover: { x: 500, y: 100, width: 200, height: 400 },
+    steps: holding('Shift', ...drag([400, 80], [570, 220])),
+  },
+  {
+    name: 'pane press released outside the pane',
+    flow: square({ panOnDrag: false }),
+    steps: [...click(130, 120), ...drag([700, 500], [900, 500])],
+  },
+  {
+    name: 'pane press released on an element over the pane',
+    flow: square({ panOnDrag: false }),
+    cover: { x: 500, y: 100, width: 200, height: 400 },
+    steps: [...click(130, 120), ...drag([450, 300], [550, 300])],
+  },
+  {
+    name: 'press on a node that does not drag, released outside the pane',
+    flow: square({ panOnDrag: false, nodesDraggable: false }),
+    steps: [...click(130, 120), ...drag([350, 120], [900, 120])],
+  },
+  {
+    name: 'press on a node that does not drag, released on an element over the pane',
+    flow: square({ panOnDrag: false, nodesDraggable: false }),
+    cover: { x: 500, y: 100, width: 200, height: 400 },
+    steps: [...click(130, 120), ...drag([350, 120], [550, 120])],
+  },
+  {
+    name: 'auto pan while selecting',
+    // `in` is in the box from its first move
+    flow: square({ defaultNodes: [node('in', 600, 220)], defaultEdges: [] }),
+    steps: holding('Shift', ...rest([500, 200], [796, 300], wait(96))),
+  },
+  {
+    name: 'press and release on one node',
+    flow: with_({ nodesDraggable: false, panOnDrag: false }),
+    // the handle of the source starts at 135 in the browser
+    steps: [...drag([150, 134], [150, 137]), ...click(600, 100), ...drag([150, 137], [150, 134])],
+  },
+  {
+    name: 'press on a node and release on its handle',
+    // within the threshold, so the node does not move
+    flow: with_({ nodeDragThreshold: 5 }),
+    steps: drag([150, 134], [150, 137]),
+  },
+  {
+    name: 'double click on a handle of a node that does not drag',
+    flow: with_({ nodesDraggable: false }),
+    steps: [...doubleClick(150, 139), wait(400)],
+  },
+  { name: 'selection with a key', flow: square(), steps: shiftBoxes },
+  { name: 'partial selection', flow: square({ selectionMode: 'partial' }), steps: shiftBoxes },
+  {
+    name: 'selection key released while selecting',
+    flow: square(),
+    steps: [key('Shift', true), move(80, 80), down(80, 80), move(200, 150), key('Shift', false), move(420, 170), up(420, 170)],
+  },
+  { name: 'selection on drag', flow: square({ selectionOnDrag: true, panOnDrag: [1, 2] }), steps: boxes },
+  {
+    name: 'selection on drag, middle button pans',
+    flow: square({ selectionOnDrag: true, panOnDrag: [1, 2] }),
+    steps: drag([500, 200], [540, 240], 1),
+  },
+  { name: 'selection on drag and pan on drag', flow: square({ selectionOnDrag: true }), steps: drag([80, 80], [420, 170]) },
+  {
+    name: 'selection on drag and pan on the left button',
+    flow: square({ selectionOnDrag: true, panOnDrag: [0, 1] }),
+    steps: [...drag([80, 80], [420, 170]), ...holding('Shift', ...drag([50, 50], [460, 210]))],
+  },
+  {
+    name: 'other selection key',
+    flow: square({ selectionKeyCode: 'Alt' }),
+    steps: [...holding('Alt', ...drag([80, 80], [420, 170])), ...holding('Shift', ...drag([500, 200], [540, 240]))],
+  },
+  { name: 'no selection key', flow: square({ selectionKeyCode: null }), steps: holding('Shift', ...drag([80, 80], [420, 170])) },
+  {
+    name: 'multi selection key',
+    flow: square(multiSelect),
+    steps: [
+      ...click(130, 120),
+      ...holding(
+        'Meta',
+        ...click(330, 120),
+        ...click(150, 220),
+        ...click(350, 220),
+        ...click(130, 120),
+        ...click(350, 220)
+      ),
+      ...click(130, 320),
+    ],
+  },
+  {
+    name: 'a selection box replaces the selection',
+    flow: square(),
+    steps: [...click(130, 320), ...holding('Shift', ...drag([80, 80], [420, 170]))],
+  },
+  {
+    name: 'selection rectangle',
+    flow: square(),
+    steps: [
+      ...holding('Shift', ...drag([80, 80], [420, 170])),
+      // the middle button pans through it
+      ...drag([250, 120], [290, 160], 1),
+      ...click(290, 160, 2),
+      ...click(600, 400),
+    ],
+  },
+  {
+    name: 'drag of the selection rectangle',
+    flow: square(),
+    steps: [...holding('Shift', ...drag([80, 80], [420, 170])), move(250, 120), down(250, 120), move(290, 160), move(300, 180), up(300, 180)],
+  },
+  {
+    name: 'not selectable node',
+    flow: square({ defaultNodes: [with__('a', 100, 100, { selectable: false }), node('b', 300, 100), node('c', 100, 300), node('d', 300, 300)] }),
+    steps: [...click(130, 120), ...holding('Shift', ...drag([80, 80], [420, 170]))],
+  },
+  {
+    name: 'released outside a node that does not drag',
+    flow: with_({ nodesDraggable: false }),
+    steps: drag([197, 120], [208, 120]),
+  },
+  { name: 'released outside a node that drags', flow: flow(), steps: drag([197, 120], [208, 120]) },
+  {
+    name: 'elevated node',
+    flow: overlap(),
+    steps: [...click(120, 110), ...click(180, 130), ...click(600, 100), ...click(180, 130)],
+  },
+  {
+    name: 'no elevated node',
+    flow: overlap({ elevateNodesOnSelect: false }),
+    steps: [...click(120, 110), ...click(180, 130)],
+  },
+  { name: 'elevated edge', flow: crossing(), steps: crossingSteps },
+  { name: 'no elevated edge', flow: crossing({ elevateEdgesOnSelect: false }), steps: crossingSteps },
+  { name: 'edge and Backspace', flow: oneEdge(), steps: [...click(150, 220), ...press('Backspace')] },
+  { name: 'not deletable edge', flow: oneEdge({ deletable: false }), steps: [...click(150, 220), ...press('Backspace')] },
+  { name: 'not selectable edge', flow: oneEdge({ selectable: false }), steps: click(150, 220) },
+  { name: 'hidden edge', flow: oneEdge({ hidden: true }), steps: click(150, 220) },
+  // the default width of 20 ends 10 from the path
+  { name: 'interaction width', flow: oneEdge(), steps: [...click(165, 220), ...click(158, 220)] },
+  { name: 'interaction width 40', flow: oneEdge({ interactionWidth: 40 }), steps: click(165, 220) },
+  // the stroke of the edge, which is above its nodes, ends with its path
+  {
+    name: 'beyond the end of an edge',
+    flow: oneEdge({ zIndex: 10, interactionWidth: 40 }),
+    steps: click(150, 132),
+  },
+  {
+    name: 'edges above a parent',
+    flow: {
+      defaultNodes: [
+        node('outside', 200, 40),
+        group('parent', 60, 120, 320, 340),
+        with__('one', 40, 40, { parentId: 'parent' }),
+        with__('two', 40, 220, { parentId: 'parent' }),
+      ],
+      defaultEdges: [
+        { id: 'child', source: 'one', target: 'two' },
+        { id: 'outside', source: 'outside', target: 'two' },
+      ],
+    },
+    // one click on each edge, both inside of the parent
+    steps: [...click(150, 240), ...click(200, 210), ...click(80, 400)],
+  },
+  {
+    name: 'z index of an edge',
+    flow: {
+      defaultNodes: [node('a', 100, 100), node('b', 100, 400), node('middle', 100, 240)],
+      defaultEdges: [{ id: 'a-b', source: 'a', target: 'b', zIndex: 10 }],
+    },
+    steps: click(150, 260),
+  },
+  {
+    name: 'z index 0 of an edge',
+    flow: {
+      defaultNodes: [node('a', 100, 100), node('b', 100, 400), node('middle', 100, 240)],
+      defaultEdges: [{ id: 'a-b', source: 'a', target: 'b' }],
+    },
+    steps: click(150, 260),
+  },
+];
 
 const areas = {
+  selection,
+  connect,
+  'keyboard-move': keyboardMove,
+  'view-props': viewProps,
   'pan-zoom': [
     {
       name: 'pane pan',
@@ -100,6 +1301,7 @@ const areas = {
         wait(200),
       ],
     },
+    ...panZoom,
   ],
   'node-drag': [
     {
@@ -128,6 +1330,7 @@ const areas = {
         up(252, 201),
       ],
     },
+    ...nodeDrag,
   ],
 };
 
@@ -137,16 +1340,11 @@ const areas = {
 function app() {
   const React = require('react');
   const { createRoot } = require('react-dom/client');
-  const { ReactFlow } = require('./dist/index.js');
+  const { ReactFlow, Handle } = require('./dist/index.js');
 
   window.log = [];
   window.wheels = [];
-  addEventListener(
-    'wheel',
-    ({ clientX: x, clientY: y, deltaX, deltaY, deltaMode, ctrlKey, shiftKey }) =>
-      window.wheels.push({ type: 'wheel', x, y, deltaX, deltaY, deltaMode, ctrlKey, shiftKey }),
-    { capture: true, passive: true }
-  );
+  addEventListener('wheel', (event) => window.wheels.push(event), { capture: true, passive: true });
 
   // copied at once, React Flow may change the objects later
   const report = (name, payload) => window.log.push(structuredClone({ name, ...payload }));
@@ -174,10 +1372,58 @@ function app() {
   for (const name of ['MoveStart', 'Move', 'MoveEnd']) on(name, (_, viewport) => ({ viewport }));
   on('ViewportChange', (viewport) => ({ viewport }));
 
+  const handleRef = (handle) => handle && { nodeId: handle.nodeId, id: handle.id, type: handle.type };
+  const connectionOf = ({ source, sourceHandle, target, targetHandle }) => ({ source, sourceHandle, target, targetHandle });
+  const state = ({ isValid, from, fromHandle, to, toHandle }) => ({
+    isValid,
+    from,
+    fromHandle: handleRef(fromHandle),
+    to,
+    toHandle: toHandle && { ...handleRef(toHandle), x: toHandle.x, y: toHandle.y },
+  });
+  // `onConnect` also gets `defaultEdgeOptions`, which the port leaves out on purpose, see `FlowEvent::Connect`
+  on('Connect', (connection) => ({ connection: connectionOf(connection) }));
+  on('ConnectStart', (_, handle) => ({ handle: { nodeId: handle.nodeId, id: handle.handleId, type: handle.handleType } }));
+  on('ConnectEnd', (_, end) => ({ state: state(end) }));
+  on('ClickConnectStart', (_, handle) => ({ handle: { nodeId: handle.nodeId, id: handle.handleId, type: handle.handleType } }));
+  on('ClickConnectEnd');
+  on('Reconnect', (edge, connection) => ({ edge: edge.id, connection: connectionOf(connection) }));
+  on('ReconnectStart', (_, edge, handleType) => ({ edge: edge.id, handleType }));
+  on('ReconnectEnd', (_, edge, handleType, end) => ({ edge: edge.id, handleType, state: state(end) }));
+  on('Delete', ({ nodes, edges }) => ({
+    nodes: nodes.map(({ id }) => id),
+    edges: edges.map(({ id }) => id),
+  }));
+
+  // a node that only its drag handle drags
+  const fill = (className, width, height) =>
+    React.createElement('div', { className, style: { width, height } });
+  const handled = () =>
+    React.createElement('div', { style: { width: '100%', height: '100%' } }, fill('drag-handle', 20, 20));
+  // nodes whose handles differ from the built-in ones
+  const withHandles = (...handles) => () =>
+    React.createElement(
+      'div',
+      { style: { width: '100%', height: '100%' } },
+      handles.map((handle, index) => React.createElement(Handle, { key: index, ...handle }))
+    );
+  const top = { type: 'target', position: 'top' };
+  const bottom = { type: 'source', position: 'bottom' };
+  const both = (flag) => withHandles({ ...top, [flag]: false }, { ...bottom, [flag]: false });
+  const nodeTypes = {
+    handled,
+    off: both('isConnectable'),
+    'no start': both('isConnectableStart'),
+    'no end': both('isConnectableEnd'),
+    sides: withHandles({ type: 'source', position: 'left', id: 'l' }, { type: 'source', position: 'right', id: 'r' }),
+  };
+
   window.mount = (flow) =>
     createRoot(document.getElementById('root')).render(
       React.createElement(ReactFlow, {
+        nodeTypes,
         ...flow,
+        ...(flow.isValidConnection && { isValidConnection: ({ target }) => target !== 'c' }),
         ...callbacks,
         onInit: (instance) => (window.instance = instance),
       })
@@ -203,8 +1449,16 @@ const style = readFileSync(`${ref}/packages/react/dist/style.css`, 'utf8');
 const { chromium } = createRequire(`${ref}/tests/playwright/package.json`)('@playwright/test');
 const browser = await chromium.launch();
 
-async function record({ name, flow, steps }) {
-  const page = await browser.newPage({ viewport: PANE });
+/** Waits in real time, the clock of the page stands still. */
+async function until(page, name, what, condition, arg) {
+  const deadline = Date.now() + PATIENCE;
+  while (!(await page.evaluate(condition, arg))) {
+    if (Date.now() > deadline) throw new Error(`${name}: no ${what} after ${PATIENCE} ms`);
+  }
+}
+
+async function record({ name, flow, os, cover, steps }) {
+  const page = await browser.newPage({ viewport: WINDOW, userAgent: AGENTS[os ?? 'linux'] });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
   await page.clock.install({ time: 0 });
@@ -212,20 +1466,44 @@ async function record({ name, flow, steps }) {
     `<style>${style} body { margin: 0 } #root { width: ${PANE.width}px; height: ${PANE.height}px }</style><div id="root"></div>`
   );
   await page.addScriptTag({ content: script });
+  if (cover) {
+    await page.evaluate(({ x, y, width, height }) => {
+      const element = document.body.appendChild(document.createElement('div'));
+      element.style.cssText = `position: fixed; left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; z-index: 10`;
+    }, cover);
+  }
   await page.evaluate((flow) => window.mount(flow), flow);
   await page.locator('.react-flow__node').first().waitFor();
   await page.clock.pauseAt(10_000);
   await page.clock.runFor(1000);
   // The measurement of the mount is not part of the gesture. `ResizeObserver` does not follow the
   // clock of the page, so wait for what it reports.
-  const measured = (log = window.log) => log.some((event) => event.changes?.some(({ type }) => type === 'dimensions'));
-  while (!(await page.evaluate(`(${measured})()`)));
+  await until(page, name, 'measurement of the nodes', () =>
+    window.log.some((event) => event.changes?.some(({ type }) => type === 'dimensions'))
+  );
+  // nor what follows from it, like the end of `fitView`
+  await page.clock.runFor(1000);
   await page.evaluate(() => (window.log = []));
 
   const buttons = ['left', 'middle', 'right'];
+  const edgesNow = () =>
+    page.evaluate(() =>
+      window.instance.getEdges().map(({ id, source, sourceHandle, target, targetHandle, type, animated }) => ({
+        id,
+        source,
+        sourceHandle,
+        target,
+        targetHandle,
+        type,
+        animated,
+      }))
+    );
+  let edges = JSON.stringify(await edgesNow());
   const recorded = [];
   let pointer;
-  for (let input of steps) {
+  for (let input of steps.flat()) {
+    const { animated, interrupted, ...step } = input;
+    input = step;
     if (input.type === 'move') {
       pointer = input;
       await page.mouse.move(input.x, input.y);
@@ -233,13 +1511,19 @@ async function record({ name, flow, steps }) {
       // moving here would report events that the replay does not cause
       throw new Error(`${name}: move to ${input.x},${input.y} before ${input.type}`);
     } else if (input.type === 'down' || input.type === 'up') {
-      await page.mouse[input.type]({ button: buttons[input.button] });
+      await page.mouse[input.type]({ button: buttons[input.button], clickCount: input.count });
     } else if (input.type === 'wheel') {
       const before = await page.evaluate(() => window.wheels.length);
       await page.mouse.wheel(input.deltaX, input.deltaY);
-      // `wheel` does not wait for the page, and `waitForFunction` needs its stopped clock
-      while ((await page.evaluate(() => window.wheels.length)) === before);
-      input = await page.evaluate(() => window.wheels.at(-1));
+      // `wheel` does not wait for the page
+      await until(page, name, 'wheel event', (before) => window.wheels.length > before, before);
+      input = await page.evaluate(() => {
+        const { clientX: x, clientY: y, deltaX, deltaY, deltaMode, ctrlKey, shiftKey, defaultPrevented } =
+          window.wheels.at(-1);
+        return { type: 'wheel', x, y, deltaX, deltaY, deltaMode, ctrlKey, shiftKey, prevented: defaultPrevented };
+      });
+    } else if (input.type === 'focus') {
+      await page.locator(`[data-id="${input.node}"]`).focus();
     } else if (input.type === 'key') {
       await page.keyboard[input.down ? 'down' : 'up'](input.key);
     } else {
@@ -250,19 +1534,27 @@ async function record({ name, flow, steps }) {
       events: window.log.splice(0),
       viewport: window.instance.getViewport(),
     }));
-    recorded.push({ input, ...result });
+    const after = await edgesNow();
+    const changed = JSON.stringify(after) !== edges;
+    edges = JSON.stringify(after);
+    recorded.push({ input, ...(animated && { animated }), ...(interrupted && { interrupted }), ...result, ...(changed && { edges: after }) });
   }
   await page.close();
   if (errors.length) throw errors[0];
-  return { name, flow, steps: recorded };
+  return { name, flow, ...(os && { os }), ...(cover && { cover }), steps: recorded };
 }
 
 const check = process.argv.includes('--check');
 mkdirSync(folder, { recursive: true });
 let differs = false;
 for (const [area, cases] of Object.entries(areas)) {
+  // every case has its own page and clock
   const recorded = [];
-  for (const one of cases) recorded.push(await record(one));
+  const queue = cases.entries();
+  const worker = async () => {
+    for (const [index, one] of queue) recorded[index] = await record(one);
+  };
+  await Promise.all(Array.from({ length: 4 }, worker));
   const text = `${JSON.stringify(recorded, null, 1)}\n`;
   const file = new URL(`${area}.json`, folder);
   if (!check) writeFileSync(file, text);

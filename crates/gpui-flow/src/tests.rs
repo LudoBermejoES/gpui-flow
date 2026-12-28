@@ -9,12 +9,18 @@ mod reconnect;
 mod style;
 mod viewport;
 
-use std::{cell::RefCell, rc::Rc, sync::Arc, time::Duration};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    sync::Arc,
+    time::Duration,
+};
 
 use gpui::{
-    AnyElement, App, Context, Entity, Focusable, InputEvent, IntoElement, KeyDownEvent, Keystroke,
-    Modifiers, MouseButton, Pixels, Point, Render, ScrollDelta, ScrollEvent, TestAppContext,
-    VisualTestContext, Window, div, point, prelude::*, px, size,
+    AnyElement, App, Context, Entity, Focusable, InputEvent, IntoElement, KeyDownEvent, KeyUpEvent,
+    Keystroke, Modifiers, MouseButton, MouseDownEvent, MouseUpEvent, Pixels, Point, Render,
+    ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext, Window, div, point, prelude::*,
+    px, size,
 };
 
 use crate::*;
@@ -420,6 +426,28 @@ fn a_controlled_flow_only_reports_changes(cx: &mut TestAppContext) {
     assert!(test.take_events().contains(&"NodesChange".to_string()));
     test.update(|flow, cx| flow.set_nodes(vec![Arc::new(node("a", 300.0, 0.0))], cx));
     assert_eq!(test.position("a"), (300.0, 0.0));
+}
+
+#[gpui::test]
+fn a_controlled_flow_leaves_the_nodes_where_they_are_on_arrow_keys(cx: &mut TestAppContext) {
+    let selected = Node {
+        selected: Some(true),
+        ..node("a", 100.0, 100.0)
+    };
+    let mut test = Test::new(
+        FlowProps {
+            nodes: vec![selected],
+            ..FlowProps::default()
+        },
+        cx,
+    );
+    // takes the focus; the owner ignores what the click selects
+    test.click(at(150.0, 120.0), NONE);
+    test.take_events();
+    test.cx.simulate_keystrokes("right");
+    assert!(test.take_events().contains(&"NodesChange".to_string()));
+    let drawn = test.update(|flow, _| flow.node_lookup["a"].internals.position_absolute);
+    assert_eq!((drawn.x, drawn.y), (100.0, 100.0));
 }
 
 #[gpui::test]
