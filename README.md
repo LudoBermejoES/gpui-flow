@@ -140,6 +140,10 @@ Not ported yet: focus and tab order of single nodes and edges, touch. [docs/api-
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Sponsor
+
+If gpui-flow is useful to you, you can support its development on [GitHub Sponsors](https://github.com/sponsors/alexnguyen03).
+
 ## License
 
 MIT. This is a derivative work of xyflow, Copyright (c) 2019-2025 webkid GmbH. See [LICENSE](LICENSE).
