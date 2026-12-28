@@ -1223,6 +1223,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 "left" => (-1.0, 0.0),
                 "right" => (1.0, 0.0),
                 "escape" => {
+                    let selected = self.nodes().iter().any(|node| node.selected == Some(true))
+                        || self.edges().iter().any(|edge| edge.selected == Some(true));
+                    if !selected {
+                        // so that Escape can close what the flow is in, e.g. a dialog
+                        return;
+                    }
                     self.nodes_selection_active = false;
                     self.unselect_all(cx);
                     cx.stop_propagation();

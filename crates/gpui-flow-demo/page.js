@@ -13,17 +13,41 @@
     return flow;
   };
 
+  const canEdit = matchMedia('(any-pointer: fine)').matches;
+  const sourceUrl = (name) =>
+    `https://github.com/alexnguyen03/gpui-flow/blob/main/crates/gpui-flow/examples/${name}.rs`;
+
   const showExample = () => {
     const links = [...document.querySelectorAll('.examples-nav a[href^="?"]')];
     const current = links.find((link) => link.search === `?example=${example}`) ?? links[0];
     current.setAttribute('aria-current', 'page');
     document.title = `${current.textContent} example of gpui-flow`;
     const name = new URLSearchParams(current.search).get('example');
-    $('#source').href =
-      `https://github.com/alexnguyen03/gpui-flow/blob/main/crates/gpui-flow/examples/${name}.rs`;
-    loadFlow().catch((error) => {
+    $('#source').href = sourceUrl(name);
+
+    // in the viewer of the landing page, see `showViewer`
+    const frame = window.frameElement;
+    const tell = (type) => frame?.dispatchEvent(new Event(type));
+    if (frame) {
+      document.documentElement.classList.add('embedded');
+      addEventListener('keydown', (event) => {
+        // the flow handles Escape itself while something is selected
+        if (event.key === 'Escape' && !event.defaultPrevented) tell('close');
+      });
+    }
+    // after a reload in the viewer, Back leads to the landing page without loading it
+    addEventListener('popstate', () => location.reload());
+
+    const waitForDrawing = () => {
+      const canvas = $('canvas');
+      // 300 is the width of a canvas that gpui has not drawn yet
+      if (!canvas || canvas.width === 300) return requestAnimationFrame(waitForDrawing);
+      setTimeout(tell, 100, 'ready');
+    };
+    loadFlow().then(waitForDrawing, (error) => {
       console.error(error);
       $('#loading').textContent = 'This example could not start in your browser.';
+      tell('ready');
     });
   };
 
@@ -67,6 +91,104 @@
       if (i) node.append(svg('circle', { cx: 90, cy: 0, r: 4 }));
       $('.picture').append(node);
     }
+  };
+
+  /** Opens the examples in the page. `onToggle` is called after it opened and after it closed. */
+  const setUpViewer = (onToggle) => {
+    const viewer = $('.viewer');
+    const picture = viewer.querySelector('img');
+    const status = viewer.querySelector('[role=status]');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const nameIn = (search) => new URLSearchParams(search).get('example');
+    const cardOf = (name) =>
+      [...document.querySelectorAll('.cards a')].find((link) => nameIn(link.search) === name);
+
+    /** Moves the picture between the card and the viewer while `change` opens or closes it. */
+    const zoom = async (from, to, change) => {
+      if (!document.startViewTransition || still.matches) return change();
+      from.style.viewTransitionName = 'example';
+      const transition = document.startViewTransition(() => {
+        from.style.viewTransitionName = '';
+        to.style.viewTransitionName = 'example';
+        change();
+      });
+      await transition.finished;
+      to.style.viewTransitionName = '';
+    };
+
+    const open = async (name) => {
+      const card = cardOf(name);
+      if (!card) return;
+      const image = card.querySelector('img');
+      const title = card.querySelector('h3').textContent;
+      picture.src = image.src;
+      await picture.decode().catch(() => {});
+      if (shown !== name) return;
+      viewer.querySelector('h2').textContent = title;
+      viewer.querySelector('header a').href = sourceUrl(name);
+      status.hidden = false;
+      status.textContent = canEdit
+        ? 'Loading the live example…'
+        : 'On a computer, this example is live and you can edit it.';
+      await zoom(image, viewer, () => viewer.showModal());
+      onToggle();
+      // it can be closed again during the animation
+      if (!canEdit || !viewer.open || shown !== name) return;
+      const frame = document.createElement('iframe');
+      frame.title = `${title} example`;
+      frame.src = `?example=${name}`;
+      frame.addEventListener('ready', () => {
+        frame.classList.add('ready');
+        status.hidden = true;
+        frame.contentWindow.focus();
+      });
+      frame.addEventListener('close', leave);
+      viewer.querySelector('.screen').append(frame);
+    };
+    const close = () => {
+      const card = cardOf(shown);
+      return zoom(viewer, card.querySelector('img'), () => viewer.close());
+    };
+
+    let leaving = false;
+    const leave = () => {
+      if (!leaving) history.back();
+      leaving = true;
+    };
+    let shown = null;
+    /** The URL decides what is shown, so that Back closes the viewer and a copied link works. */
+    const sync = async () => {
+      const name = nameIn(location.search);
+      if (name === shown) return;
+      const closed = shown === null ? null : close();
+      shown = name;
+      await closed;
+      if (name !== null && shown === name) await open(name);
+    };
+    addEventListener('popstate', () => {
+      leaving = false;
+      sync();
+    });
+    // also when the browser itself closes the dialog
+    viewer.addEventListener('close', () => {
+      viewer.querySelector('iframe')?.remove();
+      onToggle();
+      if (nameIn(location.search) !== null) leave();
+    });
+    viewer.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      leave();
+    });
+    viewer.querySelector('button').addEventListener('click', leave);
+    // the page behind it stays where it is
+    viewer.addEventListener('wheel', (event) => event.preventDefault(), { passive: false });
+    $('main').addEventListener('click', (event) => {
+      const link = event.target.closest('a[href^="?example="]');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.pushState(null, '', link.search);
+      sync();
+    });
   };
 
   const showHome = () => {
@@ -138,7 +260,9 @@
     }
 
     // gpui-flow has no touch support yet, so phones keep the picture and save the download
-    if (!matchMedia('(any-pointer: fine)').matches) {
+    let play = () => {};
+    setUpViewer(() => play());
+    if (!canEdit) {
       $('.hint').textContent = 'On a computer, this flow is live and you can edit it.';
       return;
     }
@@ -162,8 +286,11 @@
       flow = await loadFlow();
       setTheme(theme);
       const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let visible = false;
+      play = () => flow.set_playing(visible && !still && !$('.viewer').open);
       new IntersectionObserver(([entry]) => {
-        flow.set_playing(entry.isIntersecting && !still);
+        visible = entry.isIntersecting;
+        play();
       }).observe(stage);
     };
     // called by src/hero.rs when the first frame is drawn

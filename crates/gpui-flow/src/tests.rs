@@ -11,9 +11,9 @@ mod viewport;
 use std::{cell::RefCell, rc::Rc, sync::Arc, time::Duration};
 
 use gpui::{
-    AnyElement, App, Context, Entity, Focusable, IntoElement, Modifiers, MouseButton, Pixels,
-    Point, Render, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext, Window, div, point,
-    prelude::*, px, size,
+    AnyElement, App, Context, Entity, Focusable, InputEvent, IntoElement, KeyDownEvent, Keystroke,
+    Modifiers, MouseButton, Pixels, Point, Render, ScrollDelta, ScrollEvent, TestAppContext,
+    VisualTestContext, Window, div, point, prelude::*, px, size,
 };
 
 use crate::*;
@@ -361,6 +361,24 @@ fn keys_delete_move_and_unselect(cx: &mut TestAppContext) {
         "the edge of a deleted node goes too"
     );
     assert!(test.take_events().contains(&"Delete".to_string()));
+}
+
+#[gpui::test]
+fn escape_is_left_to_the_app_when_nothing_is_selected(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    test.click(at(150.0, 120.0), NONE);
+    let mut reaches_app = || {
+        let event = KeyDownEvent {
+            keystroke: Keystroke::parse("escape").unwrap(),
+            is_held: false,
+            prefer_character_input: false,
+        };
+        let result = test
+            .cx
+            .update(|window, cx| window.dispatch_event(event.to_platform_input(), cx));
+        result.propagate
+    };
+    assert_eq!([reaches_app(), reaches_app()], [false, true]);
 }
 
 #[gpui::test]
