@@ -6,7 +6,7 @@ body:
     id: what
     attributes:
       label: What happens, and what did you expect?
-      description: If React Flow behaves differently, say how. Screenshots help.
+      description: Screenshots help.
     validations:
       required: true
   - type: textarea

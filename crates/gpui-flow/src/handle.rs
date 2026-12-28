@@ -1,7 +1,6 @@
-//! Port of `packages/system/src/xyhandle`: finding and validating handles while connecting.
+//! Finding and validating handles while connecting.
 //!
-//! The original looks handles up in the DOM. Here [`ConnectableHandles`] keeps what it reads from
-//! class names, and [`handle_at`] replaces `elementFromPoint`.
+//! [`ConnectableHandles`] keeps which handles can connect, and [`handle_at`] finds the one at a point.
 
 use std::collections::HashMap;
 
@@ -13,7 +12,7 @@ use gpui_flow_core::{
 /// Added to the connection radius when looking for nodes that may own the closest handle.
 const ADDITIONAL_DISTANCE: f64 = 250.0;
 
-/// Identifies a handle, `data-id` upstream.
+/// Identifies a handle.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct HandleRef {
     pub node_id: String,
@@ -31,7 +30,7 @@ impl From<&HandleBounds> for HandleRef {
     }
 }
 
-/// `isConnectable`, `isConnectableStart` and `isConnectableEnd` of a rendered handle.
+/// Whether a rendered handle can connect, and whether a connection can start or end at it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HandleConnectable {
     pub connectable: bool,

@@ -134,7 +134,7 @@ impl<'a> Test<'a> {
     }
 
     fn drag(&mut self, from: Point<Pixels>, to: Point<Pixels>, modifiers: Modifiers) {
-        // a drag starts where the pointer passes the threshold, like upstream
+        // a drag starts where the pointer passes the threshold
         let start = at(2.0, 0.0);
         let to = to + start;
         self.press(from, modifiers);

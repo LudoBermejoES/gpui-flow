@@ -79,7 +79,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         )
     }
 
-    /// Lays out new and changed nodes at zoom 1 without painting them, `ResizeObserver` upstream.
+    /// Lays out new and changed nodes at zoom 1 without painting them.
     fn measure_nodes(&self, window: &mut Window, cx: &mut App) {
         let mut updates = Vec::new();
         for id in self.flow.read(cx).nodes_to_measure() {
@@ -512,7 +512,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
     type PrepaintState = PrepaintState;
 
     fn id(&self) -> Option<ElementId> {
-        Some(("react-flow", self.flow.entity_id()).into())
+        Some(("gpui-flow", self.flow.entity_id()).into())
     }
 
     fn source_location(&self) -> Option<&'static core::panic::Location<'static>> {

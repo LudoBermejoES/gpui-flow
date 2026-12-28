@@ -2,7 +2,7 @@ use std::{fmt, sync::Arc};
 
 use crate::types::{Dimensions, EdgeBase, NodeBase, XYPosition};
 
-/// A partial update. The original merges a `Partial<T>` into the element.
+/// A partial update of an element.
 pub struct Patch<T>(Arc<dyn Fn(&mut T) + Send + Sync>);
 
 impl<T> Patch<T> {
@@ -72,7 +72,6 @@ pub enum ChangeType {
 /// Which of `width` and `height` of the node to set, not just the measured dimensions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SetAttributes {
-    /// `true` in the original.
     Both,
     Width,
     Height,
@@ -110,7 +109,7 @@ pub struct RemoveChange {
 pub struct AddChange<T> {
     pub id: String,
     pub item: Arc<T>,
-    /// Not used by the changeset, just like in the original.
+    /// Not used by the changeset.
     pub index: Option<usize>,
 }
 

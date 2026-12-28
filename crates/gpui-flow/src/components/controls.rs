@@ -20,7 +20,7 @@ type Callback = Rc<dyn Fn(&mut Window, &mut App)>;
 type RenderTooltip = Rc<dyn Fn(SharedString, &mut Window, &mut App) -> AnyView>;
 type OnInteractiveChange = Rc<dyn Fn(bool, &mut Window, &mut App)>;
 
-/// `<Controls />`: buttons to zoom, fit the view and lock the flow.
+/// Buttons to zoom, fit the view and lock the flow.
 #[derive(IntoElement)]
 pub struct Controls<N: NodeData, E: EdgeData = ()> {
     pub show_zoom: bool,
@@ -35,7 +35,7 @@ pub struct Controls<N: NodeData, E: EdgeData = ()> {
     pub position: PanelPosition,
     pub orientation: Orientation,
     pub aria_label: SharedString,
-    /// Buttons after the built-in ones, `children` upstream.
+    /// Buttons after the built-in ones.
     pub buttons: Vec<ControlButton>,
     /// Look of all buttons, the look of the box around them is set with the methods of [`Styled`].
     /// For other icons, turn the built-in buttons off and add your own `buttons`.
@@ -75,7 +75,7 @@ impl<N: NodeData, E: EdgeData> Styled for Controls<N, E> {
     }
 }
 
-/// `<ControlButton />`: a button in [`Controls::buttons`].
+/// A button in [`Controls::buttons`].
 pub struct ControlButton {
     pub id: ElementId,
     /// Tooltip and accessible name.

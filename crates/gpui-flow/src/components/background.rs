@@ -11,7 +11,7 @@ pub enum BackgroundVariant {
     Cross,
 }
 
-/// `<Background />` for [`LayerPosition::Background`](crate::LayerPosition::Background).
+/// The pattern behind the flow, for [`LayerPosition::Background`](crate::LayerPosition::Background).
 #[derive(Clone, Debug, IntoElement)]
 pub struct Background {
     pub variant: BackgroundVariant,
@@ -150,7 +150,7 @@ impl RenderOnce for Background {
 mod tests {
     use super::*;
 
-    /// Expected values follow from `patternTransform` and the pattern contents upstream.
+    /// The pattern moves and scales with the viewport.
     #[test]
     fn marks_follow_the_viewport() {
         let background = |variant| Background {

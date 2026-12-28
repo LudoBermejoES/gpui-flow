@@ -35,7 +35,7 @@ pub struct MiniMapNodeProps<N> {
     pub selected: bool,
 }
 
-/// `<MiniMap />`: an overview of the flow and of the part that is visible.
+/// An overview of the flow and of the part that is visible.
 ///
 /// Border, corners, shadow and margin are set with the methods of [`Styled`], the size with
 /// `width` and `height`.
@@ -172,7 +172,7 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
             }
         }
 
-        // everything but the visible part, `fill-rule: evenodd` upstream
+        // everything but the visible part
         let visible = to_window(view.view_bb);
         let mask = self.mask_color.unwrap_or(theme.minimap_mask);
         let left = visible.left().clamp(bounds.left(), bounds.right());
@@ -205,7 +205,7 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
             }));
         }
         if let Some(color) = self.mask_stroke_color {
-            // the stroke is given in pixels and scaled by the view upstream
+            // the stroke is given in pixels and scales with the view
             let width = scaled(self.mask_stroke_width * view.view_scale);
             window.paint_quad(
                 gpui::outline(visible.dilate(width / 2.0), color, gpui::BorderStyle::Solid)
@@ -288,7 +288,7 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
                     ScrollDelta::Lines(delta) => (delta.y, WheelUnit::Lines),
                 };
                 let pinch_on_mac = cfg!(target_os = "macos") && event.modifiers.control;
-                // gpui scrolls up with positive deltas, the DOM with negative ones
+                // gpui scrolls up with positive deltas, the zoom with negative ones
                 let delta = wheel_delta(-f64::from(delta), unit, pinch_on_mac) * this.zoom_step;
                 this.flow.update(cx, |flow, cx| {
                     flow.zoom_by(delta.exp2(), TransitionOptions::default(), cx);

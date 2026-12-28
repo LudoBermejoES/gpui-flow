@@ -172,7 +172,7 @@ fn is_fit_view_node<D>(node: &InternalNodeBase<D>, options: &FitViewOptionsBase)
 }
 
 /// Returns the viewport that fits the nodes, or `None` if there is nothing to fit and the current
-/// viewport should stay. The original applies the viewport itself.
+/// viewport should stay.
 pub fn fit_viewport<D>(
     nodes: &NodeLookup<D>,
     width: f64,
@@ -255,7 +255,7 @@ pub fn calculate_node_position<D>(
 
 /// Returns the nodes and edges that actually get deleted, including children and connected edges.
 ///
-/// The original also awaits `onBeforeDelete`. Here the caller passes the result to its own callback
+/// The caller passes the result to its own callback
 /// and hands the answer to [`OnBeforeDeleteResult::resolve`].
 pub fn get_elements_to_remove<N, E>(
     node_ids_to_remove: &HashSet<String>,
@@ -305,12 +305,12 @@ pub fn get_elements_to_remove<N, E>(
     }
 }
 
-/// What an `onBeforeDelete` callback answers.
+/// The answer of a callback that is asked before elements are deleted.
 #[derive(Clone, Debug, PartialEq)]
 pub enum OnBeforeDeleteResult<N = (), E = ()> {
-    /// `true` in the original.
+    /// Delete all of them.
     Delete,
-    /// `false` in the original.
+    /// Delete nothing.
     Cancel,
     /// Delete these elements instead.
     Elements(DeleteElements<N, E>),

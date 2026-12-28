@@ -1,4 +1,4 @@
-//! Node based editors for gpui, a port of `@xyflow/react`.
+//! Node based editors for gpui.
 //!
 //! Create a [`ReactFlow`] entity, render it as a child and subscribe to its [`FlowEvent`]s. See
 //! `examples/basic.rs`. Background, minimap and the other extras are [`LayerRenderer`]s, see

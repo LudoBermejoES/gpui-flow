@@ -98,7 +98,7 @@ impl<N: NodeData, E: EdgeData> NodeProps<N, E> {
         .into_any_element()
     }
 
-    /// `<Handle type position />`. The element it is added to has to be `relative()`. gpui
+    /// A handle at a side of the node. The element it is added to has to be `relative()`. gpui
     /// paints the border of that element above the handle.
     pub fn handle(&self, r#type: HandleType, position: Position) -> Handle {
         Handle {

@@ -1,8 +1,5 @@
-//! A database diagram with the look of the
-//! [Database Schema Node](https://reactflow.dev/ui/components/database-schema-node) of React Flow
-//! UI: every table is a node and every column has a handle on both sides. The keys, and the ends of
-//! the relations, are our own additions. The buttons at the top right draw the ends as `1` and `n`
-//! or as crow's feet.
+//! A database diagram: every table is a node and every column has a handle on both sides. The
+//! buttons at the top right draw the ends of the relations as `1` and `n` or as crow's feet.
 //!
 //! Drag from a column to another one of the same type to add a relation, one of them has to be a
 //! primary key. Drag the end of a relation to move it, or select it and press backspace to remove it.
@@ -26,7 +23,6 @@ use gpui_flow::{
 const KEY: &[u8] = include_bytes!("../icons/key-round.svg");
 const LINK: &[u8] = include_bytes!("../icons/link.svg");
 
-// the default theme of shadcn/ui
 const BORDER: u32 = 0xe5e5e5;
 const FOREGROUND: u32 = 0x0a0a0a;
 const SECONDARY: u32 = 0xf5f5f5;
@@ -279,7 +275,6 @@ fn table_node(
         table,
         foreign_keys,
     } = &props.node.data;
-    // `<BaseHandle />`
     let handle = |r#type, position, id: &str| {
         let offset = props.px(-5.5);
         props

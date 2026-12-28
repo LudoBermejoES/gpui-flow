@@ -1,7 +1,4 @@
-//! Port of `utils/graph.test.ts`.
-//!
-//! `isNodeBase` / `isEdgeBase` have no test because they have no port, the type system tells nodes
-//! and edges apart.
+//! Helpers that read a graph.
 
 use std::{collections::HashSet, sync::Arc};
 

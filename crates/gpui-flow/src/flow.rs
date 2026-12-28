@@ -1,4 +1,4 @@
-//! The [`ReactFlow`] entity: state, changes and the methods of `useReactFlow`.
+//! The [`ReactFlow`] entity: state, changes and methods.
 
 use std::{
     collections::{HashMap, HashSet},
@@ -51,8 +51,8 @@ pub(crate) enum RenderedItem {
     },
 }
 
-/// `<ReactFlow />`. Create it with `cx.new(|cx| ReactFlow::new(props, cx))`, render it as a child
-/// and subscribe to its [`FlowEvent`]s. It also has the methods of `useReactFlow()`.
+/// A flow of nodes and edges. Create it with `cx.new(|cx| ReactFlow::new(props, cx))`, render it as a child
+/// and subscribe to its [`FlowEvent`]s.
 pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
     /// Call `cx.notify()` after changing these.
     pub props: ReactFlowProps<N, E>,
@@ -227,7 +227,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         })
     }
 
-    /// The line of the connection that is being dragged, `ConnectionLine` upstream.
+    /// The line of the connection that is being dragged.
     pub(crate) fn connection_line(&self) -> Option<BaseEdge> {
         let connection = self.connection()?;
         let position = EdgePosition {
@@ -522,7 +522,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         self.props.viewport.unwrap_or(self.pan_zoom.viewport())
     }
 
-    /// `useViewportSync`: continues from the controlled viewport, whatever the app made of the
+    /// Continues from the controlled viewport, whatever the app made of the
     /// last change.
     pub(crate) fn sync_viewport(&mut self, cx: &mut Context<Self>) {
         let changed = self.synced_viewport != self.props.viewport;
@@ -698,8 +698,8 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             .iter()
             .filter(|(id, node)| {
                 // shortcut: a custom node that resizes itself without a change to its node keeps
-                // its old bounds, call `update_node_internals` for it. Upstream has a
-                // ResizeObserver; measure all nodes per frame if this turns out to matter
+                // its old bounds, call `update_node_internals` for it,
+                // measure all nodes per frame if this turns out to matter
                 let current = self
                     .measured_nodes
                     .get(*id)

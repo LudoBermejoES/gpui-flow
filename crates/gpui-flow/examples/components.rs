@@ -1,5 +1,4 @@
-//! All additional components in one flow, after the `Backgrounds`, `InteractiveMinimap`,
-//! `NodeToolbar`, `EdgeToolbar` and `NodeResizer` examples of `examples/react`.
+//! All additional components in one flow: background, minimap, controls, toolbars and resizers.
 //!
 //! `cargo run -p gpui-flow --example components`
 
@@ -106,7 +105,7 @@ fn node_toolbars(flow: &Entity<Flow>, _: &App) -> impl IntoElement + use<> {
     div()
         .child(toolbar(Position::Top, "1"))
         .child(toolbar(Position::Right, "3"))
-        // always visible, like `isVisible` upstream
+        // always visible
         .child(
             NodeToolbar {
                 is_visible: Some(true),

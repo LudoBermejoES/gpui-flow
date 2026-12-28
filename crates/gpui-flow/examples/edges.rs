@@ -1,5 +1,4 @@
-//! Edge types, labels, markers, custom edges and reconnecting by dragging the end of an edge, after
-//! the `Edges`, `EdgeRenderer` and `ReconnectEdge` examples of `examples/react`.
+//! Edge types, labels, markers, custom edges and reconnecting by dragging the end of an edge.
 //!
 //! `cargo run -p gpui-flow --example edges`
 

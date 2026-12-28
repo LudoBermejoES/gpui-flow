@@ -32,8 +32,7 @@ pub struct EdgeBase<D = ()> {
     pub aria_label: Option<String>,
     /// Width of the invisible area around the edge that makes it easier to click.
     pub interaction_width: Option<f64>,
-    /// Text at the center of the edge. Part of the react package upstream, like the other label
-    /// options.
+    /// Text at the center of the edge.
     pub label: Option<String>,
     /// Defaults to `true`.
     pub label_show_bg: Option<bool>,
@@ -42,7 +41,7 @@ pub struct EdgeBase<D = ()> {
     /// Defaults to 2.
     pub label_bg_border_radius: Option<f64>,
     /// Which ends can be dragged to another handle. `None` follows `edges_reconnectable` of the
-    /// flow. Part of the react package upstream.
+    /// flow.
     pub reconnectable: Option<Reconnectable>,
     /// Look of the line.
     #[cfg(feature = "gpui")]
@@ -54,7 +53,7 @@ pub struct EdgeBase<D = ()> {
     pub label_bg_style: Option<gpui::StyleRefinement>,
 }
 
-/// `boolean | HandleType` upstream.
+/// Which ends of an edge can be dragged to another handle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reconnectable {
     /// `true`
@@ -200,7 +199,7 @@ impl<D> Element for EdgeBase<D> {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ConnectionLineType {
-    /// `"default"` in the original.
+    /// The type `"default"`.
     #[default]
     Bezier,
     Straight,

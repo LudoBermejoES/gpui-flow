@@ -1,4 +1,4 @@
-//! Methods of `ReactFlowInstance` that the flow itself does not need.
+//! Methods for apps that the flow itself does not need.
 
 use gpui::Context;
 use gpui_flow_core::*;

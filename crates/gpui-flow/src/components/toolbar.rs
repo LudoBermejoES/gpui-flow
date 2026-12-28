@@ -6,10 +6,9 @@ use gpui_flow_core::{
 
 use crate::{EdgeData, NodeData, ReactFlow};
 
-/// `<NodeToolbar />`: content next to a node that does not scale with the zoom.
+/// Content next to a node that does not scale with the zoom.
 ///
-/// Upstream it is a child of the node and moves itself to the top through a portal. Here it goes
-/// directly into a [`LayerPosition::Foreground`](crate::LayerPosition::Foreground) layer.
+/// It is not a child of the node, it goes into a [`LayerPosition::Foreground`](crate::LayerPosition::Foreground) layer.
 #[derive(IntoElement)]
 pub struct NodeToolbar<N: NodeData, E: EdgeData = ()> {
     /// `None` shows it while its node is the only selected one.
@@ -69,7 +68,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeToolbar<N, E> {
     }
 }
 
-/// `<EdgeToolbar />`: content on an edge that does not scale with the zoom.
+/// Content on an edge that does not scale with the zoom.
 ///
 /// Put it into a [`LayerPosition::Foreground`](crate::LayerPosition::Foreground) layer. A selected
 /// edge is painted above the `EdgeLabels` layer and would cover its toolbar there.
@@ -78,7 +77,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeToolbar<N, E> {
 pub struct EdgeToolbar<N: NodeData, E: EdgeData = ()> {
     /// `None` shows it while the edge is selected.
     pub is_visible: Option<bool>,
-    /// Flow position, `x` and `y` upstream. Defaults to the center of the edge.
+    /// Flow position. Defaults to the center of the edge.
     pub at: Option<XYPosition>,
     pub align_x: AlignX,
     pub align_y: AlignY,

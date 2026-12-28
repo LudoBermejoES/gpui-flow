@@ -1,7 +1,7 @@
 use gpui::{AnyElement, App, StyleRefinement, Window, div, prelude::*, px};
 use gpui_flow_core::PanelPosition;
 
-/// `<Panel />`: content above the flow at one of its sides or corners.
+/// Content above the flow at one of its sides or corners.
 #[derive(IntoElement)]
 pub struct Panel {
     position: PanelPosition,

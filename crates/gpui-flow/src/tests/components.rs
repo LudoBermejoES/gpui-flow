@@ -90,7 +90,7 @@ fn minimap_clicks_pans_and_zooms(cx: &mut TestAppContext) {
     test.move_to(start + at(10.0, 0.0), NONE);
     test.cx
         .simulate_mouse_up(start + at(10.0, 0.0), MouseButton::Left, NONE);
-    // the space around the flow does not count for the speed, like upstream
+    // the space around the flow does not count for the speed
     let Viewport { x, y, .. } = test.viewport();
     assert!((x + 40.0).abs() < 0.01 && y == 0.0, "{x} {y}");
     assert!(clicks.take().is_empty(), "a drag is no click");

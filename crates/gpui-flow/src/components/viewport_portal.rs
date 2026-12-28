@@ -5,7 +5,7 @@ use gpui_flow_core::XYPosition;
 
 use crate::{EdgeData, NodeData, ReactFlow};
 
-/// `<ViewportPortal />`: any elements at positions of the flow. They move and zoom with it.
+/// Any elements at positions of the flow. They move and zoom with it.
 ///
 /// Lengths in rem scale with the zoom, lengths in pixels do not. The
 /// [`LayerPosition`](crate::LayerPosition) of its layer says whether it is above or below nodes and

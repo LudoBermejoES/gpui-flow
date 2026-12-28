@@ -1,4 +1,4 @@
-//! Port of `examples/react/src/examples/Basic` without background, minimap and controls.
+//! Four nodes, and buttons that change them.
 //!
 //! `cargo run -p gpui-flow --example basic`
 
@@ -24,7 +24,7 @@ fn node(
     Node::new(id, XYPosition { x, y }, label.into())
 }
 
-/// Like `Math.random()`.
+/// From 0 to 1.
 fn random() -> f64 {
     RandomState::new().build_hasher().finish() as f64 / u64::MAX as f64
 }
@@ -61,7 +61,7 @@ impl BasicFlow {
                     top: Some(PaddingWithUnit::Px(100.0)),
                     left: Some(PaddingWithUnit::Percent(0.0)),
                     right: Some(PaddingWithUnit::Percent(10.0)),
-                    // the number 0.1 upstream, half of 1 - 1 / 1.1
+                    // half of 1 - 1 / 1.1
                     bottom: Some(PaddingWithUnit::Percent(100.0 * 0.1 / 1.1 / 2.0)),
                     ..PaddingSides::default()
                 })),

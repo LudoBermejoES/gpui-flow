@@ -1,13 +1,11 @@
-//! UI independent core of gpui-flow, ported from `@xyflow/system` 1.0.2
-//! (<https://github.com/xyflow/xyflow>, MIT, Copyright (c) 2019-2025 webkid GmbH).
+//! UI independent core of gpui-flow: types, changesets, graph helpers, edge paths and
+//! sub flows.
 //!
-//! Names follow the original in Rust casing. Where the languages differ:
-//!
-//! - Nodes and edges are immutable `Arc`s. `Arc::ptr_eq` replaces the `===` checks the original
-//!   uses to skip unchanged elements.
-//! - `Partial<T>` (`update` and `data` changes) is a [`Patch`].
-//! - Lookups are insertion ordered like JS `Map`s. [`ParentLookup`] holds child ids, not nodes.
-//! - Functions that awaited a callback or a DOM transition return a value for the caller to act on.
+//! - Nodes and edges are immutable `Arc`s. `Arc::ptr_eq` tells which ones to skip because
+//!   they did not change.
+//! - `update` and `data` changes are a [`Patch`].
+//! - Lookups are insertion ordered. [`ParentLookup`] holds child ids, not nodes.
+//! - Functions do not call back into the view, they return a value for the caller to act on.
 //! - The `style` fields of nodes and edges need the types of gpui, so they are behind the `gpui`
 //!   feature, which the `gpui-flow` crate turns on.
 
