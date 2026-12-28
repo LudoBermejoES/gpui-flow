@@ -153,15 +153,15 @@ Props and defaults:
 - The `label` of an edge is a `String`, not an element. A custom edge adds elements with `BaseEdge::label_renderers`.
 - The fit of `FlowProps::fit_view` and of the button of `Controls` is never animated: their `fit_view_options` have no `duration`, `ease` or `interpolate`. To animate, pass `TransitionOptions` to `Flow::fit_view`.
 - Nodes render at the current zoom, gpui cannot scale an element tree. In a custom node, use lengths in rem or `NodeProps::px`.
-- A custom node that changes its size or handles without a change to its `Node` keeps its old bounds and handles, so its edges stay in the old place, until the app calls `Flow::update_node_internals`. React Flow measures it again by itself.
+- A custom node that changes its size without a change to its `Node` keeps its old bounds and handles, so its edges stay in the old place, until the app calls `Flow::update_node_internals`. React Flow measures it again when its size changes.
 - `EdgeToolbar`, in the `Foreground` layer, is always above the nodes. In React Flow it has the z-index of its edge, so nodes on the same level stay above it.
 - `NodeResizeControl::new` sets `position` to `BottomRight` whatever the `variant`: set a side such as `Right` with `variant: ResizeControlVariant::Line`. In React Flow the default position follows the variant.
 - `auto_pan_speed` is in pixels per 60th of a second, at any refresh rate. React Flow pans by `autoPanSpeed` every frame, so twice as fast at 120 Hz.
 
 Events and methods:
 
-- `set_nodes` and `set_edges` replace the list at once, also in a controlled flow, and report nothing. In React Flow `setNodes` calls `onNodesChange`, `setEdges` calls `onEdgesChange` in a controlled flow, and there the owner applies the changes.
-- `add_edges` and `update_edge` report `EdgesChange` also in an uncontrolled flow, where React Flow reports nothing.
+- `set_nodes` and `set_edges` replace the list at once, also in a controlled flow, and report no `NodesChange` or `EdgesChange`. In React Flow `setNodes` calls `onNodesChange`, `setEdges` calls `onEdgesChange` in a controlled flow, and there the owner applies the changes.
+- `add_edges` and the methods that update or replace an edge report `EdgesChange` also in an uncontrolled flow, where React Flow reports nothing.
 - A `FlowEvent` carries no mouse, touch or wheel event: the events of nodes, edges and the pane, like `NodeContextMenu`, `PaneClick` or `PaneScroll`, have no position, button, modifiers or wheel delta. `ConnectEnd` and `ReconnectEnd` have the `pointer` of their state. A listener that has the window, from `cx.subscribe_in`, reads `window.mouse_position()` and `window.modifiers()`.
 - `Connect` and `Handle::on_connect` get the connection without `default_edge_options`.
 - `ClickConnectEnd` holds `None`, where React Flow hands out a state with every field null.
