@@ -1131,6 +1131,24 @@ fn deleting_the_focused_node_does_not_lose_the_focus(cx: &mut TestAppContext) {
     drop(host);
 }
 
+/// Tab from where the only element was finds no other stop.
+#[gpui::test]
+fn tab_after_deleting_the_only_element_keeps_the_focus_in_the_flow(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props.default_nodes.as_mut().unwrap().truncate(1);
+    props.default_edges = Some(Vec::new());
+    let (flow, _, cx) = open(props, None, cx);
+    cx.simulate_click(point(px(150.0), px(120.0)), Modifiers::default());
+    cx.simulate_keystrokes("backspace");
+    cx.run_until_parked();
+    for keys in ["tab", "shift-tab"] {
+        cx.simulate_keystrokes(keys);
+        cx.run_until_parked();
+        assert!(cx.update(|window, cx| flow.focus_handle(cx).is_focused(window)));
+    }
+}
+
 #[gpui::test]
 fn escape_on_an_element_that_is_not_selectable_unselects_the_others(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];

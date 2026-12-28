@@ -180,15 +180,21 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx: &mut Context<Self>,
     ) -> bool {
         let before = window.focused(cx);
-        if let Some((from, _)) = self.tab_from.take()
-            && self.focus_handle.is_focused(window)
-        {
-            window.focus(&from, cx);
+        let from = self.tab_from.take().map(|(from, _)| from);
+        let from = from.filter(|_| self.focus_handle.is_focused(window));
+        if let Some(from) = &from {
+            window.focus(from, cx);
         }
         if back {
             window.focus_prev(cx);
         } else {
             window.focus_next(cx);
+        }
+        // without another stop, the focus must not stay on the place of a gone element
+        if from.is_some_and(|from| {
+            from.is_focused(window) && !self.focus_stops.values().any(|stop| *stop == from)
+        }) {
+            window.focus(&self.focus_handle, cx);
         }
         window.focused(cx) != before
     }
