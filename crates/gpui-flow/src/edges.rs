@@ -391,7 +391,6 @@ pub(crate) fn edge_path_with(
             curvature: options
                 .curvature
                 .unwrap_or(GetBezierPathParams::default().curvature),
-            ..GetBezierPathParams::default()
         }),
         ConnectionLineType::Straight => get_straight_path(GetStraightPathParams {
             source_x,
