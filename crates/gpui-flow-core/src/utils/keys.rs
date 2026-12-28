@@ -135,6 +135,7 @@ pub fn is_released_key_code(key_code: &KeyCode, event: ModifierKeyState) -> bool
 /// when it starts again without a release in between.
 #[derive(Clone, Debug, Default)]
 pub struct KeyMatcher {
+    key_code: KeyCode,
     combinations: Vec<Vec<String>>,
     pressed_keys: HashSet<String>,
     keys_by_code: HashMap<String, String>,
@@ -143,14 +144,23 @@ pub struct KeyMatcher {
 
 impl KeyMatcher {
     pub fn new(key_code: KeyCode) -> Self {
-        Self {
-            combinations: key_code
-                .0
-                .iter()
-                .map(|combination| parse_key_combination(combination))
-                .collect(),
-            ..Self::default()
+        let mut matcher = Self::default();
+        matcher.set_key_code(&key_code);
+        matcher
+    }
+
+    /// Keeps the keys that are down. Does nothing for the same key code.
+    pub fn set_key_code(&mut self, key_code: &KeyCode) {
+        if self.key_code == *key_code {
+            return;
         }
+        self.key_code = key_code.clone();
+        self.combinations = key_code
+            .0
+            .iter()
+            .map(|combination| parse_key_combination(combination))
+            .collect();
+        self.pressed = self.matches_pressed();
     }
 
     pub fn is_pressed(&self) -> bool {

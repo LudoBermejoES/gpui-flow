@@ -12,6 +12,7 @@ mod flow;
 mod handle;
 mod instance;
 mod interaction;
+mod keys;
 mod nodes;
 mod pan_zoom;
 mod props;

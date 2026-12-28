@@ -63,6 +63,8 @@ const drag = (from, to, button = 0) => [move(...from), down(...from, button), mo
 const wheel = (x, y, deltaY, deltaX = 0) => ({ type: 'wheel', x, y, deltaX, deltaY });
 const key = (key, down) => ({ type: 'key', key, down });
 const press = (name) => [key(name, true), key(name, false)];
+/** A keydown whose keyup never comes, so the following events do not report its modifiers. */
+const lost = (key, code, modifiers) => ({ type: 'lost', key, code, modifiers });
 const wait = (ms) => ({ type: 'wait', ms });
 /** React Flow moves with the arrow keys from a focused node; the replay has the flow focused. */
 const focus = (node) => ({ type: 'focus', node });
@@ -1394,7 +1396,88 @@ const nodragChild = [
   },
 ];
 
+/** `keyboard.spec.ts` and the deleting of `nodes.spec.ts`, with the props of their pages. */
+const general = { selectionKeyCode: 'Shift', multiSelectionKeyCode: 'Alt', zoomOnScroll: false, zoomActivationKeyCode: 'Meta' };
+const deleting = { deleteKeyCode: 'd', multiSelectionKeyCode: 's' };
+const paneDrag = drag([600, 450], [550, 400]);
+/** `steps` with `events` once the pointer is where they start: the press or wheel then releases. */
+const after = ([first, ...steps], ...events) => [first, ...events, ...steps];
+const keys = [
+  {
+    name: 'the first drag after a lost keyup pans instead of selecting',
+    flow: with_(general),
+    steps: [
+      ...after(paneDrag, lost('Shift', 'ShiftLeft', { shiftKey: true })),
+      ...holding('Shift', move(200, 200), move(400, 300)),
+    ],
+  },
+  {
+    name: 'a wheel event releases the zoom activation key',
+    flow: with_(general),
+    steps: [move(400, 300), lost('Meta', 'MetaLeft', { metaKey: true }), ...scroll(400, 300, 100), ...scroll(400, 300, 100)],
+  },
+  {
+    name: 'a click releases the multi selection key',
+    flow: with_(general),
+    steps: [...after(click(150, 120), lost('Alt', 'AltLeft', { altKey: true })), ...click(150, 320)],
+  },
+  {
+    name: 'a key press releases the pan activation key',
+    flow: with_({ zoomOnScroll: false, panOnDrag: [1], panActivationKeyCode: 'Control' }),
+    steps: [move(600, 450), lost('Control', 'ControlLeft', { ctrlKey: true }), ...press('a'), ...paneDrag],
+  },
+  {
+    name: 'a click releases the key when its modifier is not pressed anymore',
+    flow: with_({ selectionKeyCode: 'Meta+s' }),
+    steps: [
+      ...after(
+        click(600, 100),
+        lost('Meta', 'MetaLeft', { metaKey: true }),
+        lost('s', 'KeyS', { metaKey: true })
+      ),
+      ...paneDrag,
+      ...holding('Meta', holding('s', ...drag([50, 50], [460, 210]))),
+    ],
+  },
+  {
+    name: 'a key press releases a lost Shift before Backspace deletes',
+    flow: flow(),
+    steps: [...click(150, 120), lost('Shift', 'ShiftLeft', { shiftKey: true }), ...press('Backspace')],
+  },
+  {
+    name: 'deleting a node and its edges',
+    flow: with_(deleting),
+    steps: [...click(150, 120), ...press('d')],
+  },
+  {
+    name: 'deletable=false prevents deletion',
+    flow: with_({ ...deleting, defaultNodes: [with__('a', 100, 100, { deletable: false }), node('b', 100, 300)] }),
+    steps: [...click(150, 120), ...press('d')],
+  },
+  ...['Delete', 'Backspace'].map((name) => ({
+    name: `${name} of a list deletes`,
+    flow: with_({ deleteKeyCode: ['Delete', 'Backspace'] }),
+    steps: [...click(150, 120), ...press(name)],
+  })),
+  {
+    name: 'a combination deletes',
+    flow: with_({ deleteKeyCode: 'Shift+A' }),
+    steps: [...click(150, 120), ...press('a'), ...holding('Shift', press('A'))],
+  },
+  {
+    name: 'no key codes',
+    flow: with_({ deleteKeyCode: null, selectionKeyCode: null, multiSelectionKeyCode: null, panOnDrag: false }),
+    steps: [
+      ...click(150, 120),
+      ...press('Backspace'),
+      ...holding('Meta', ...click(150, 320)),
+      ...holding('Shift', ...drag([50, 50], [460, 210])),
+    ],
+  },
+];
+
 const areas = {
+  keys,
   selection,
   connect,
   'keyboard-move': keyboardMove,
@@ -1715,6 +1798,13 @@ async function record({ name, flow, os, cover, steps }) {
       await page.evaluate(({ method, args }) => void window.instance[method](...args), input);
     } else if (input.type === 'focus') {
       await page.locator(`[data-id="${input.node}"]`).focus();
+    } else if (input.type === 'lost') {
+      // Playwright would report the modifier as held in every following mouse event
+      await page.evaluate(
+        ({ key, code, modifiers }) =>
+          void document.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, ...modifiers })),
+        input
+      );
     } else if (input.type === 'key') {
       await page.keyboard[input.down ? 'down' : 'up'](input.key);
     } else {
