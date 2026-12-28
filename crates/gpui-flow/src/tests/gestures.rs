@@ -3,7 +3,7 @@
 
 // the JSON of gpui, so that the tests need no dependency of their own
 use gpui::private::serde_json::{Value, json};
-use gpui::{TouchEvent, TouchId, TouchPhase};
+use gpui::{FocusHandle, TouchEvent, TouchId, TouchPhase};
 use gpui_flow_core::{
     Connection, ConnectionMode, CoordinateExtent, DefaultEdgeOptions, Dimensions, EdgeChange,
     HandleType, NodeChange, NodeChangeset, NodeExtent, NodeHandle, PanOnScrollMode, Position,
@@ -23,6 +23,7 @@ const NODRAG: &str = include_str!("recorded/nodrag.json");
 const ARIA: &str = include_str!("recorded/aria.json");
 const FOCUS: &str = include_str!("recorded/focus.json");
 const NODE_FOCUS: &str = include_str!("recorded/node-focus.json");
+const LARGE_FOCUS: &str = include_str!("recorded/large-focus.json");
 const TOUCH: &str = include_str!("recorded/touch.json");
 
 /// As `FRAME` of the recorder.
@@ -369,6 +370,8 @@ struct Page {
     cover: Option<[f32; 4]>,
     /// Whether the controls and the minimap are on the flow.
     chrome: bool,
+    /// An element after the flow in the order of Tab.
+    beside: Option<FocusHandle>,
 }
 
 impl Render for Page {
@@ -388,7 +391,24 @@ impl Render for Page {
             let cover = div().absolute().occlude();
             cover.left(px(x)).top(px(y)).w(px(width)).h(px(height))
         });
-        div().size_full().child(pane).children(cover)
+        let beside = self.beside.as_ref().map(|handle| {
+            // gpui leaves Tab to the app
+            let tab = |event: &KeyDownEvent, window: &mut Window, cx: &mut App| {
+                let keystroke = &event.keystroke;
+                if keystroke.key != "tab" {
+                } else if keystroke.modifiers.shift {
+                    window.focus_prev(cx);
+                } else {
+                    window.focus_next(cx);
+                }
+            };
+            div().id("beside").track_focus(handle).on_key_down(tab)
+        });
+        div()
+            .size_full()
+            .child(pane)
+            .children(cover)
+            .children(beside)
     }
 }
 
@@ -408,6 +428,7 @@ fn open(
             scrolled: count,
             cover,
             chrome,
+            beside: None,
         }
     });
     let flow = page.read_with(cx, |page, _| page.flow.clone());
@@ -569,6 +590,7 @@ fn event_json(event: &FlowEvent<()>) -> Value {
                     "dragging": change.dragging,
                 }),
                 NodeChange::Remove(change) => json!({ "type": "remove", "id": change.id }),
+                NodeChange::Add(change) => json!({ "type": "add", "id": change.id }),
                 NodeChange::Dimensions(change) => json!({
                     "type": "dimensions",
                     "id": change.id,
@@ -793,6 +815,17 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
             .map(|cover| ["x", "y", "width", "height"].map(|side| number(&cover[side]) as f32));
         let chrome = case["chrome"] == true;
         let (flow, scrolled, cx) = open(flow_props(&case["flow"], mac), cover, chrome, cx);
+        let beside = (case["beside"] == true).then(|| {
+            cx.update(|window, cx| {
+                let handle = cx.focus_handle().tab_stop(true);
+                let page = window.root::<Page>().flatten().expect("the page");
+                page.update(cx, |page, cx| {
+                    page.beside = Some(handle.clone());
+                    cx.notify();
+                });
+                handle
+            })
+        });
         if case["steps"][0].get("aria").is_some() {
             cx.simulate_accessibility_activation();
         }
@@ -927,6 +960,15 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                     let options = TransitionOptions::default();
                     flow.update(cx, |flow, cx| {
                         let task = match text(&input["method"]) {
+                            "addNodes" => {
+                                let nodes = list(&args[0]).iter().map(flow_node).collect();
+                                return flow.add_nodes(nodes, cx);
+                            }
+                            "deleteElements" => {
+                                let nodes = list(&args[0]["nodes"]).iter();
+                                let ids: Vec<_> = nodes.map(|node| text(&node["id"])).collect();
+                                return flow.delete_elements(&ids, &[], cx);
+                            }
                             "setViewport" => {
                                 let viewport = Viewport {
                                     x: number(&args[0]["x"]),
@@ -1059,6 +1101,9 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
             if let Some(expected) = step.get("focused") {
                 let focused = cx.update(|window, cx| match flow.read(cx).focused_element(window) {
                     Some(Target::Node(id) | Target::Edge(id)) => Value::from(id),
+                    _ if beside.as_ref().is_some_and(|one| one.is_focused(window)) => {
+                        "beside".into()
+                    }
                     _ => Value::Null,
                 });
                 if *expected != focused {
@@ -1152,6 +1197,12 @@ fn shows_the_viewport_of_react_flow_for_its_props(cx: &mut TestAppContext) {
 #[gpui::test]
 fn focuses_and_selects_with_the_keys_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(FOCUS, cx);
+}
+
+/// More elements than are drawn a tab stop, unlike in the other recordings of the focus.
+#[gpui::test]
+fn tabs_through_elements_outside_the_view_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(LARGE_FOCUS, cx);
 }
 
 #[gpui::test]

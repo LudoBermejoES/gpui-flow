@@ -40,6 +40,11 @@ fn tab_goes_through_the_nodes_outside_the_view(cx: &mut TestAppContext) {
         press_keys(&mut test, "shift-tab");
         assert_eq!(focused(&mut test), Some(format!("n{i}")));
     }
+    // around both ends, which xyflow leaves to the browser
+    press_keys(&mut test, "shift-tab");
+    assert_eq!(focused(&mut test), Some("n9".into()));
+    press_keys(&mut test, "tab");
+    assert_eq!(focused(&mut test), Some("n0".into()));
 }
 
 #[gpui::test]
