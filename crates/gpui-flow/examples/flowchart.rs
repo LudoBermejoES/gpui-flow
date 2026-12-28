@@ -906,8 +906,11 @@ mod tests {
         double_click(at, cx);
         cx.simulate_input("typed");
         double_click(at, cx);
-        cx.simulate_keystrokes("end enter");
-        assert_eq!(label(&chart, "error", cx), "typed");
+        // the input still has the focus
+        cx.simulate_keystrokes("end");
+        cx.simulate_input("!");
+        cx.simulate_keystrokes("enter");
+        assert_eq!(label(&chart, "error", cx), "typed!");
     }
 
     #[gpui::test]
