@@ -1793,7 +1793,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             {
                 return;
             }
-            if !self.move_selected_nodes(direction, modifiers.shift, cx) {
+            let announce = match &focused {
+                Some(Target::Node(id)) => Some((key, id.as_str())),
+                _ => None,
+            };
+            if !self.move_selected_nodes(direction, modifiers.shift, announce, cx) {
                 return;
             }
         } else {
@@ -1824,6 +1828,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         &mut self,
         direction: (f64, f64),
         fast: bool,
+        // the key and the focused node, whose new position a screen reader is told
+        announce: Option<(&str, &str)>,
         cx: &mut Context<Self>,
     ) -> bool {
         let grid = self.drag_context().snap_grid;
@@ -1848,6 +1854,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         });
         self.report_errors(errors, cx);
         self.update_node_positions(&items, false, cx);
+        if let Some((key, id)) = announce
+            && let Some(node) = self.node_lookup.get(id)
+        {
+            // `~~`, after snapping and clamping
+            let XYPosition { x, y } = node.internals.position_absolute;
+            let message = self.aria_labels().node_a11y_description_aria_live_message;
+            self.aria_live_message = message(key, x as i64, y as i64);
+        }
         if !self.has_default_nodes {
             // the owner decides whether the nodes move
             for (id, position) in before {

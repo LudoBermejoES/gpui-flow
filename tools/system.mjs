@@ -1063,6 +1063,17 @@ record('getRectsOverlappingArea', 60, () => {
   return [a, b].flatMap(({ x, y, width, height }) => [x, y, width, height]);
 }, (args) => xy.getRectsOverlappingArea(...args));
 
+// the live message is a function: recorded as what it returns
+const ariaKeys = Object.keys(xy.defaultAriaLabelConfig).filter((key) => key !== 'node.a11yDescription.ariaLiveMessage');
+record('mergeAriaLabelConfig', 30, (index) => {
+  if (!index) return [null];
+  return [Object.fromEntries(ariaKeys.filter(() => chance(0.3)).map((key) => [key, pick('', 'x', 'Zoom')]))];
+}, ([partial]) => {
+  const config = xy.mergeAriaLabelConfig(partial ?? undefined);
+  const message = config['node.a11yDescription.ariaLiveMessage']({ direction: 'left', x: -3, y: 12 });
+  return { ...config, 'node.a11yDescription.ariaLiveMessage': message };
+});
+
 /* ---------------------------------------------------------------- files */
 
 mkdirSync(folder, { recursive: true });

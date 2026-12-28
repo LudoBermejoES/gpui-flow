@@ -19,6 +19,7 @@ const CONNECT: &str = include_str!("recorded/connect.json");
 const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
 const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
 const NODRAG: &str = include_str!("recorded/nodrag.json");
+const ARIA: &str = include_str!("recorded/aria.json");
 const FOCUS: &str = include_str!("recorded/focus.json");
 const NODE_FOCUS: &str = include_str!("recorded/node-focus.json");
 
@@ -83,6 +84,8 @@ fn flow_node(value: &Value) -> Node<()> {
             "selectable",
             "deletable",
             "focusable",
+            "ariaLabel",
+            "ariaRole",
         ];
         assert!(known.contains(&key.as_str()), "unknown node field {key}");
     }
@@ -103,6 +106,8 @@ fn flow_node(value: &Value) -> Node<()> {
         selectable: value["selectable"].as_bool(),
         deletable: value["deletable"].as_bool(),
         focusable: value["focusable"].as_bool(),
+        aria_label: value["ariaLabel"].as_str().map(String::from),
+        aria_role: value["ariaRole"].as_str().map(String::from),
         parent_id: value["parentId"].as_str().map(String::from),
         extent: node_extent,
         expand_parent: value["expandParent"].as_bool(),
@@ -156,6 +161,8 @@ fn edge(value: &Value) -> Edge<()> {
             "interactionWidth",
             "zIndex",
             "focusable",
+            "ariaLabel",
+            "ariaRole",
         ];
         assert!(known.contains(&key.as_str()), "unknown edge field {key}");
     }
@@ -165,6 +172,9 @@ fn edge(value: &Value) -> Edge<()> {
         text(&value["target"]),
     );
     edge.selectable = value["selectable"].as_bool();
+    let label = value.get("ariaLabel");
+    edge.aria_label = label.map(|label| label.as_str().map(String::from));
+    edge.aria_role = value["ariaRole"].as_str().map(String::from);
     edge.focusable = value["focusable"].as_bool();
     edge.deletable = value["deletable"].as_bool();
     edge.hidden = value["hidden"].as_bool();
@@ -298,11 +308,17 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
                     animated: value["animated"].as_bool(),
                     r#type: value["type"].as_str().map(String::from),
                     focusable: value["focusable"].as_bool(),
+                    aria_label: value
+                        .get("ariaLabel")
+                        .map(|label| label.as_str().map(String::from)),
+                    aria_role: value["ariaRole"].as_str().map(String::from),
                     ..DefaultEdgeOptions::default()
                 });
             }
             "nodesFocusable" => props.nodes_focusable = flag(),
             "edgesFocusable" => props.edges_focusable = flag(),
+            "nodes" => props.nodes = list(value).iter().map(flow_node).collect(),
+            "ariaLabelConfig" => props.aria_label_config = aria_label_config(value),
             "autoPanOnNodeFocus" => props.auto_pan_on_node_focus = flag(),
             "disableKeyboardA11y" => props.disable_keyboard_a11y = flag(),
             "nodesConnectable" => props.nodes_connectable = flag(),
@@ -349,6 +365,8 @@ struct Page {
     scrolled: Rc<Cell<usize>>,
     /// An element over the pane: x, y, width and height.
     cover: Option<[f32; 4]>,
+    /// Whether the controls and the minimap are on the flow.
+    chrome: bool,
 }
 
 impl Render for Page {
@@ -358,7 +376,12 @@ impl Render for Page {
             .w(px(800.0))
             .h(px(600.0))
             .on_scroll(move |_, _, _| scrolled.set(scrolled.get() + 1))
-            .child(self.flow.clone());
+            .relative()
+            .child(self.flow.clone())
+            .when(self.chrome, |pane| {
+                pane.child(Controls::new(&self.flow))
+                    .child(MiniMap::new(&self.flow))
+            });
         let cover = self.cover.map(|[x, y, width, height]| {
             let cover = div().absolute().occlude();
             cover.left(px(x)).top(px(y)).w(px(width)).h(px(height))
@@ -370,6 +393,7 @@ impl Render for Page {
 fn open(
     props: FlowProps<()>,
     cover: Option<[f32; 4]>,
+    chrome: bool,
     cx: &mut TestAppContext,
 ) -> (Entity<Flow>, Rc<Cell<usize>>, &mut VisualTestContext) {
     let scrolled = Rc::new(Cell::new(0));
@@ -381,6 +405,7 @@ fn open(
             flow,
             scrolled: count,
             cover,
+            chrome,
         }
     });
     let flow = page.read_with(cx, |page, _| page.flow.clone());
@@ -667,6 +692,91 @@ fn added(before: &Value, after: &Value) -> Value {
     json!({ "x": pan("x"), "y": pan("y"), "zoom": factor })
 }
 
+fn aria_label_config(value: &Value) -> PartialAriaLabelConfig {
+    let mut config = PartialAriaLabelConfig::default();
+    for (key, value) in value.as_object().unwrap() {
+        let field = match key.as_str() {
+            "node.a11yDescription.default" => &mut config.node_a11y_description_default,
+            "edge.a11yDescription.default" => &mut config.edge_a11y_description_default,
+            "controls.ariaLabel" => &mut config.controls_aria_label,
+            "controls.zoomIn.ariaLabel" => &mut config.controls_zoom_in_aria_label,
+            "controls.zoomOut.ariaLabel" => &mut config.controls_zoom_out_aria_label,
+            "controls.fitView.ariaLabel" => &mut config.controls_fit_view_aria_label,
+            "controls.interactive.ariaLabel" => &mut config.controls_interactive_aria_label,
+            "minimap.ariaLabel" => &mut config.minimap_aria_label,
+            other => panic!("unknown text {other}"),
+        };
+        *field = Some(text(value).into());
+    }
+    config
+}
+
+/// The accessibility tree that gpui builds, in the form of the recorder.
+fn aria_json(cx: &mut VisualTestContext) -> Value {
+    let tree = cx.update(|window, _| window.debug_a11y_tree_json());
+    let tree = parse(&tree.expect("a tree"));
+    let nodes = &tree["nodes"];
+    let mut found: Vec<&Value> = Vec::new();
+    let mut queue = vec![text(&tree["root"])];
+    while let Some(key) = queue.pop() {
+        let node = &nodes[key];
+        found.push(node);
+        let children = node.get("children").map(list).unwrap_or_default();
+        queue.extend(children.iter().rev().map(text));
+    }
+    let element = |node: &&Value| {
+        let aria = &node["aria"];
+        json!({
+            "role": aria["role"],
+            "label": aria["label"],
+            "description": aria["description"],
+        })
+    };
+    let of_kind = |kind: &str| -> Vec<Value> {
+        let nodes = found.iter();
+        let nodes = nodes.filter(|node| node["aria"]["role_description"] == kind);
+        nodes.map(element).collect()
+    };
+    let by_role = |role: &str| found.iter().find(|node| node["aria"]["role"] == role);
+    let mut json = json!({
+        "edges": of_kind("edge"),
+        "nodes": of_kind("node"),
+        "live": by_role("Label").map(|node| &node["aria"]["value"]),
+    });
+    if let Some(toolbar) = by_role("Toolbar") {
+        let buttons = list(&toolbar["children"]).iter();
+        let buttons: Vec<_> = buttons
+            .map(|key| nodes[text(key)]["aria"]["label"].clone())
+            .collect();
+        json["controls"] = json!({ "label": toolbar["aria"]["label"], "buttons": buttons });
+        let minimap = found.iter().find(|node| {
+            node["aria"]["role"] == "Image" && node["aria"].get("role_description").is_none()
+        });
+        json["minimap"] = minimap.map(|node| node["aria"]["label"].clone()).into();
+    }
+    json
+}
+
+/// The attributes of the DOM as gpui has them.
+fn gpui_aria(recorded: &Value) -> Value {
+    let mut aria = recorded.clone();
+    for kind in ["edges", "nodes"] {
+        for element in aria[kind].as_array_mut().unwrap() {
+            // gpui leaves out an element without a role, see `a11y.rs`
+            let role = match element["role"].as_str() {
+                None | Some("group") => "Group",
+                Some("img") => "Image",
+                Some("button") => "Button",
+                Some("link") => "Link",
+                Some(other) => panic!("unknown role {other}"),
+            };
+            element["role"] = role.into();
+            element.as_object_mut().unwrap().remove("roledescription");
+        }
+    }
+    aria
+}
+
 /// Runs the cases and returns the first difference of each.
 fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
     assert!(!list(cases).is_empty());
@@ -679,7 +789,11 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
         let cover = case
             .get("cover")
             .map(|cover| ["x", "y", "width", "height"].map(|side| number(&cover[side]) as f32));
-        let (flow, scrolled, cx) = open(flow_props(&case["flow"], mac), cover, cx);
+        let chrome = case["chrome"] == true;
+        let (flow, scrolled, cx) = open(flow_props(&case["flow"], mac), cover, chrome, cx);
+        if case["steps"][0].get("aria").is_some() {
+            cx.simulate_accessibility_activation();
+        }
         // the recorder leaves out what follows from the mount, like the end of `fitView`
         pass(&flow, Duration::from_secs(1), cx);
         let log = Rc::new(RefCell::new(Vec::new()));
@@ -937,6 +1051,17 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                     break;
                 }
             }
+            if let Some(expected) = step.get("aria") {
+                let port = aria_json(cx);
+                let expected = gpui_aria(expected);
+                if expected != port {
+                    differences.push(format!(
+                        "{}, step {index}: {input}\nxyflow aria {expected}\nport   aria {port}",
+                        text(&case["name"]),
+                    ));
+                    break;
+                }
+            }
             let same_prevented = prevented.is_none_or(|prevented| input["prevented"] == prevented);
             if !same(&expected_events, &events)
                 || (!interrupted && !same(&step["viewport"], &viewport))
@@ -1012,8 +1137,91 @@ fn shows_a_node_that_the_keyboard_focuses_like_react_flow(cx: &mut TestAppContex
 }
 
 #[gpui::test]
+fn tells_screen_readers_what_react_flow_does(cx: &mut TestAppContext) {
+    assert_replays(ARIA, cx);
+}
+
+#[gpui::test]
 fn takes_a_press_on_a_nodrag_child_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(NODRAG, cx);
+}
+
+/// The labels of the children of each node in the accessibility tree.
+fn handle_labels(cx: &mut VisualTestContext) -> Vec<Vec<String>> {
+    let tree = cx.update(|window, _| window.debug_a11y_tree_json());
+    let tree = parse(&tree.expect("a tree"));
+    let nodes = tree["nodes"].as_object().unwrap().values();
+    let nodes = nodes.filter(|node| node["aria"]["role_description"] == "node");
+    let label = |key: &Value| {
+        let child = &tree["nodes"][text(key)]["aria"];
+        assert_eq!(child["role"], "Button");
+        text(&child["label"]).to_string()
+    };
+    nodes
+        .map(|node| list(&node["children"]).iter().map(label).collect())
+        .collect()
+}
+
+/// `handle.ariaLabel`, which the handles of Svelte and Vue have.
+#[gpui::test]
+fn a_node_holds_its_handles_for_screen_readers(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props.aria_label_config.handle_aria_label = Some("Port".into());
+    let (_, _, cx) = open(props, None, false, cx);
+    cx.simulate_accessibility_activation();
+    cx.run_until_parked();
+    assert_eq!(handle_labels(cx), vec![vec!["Port"; 2]; 2]);
+}
+
+#[gpui::test]
+fn the_app_writes_the_message_about_a_moved_node(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props
+        .aria_label_config
+        .node_a11y_description_aria_live_message =
+        Some(Arc::new(|direction, x, y| format!("{direction} {x} {y}")));
+    let (_, _, cx) = open(props, None, false, cx);
+    cx.simulate_accessibility_activation();
+    cx.run_until_parked();
+    cx.simulate_keystrokes("tab tab enter down");
+    cx.run_until_parked();
+    assert_eq!(aria_json(cx)["live"], "down 100 105");
+}
+
+/// The focus is on the element that a screen reader reads, and the sizes of these elements are only
+/// for it: a press inside the bounds of an edge does not focus it.
+#[gpui::test]
+fn a_screen_reader_follows_the_focus(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let mut props = flow_props(&case["flow"], false);
+    let edge = props.default_edges.as_ref().unwrap()[0].clone();
+    // React Flow only warns about an id that is used twice
+    props.default_edges.as_mut().unwrap().push(edge);
+    props.default_nodes.as_mut().unwrap()[1].position.x = 300.0;
+    let (flow, _, cx) = open(props, None, false, cx);
+    cx.simulate_accessibility_activation();
+    cx.run_until_parked();
+    let focused = |cx: &mut VisualTestContext| {
+        let tree = cx.update(|window, _| window.debug_a11y_tree_json());
+        let tree = parse(&tree.expect("a tree"));
+        let key = tree["gpui_focus"].as_str()?;
+        Some(tree["nodes"][key]["aria"]["role_description"].clone())
+    };
+    // within the bounds of the edge, away from its line
+    cx.simulate_click(point(px(340.0), px(160.0)), Modifiers::default());
+    cx.run_until_parked();
+    assert_eq!(cx.update(|w, cx| flow.read(cx).focused_element(w)), None);
+    for (keys, kind) in [("tab", "edge"), ("tab", "node")] {
+        cx.simulate_keystrokes(keys);
+        cx.run_until_parked();
+        assert_eq!(focused(cx), Some(kind.into()), "{keys}");
+    }
+    // selected and unselected, the focus goes to the flow and Tab goes on from the node
+    cx.simulate_keystrokes("enter escape tab");
+    cx.run_until_parked();
+    assert_eq!(focused(cx), Some("node".into()));
 }
 
 /// Clicks and presses backspace in a flow without the focus that `open` gives. Returns the nodes
@@ -1022,7 +1230,7 @@ fn delete_after_click(name: &str, at: [f32; 2], cx: &mut TestAppContext) -> Vec<
     let cases = parse(NODRAG);
     let mut cases = cases.as_array().expect("cases").iter();
     let case = cases.find(|case| case["name"] == name).expect("a case");
-    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, false, cx);
     cx.update(|window, cx| window.blur(cx));
     cx.run_until_parked();
     cx.simulate_click(point(px(at[0]), px(at[1])), Modifiers::default());
@@ -1061,7 +1269,7 @@ fn a_focusable_element_on_a_node_keeps_its_focus(cx: &mut TestAppContext) {
     let case = &parse(NODRAG)[0];
     let mut props = flow_props(&case["flow"], false);
     props.node_types.insert("nodrag".into(), Rc::new(child));
-    let (_, _, cx) = open(props, None, cx);
+    let (_, _, cx) = open(props, None, false, cx);
     cx.simulate_click(point(px(150.0), px(110.0)), Modifiers::default());
     assert!(cx.update(|window, _| input.is_focused(window)));
 }
@@ -1077,7 +1285,7 @@ fn keys_typed_into_an_input_in_a_node_stay_there(cx: &mut TestAppContext) {
     let case = &parse(NODRAG)[0];
     let mut props = flow_props(&case["flow"], false);
     props.node_types.insert("nodrag".into(), Rc::new(child));
-    let (flow, _, cx) = open(props, None, cx);
+    let (flow, _, cx) = open(props, None, false, cx);
     flow.update(cx, |flow, cx| flow.add_selected_nodes(&["a"], cx));
     cx.simulate_click(point(px(150.0), px(110.0)), Modifiers::default());
     cx.run_until_parked();
@@ -1101,7 +1309,7 @@ fn the_flow_takes_the_focus_of_a_node_that_is_not_drawn_anymore(cx: &mut TestApp
     let case = &parse(FOCUS)[0];
     let mut props = flow_props(&case["flow"], false);
     props.only_render_visible_elements = true;
-    let (flow, _, cx) = open(props, None, cx);
+    let (flow, _, cx) = open(props, None, false, cx);
     let culled = |flow: &mut Flow, cx: &mut Context<Flow>| {
         let viewport = Viewport {
             x: -2000.0,
@@ -1120,7 +1328,7 @@ fn the_flow_takes_the_focus_of_a_node_that_is_not_drawn_anymore(cx: &mut TestApp
 #[gpui::test]
 fn deleting_the_focused_node_does_not_lose_the_focus(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];
-    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, false, cx);
     let lost = Rc::new(Cell::new(0));
     let count = lost.clone();
     let host = cx.update(|window, cx| {
@@ -1145,7 +1353,7 @@ fn tab_after_deleting_the_only_element_keeps_the_focus_in_the_flow(cx: &mut Test
     let mut props = flow_props(&case["flow"], false);
     props.default_nodes.as_mut().unwrap().truncate(1);
     props.default_edges = Some(Vec::new());
-    let (flow, _, cx) = open(props, None, cx);
+    let (flow, _, cx) = open(props, None, false, cx);
     cx.simulate_click(point(px(150.0), px(120.0)), Modifiers::default());
     cx.simulate_keystrokes("backspace");
     cx.run_until_parked();
@@ -1159,7 +1367,7 @@ fn tab_after_deleting_the_only_element_keeps_the_focus_in_the_flow(cx: &mut Test
 #[gpui::test]
 fn tab_starts_again_when_the_focus_comes_back(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];
-    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, false, cx);
     cx.update(|window, _| window.activate_window());
     // selected and unselected, the focus goes to the flow and Tab would go on from `a`
     cx.simulate_keystrokes("tab tab enter escape");
@@ -1177,7 +1385,7 @@ fn escape_on_an_element_that_is_not_selectable_unselects_the_others(cx: &mut Tes
     let case = &parse(FOCUS)[0];
     let mut props = flow_props(&case["flow"], false);
     props.default_nodes.as_mut().unwrap()[0].selectable = Some(false);
-    let (flow, _, cx) = open(props, None, cx);
+    let (flow, _, cx) = open(props, None, false, cx);
     flow.update(cx, |flow, cx| flow.add_selected_nodes(&["b"], cx));
     cx.simulate_click(point(px(150.0), px(120.0)), Modifiers::default());
     cx.simulate_keystrokes("escape");
@@ -1190,7 +1398,7 @@ fn escape_on_an_element_that_is_not_selectable_unselects_the_others(cx: &mut Tes
 #[gpui::test]
 fn a_click_with_the_selection_key_from_outside_focuses_the_flow(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];
-    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, false, cx);
     cx.update(|window, cx| window.blur(cx));
     cx.simulate_modifiers_change(Modifiers::shift());
     cx.simulate_click(point(px(150.0), px(120.0)), Modifiers::shift());
@@ -1203,7 +1411,7 @@ fn a_click_with_the_selection_key_from_outside_focuses_the_flow(cx: &mut TestApp
 #[gpui::test]
 fn escape_after_a_box_from_a_node_does_not_select_it(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];
-    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, false, cx);
     cx.simulate_keystrokes("tab tab");
     let (from, to) = (point(px(150.0), px(120.0)), point(px(520.0), px(360.0)));
     cx.simulate_modifiers_change(Modifiers::shift());
@@ -1221,7 +1429,7 @@ fn escape_after_a_box_from_a_node_does_not_select_it(cx: &mut TestAppContext) {
 #[gpui::test]
 fn arrow_keys_move_the_selection_from_the_flow_and_an_edge(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];
-    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, false, cx);
     flow.update(cx, |flow, cx| flow.add_selected_nodes(&["a"], cx));
     let x = |cx: &mut VisualTestContext| flow.read_with(cx, |flow, _| flow.nodes()[0].position.x);
     cx.update(|window, cx| window.focus(&flow.focus_handle(cx), cx));
@@ -1239,7 +1447,7 @@ fn an_edge_keeps_the_focus_while_it_is_reconnected(cx: &mut TestAppContext) {
     let case = &parse(FOCUS)[0];
     let mut props = flow_props(&case["flow"], false);
     props.edges_reconnectable = true;
-    let (flow, _, cx) = open(props, None, cx);
+    let (flow, _, cx) = open(props, None, false, cx);
     // the end of `a-b` at `b`
     let from = point(px(150.0), px(295.0));
     cx.simulate_mouse_move(from, None, Modifiers::default());

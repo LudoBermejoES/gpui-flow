@@ -1637,7 +1637,87 @@ const panning = [
   },
 ];
 
+/**
+ * Roles, names and descriptions, and the live message. A step also records them as the DOM has them.
+ * `chrome` adds the controls and the minimap.
+ */
+const named = [node('a', 100, 100), node('b', 100, 300), node('c', 300, 300)];
+const links = [
+  { id: 'plain', source: 'a', target: 'b' },
+  { id: 'named', source: 'a', target: 'c', ariaLabel: 'from the first' },
+  { id: 'nameless', source: 'b', target: 'c', ariaLabel: null },
+  { id: 'empty', source: 'c', target: 'a', ariaLabel: '' },
+];
+const names = (props) => ({ defaultNodes: [with__('a', 100, 100, { ariaLabel: 'First' }), ...named.slice(1)], defaultEdges: links, ...props });
+const roles = [with__('a', 100, 100, { ariaRole: 'button', ariaLabel: 'First' }), node('b', 100, 300)];
+/** `a` alone, selected and focused. */
+const moving = (props, one = node('a', 0, 0)) => ({
+  flow: { defaultNodes: [one], ...props },
+  steps: [focus(one.id), ...press('Enter'), ...press('ArrowRight'), ...press('ArrowDown')],
+});
+const spoken = [
+  { name: 'names and descriptions', flow: names(), chrome: true, steps: [move(500, 100)] },
+  {
+    name: 'elements that are not focusable and have a role',
+    flow: names({
+      nodesFocusable: false,
+      edgesFocusable: false,
+      defaultNodes: roles,
+      defaultEdges: [{ id: 'a-b', source: 'a', target: 'b' }, { id: 'b-a', source: 'b', target: 'a', ariaRole: 'button' }],
+    }),
+    steps: [move(500, 100)],
+  },
+  {
+    name: 'default edge options with a role and a name',
+    flow: names({
+      defaultEdgeOptions: { ariaRole: 'link', ariaLabel: 'shared' },
+      defaultEdges: links.slice(0, 3),
+    }),
+    steps: [move(500, 100)],
+  },
+  { name: 'names without keyboard accessibility', flow: names({ disableKeyboardA11y: true }), steps: [move(500, 100)] },
+  {
+    name: 'texts of the app',
+    flow: names({
+      ariaLabelConfig: {
+        'node.a11yDescription.default': 'A node.',
+        'edge.a11yDescription.default': 'An edge.',
+        'controls.ariaLabel': 'Panel',
+        'controls.zoomIn.ariaLabel': 'Closer',
+        'controls.zoomOut.ariaLabel': 'Closer',
+        'controls.fitView.ariaLabel': 'All',
+        'controls.interactive.ariaLabel': 'Lock',
+        'minimap.ariaLabel': 'Map',
+      },
+    }),
+    chrome: true,
+    steps: [move(500, 100)],
+  },
+  { name: 'announces a node that the keys move', ...moving() },
+  {
+    name: 'announces a clamped and truncated position',
+    // -2.5 is announced as -2
+    ...moving({ snapToGrid: true, snapGrid: [2.5, 2.5], nodeExtent: [[-10, -10], [102.5, 100]] }, node('a', -5, 100)),
+  },
+  {
+    name: 'announces the absolute position of a child node',
+    flow: { defaultNodes: [node('p', 200, 100), with__('c', 10, 20, { parentId: 'p' })] },
+    steps: [focus('c'), ...press('Enter'), ...press('ArrowLeft'), ...holding('Shift', press('ArrowUp'))],
+  },
+  {
+    name: 'announces a move that the app does not apply',
+    flow: { nodes: [with__('a', 0, 0, { selected: true })] },
+    steps: [focus('a'), ...press('ArrowRight')],
+  },
+  {
+    name: 'no announcement for a node that is not selected or from the pane',
+    flow: { defaultNodes: [node('a', 0, 0), node('b', 0, 200)] },
+    steps: [focus('a'), ...press('ArrowRight'), ...click(50, 220), ...click(600, 500), ...press('ArrowRight')],
+  },
+];
+
 const areas = {
+  aria: spoken.map((one) => ({ ...one, focus: true, aria: true })),
   'node-focus': panning.map((one) => ({ ...one, focus: true })),
   focus: focusing.map((one) => ({ ...one, focus: true })),
   keys,
@@ -1736,7 +1816,7 @@ const areas = {
 function app() {
   const React = require('react');
   const { createRoot } = require('react-dom/client');
-  const { ReactFlow, Handle } = require('./dist/index.js');
+  const { ReactFlow, Handle, Controls, MiniMap } = require('./dist/index.js');
 
   window.log = [];
   window.wheels = [];
@@ -1850,7 +1930,7 @@ function app() {
     sides: withHandles({ type: 'source', position: 'left', id: 'l' }, { type: 'source', position: 'right', id: 'r' }),
   };
 
-  window.mount = (flow) =>
+  window.mount = (flow, chrome) =>
     createRoot(document.getElementById('root')).render(
       React.createElement(ReactFlow, {
         nodeTypes,
@@ -1860,7 +1940,7 @@ function app() {
         ...(flow.isValidConnection && { isValidConnection: ({ target }) => target !== 'c' }),
         ...callbacks,
         onInit: (instance) => (window.instance = instance),
-      })
+      }, chrome && [React.createElement(Controls, { key: 'controls' }), React.createElement(MiniMap, { key: 'minimap' })])
     );
 }
 
@@ -1891,7 +1971,31 @@ async function until(page, name, what, condition, arg) {
   }
 }
 
-async function record({ name, flow, os, cover, focus, steps }) {
+/** Runs in the page. What a screen reader gets, `null` for an attribute that is not there. */
+function ariaOf() {
+  const element = (element) => ({
+    role: element.getAttribute('role'),
+    roledescription: element.getAttribute('aria-roledescription'),
+    label: element.getAttribute('aria-label'),
+    description: document.getElementById(element.getAttribute('aria-describedby'))?.textContent ?? null,
+  });
+  const all = (selector) => [...document.querySelectorAll(selector)];
+  const controls = document.querySelector('.react-flow__controls');
+  return {
+    edges: all('.react-flow__edge').map(element),
+    nodes: all('.react-flow__node').map(element),
+    live: document.querySelector('[aria-live]')?.textContent ?? null,
+    ...(controls && {
+      controls: {
+        label: controls.getAttribute('aria-label'),
+        buttons: all('.react-flow__controls button').map((button) => button.getAttribute('aria-label')),
+      },
+      minimap: document.querySelector('.react-flow__minimap title')?.textContent ?? null,
+    }),
+  };
+}
+
+async function record({ name, flow, os, cover, focus, aria, chrome, steps }) {
   const page = await browser.newPage({ viewport: WINDOW, userAgent: AGENTS[os ?? 'linux'] });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
@@ -1906,7 +2010,7 @@ async function record({ name, flow, os, cover, focus, steps }) {
       element.style.cssText = `position: fixed; left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; z-index: 10`;
     }, cover);
   }
-  await page.evaluate((flow) => window.mount(flow), flow);
+  await page.evaluate(([flow, chrome]) => window.mount(flow, chrome), [flow, chrome]);
   await page.locator('.react-flow__node').first().waitFor();
   await page.clock.pauseAt(10_000);
   await page.clock.runFor(1000);
@@ -1981,6 +2085,7 @@ async function record({ name, flow, os, cover, focus, steps }) {
         focused: document.activeElement?.closest('.react-flow__node, .react-flow__edge')?.dataset.id ?? null,
       }),
     }), focus);
+    if (aria) result.aria = await page.evaluate(ariaOf);
     const after = await edgesNow();
     const changed = JSON.stringify(after) !== edges;
     edges = JSON.stringify(after);
@@ -1988,7 +2093,7 @@ async function record({ name, flow, os, cover, focus, steps }) {
   }
   await page.close();
   if (errors.length) throw errors[0];
-  return { name, flow, ...(os && { os }), ...(cover && { cover }), steps: recorded };
+  return { name, flow, ...(os && { os }), ...(cover && { cover }), ...(chrome && { chrome }), steps: recorded };
 }
 
 const check = process.argv.includes('--check');

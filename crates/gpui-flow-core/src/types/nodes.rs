@@ -62,7 +62,10 @@ pub struct NodeBase<D = ()> {
     pub extent: Option<NodeExtent>,
     /// Expand the parent when this node is dragged to the edge of the parent's bounds.
     pub expand_parent: Option<bool>,
+    /// The name for screen readers.
     pub aria_label: Option<String>,
+    /// Role for screen readers, a name of ARIA like `"button"`.
+    pub aria_role: Option<String>,
     /// Origin of the node relative to its position.
     pub origin: Option<NodeOrigin>,
     pub handles: Option<Vec<NodeHandle>>,
@@ -109,6 +112,7 @@ impl<D> NodeBase<D> {
             extent: None,
             expand_parent: None,
             aria_label: None,
+            aria_role: None,
             origin: None,
             handles: None,
             measured: None,

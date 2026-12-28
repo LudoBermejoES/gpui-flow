@@ -50,7 +50,15 @@ pub struct EdgeBase<D = ()> {
     pub z_index: Option<i64>,
     /// Shape of the path of a built-in edge.
     pub path_options: Option<PathOptions>,
-    pub aria_label: Option<String>,
+    /// The name for screen readers. `None` or `""` gives "Edge from a to b", `Some(None)`
+    /// (`null` in React Flow) no name.
+    #[cfg_attr(
+        feature = "serde",
+        serde(default, with = "serde_with::rust::double_option")
+    )]
+    pub aria_label: Option<Option<String>>,
+    /// Role for screen readers, a name of ARIA like `"button"`.
+    pub aria_role: Option<String>,
     /// Width of the invisible area around the edge that makes it easier to click.
     pub interaction_width: Option<f64>,
     /// Text at the center of the edge.
@@ -172,7 +180,8 @@ pub struct DefaultEdgeOptions<D = ()> {
     pub marker_end: Option<EdgeMarkerType>,
     pub z_index: Option<i64>,
     pub path_options: Option<PathOptions>,
-    pub aria_label: Option<String>,
+    pub aria_label: Option<Option<String>>,
+    pub aria_role: Option<String>,
     pub interaction_width: Option<f64>,
     pub label: Option<String>,
     pub label_show_bg: Option<bool>,
@@ -205,6 +214,7 @@ impl<D> Default for DefaultEdgeOptions<D> {
             z_index: None,
             path_options: None,
             aria_label: None,
+            aria_role: None,
             interaction_width: None,
             label: None,
             label_show_bg: None,
@@ -237,6 +247,7 @@ impl<D: Clone> DefaultEdgeOptions<D> {
             z_index: edge.z_index.or(self.z_index),
             path_options: edge.path_options.or(self.path_options),
             aria_label: edge.aria_label.or_else(|| self.aria_label.clone()),
+            aria_role: edge.aria_role.or_else(|| self.aria_role.clone()),
             interaction_width: edge.interaction_width.or(self.interaction_width),
             label: edge.label.or_else(|| self.label.clone()),
             label_show_bg: edge.label_show_bg.or(self.label_show_bg),

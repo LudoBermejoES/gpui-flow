@@ -711,14 +711,6 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let stops = self.flow.update(cx, |flow, cx| {
                 flow.sync_focus_stops(&visible_items, window, cx)
             });
-            // empty elements, so that the order of Tab is not the order of painting
-            let focus_stops = stops.into_iter().map(|focus| {
-                let mut element = div().track_focus(&focus).into_any_element();
-                let available = size(AvailableSpace::MinContent, AvailableSpace::MinContent);
-                element.prepaint_as_root(bounds.origin, available, window, cx);
-                element
-            });
-            let focus_stops: Vec<_> = focus_stops.collect();
             // before the nodes, which are above them
             let mut edge_labels = Vec::new();
             for (item, base) in &visible_items {
@@ -827,6 +819,25 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 }
             });
             let selection_boxes = self.selection_boxes(window, cx);
+            // after the nodes, whose handles they tell
+            let mut focus_stops = {
+                let handles = handles.borrow();
+                let handles: Vec<_> = handles
+                    .handles
+                    .iter()
+                    .map(|drawn| {
+                        let end = drawn.bounds.bottom_right();
+                        (&drawn.handle, drawn.bounds.origin, end)
+                    })
+                    .collect();
+                self.flow.update(cx, |flow, cx| {
+                    flow.focus_elements(stops, &handles, window, cx)
+                })
+            };
+            for element in &mut focus_stops {
+                let available = size(AvailableSpace::MinContent, AvailableSpace::MinContent);
+                element.prepaint_as_root(bounds.origin, available, window, cx);
+            }
             for (position, layer) in &mut layers {
                 if *position == LayerPosition::Foreground {
                     prepaint_layer(layer, window, cx);

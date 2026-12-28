@@ -82,7 +82,7 @@ export	system	clampPositionToParent	recorded:crates/gpui-flow-core/tests/recorde
 export	system	createDevWarn	n/a:development helper of the web build
 export	system	createMarkerIds	n/a:SVG ids
 export	system	dataChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
-export	system	defaultAriaLabelConfig	pending
+export	system	defaultAriaLabelConfig	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	defaultFitViewPadding	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	dimensionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	elementSelectionKeys	exists:ELEMENT_SELECTION_KEYS
@@ -144,7 +144,7 @@ export	system	isReleasedKeyCode	ported:crates/gpui-flow-core/tests/keys.rs::a_ke
 export	system	isReleasedModifierKey	ported:crates/gpui-flow-core/tests/keys.rs::modifiers_are_recognised_as_keys_and_codes_in_any_case
 export	system	isTouchEvent	n/a:DOM or browser API
 export	system	isWheelEvent	n/a:DOM or browser API
-export	system	mergeAriaLabelConfig	pending
+export	system	mergeAriaLabelConfig	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	nodeHasDimensions	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	nodeToBox	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	nodeToRect	recorded:crates/gpui-flow-core/tests/recorded/exports.json
@@ -189,17 +189,17 @@ export	vue	storeToRefs	n/a:Vue binding
 export	vue	useHandle	n/a:Vue binding
 export	vue	useVueFlow	n/a:Vue binding
 export	vue	useVueFlowStore	n/a:Vue binding
-field	AriaLabelConfig	controls.ariaLabel	pending
-field	AriaLabelConfig	controls.fitView.ariaLabel	pending
-field	AriaLabelConfig	controls.interactive.ariaLabel	pending
-field	AriaLabelConfig	controls.zoomIn.ariaLabel	pending
-field	AriaLabelConfig	controls.zoomOut.ariaLabel	pending
-field	AriaLabelConfig	edge.a11yDescription.default	pending
-field	AriaLabelConfig	handle.ariaLabel	pending
-field	AriaLabelConfig	minimap.ariaLabel	pending
-field	AriaLabelConfig	node.a11yDescription.ariaLiveMessage	pending
-field	AriaLabelConfig	node.a11yDescription.default	pending
-field	AriaLabelConfig	node.a11yDescription.keyboardDisabled	pending
+field	AriaLabelConfig	controls.ariaLabel	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	controls.fitView.ariaLabel	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	controls.interactive.ariaLabel	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	controls.zoomIn.ariaLabel	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	controls.zoomOut.ariaLabel	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	edge.a11yDescription.default	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	handle.ariaLabel	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	minimap.ariaLabel	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	node.a11yDescription.ariaLiveMessage	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	node.a11yDescription.default	recorded:crates/gpui-flow-core/tests/recorded/exports.json
+field	AriaLabelConfig	node.a11yDescription.keyboardDisabled	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 field	ConnectionInProgress	from	exists:ConnectionInProgress::from
 field	ConnectionInProgress	fromHandle	exists:ConnectionInProgress::from_handle
 field	ConnectionInProgress	fromNode	exists:ConnectionInProgress::from_node
@@ -212,8 +212,8 @@ field	ConnectionInProgress	toHandle	exists:ConnectionInProgress::to_handle
 field	ConnectionInProgress	toNode	exists:ConnectionInProgress::to_node
 field	ConnectionInProgress	toPosition	exists:ConnectionInProgress::to_position
 field	DefaultEdgeOptions	animated	exists:DefaultEdgeOptions::animated
-field	DefaultEdgeOptions	ariaLabel	exists:DefaultEdgeOptions::aria_label
-field	DefaultEdgeOptions	ariaRole	pending
+field	DefaultEdgeOptions	ariaLabel	recorded:crates/gpui-flow/src/tests/recorded/aria.json
+field	DefaultEdgeOptions	ariaRole	recorded:crates/gpui-flow/src/tests/recorded/aria.json
 field	DefaultEdgeOptions	className	n/a:CSS class; gpui styles elements directly
 field	DefaultEdgeOptions	data	exists:DefaultEdgeOptions::data
 field	DefaultEdgeOptions	deletable	exists:DefaultEdgeOptions::deletable
@@ -235,8 +235,8 @@ field	DefaultEdgeOptions	style	exists:DefaultEdgeOptions::style
 field	DefaultEdgeOptions	type	exists:DefaultEdgeOptions::type
 field	DefaultEdgeOptions	zIndex	exists:DefaultEdgeOptions::z_index
 field	Edge	animated	exists:EdgeBase::animated
-field	Edge	ariaLabel	exists:EdgeBase::aria_label
-field	Edge	ariaRole	pending
+field	Edge	ariaLabel	recorded:crates/gpui-flow/src/tests/recorded/aria.json
+field	Edge	ariaRole	recorded:crates/gpui-flow/src/tests/recorded/aria.json
 field	Edge	className	n/a:CSS class; gpui styles elements directly
 field	Edge	data	exists:EdgeBase::data
 field	Edge	deletable	exists:EdgeBase::deletable
@@ -288,8 +288,8 @@ field	FitViewOptions	maxZoom	exists:FitViewOptionsBase::max_zoom
 field	FitViewOptions	minZoom	exists:FitViewOptionsBase::min_zoom
 field	FitViewOptions	nodes	exists:FitViewOptionsBase::nodes
 field	FitViewOptions	padding	exists:FitViewOptionsBase::padding
-field	InternalNode	ariaLabel	exists:NodeBase::aria_label
-field	InternalNode	ariaRole	pending
+field	InternalNode	ariaLabel	recorded:crates/gpui-flow/src/tests/recorded/aria.json
+field	InternalNode	ariaRole	recorded:crates/gpui-flow/src/tests/recorded/aria.json
 field	InternalNode	className	n/a:CSS class; gpui styles elements directly
 field	InternalNode	connectable	exists:NodeBase::connectable
 field	InternalNode	data	exists:NodeBase::data
@@ -321,8 +321,8 @@ field	InternalNode	targetPosition	exists:NodeBase::target_position
 field	InternalNode	type	exists:NodeBase::type
 field	InternalNode	width	exists:NodeBase::width
 field	InternalNode	zIndex	exists:NodeBase::z_index
-field	Node	ariaLabel	exists:NodeBase::aria_label
-field	Node	ariaRole	pending
+field	Node	ariaLabel	recorded:crates/gpui-flow/src/tests/recorded/aria.json
+field	Node	ariaRole	recorded:crates/gpui-flow/src/tests/recorded/aria.json
 field	Node	className	n/a:CSS class; gpui styles elements directly
 field	Node	connectable	exists:NodeBase::connectable
 field	Node	data	exists:NodeBase::data
@@ -607,7 +607,7 @@ prop	NodeToolbarProps	nodeId	exists:NodeToolbar::node_ids
 prop	NodeToolbarProps	offset	exists:NodeToolbar::offset
 prop	NodeToolbarProps	position	exists:NodeToolbar::position
 prop	PanelProps	position	exists:Panel::new
-prop	ReactFlowProps	ariaLabelConfig	pending
+prop	ReactFlowProps	ariaLabelConfig	recorded:crates/gpui-flow/src/tests/recorded/aria.json
 prop	ReactFlowProps	attributionPosition	ported:crates/gpui-flow/src/tests/components.rs::the_attribution_sits_at_its_position
 prop	ReactFlowProps	autoPanOnConnect	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	autoPanOnNodeDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json

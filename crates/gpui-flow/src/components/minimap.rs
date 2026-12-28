@@ -65,7 +65,8 @@ pub struct MiniMap<N: NodeData, E: EdgeData = ()> {
     pub offset_scale: f64,
     pub width: f64,
     pub height: f64,
-    pub aria_label: SharedString,
+    /// Name of the map, instead of that of [`Flow::aria_labels`]. Empty for none.
+    pub aria_label: Option<SharedString>,
     pub style: StyleRefinement,
     pub flow: Entity<Flow<N, E>>,
 }
@@ -92,7 +93,7 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
             offset_scale: 5.0,
             width: 200.0,
             height: 150.0,
-            aria_label: "Mini Map".into(),
+            aria_label: None,
             style: StyleRefinement::default(),
             flow: flow.clone(),
         }
@@ -373,7 +374,10 @@ impl<N: NodeData, E: EdgeData> RenderOnce for MiniMap<N, E> {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let press = window.use_keyed_state("minimap-press", cx, |_, _| None);
         let (width, height) = (px(self.width as f32), px(self.height as f32));
-        let label = self.aria_label.clone();
+        let label = self
+            .aria_label
+            .clone()
+            .unwrap_or_else(|| self.flow.read(cx).aria_labels().minimap_aria_label.into());
         let theme = self.flow.read(cx).props.theme;
         let mut style = StyleRefinement::default().rounded(theme.panel_radius);
         style.refine(&self.style);
@@ -395,7 +399,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for MiniMap<N, E> {
             minimap
                 .id("minimap")
                 .role(Role::Image)
-                .aria_label(label)
+                .when(!label.is_empty(), |map| map.aria_label(label))
                 .relative()
                 .w(width)
                 .h(height)

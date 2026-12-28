@@ -20,7 +20,7 @@ e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms out	ported:crates/gpu
 e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > returns null for an unknown edge id	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_edges
 e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > skips selection renders but updates for changed data	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_edges
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > animated=true add "animated" class	ported:crates/gpui-flow/src/edges.rs::dash_patterns_follow_svg
-e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > aria-lable is working	exists:EdgeBase::aria_label
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > aria-lable is working	recorded:crates/gpui-flow/src/tests/recorded/aria.json
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > classes get applied	n/a:CSS classes
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > deletable=false prevents deleting of edges	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > deleting edges is possible	recorded:crates/gpui-flow/src/tests/recorded/selection.json
@@ -114,7 +114,7 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging one node of a
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > stops auto-panning when the dragged node is deleted	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > touch > dragging a node with a touch gesture	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > hidden=true hides the node	ported:crates/gpui-flow/src/tests/options.rs::a_hidden_node_is_not_drawn
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > keyboard > moving a selected node with arrow keys announces its new position	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > keyboard > moving a selected node with arrow keys announces its new position	recorded:crates/gpui-flow/src/tests/recorded/aria.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > panning from a multi-selection rectangle with the middle mouse button	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selectable=false prevents selection	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting a node by click	recorded:crates/gpui-flow/src/tests/recorded/selection.json

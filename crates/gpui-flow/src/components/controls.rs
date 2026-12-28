@@ -34,7 +34,8 @@ pub struct Controls<N: NodeData, E: EdgeData = ()> {
     pub on_interactive_change: Option<OnInteractiveChange>,
     pub position: PanelPosition,
     pub orientation: Orientation,
-    pub aria_label: SharedString,
+    /// Name of the box, instead of that of [`Flow::aria_labels`].
+    pub aria_label: Option<SharedString>,
     /// Buttons after the built-in ones.
     pub buttons: Vec<ControlButton>,
     /// Look of all buttons, the look of the box around them is set with the methods of [`Styled`].
@@ -59,7 +60,7 @@ impl<N: NodeData, E: EdgeData> Controls<N, E> {
             on_interactive_change: None,
             position: PanelPosition::BottomLeft,
             orientation: Orientation::default(),
-            aria_label: "Control Panel".into(),
+            aria_label: None,
             buttons: Vec::new(),
             button_style: StyleRefinement::default(),
             tooltip: None,
@@ -89,7 +90,8 @@ pub struct ControlButton {
 impl ControlButton {
     /// A button of the built-in kind, which updates the flow and then calls `then`.
     fn built_in<N: NodeData, E: EdgeData>(
-        title: &'static str,
+        id: &'static str,
+        title: String,
         icon: &'static [u8],
         flow: &Entity<Flow<N, E>>,
         update: impl Fn(&mut Flow<N, E>, &mut Context<Flow<N, E>>) + 'static,
@@ -97,7 +99,7 @@ impl ControlButton {
     ) -> Self {
         let flow = flow.clone();
         Self {
-            id: title.into(),
+            id: id.into(),
             title: title.into(),
             disabled: false,
             on_click: Rc::new(move |window, cx| {
@@ -207,6 +209,7 @@ const UNLOCK: &[u8] = include_bytes!("../../icons/lock-open.svg");
 impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let flow = self.flow.read(cx);
+        let labels = flow.aria_labels();
         let props = &flow.props;
         let theme = props.theme;
         let zoom = flow.viewport().zoom;
@@ -219,6 +222,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
                 disabled: zoom >= props.max_zoom,
                 ..ControlButton::built_in(
                     "Zoom In",
+                    labels.controls_zoom_in_aria_label,
                     PLUS,
                     &self.flow,
                     |flow, cx| flow.zoom_in(TransitionOptions::default(), cx).detach(),
@@ -229,6 +233,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
                 disabled: zoom <= props.min_zoom,
                 ..ControlButton::built_in(
                     "Zoom Out",
+                    labels.controls_zoom_out_aria_label,
                     MINUS,
                     &self.flow,
                     |flow, cx| flow.zoom_out(TransitionOptions::default(), cx).detach(),
@@ -240,6 +245,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
             let options = self.fit_view_options;
             buttons.push(ControlButton::built_in(
                 "Fit View",
+                labels.controls_fit_view_aria_label,
                 FIT_VIEW,
                 &self.flow,
                 move |flow, cx| {
@@ -253,6 +259,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
             let on_change = self.on_interactive_change;
             buttons.push(ControlButton::built_in(
                 "Toggle Interactivity",
+                labels.controls_interactive_aria_label,
                 if interactive { UNLOCK } else { LOCK },
                 &self.flow,
                 move |flow, cx| {
@@ -289,7 +296,10 @@ impl<N: NodeData, E: EdgeData> RenderOnce for Controls<N, E> {
         let mut controls = div()
             .id("controls")
             .role(Role::Toolbar)
-            .aria_label(self.aria_label)
+            .aria_label(
+                self.aria_label
+                    .unwrap_or_else(|| labels.controls_aria_label.into()),
+            )
             .flex()
             .when(orientation == Orientation::Vertical, |this| this.flex_col())
             .shadow(vec![gpui::BoxShadow {

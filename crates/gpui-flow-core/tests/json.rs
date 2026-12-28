@@ -193,3 +193,32 @@ fn unknown_keys_of_position_and_measured_are_written_back() {
         json!({"x": 9, "y": 2, "z": 3, "by": null})
     );
 }
+
+#[test]
+fn the_names_and_roles_for_screen_readers_keep_null_apart_from_missing() {
+    let edge = |fields: &str| {
+        let json = format!(r#"{{"id":"e","source":"a","target":"b"{fields}}}"#);
+        let edge: EdgeBase<serde_json::Value> = serde_json::from_str(&json).unwrap();
+        let written = serde_json::to_value(&edge).unwrap();
+        assert_eq!(
+            written,
+            serde_json::from_str::<serde_json::Value>(&json).unwrap()
+        );
+        edge
+    };
+    assert_eq!(edge("").aria_label, None);
+    assert_eq!(edge(r#","ariaLabel":null"#).aria_label, Some(None));
+    let named = edge(r#","ariaLabel":"x","ariaRole":"button""#);
+    assert_eq!(named.aria_label, Some(Some("x".into())));
+    assert_eq!(named.aria_role.as_deref(), Some("button"));
+
+    // `{ ...defaultEdgeOptions, ...edge }`
+    let options = DefaultEdgeOptions {
+        aria_label: Some(Some("shared".into())),
+        aria_role: Some("link".into()),
+        ..DefaultEdgeOptions::default()
+    };
+    let applied = options.apply_to(&edge(r#","ariaLabel":null"#));
+    assert_eq!(applied.aria_label, Some(None));
+    assert_eq!(applied.aria_role.as_deref(), Some("link"));
+}
