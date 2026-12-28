@@ -147,17 +147,27 @@ fn reports_006_for_a_connection_without_a_source(cx: &mut TestAppContext) {
 /// Presses `a`, drags it by `by`, then deletes it and releases in one update, so that it is still
 /// drawn. Returns the errors and the clicked nodes in their order.
 fn click_a_deleted_node(props: FlowProps<()>, by: f32, cx: &mut TestAppContext) -> Vec<String> {
+    delete_and_release(props, at(150.0, 120.0), by, cx)
+}
+
+fn delete_and_release(
+    props: FlowProps<()>,
+    from: Point<Pixels>,
+    by: f32,
+    cx: &mut TestAppContext,
+) -> Vec<String> {
     let log = Rc::new(RefCell::new(Vec::new()));
     let seen = log.clone();
     let mut test = Test::with_subscriber(props, cx, move |event| match event {
         FlowEvent::Error { id, message } => seen.borrow_mut().push(format!("{id}: {message}")),
         FlowEvent::NodeClick(node) => seen.borrow_mut().push(format!("click {}", node.id)),
+        FlowEvent::ClickConnectStart(_) => seen.borrow_mut().push("connect start".into()),
         _ => {}
     });
-    let to = at(150.0 + by, 120.0);
-    test.press(at(150.0, 120.0), NONE);
+    let to = from + at(by, 0.0);
+    test.press(from, NONE);
     if by != 0.0 {
-        test.move_to(at(152.0, 120.0), NONE);
+        test.move_to(from + at(2.0, 0.0), NONE);
         test.move_to(to, NONE);
     }
     let release = release(to);
@@ -174,6 +184,15 @@ const DELETED: &str = "012: Node with id \"a\" does not exist, it may have been 
 #[gpui::test]
 fn reports_012_for_a_node_that_was_deleted_before_it_is_selected(cx: &mut TestAppContext) {
     assert_eq!(click_a_deleted_node(abc(), 0.0, cx), [DELETED, "click a"]);
+}
+
+/// The handle's `onClick` runs before the node's.
+#[gpui::test]
+fn a_click_on_a_handle_of_a_deleted_node_is_one_on_the_node_too(cx: &mut TestAppContext) {
+    assert_eq!(
+        delete_and_release(abc(), at(150.0, 139.0), 0.0, cx),
+        ["connect start", DELETED, "click a"]
+    );
 }
 
 /// With a drag threshold of 0 the press selected the node, so the click does not look for it.
@@ -279,13 +298,17 @@ fn reports_003_for_a_hidden_node(cx: &mut TestAppContext) {
         ..node("a", 100.0, 100.0)
     };
     // `getNodesInside` leaves hidden nodes out, they have no wrapper then
-    for (only_visible, reported) in [(false, 1), (true, 0)] {
+    let missing = error(
+        "003",
+        "Node type \"nope\" not found. Using fallback type \"default\".",
+    );
+    for (only_visible, expected) in [(false, vec![missing]), (true, vec![])] {
         let props = FlowProps {
             only_render_visible_elements: only_visible,
             ..nodes(vec![hidden.clone()])
         };
         let (_, errors) = open(props, cx);
-        assert_eq!(errors.borrow().len(), reported, "{errors:?}");
+        assert_eq!(errors.take(), expected);
     }
 }
 

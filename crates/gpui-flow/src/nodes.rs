@@ -172,6 +172,8 @@ impl Handle {
 
     /// Replaces [`is_valid_connection`](crate::FlowProps::is_valid_connection) of the flow for the
     /// connections that are dragged from this handle, and for those that end on it with a click.
+    ///
+    /// The flow keeps the closure: capture `props.flow.downgrade()`, not the flow.
     pub fn is_valid_connection(mut self, valid: impl Fn(&Connection) -> bool + 'static) -> Self {
         self.callbacks.is_valid_connection = Some(Rc::new(valid));
         self
@@ -179,6 +181,8 @@ impl Handle {
 
     /// Runs after [`FlowEvent::Connect`](crate::FlowEvent::Connect), for the connections that are
     /// dragged from this handle, and for those that end on it with a click.
+    ///
+    /// The flow keeps the closure: capture `props.flow.downgrade()`, not the flow.
     pub fn on_connect(mut self, connected: impl Fn(&Connection, &mut App) + 'static) -> Self {
         self.callbacks.on_connect = Some(Rc::new(connected));
         self

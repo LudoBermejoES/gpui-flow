@@ -96,3 +96,25 @@ fn the_handle_of_the_first_click_is_not_asked(cx: &mut TestAppContext) {
     assert_eq!(test.edges().len(), 2);
     assert_eq!(log.take(), ["flow", "target"]);
 }
+
+/// `EdgeUpdateAnchors` asks the flow, and runs `onReconnect` only.
+#[gpui::test]
+fn a_reconnection_does_not_ask_the_handle(cx: &mut TestAppContext) {
+    let (mut test, log) = open(true, Some(false), None, cx);
+    test.update(|flow, cx| {
+        let edge = Edge {
+            reconnectable: Some(Reconnectable::Both),
+            ..Edge::new("a-b", "a", "b")
+        };
+        flow.set_edges(vec![Arc::new(edge)], cx);
+    });
+    test.take_events();
+    // the end at `b` moves to `c`, the handle of `a` stays
+    test.drag(at(150.0, 288.0), c_in(), NONE);
+    let events = test.take_events();
+    assert!(
+        events.iter().any(|event| event == "Reconnect"),
+        "{events:?}"
+    );
+    assert!(log.borrow().is_empty());
+}

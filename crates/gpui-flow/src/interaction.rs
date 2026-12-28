@@ -373,7 +373,9 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let target = self.target_at(at);
         let button = button_number(event.button);
         let node = match &target {
-            Target::Node(id) => self.node_lookup.get(id),
+            Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. }) => {
+                self.node_lookup.get(id)
+            }
             _ => None,
         };
         let node = node.map(|node| {
@@ -748,7 +750,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
         // deleted, but still drawn: the browser would click it
         let deleted = match &press.target {
-            Target::Node(id)
+            Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. })
                 if button == 0
                     && !self.node_lookup.contains_key(id)
                     && self.rendered.iter().any(
@@ -780,6 +782,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
         // `onSelectNodeHandler`: `handleNodeClick` misses the node, `onClick` runs anyway
         if let Some((node, selects)) = deleted {
+            // the handle's `onClick` runs first
+            if let Target::Handle(handle) = press.target
+                && self.props.connect_on_click
+            {
+                self.click_handle(handle, cx);
+            }
             if selects {
                 self.report_error("012", error_messages::error012(&node.id), cx);
             }

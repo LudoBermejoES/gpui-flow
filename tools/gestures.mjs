@@ -848,6 +848,18 @@ const connect = [
     ],
   },
   {
+    // a drag asks the handle where it starts, two clicks the one of the second click
+    name: 'handle that refuses',
+    flow: custom('refusing'),
+    steps: [
+      ...path(HANDLE.cOut, [300, 200], HANDLE.bIn),
+      ...click(...HANDLE.aOut),
+      ...click(...HANDLE.cIn),
+      ...click(...HANDLE.cOut),
+      ...click(...HANDLE.bIn),
+    ],
+  },
+  {
     name: 'node that is not connectable',
     flow: triple({
       defaultNodes: [node('a', 100, 100), node('b', 100, 300), with__('c', 400, 300, { connectable: false })],
@@ -1471,6 +1483,10 @@ function app() {
   const both = (flag) => withHandles({ ...top, [flag]: false }, { ...bottom, [flag]: false });
   const nodeTypes = {
     handled,
+    refusing: withHandles(
+      { ...top, isValidConnection: () => false },
+      { ...bottom, isValidConnection: () => false }
+    ),
     off: both('isConnectable'),
     'no start': both('isConnectableStart'),
     'no end': both('isConnectableEnd'),
