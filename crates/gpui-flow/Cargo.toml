@@ -36,3 +36,8 @@ test = true
 [[example]]
 name = "workflow"
 test = true
+
+# docs/benchmarks.md
+[[bench]]
+name = "frame"
+harness = false
