@@ -155,7 +155,7 @@ Props and defaults:
 
 Events and methods:
 
-- A `FlowEvent` carries no mouse, touch or wheel event: `NodeContextMenu`, `PaneClick`, `PaneScroll` and the others have no position, button, modifiers or wheel delta. A listener that has the window, from `cx.subscribe_in`, reads `window.mouse_position()` and `window.modifiers()`.
+- A `FlowEvent` carries no mouse, touch or wheel event: the events of nodes, edges and the pane, like `NodeContextMenu`, `PaneClick` or `PaneScroll`, have no position, button, modifiers or wheel delta. `ConnectEnd` and `ReconnectEnd` have the `pointer` of their state. A listener that has the window, from `cx.subscribe_in`, reads `window.mouse_position()` and `window.modifiers()`.
 - `Connect` and `Handle::on_connect` get the connection without `default_edge_options`.
 - `ClickConnectEnd` holds `None`, where React Flow hands out a state with every field null.
 - The change middleware runs on every change that is reported, of nodes and edges. React Flow runs it on drags and on the methods that change nodes, not on selection, measuring or deletion, and on no edge. `set_nodes`, `set_edges` and the edge that an uncontrolled flow adds on connect report no change and skip it.

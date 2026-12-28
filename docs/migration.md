@@ -68,7 +68,7 @@ Listen with `cx.subscribe(&flow, ..)`; each handler is a variant of `FlowEvent`.
 
 | Handlers | Variants |
 |---|---|
-| `onNodesChange`, `onEdgesChange` | `NodesChange`, `EdgesChange` |
+| `onNodesChange`, `onEdgesChange` | `NodesChange`, `EdgesChange`, each with a `Vec` of changes instead of a changeset |
 | `onNodeClick`, `onNodeDoubleClick`, `onNodeContextMenu` | `NodeClick`, `NodeDoubleClick`, `NodeContextMenu` |
 | `onNodeMouseEnter`, `onNodeMouseMove`, `onNodeMouseLeave` | `NodeMouseEnter`, `NodeMouseMove`, `NodeMouseLeave` |
 | `onNodeDragStart`, `onNodeDrag`, `onNodeDragStop` | `NodeDragStart`, `NodeDrag`, `NodeDragStop` |
@@ -121,7 +121,7 @@ The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionO
 | `useNodes`, `useEdges` | `nodes()`, `edges()` |
 | `useNode`, `useInternalNode`, `useInternalNodes` | `node_lookup()` |
 | `useEdge` | `edge_lookup()` |
-| `useNodesState`, `useEdgesState` | `default_nodes` and `default_edges`, or your own list: apply the `Vec` of `NodesChange` with `NodeChangeset::new(changes).apply_to(&nodes)` (edges: `EdgeChangeset`) and hand the result to `set_nodes` |
+| `useNodesState`, `useEdgesState` | `default_nodes` and `default_edges`, or your own list: apply the `Vec` of `NodesChange` with `NodeChangeset::new(changes.clone()).apply_to(&nodes)` (edges: `EdgeChangeset`) and hand the result to `set_nodes` |
 | `useNodesData`, `useEdgesData` | `get_nodes_data`, `get_edges_data`; `Flow::observe_nodes_data`, `Flow::observe_edges_data` |
 | `useNodeConnections` | `get_node_connections`, `Flow::observe_node_connections` |
 | `useNodesInitialized` | `nodes_initialized(include_hidden)` |
@@ -147,7 +147,7 @@ The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionO
 | `getConnectedEdges`, `getIncomers`, `getOutgoers` | `get_connected_edges`, `get_incomers`, `get_outgoers` |
 | `getNodesBounds`, `getViewportForBounds` | `get_nodes_bounds`, `get_viewport_for_bounds` |
 | `isNode`, `isEdge` | none, `Node` and `Edge` are types |
-| `NodeChangeset.applyTo`, `EdgeChangeset.applyTo` | `NodeChangeset::new(changes).apply_to(&nodes)`, the same for edges; `changes` is the `Vec` that `FlowEvent::NodesChange` holds |
+| `NodeChangeset.applyTo`, `EdgeChangeset.applyTo` | `NodeChangeset::new(changes.clone()).apply_to(&nodes)`, the same for edges; `changes` is the `Vec` that `FlowEvent::NodesChange` holds |
 
 ## Types
 
