@@ -134,6 +134,7 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 - `on_before_delete` returns a gpui `Task` with an `OnBeforeDeleteResult`.
 - `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar`, `NodeResizer` and `ViewportPortal` go into `FlowProps::layers`. The toolbars and the resizer take an id.
 - Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`.
+- The "React Flow" attribution is off by default, unlike in React Flow. `attribution_position: Some(PanelPosition::BottomRight)` shows it where React Flow does.
 
 Not supported yet: focus and tab order of single nodes and edges, touch.
 
@@ -148,5 +149,7 @@ If gpui-flow is useful to you, you can support its development on [GitHub Sponso
 ## License
 
 MIT, see [LICENSE](LICENSE). Parts are derived from xyflow, Copyright (c) 2019-2025 webkid GmbH.
+
+gpui-flow ports [xyflow](https://github.com/xyflow/xyflow) (React Flow). Its authors ask to keep the attribution unless you support them with [React Flow Pro](https://reactflow.dev/remove-attribution); if you show their work in your app, turn it on or support them.
 
 The icons in `crates/gpui-flow/icons` are from [Lucide](https://lucide.dev) (ISC, some MIT), see [their license](crates/gpui-flow/icons/LICENSE).

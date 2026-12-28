@@ -16,7 +16,8 @@ use crate::{
     BaseEdge, ConnectableHandles, ConnectionLineProps, DragItems, Edge, EdgeData, EdgeProps,
     FlowEvent, FlowProps, HandleRef, Node, NodeData, PanZoom, TransitionOptions,
     canvas::FlowCanvas,
-    edges::{built_in_type, get_edge_path},
+    components::attribution,
+    edges::{built_in_type, edge_path_with, get_edge_path},
     interaction::{Gesture, Press},
     nodes::RenderedDragHandle,
 };
@@ -231,7 +232,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             None => {
                 let line_type = built_in_type(edge_type).unwrap_or_default();
-                BaseEdge::from_edge(edge, get_edge_path(line_type, position))
+                let options = edge.path_options.unwrap_or_default();
+                BaseEdge::from_edge(edge, edge_path_with(line_type, position, options))
             }
         })
     }
@@ -816,10 +818,16 @@ impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
             .overflow_hidden()
             .bg(self.props.theme.background);
         pane.style().refine(&self.props.style);
+        let attribution = self
+            .props
+            .attribution_position
+            .filter(|_| !self.props.hide_attribution)
+            .map(|position| attribution(position, &self.props.theme));
         pane.track_focus(&self.focus_handle)
             .key_context("Flow")
             .on_key_down(cx.listener(Self::on_key_down))
             .on_key_up(cx.listener(Self::on_key_up))
             .child(FlowCanvas::new(cx.entity()))
+            .children(attribution)
     }
 }

@@ -62,7 +62,7 @@ export	system	XYDrag	recorded:crates/gpui-flow-core/tests/recorded/interaction.j
 export	system	XYHandle	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 export	system	XYMinimap	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
 export	system	XYPanZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-export	system	XYResizer	exists:XYResizer
+export	system	XYResizer	ported:crates/gpui-flow/src/tests/components.rs::a_child_resized_past_the_edge_grows_its_parent
 export	system	XY_RESIZER_HANDLE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	XY_RESIZER_LINE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	addChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
@@ -95,7 +95,7 @@ export	system	getConnectionLookupKey	recorded:crates/gpui-flow-core/tests/record
 export	system	getConnectionStatus	pending
 export	system	getConnectionsFromLookup	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getDeselectionChanges	recorded:crates/gpui-flow-core/tests/recorded/changes.json
-export	system	getDimensions	exists:Flow::dimensions
+export	system	getDimensions	n/a:reads offsetWidth and offsetHeight of a DOM element
 export	system	getEdgeId	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEdgePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEdgeToolbarTransform	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
@@ -124,7 +124,7 @@ export	system	handleExpandParent	recorded:crates/gpui-flow-core/tests/recorded/g
 export	system	hasReliableModifierState	n/a:DOM or browser API
 export	system	infiniteExtent	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	initialConnection	exists:Flow::connection
-export	system	isAttributionVisible	pending
+export	system	isAttributionVisible	n/a:DOM check behind the console warning for a hidden attribution; here it is off by default
 export	system	isCoordinateExtent	n/a:tells JavaScript values apart
 export	system	isEdgeBase	n/a:tells JavaScript values apart
 export	system	isEdgeVisible	recorded:crates/gpui-flow-core/tests/recorded/graph.json
@@ -151,7 +151,7 @@ export	system	nodeToRect	recorded:crates/gpui-flow-core/tests/recorded/exports.j
 export	system	oppositePosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	panBy	exists:pan_by
 export	system	parseKeyCombination	pending
-export	system	parsePixelValue	pending
+export	system	parsePixelValue	n/a:reads CSS length strings; sizes are numbers here
 export	system	pointToRendererPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	positionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	pressKey	pending
@@ -361,7 +361,7 @@ field	NodeHandle	width	exists:NodeHandle::width
 field	NodeHandle	x	exists:NodeHandle::x
 field	NodeHandle	y	exists:NodeHandle::y
 field	ProOptions	account	n/a:not read by xyflow
-field	ProOptions	hideAttribution	pending
+field	ProOptions	hideAttribution	ported:crates/gpui-flow/src/tests/components.rs::the_attribution_is_off_by_default_and_can_be_hidden
 field	ViewportHelperFunctionOptions	duration	exists:TransitionOptions::duration
 field	ViewportHelperFunctionOptions	ease	exists:TransitionOptions::ease
 field	ViewportHelperFunctionOptions	interpolate	exists:TransitionOptions::interpolate
@@ -493,7 +493,7 @@ prop	EdgeProps	labelShowBg	exists:EdgeProps::edge
 prop	EdgeProps	labelStyle	exists:EdgeProps::edge
 prop	EdgeProps	markerEnd	exists:EdgeProps::edge
 prop	EdgeProps	markerStart	exists:EdgeProps::edge
-prop	EdgeProps	pathOptions	pending
+prop	EdgeProps	pathOptions	ported:crates/gpui-flow/src/tests/edges.rs::path_options_shape_the_built_in_edges
 prop	EdgeProps	selectable	pending
 prop	EdgeProps	selected	exists:EdgeProps::selected
 prop	EdgeProps	source	exists:EdgeProps::edge
@@ -608,7 +608,7 @@ prop	NodeToolbarProps	offset	exists:NodeToolbar::offset
 prop	NodeToolbarProps	position	exists:NodeToolbar::position
 prop	PanelProps	position	exists:Panel::new
 prop	ReactFlowProps	ariaLabelConfig	pending
-prop	ReactFlowProps	attributionPosition	pending
+prop	ReactFlowProps	attributionPosition	ported:crates/gpui-flow/src/tests/components.rs::the_attribution_sits_at_its_position
 prop	ReactFlowProps	autoPanOnConnect	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	autoPanOnNodeDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 prop	ReactFlowProps	autoPanOnNodeFocus	pending
@@ -712,7 +712,7 @@ prop	ReactFlowProps	panOnScrollMode	recorded:crates/gpui-flow/src/tests/recorded
 prop	ReactFlowProps	panOnScrollSpeed	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	paneDragThreshold	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	preventScrolling	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-prop	ReactFlowProps	proOptions	pending
+prop	ReactFlowProps	proOptions	exists:FlowProps::hide_attribution
 prop	ReactFlowProps	reconnectRadius	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	selectNodesOnDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 prop	ReactFlowProps	selectionKeyCode	pending

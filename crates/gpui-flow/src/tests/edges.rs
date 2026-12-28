@@ -131,3 +131,75 @@ fn edges_end_at_the_drawn_handles(cx: &mut TestAppContext) {
         }
     }
 }
+
+/// Each built-in type takes the options that its React component passes on. The path functions
+/// with options are compared with xyflow in `gpui-flow-core/tests/recorded.rs`.
+#[gpui::test]
+fn path_options_shape_the_built_in_edges(cx: &mut TestAppContext) {
+    let options = PathOptions {
+        curvature: Some(0.8),
+        offset: Some(35.0),
+        border_radius: Some(0.0),
+        step_position: Some(0.2),
+    };
+    let props = FlowProps {
+        default_edges: Some(Vec::new()),
+        ..abc()
+    };
+    let mut test = Test::new(props, cx);
+    let edge = |kind: &str, path_options| Edge {
+        r#type: Some(kind.into()),
+        path_options,
+        ..Edge::new("a-c", "a", "c")
+    };
+    test.update(|flow, _| {
+        let path = |flow: &Flow, edge| flow.base_edge(&Arc::new(edge)).unwrap().path;
+        let p = flow.edge_position(&edge("default", None)).unwrap();
+        let step = |border_radius, offset, step_position| {
+            get_smooth_step_path(GetSmoothStepPathParams {
+                source_x: p.source_x,
+                source_y: p.source_y,
+                source_position: p.source_position,
+                target_x: p.target_x,
+                target_y: p.target_y,
+                target_position: p.target_position,
+                border_radius,
+                offset,
+                step_position,
+                ..GetSmoothStepPathParams::default()
+            })
+        };
+        let bezier = get_bezier_path(GetBezierPathParams {
+            source_x: p.source_x,
+            source_y: p.source_y,
+            source_position: p.source_position,
+            target_x: p.target_x,
+            target_y: p.target_y,
+            target_position: p.target_position,
+            curvature: 0.8,
+        });
+        let smooth = step(0.0, 35.0, 0.2);
+        // `StepEdge` only passes on the offset
+        let stepped = step(0.0, 35.0, 0.5);
+        assert_eq!(path(flow, edge("default", Some(options))), bezier);
+        assert_eq!(path(flow, edge("smoothstep", Some(options))), smooth);
+        assert_eq!(path(flow, edge("step", Some(options))), stepped);
+        for kind in ["straight", "simplebezier"] {
+            let with = path(flow, edge(kind, Some(options)));
+            assert_eq!(with, path(flow, edge(kind, None)), "{kind}");
+        }
+
+        // `{ ...defaultEdgeOptions, ...edge }`: the object of the edge replaces the default one
+        flow.props.default_edge_options = Some(DefaultEdgeOptions {
+            path_options: Some(options),
+            ..DefaultEdgeOptions::default()
+        });
+        assert_eq!(path(flow, edge("smoothstep", None)), smooth);
+        let own = PathOptions {
+            border_radius: Some(9.0),
+            ..PathOptions::default()
+        };
+        let expected = step(9.0, 20.0, 0.5);
+        assert_eq!(path(flow, edge("smoothstep", Some(own))), expected);
+    });
+}

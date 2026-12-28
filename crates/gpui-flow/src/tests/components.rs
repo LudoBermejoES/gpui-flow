@@ -202,3 +202,321 @@ fn resizer_changes_size_and_position(cx: &mut TestAppContext) {
     test.move_to(at(300.0, 300.0), NONE);
     assert_eq!(size_of(&mut test, "a"), (150.0, 60.0));
 }
+
+/// The minimap cases of `minimap.spec.ts`: a third node is hidden.
+#[gpui::test]
+fn minimap_shows_the_visible_nodes_and_viewport(cx: &mut TestAppContext) {
+    let props = FlowProps {
+        default_nodes: Some(vec![
+            node("a", 100.0, 100.0),
+            node("b", 400.0, 300.0),
+            Node {
+                hidden: Some(true),
+                ..node("hidden", 700.0, 100.0)
+            },
+        ]),
+        ..FlowProps::default()
+    };
+    let mut test = Test::new(props, cx);
+    let flow = test.flow.clone();
+    let shown = |test: &mut Test| {
+        test.cx.update(|_, cx| {
+            let nodes = MiniMap::new(&flow).nodes(cx);
+            let at = |(node, rect): (Arc<Node<()>>, Rect)| (node.id.clone(), rect.x, rect.y);
+            nodes.into_iter().map(at).collect::<Vec<_>>()
+        })
+    };
+    let visible = |test: &mut Test| test.cx.update(|_, cx| MiniMap::new(&flow).view(cx).view_bb);
+    let rect = |x, y, width, height| Rect {
+        x,
+        y,
+        width,
+        height,
+    };
+    let a = ("a".to_string(), 100.0, 100.0);
+    let b = ("b".to_string(), 400.0, 300.0);
+    assert_eq!(shown(&mut test), [a, b.clone()]);
+    assert_eq!(visible(&mut test), rect(0.0, 0.0, 800.0, 600.0));
+
+    test.drag(at(150.0, 120.0), at(250.0, 170.0), NONE);
+    assert_eq!(shown(&mut test), [("a".to_string(), 200.0, 150.0), b]);
+
+    test.press(at(700.0, 500.0), NONE);
+    test.move_to(at(800.0, 550.0), NONE);
+    test.cx
+        .simulate_mouse_up(at(800.0, 550.0), MouseButton::Left, NONE);
+    assert_eq!(visible(&mut test), rect(-100.0, -50.0, 800.0, 600.0));
+    test.update(|flow, cx| flow.zoom_to(2.0, TransitionOptions::default(), cx));
+    // zoomed around the center of the pane
+    assert_eq!(visible(&mut test), rect(100.0, 100.0, 400.0, 300.0));
+}
+
+/// `minimap-size.ts`: the size is the one of the element, and the view box keeps its ratio.
+#[gpui::test]
+fn minimap_takes_its_width_and_height(cx: &mut TestAppContext) {
+    let minimap = |flow: &Entity<Flow>| MiniMap {
+        width: 240.0,
+        height: 180.0,
+        ..MiniMap::new(flow)
+    };
+    let mut test = Test::new(with_layer(minimap), cx);
+    let flow = test.flow.clone();
+    let view = test.cx.update(|_, cx| minimap(&flow).view(cx));
+    // the pane is in view: 800 / 240 flow units per pixel and 5 of those pixels around it
+    let around = 5.0 * 800.0 / 240.0;
+    let expected = [-around, -around, 800.0 + 2.0 * around, 600.0 + 2.0 * around];
+    let Rect {
+        x,
+        y,
+        width,
+        height,
+    } = view.view_box;
+    for (value, expected) in [x, y, width, height].into_iter().zip(expected) {
+        assert!((value - expected).abs() < 1e-9, "{value} {expected}");
+    }
+    // the bottom right corner of a panel, 15 pixels from the one of the window
+    let inside = at(800.0 - 15.0 - 239.0, 600.0 - 15.0 - 179.0);
+    let outside = at(800.0 - 15.0 - 242.0, 600.0 - 15.0 - 179.0);
+    test.drag(outside, outside - at(20.0, 0.0), NONE);
+    assert_ne!(
+        test.viewport(),
+        Viewport::default(),
+        "beside it is the pane"
+    );
+    test.update(|flow, cx| {
+        flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+    });
+    test.drag(inside, inside + at(20.0, 20.0), NONE);
+    assert_eq!(
+        test.viewport(),
+        Viewport::default(),
+        "the minimap keeps the drag"
+    );
+}
+
+/// `toggles the interactivity` and the disabled zoom buttons.
+#[gpui::test]
+fn controls_lock_the_flow_and_disable_zoom(cx: &mut TestAppContext) {
+    let zooms = Rc::new(Cell::new(0));
+    let zooms_out = Rc::new(Cell::new(0));
+    let (log, log_out) = (zooms.clone(), zooms_out.clone());
+    let controls = move |flow: &Entity<Flow>| {
+        let (log, log_out) = (log.clone(), log_out.clone());
+        Controls {
+            on_zoom_in: Some(Rc::new(move |_, _| log.set(log.get() + 1))),
+            on_zoom_out: Some(Rc::new(move |_, _| log_out.set(log_out.get() + 1))),
+            ..Controls::new(flow)
+        }
+    };
+    let mut test = Test::new(with_layer(controls), cx);
+    let button = |index: f32| at(28.0, 600.0 - 15.0 - 104.0 + 13.0 + 26.0 * index);
+    let node = at(150.0, 120.0);
+
+    test.click(button(3.0), NONE);
+    test.click(node, NONE);
+    test.drag(node, node + at(100.0, 100.0), NONE);
+    assert!(test.selected().is_empty());
+    assert_eq!(test.position("a"), (100.0, 100.0));
+    // the drag panned the pane instead
+    test.update(|flow, cx| {
+        flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+    });
+
+    test.click(button(3.0), NONE);
+    test.click(node, NONE);
+    assert_eq!(test.selected(), ["a"]);
+    test.drag(node, node + at(100.0, 100.0), NONE);
+    assert_eq!(test.position("a"), (200.0, 200.0));
+
+    test.update(|flow, cx| flow.zoom_to(2.0, TransitionOptions::default(), cx));
+    test.click(button(0.0), NONE);
+    assert_eq!((zooms.get(), test.viewport().zoom), (0, 2.0));
+    test.update(|flow, cx| flow.zoom_to(0.5, TransitionOptions::default(), cx));
+    test.click(button(1.0), NONE);
+    assert_eq!((zooms_out.get(), test.viewport().zoom), (0, 0.5));
+    test.click(button(0.0), NONE);
+    assert_eq!(zooms.get(), 1);
+}
+
+/// `fits the view`: `b` starts outside of the pane.
+#[gpui::test]
+fn controls_fit_the_view(cx: &mut TestAppContext) {
+    let props = FlowProps {
+        default_nodes: Some(vec![node("a", 300.0, 100.0), node("b", 1500.0, 900.0)]),
+        default_edges: Some(Vec::new()),
+        ..with_layer(Controls::new)
+    };
+    let mut test = Test::new(props, cx);
+    test.click(at(28.0, 600.0 - 15.0 - 104.0 + 13.0 + 52.0), NONE);
+    let viewport = test.viewport();
+    for (x, y) in [(300.0, 100.0), (1600.0, 940.0)] {
+        let (x, y) = (
+            x * viewport.zoom + viewport.x,
+            y * viewport.zoom + viewport.y,
+        );
+        assert!(
+            (0.0..=800.0).contains(&x) && (0.0..=600.0).contains(&y),
+            "{x} {y}"
+        );
+    }
+}
+
+/// `resize-expand-parent.ts`: drags the top left handle of the child `distance` to the left and
+/// returns parent and child as `[x, width]`, the child relative to its parent.
+fn resize_child_to_the_left(distance: f32, cx: &mut TestAppContext) -> [[f64; 2]; 2] {
+    let parent = Node {
+        width: Some(400.0),
+        height: Some(300.0),
+        ..node("parent", 100.0, 100.0)
+    };
+    let child = Node {
+        parent_id: Some("parent".into()),
+        expand_parent: Some(true),
+        height: Some(60.0),
+        ..node("child", 20.0, 20.0)
+    };
+    let props = FlowProps {
+        default_nodes: Some(vec![parent, child]),
+        default_edges: Some(Vec::new()),
+        snap_to_grid: true,
+        snap_grid: [20.0, 20.0],
+        ..with_layer(|flow| NodeResizer {
+            boundaries: ResizeBoundaries {
+                min_width: 20.0,
+                min_height: 20.0,
+                ..ResizeBoundaries::default()
+            },
+            ..NodeResizer::new(flow, "child")
+        })
+    };
+    let mut test = Test::new(props, cx);
+    let start = at(120.0, 120.0);
+    test.press(start, NONE);
+    // in ten steps like the spec, so that moves follow the one that grew the parent
+    for step in 1..=10 {
+        test.move_to(start - at(distance * step as f32 / 10.0, 0.0), NONE);
+    }
+    test.cx
+        .simulate_mouse_up(start - at(distance, 0.0), MouseButton::Left, NONE);
+    ["parent", "child"].map(|id| [test.position(id).0, size_of(&mut test, id).0])
+}
+
+#[gpui::test]
+fn a_child_resized_to_the_edge_of_its_parent_stays_inside(cx: &mut TestAppContext) {
+    let [parent, child] = resize_child_to_the_left(20.0, cx);
+    assert_eq!(parent, [100.0, 400.0]);
+    assert_eq!(child, [0.0, 120.0]);
+}
+
+#[gpui::test]
+fn a_child_resized_past_the_edge_grows_its_parent(cx: &mut TestAppContext) {
+    let [parent, child] = resize_child_to_the_left(40.0, cx);
+    // the parent grows to the left and keeps its right edge at 500
+    assert_eq!(parent, [80.0, 420.0]);
+    assert_eq!(child, [0.0, 140.0]);
+}
+
+/// `node-toolbar.spec.ts`: every position and alignment, with the checks of the spec.
+#[gpui::test]
+fn node_toolbars_are_at_their_side_and_alignment(cx: &mut TestAppContext) {
+    const POSITIONS: [Position; 4] = [
+        Position::Top,
+        Position::Right,
+        Position::Bottom,
+        Position::Left,
+    ];
+    const ALIGNS: [Align; 3] = [Align::Start, Align::Center, Align::End];
+    // the content of the toolbar is 60x20
+    for position in POSITIONS {
+        for align in ALIGNS {
+            let props = with_layer(move |flow| {
+                NodeToolbar {
+                    is_visible: Some(true),
+                    position,
+                    align,
+                    ..NodeToolbar::new(flow, ["a"])
+                }
+                .child(content())
+            });
+            let test = Test::new(props, cx);
+            let toolbar = test.cx.debug_bounds("content").unwrap();
+            let node = Bounds::new(at(100.0, 100.0), size(px(100.0), px(40.0)));
+            let (x, y) = (toolbar.origin.x, toolbar.origin.y);
+            let (beside, along) = match position {
+                Position::Top => (y < node.top(), true),
+                Position::Bottom => (y > node.top(), true),
+                Position::Right => (x > node.left(), false),
+                Position::Left => (x < node.left(), false),
+            };
+            assert!(beside, "{position:?} {align:?}: {toolbar:?}");
+            let of = |bounds: Bounds<Pixels>| {
+                let (start, length) = if along {
+                    (bounds.left(), bounds.size.width)
+                } else {
+                    (bounds.top(), bounds.size.height)
+                };
+                match align {
+                    Align::Start => start,
+                    Align::Center => start + length / 2.0,
+                    Align::End => start + length,
+                }
+            };
+            assert_eq!(of(toolbar), of(node), "{position:?} {align:?}");
+        }
+    }
+}
+
+#[gpui::test]
+fn the_attribution_is_off_by_default_and_can_be_hidden(cx: &mut TestAppContext) {
+    let test = Test::new(abc(), cx);
+    assert_eq!(test.cx.debug_bounds("attribution"), None);
+    let props = FlowProps {
+        attribution_position: Some(PanelPosition::BottomRight),
+        hide_attribution: true,
+        ..abc()
+    };
+    let test = Test::new(props, cx);
+    assert_eq!(test.cx.debug_bounds("attribution"), None);
+}
+
+#[gpui::test]
+fn the_attribution_sits_at_its_position(cx: &mut TestAppContext) {
+    use PanelPosition::*;
+    // where it starts and ends, as parts of the space that it leaves free in the pane
+    for (position, x, y) in [
+        (TopLeft, 0.0, 0.0),
+        (TopCenter, 0.5, 0.0),
+        (TopRight, 1.0, 0.0),
+        (CenterLeft, 0.0, 0.5),
+        (CenterRight, 1.0, 0.5),
+        (BottomLeft, 0.0, 1.0),
+        (BottomCenter, 0.5, 1.0),
+        (BottomRight, 1.0, 1.0),
+    ] {
+        let props = FlowProps {
+            attribution_position: Some(position),
+            ..abc()
+        };
+        let mut test = Test::new(props, cx);
+        let bounds = test.cx.debug_bounds("attribution").unwrap();
+        let expected = (
+            (px(800.0) - bounds.size.width) * x,
+            (px(600.0) - bounds.size.height) * y,
+        );
+        let off = |a: Pixels, b: Pixels| (a - b).abs() > px(1.0);
+        assert!(
+            !off(bounds.origin.x, expected.0) && !off(bounds.origin.y, expected.1),
+            "{position:?}: {bounds:?}"
+        );
+        // it keeps the click from the pane and opens the page of React Flow
+        test.take_events();
+        test.click(bounds.center(), NONE);
+        assert!(test.take_events().is_empty(), "{position:?}");
+        let url = test.cx.opened_url();
+        assert_eq!(
+            url.as_deref(),
+            Some("https://reactflow.dev"),
+            "{position:?}"
+        );
+    }
+}
