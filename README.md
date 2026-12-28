@@ -1,6 +1,6 @@
 # gpui-flow
 
-A port of [React Flow](https://github.com/xyflow/xyflow) to [gpui](https://github.com/zed-industries/gpui).
+Node based editors for [gpui](https://github.com/zed-industries/gpui): flowcharts, workflow editors, database diagrams and more.
 
 [![The workflow editor example](docs/workflow.png)](https://alexnguyen03.github.io/gpui-flow/?example=workflow)
 
@@ -23,21 +23,21 @@ A window with two connected nodes:
 
 ```rust
 use gpui::{App, SharedString, WindowOptions, prelude::*};
-use gpui_flow::{Edge, Node, ReactFlow, ReactFlowProps, XYPosition};
+use gpui_flow::{Edge, Flow, FlowProps, Node, XYPosition};
 
 fn main() {
     gpui_platform::application().run(|cx: &mut App| {
-        let props = ReactFlowProps::<SharedString> {
+        let props = FlowProps::<SharedString> {
             default_nodes: Some(vec![
                 Node::new("1", XYPosition { x: 0.0, y: 0.0 }, "Hello".into()),
                 Node::new("2", XYPosition { x: 100.0, y: 100.0 }, "World".into()),
             ]),
             default_edges: Some(vec![Edge::new("1-2", "1", "2")]),
             fit_view: true,
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
         cx.open_window(WindowOptions::default(), |_, cx| {
-            cx.new(|cx| ReactFlow::new(props, cx))
+            cx.new(|cx| Flow::new(props, cx))
         })
         .detach_and_log_err(cx);
     });
@@ -64,24 +64,24 @@ let theme = FlowTheme::from(ThemeTokens {
 let theme = FlowTheme { edge_selected: my_theme.warning, ..theme };
 ```
 
-Set it as `ReactFlowProps::theme`. When the theme of your app changes, set `flow.props.theme` again and call `cx.notify()`, as the [themes example](crates/gpui-flow/examples/themes.rs) does. Fonts come from the elements around the flow. Custom nodes read the same colors from `NodeProps::theme`.
+Set it as `FlowProps::theme`. When the theme of your app changes, set `flow.props.theme` again and call `cx.notify()`, as the [themes example](crates/gpui-flow/examples/themes.rs) does. Fonts come from the elements around the flow. Custom nodes read the same colors from `NodeProps::theme`.
 
 ## Your own look
 
-Everything the flow draws can be restyled or replaced. What you leave alone keeps the look of React Flow. The [custom look example](crates/gpui-flow/examples/custom.rs) uses most of it.
+Everything the flow draws can be restyled or replaced. What you leave alone keeps the default look. The [custom look example](crates/gpui-flow/examples/custom.rs) uses most of it.
 
 [![The custom look example](docs/custom.png)](https://alexnguyen03.github.io/gpui-flow/?example=custom)
 
 | What | Restyle it | Replace it |
 |---|---|---|
-| All colors | `ReactFlowProps::theme`, from `ThemeTokens` | |
+| All colors | `FlowProps::theme`, from `ThemeTokens` | |
 | Pane | `style`, `cursors` | `layers` below, between and above nodes and edges |
 | One node | `Node::new(..).bg(color).rounded_lg()`, any method of `gpui::Styled` | `node_types` |
 | All nodes of a built-in type | `node_types` with `BuiltInNode` | `node_types` with the name of the type |
 | Handles | any method of `gpui::Styled`, `BuiltInNode::handle_style` | their children, e.g. an icon |
 | Edges | `Edge::style`: color, width, dashes, line cap | `edge_types`, with `BaseEdge::painter` to paint the line yourself |
 | Edge labels | `label_style`, `label_bg_style` | `BaseEdge::label_renderers` |
-| Markers | `EdgeMarker` | `ReactFlowProps::markers` and `EdgeMarkerType::Custom` |
+| Markers | `EdgeMarker` | `FlowProps::markers` and `EdgeMarkerType::Custom` |
 | Connection line | `connection_line_style` | `connection_line_component` |
 | Selection | `selection_style`, `nodes_selection_style` | a layer that reads `user_selection_rect()` and `nodes_selection_bounds()` |
 | `Controls` | any method of `gpui::Styled`, `button_style`, `tooltip` | `buttons`, or a `Panel` of your own |
@@ -92,8 +92,8 @@ Renderers of nodes and edges, and the connection line, can read the flow. A node
 
 ## Crates
 
-- `crates/gpui-flow-core`: the UI independent part (types, changesets, graph helpers, edge paths, sub flows), ported from `packages/system` of xyflow (`@xyflow/system` 1.0.2, commit `69efc8e`).
-- `crates/gpui-flow`: the `ReactFlow` entity for gpui 0.3.0, ported from `packages/react`. It has nodes, edges, pan and zoom, dragging, selecting and connecting.
+- `crates/gpui-flow-core`: the UI independent part (types, changesets, graph helpers, edge paths, sub flows).
+- `crates/gpui-flow`: the `Flow` entity for gpui 0.3.0. It has nodes, edges, pan and zoom, dragging, selecting and connecting.
 - `crates/gpui-flow-demo`: the examples on a web page. It is not published to crates.io.
 
 ## Examples
@@ -119,22 +119,21 @@ cargo run -p gpui-flow --example workflow
 
 The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flow/>, with WebGPU or WebGL2. To run that page locally, install [Trunk](https://trunkrs.dev) and the `wasm32-unknown-unknown` target, then run `trunk serve` in `crates/gpui-flow-demo`.
 
-## Differences from React Flow
+## Good to know
 
-- `on*` callbacks are `FlowEvent`s, listen with `cx.subscribe`. The methods of `useReactFlow()` are on the entity.
-- For a controlled viewport, set `ReactFlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
+- What happens in a flow is reported as `FlowEvent`s, listen with `cx.subscribe`. The methods to read and change a flow are on the entity.
+- For a controlled viewport, set `FlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
 - gpui cannot scale an element tree, so nodes render at the current zoom. In a custom node, use lengths in rem or `NodeProps::px`.
-- Markers have the color of their edge, unless they or `default_marker_color` set one. The original draws them gray.
+- Markers have the color of their edge, unless they or `default_marker_color` set one. Marker colors are hex strings (`#ff0072`). A marker with a custom id is a `CustomMarker` in `FlowProps::markers`.
 - `style` of a node is a gpui `StyleRefinement` whose pixels are flow units. The built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for.
-- A connection line component returns a `BaseEdge`, like a custom edge.
-- `nodrag`, `nopan` and `nowheel` are `.occlude()` on the element.
-- `dragHandle` is a name instead of a CSS selector. Add `NodeProps::drag_handle(name)` as a child to the elements a node can be dragged by.
-- `onBeforeDelete` returns a gpui `Task` with an `OnBeforeDeleteResult`.
-- `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar`, `NodeResizer` and `ViewportPortal` are not children of the flow or of a node. They go into `ReactFlowProps::layers`, and the toolbars and the resizer take an id.
-- A custom edge returns a `BaseEdge`. Its `label` is the `EdgeText`, and its `label_renderers` replace `<EdgeLabelRenderer>`. Its `painter` paints the line itself. Marker colors are hex strings (`#ff0072`). A marker with a custom id is a `CustomMarker` in `ReactFlowProps::markers` instead of an SVG `<marker>`.
-- Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`. The original looks for an `onReconnect` handler instead, a `FlowEvent` cannot tell whether anyone listens.
+- A custom edge and a connection line component return a `BaseEdge`. Its `label` is an `EdgeText`, its `label_renderers` add any element, and its `painter` paints the line itself.
+- To keep an element in a node from dragging, panning or zooming, add `.occlude()` to it.
+- To drag a node only by some of its elements, set `drag_handle` to a name and add `NodeProps::drag_handle(name)` as a child to those elements.
+- `on_before_delete` returns a gpui `Task` with an `OnBeforeDeleteResult`.
+- `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar`, `NodeResizer` and `ViewportPortal` go into `FlowProps::layers`. The toolbars and the resizer take an id.
+- Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`.
 
-Not ported yet: focus and tab order of single nodes and edges, touch. [docs/api-parity.md](docs/api-parity.md) lists every API.
+Not supported yet: focus and tab order of single nodes and edges, touch.
 
 ## Contributing
 
@@ -146,6 +145,6 @@ If gpui-flow is useful to you, you can support its development on [GitHub Sponso
 
 ## License
 
-MIT. This is a derivative work of xyflow, Copyright (c) 2019-2025 webkid GmbH. See [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Parts are derived from xyflow, Copyright (c) 2019-2025 webkid GmbH.
 
 The icons in `crates/gpui-flow/icons` are from [Lucide](https://lucide.dev) (ISC, some MIT), see [their license](crates/gpui-flow/icons/LICENSE).

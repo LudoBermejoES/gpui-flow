@@ -1,4 +1,4 @@
-//! Port of `examples/react/src/examples/Basic` without background, minimap and controls.
+//! Four nodes, and buttons that change them.
 //!
 //! `cargo run -p gpui-flow --example basic`
 
@@ -11,8 +11,8 @@ use gpui::{
     App, Context, Entity, Focusable, SharedString, Window, WindowOptions, div, prelude::*, px, rgb,
 };
 use gpui_flow::{
-    Edge, FitViewOptionsBase, FlowEvent, FlowTheme, Node, Padding, PaddingSides, PaddingWithUnit,
-    ReactFlow, ReactFlowProps, TransitionOptions, Viewport, XYPosition,
+    Edge, FitViewOptionsBase, Flow, FlowEvent, FlowProps, FlowTheme, Node, Padding, PaddingSides,
+    PaddingWithUnit, TransitionOptions, Viewport, XYPosition,
 };
 
 fn node(
@@ -24,19 +24,19 @@ fn node(
     Node::new(id, XYPosition { x, y }, label.into())
 }
 
-/// Like `Math.random()`.
+/// From 0 to 1.
 fn random() -> f64 {
     RandomState::new().build_hasher().finish() as f64 / u64::MAX as f64
 }
 
 struct BasicFlow {
-    flow: Entity<ReactFlow<SharedString>>,
+    flow: Entity<Flow<SharedString>>,
     hidden: bool,
 }
 
 impl BasicFlow {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(vec![
                 Node {
                     r#type: Some("input".into()),
@@ -61,7 +61,7 @@ impl BasicFlow {
                     top: Some(PaddingWithUnit::Px(100.0)),
                     left: Some(PaddingWithUnit::Percent(0.0)),
                     right: Some(PaddingWithUnit::Percent(10.0)),
-                    // the number 0.1 upstream, half of 1 - 1 / 1.1
+                    // half of 1 - 1 / 1.1
                     bottom: Some(PaddingWithUnit::Percent(100.0 * 0.1 / 1.1 / 2.0)),
                     ..PaddingSides::default()
                 })),
@@ -70,9 +70,9 @@ impl BasicFlow {
             select_nodes_on_drag: false,
             elevate_nodes_on_select: false,
             node_drag_threshold: 0.0,
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         cx.subscribe(&flow, |_, _, event, _| match event {
             FlowEvent::NodesChange(_)
             | FlowEvent::NodeClick(_)
@@ -96,7 +96,7 @@ impl BasicFlow {
     fn button(
         &self,
         label: &'static str,
-        on_click: impl Fn(&mut ReactFlow<SharedString>, &mut Context<ReactFlow<SharedString>>) + 'static,
+        on_click: impl Fn(&mut Flow<SharedString>, &mut Context<Flow<SharedString>>) + 'static,
     ) -> impl IntoElement {
         let flow = self.flow.clone();
         button(label).on_click(move |_, _, cx| flow.update(cx, |flow, cx| on_click(flow, cx)))

@@ -19,10 +19,10 @@ fn the_style_of_a_node_is_in_flow_units(cx: &mut TestAppContext) {
         .h(px(60.0))
         .border_4();
     let minimum = Node::new("b", XYPosition { x: 0.0, y: 100.0 }, ()).min_w(px(300.0));
-    let props = ReactFlowProps {
+    let props = FlowProps {
         default_nodes: Some(vec![styled, minimum]),
         default_viewport: viewport(2.0),
-        ..ReactFlowProps::default()
+        ..FlowProps::default()
     };
     let mut test = Test::new(props, cx);
     let measured = |test: &mut Test, id: &str| {
@@ -52,10 +52,10 @@ fn built_in_nodes_can_be_extended(cx: &mut TestAppContext) {
             .child(div().size(px(badge)).debug_selector(|| "badge".into()))
             .into_any_element()
     };
-    let props = ReactFlowProps {
+    let props = FlowProps {
         node_types: [("default".to_string(), Rc::new(renderer) as _)].into(),
         default_nodes: Some(vec![node("a", 100.0, 100.0), node("c", 400.0, 300.0)]),
-        ..ReactFlowProps::default()
+        ..FlowProps::default()
     };
     let mut test = Test::new(props, cx);
     let badge = |test: &mut Test| test.cx.debug_bounds("badge").unwrap().size.width;
@@ -83,7 +83,7 @@ fn edges_take_the_style_of_the_edge_then_of_the_defaults(cx: &mut TestAppContext
         label: Some("label".into()),
         ..Edge::new(id, "a", "b")
     };
-    let props = ReactFlowProps {
+    let props = FlowProps {
         default_edges: Some(vec![edge("own", Some(style(3.0))), edge("default", None)]),
         default_edge_options: Some(DefaultEdgeOptions {
             style: Some(style(2.0)),
@@ -121,7 +121,7 @@ fn edges_can_read_the_flow_and_paint_themselves(cx: &mut TestAppContext) {
             ..BaseEdge::new(get_edge_path(ConnectionLineType::Straight, props.position))
         }
     });
-    let props = ReactFlowProps {
+    let props = FlowProps {
         edge_types: [("default".to_string(), renderer)].into(),
         default_viewport: viewport(2.0),
         ..abc()
@@ -151,7 +151,7 @@ fn the_connection_line_can_be_replaced(cx: &mut TestAppContext) {
             ..BaseEdge::new(get_edge_path(ConnectionLineType::Straight, props.position))
         }
     });
-    let props = ReactFlowProps {
+    let props = FlowProps {
         connection_line_component: Some(component),
         ..abc()
     };
@@ -174,7 +174,7 @@ fn the_viewport_portal_moves_and_zooms_with_the_flow(cx: &mut TestAppContext) {
             .child_at(XYPosition { x: 50.0, y: 20.0 }, content)
             .into_any_element()
     };
-    let props = ReactFlowProps {
+    let props = FlowProps {
         layers: vec![(LayerPosition::Background, Rc::new(layer))],
         default_viewport: Viewport {
             x: 10.0,
@@ -200,7 +200,7 @@ fn controls_take_styles(cx: &mut TestAppContext) {
         .rounded_lg()
         .into_any_element()
     };
-    let props = ReactFlowProps {
+    let props = FlowProps {
         layers: vec![(LayerPosition::Foreground, Rc::new(layer))],
         ..abc()
     };
@@ -227,7 +227,7 @@ fn the_theme_can_change_while_running(cx: &mut TestAppContext) {
         *log.borrow_mut() = Some(props.theme);
         BuiltInNode::new("default", props).into_any_element()
     };
-    let props = ReactFlowProps {
+    let props = FlowProps {
         node_types: [("default".to_string(), Rc::new(renderer) as _)].into(),
         ..abc()
     };

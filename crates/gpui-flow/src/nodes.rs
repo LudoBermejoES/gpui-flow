@@ -9,7 +9,7 @@ use gpui::{
 use gpui_flow_core::{Dimensions, HandleType, Position, XYPosition};
 
 use crate::{
-    EdgeData, FlowTheme, HandleConnectable, HandleRef, Node, NodeData, ReactFlow,
+    EdgeData, Flow, FlowTheme, HandleConnectable, HandleRef, Node, NodeData,
     style::{scaled, take_frame},
 };
 
@@ -55,7 +55,7 @@ pub struct NodeProps<N: NodeData, E: EdgeData = ()> {
     pub zoom: f32,
     pub theme: FlowTheme,
     /// To read anything else, e.g. the connection that is being dragged.
-    pub flow: Entity<ReactFlow<N, E>>,
+    pub flow: Entity<Flow<N, E>>,
     /// The size the node has to fill, unknown while it is being measured.
     pub(crate) measured: Option<Dimensions>,
     pub(crate) handles: HandleCollector,
@@ -98,7 +98,7 @@ impl<N: NodeData, E: EdgeData> NodeProps<N, E> {
         .into_any_element()
     }
 
-    /// `<Handle type position />`. The element it is added to has to be `relative()`. gpui
+    /// A handle at a side of the node. The element it is added to has to be `relative()`. gpui
     /// paints the border of that element above the handle.
     pub fn handle(&self, r#type: HandleType, position: Position) -> Handle {
         Handle {

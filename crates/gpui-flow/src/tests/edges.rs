@@ -9,7 +9,7 @@ fn the_label_belongs_to_its_edge(cx: &mut TestAppContext) {
         label_show_bg: Some(show_bg),
         ..Edge::new(id, "a", target)
     };
-    let props = ReactFlowProps {
+    let props = FlowProps {
         default_edges: Some(vec![edge("a-b", "b", true)]),
         ..abc()
     };
@@ -53,7 +53,7 @@ fn custom_edges_render_elements_that_scale_and_take_clicks(cx: &mut TestAppConte
     });
     let mut edges = abc().default_edges.unwrap();
     edges[0].r#type = Some("button".into());
-    let props = ReactFlowProps {
+    let props = FlowProps {
         default_edges: Some(edges),
         edge_types: [("button".to_string(), renderer)].into(),
         ..abc()
@@ -103,11 +103,11 @@ fn edges_end_at_the_drawn_handles(cx: &mut TestAppContext) {
         r#type: Some("custom".into()),
         ..Node::new(id, XYPosition { x, y: 0.0 }, ())
     };
-    let props = ReactFlowProps {
+    let props = FlowProps {
         default_nodes: Some(vec![custom("a", 0.0), custom("b", 200.0)]),
         default_edges: Some(vec![Edge::new("a-b", "a", "b")]),
         node_types: [("custom".to_string(), Rc::new(renderer) as _)].into(),
-        ..ReactFlowProps::default()
+        ..FlowProps::default()
     };
     let mut test = Test::new(props, cx);
     for zoom in [1.0, 0.518, 0.785, 1.189, 1.32, 1.625, 1.803, 2.0] {

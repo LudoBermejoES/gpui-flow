@@ -1,4 +1,4 @@
-//! Port of `utils/connections.test.ts`.
+//! The lookup of connections.
 
 use std::{cell::RefCell, collections::HashSet, sync::Arc};
 

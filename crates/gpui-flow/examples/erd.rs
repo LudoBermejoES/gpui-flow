@@ -1,8 +1,5 @@
-//! A database diagram with the look of the
-//! [Database Schema Node](https://reactflow.dev/ui/components/database-schema-node) of React Flow
-//! UI: every table is a node and every column has a handle on both sides. The keys, and the ends of
-//! the relations, are our own additions. The buttons at the top right draw the ends as `1` and `n`
-//! or as crow's feet.
+//! A database diagram: every table is a node and every column has a handle on both sides. The
+//! buttons at the top right draw the ends of the relations as `1` and `n` or as crow's feet.
 //!
 //! Drag from a column to another one of the same type to add a relation, one of them has to be a
 //! primary key. Drag the end of a relation to move it, or select it and press backspace to remove it.
@@ -17,16 +14,15 @@ use gpui::{
 };
 use gpui_flow::{
     Background, BaseEdge, Connection, ConnectionLineType, Controls, DefaultEdgeOptions, Edge,
-    EdgeLabelRenderer, EdgePosition, EdgeProps, FlowEvent, HandleType, LayerPosition, MiniMap,
-    Node, NodeData, NodeProps, Panel, PanelPosition, PathCommand, Position, ReactFlow,
-    ReactFlowProps, XYPosition, get_edge_path, reconnect_edge,
+    EdgeLabelRenderer, EdgePosition, EdgeProps, FlowEvent, FlowProps, HandleType, LayerPosition,
+    MiniMap, Node, NodeData, NodeProps, Panel, PanelPosition, PathCommand, Position, XYPosition,
+    get_edge_path, reconnect_edge,
 };
 
 // https://lucide.dev, see ../icons/LICENSE
 const KEY: &[u8] = include_bytes!("../icons/key-round.svg");
 const LINK: &[u8] = include_bytes!("../icons/link.svg");
 
-// the default theme of shadcn/ui
 const BORDER: u32 = 0xe5e5e5;
 const FOREGROUND: u32 = 0x0a0a0a;
 const SECONDARY: u32 = 0xf5f5f5;
@@ -176,7 +172,7 @@ struct TableData {
 
 impl NodeData for TableData {}
 
-type Flow = ReactFlow<TableData, RelationData>;
+type Flow = gpui_flow::Flow<TableData, RelationData>;
 
 fn column(table: &str, column: Option<&str>) -> Option<&'static Column> {
     let table = TABLES.iter().find(|it| it.name == table)?;
@@ -279,7 +275,6 @@ fn table_node(
         table,
         foreign_keys,
     } = &props.node.data;
-    // `<BaseHandle />`
     let handle = |r#type, position, id: &str| {
         let offset = props.px(-5.5);
         props
@@ -498,7 +493,7 @@ impl Erd {
         });
         let notation = Rc::new(Cell::new(Notation::Text));
         let edge_notation = notation.clone();
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(nodes.collect()),
             default_edges: Some(edges.into()),
             node_types: [("table".to_string(), Rc::new(table_node) as _)].into(),
@@ -536,10 +531,10 @@ impl Erd {
                     Rc::new(move |flow, _, _| notation_panel(flow, &notation).into_any_element()),
                 ),
             ],
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
         let flow = cx.new(|cx| {
-            let mut flow = ReactFlow::new(props, cx);
+            let mut flow = Flow::new(props, cx);
             update_foreign_keys(&mut flow, cx);
             flow
         });

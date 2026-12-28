@@ -13,12 +13,12 @@ use gpui::{
 use gpui_flow::{
     Background, BaseEdge, BuiltInNode, ConnectionLineProps, ConnectionLineType, Controls,
     CustomMarker, DefaultEdgeOptions, Edge, EdgeLabelRenderer, EdgeMarkerType, EdgePainter,
-    EdgeProps, EdgeStyle, FlowTheme, HandleType, LayerPosition, MarkerPaint, MiniMap, Node,
-    NodeProps, NodeResizer, Path, PathCommand, Position, ReactFlow, ReactFlowProps, Viewport,
-    ViewportPortal, XYPosition, get_edge_path,
+    EdgeProps, EdgeStyle, FlowProps, FlowTheme, HandleType, LayerPosition, MarkerPaint, MiniMap,
+    Node, NodeProps, NodeResizer, Path, PathCommand, Position, Viewport, ViewportPortal,
+    XYPosition, get_edge_path,
 };
 
-type Flow = ReactFlow<SharedString>;
+type Flow = gpui_flow::Flow<SharedString>;
 
 const PINK: u32 = 0xf472b6;
 const CYAN: u32 = 0x22d3ee;
@@ -281,7 +281,7 @@ impl Custom {
             ),
         ]);
 
-        let props = ReactFlowProps {
+        let props = FlowProps {
             default_nodes: Some(vec![
                 // one node with its own style
                 node("gradient", 0.0, 0.0, "Own gradient")
@@ -378,9 +378,9 @@ impl Custom {
             default_viewport: Viewport::default(),
             fit_view: true,
             layers: layers(),
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         };
-        let flow = cx.new(|cx| ReactFlow::new(props, cx));
+        let flow = cx.new(|cx| Flow::new(props, cx));
         window.focus(&flow.focus_handle(cx), cx);
         Self { flow }
     }

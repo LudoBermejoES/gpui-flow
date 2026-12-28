@@ -1,8 +1,7 @@
-//! Port of `packages/system/src/utils/{node,edge}-toolbar.ts`.
+//! Placement of the toolbars of nodes and edges.
 //!
-//! The original returns a CSS transform whose second part is a percentage of the
-//! toolbar's own size. gpui has no such transform, so the anchor point and that
-//! fraction are returned for the view to combine.
+//! The size of a toolbar is not known here, so an anchor point and a fraction of that size are
+//! returned for the view to combine.
 
 use crate::types::{Align, Position, Rect, Viewport, XYPosition};
 
@@ -58,8 +57,8 @@ pub enum AlignY {
     Bottom,
 }
 
-/// `x` and `y` are flow coordinates. The original undoes the viewport scale with
-/// `scale(1 / zoom)`; here the point is projected to the screen instead.
+/// `x` and `y` are flow coordinates. The point is projected to the screen, so that the
+/// toolbar does not scale.
 pub fn get_edge_toolbar_placement(
     x: f64,
     y: f64,

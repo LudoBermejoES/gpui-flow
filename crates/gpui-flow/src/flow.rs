@@ -1,4 +1,4 @@
-//! The [`ReactFlow`] entity: state, changes and the methods of `useReactFlow`.
+//! The [`Flow`] entity: state, changes and methods.
 
 use std::{
     collections::{HashMap, HashSet},
@@ -14,7 +14,7 @@ use web_time::Instant;
 
 use crate::{
     BaseEdge, ConnectableHandles, ConnectionLineProps, DragItems, Edge, EdgeData, EdgeProps,
-    FlowEvent, HandleRef, Node, NodeData, PanZoom, ReactFlowProps, TransitionOptions,
+    FlowEvent, FlowProps, HandleRef, Node, NodeData, PanZoom, TransitionOptions,
     canvas::FlowCanvas,
     edges::{built_in_type, get_edge_path},
     interaction::{Gesture, Press},
@@ -51,11 +51,11 @@ pub(crate) enum RenderedItem {
     },
 }
 
-/// `<ReactFlow />`. Create it with `cx.new(|cx| ReactFlow::new(props, cx))`, render it as a child
-/// and subscribe to its [`FlowEvent`]s. It also has the methods of `useReactFlow()`.
-pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
+/// A flow of nodes and edges. Create it with `cx.new(|cx| Flow::new(props, cx))`, render it as a child
+/// and subscribe to its [`FlowEvent`]s.
+pub struct Flow<N: NodeData, E: EdgeData = ()> {
     /// Call `cx.notify()` after changing these.
-    pub props: ReactFlowProps<N, E>,
+    pub props: FlowProps<N, E>,
     pub(crate) focus_handle: FocusHandle,
 
     nodes: Vec<Arc<Node<N>>>,
@@ -93,16 +93,16 @@ pub struct ReactFlow<N: NodeData, E: EdgeData = ()> {
     pub(crate) started_at: Instant,
 }
 
-impl<N: NodeData, E: EdgeData> EventEmitter<FlowEvent<N, E>> for ReactFlow<N, E> {}
+impl<N: NodeData, E: EdgeData> EventEmitter<FlowEvent<N, E>> for Flow<N, E> {}
 
-impl<N: NodeData, E: EdgeData> Focusable for ReactFlow<N, E> {
+impl<N: NodeData, E: EdgeData> Focusable for Flow<N, E> {
     fn focus_handle(&self, _: &gpui::App) -> FocusHandle {
         self.focus_handle.clone()
     }
 }
 
-impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
-    pub fn new(mut props: ReactFlowProps<N, E>, cx: &mut Context<Self>) -> Self {
+impl<N: NodeData, E: EdgeData> Flow<N, E> {
+    pub fn new(mut props: FlowProps<N, E>, cx: &mut Context<Self>) -> Self {
         let has_default_nodes = props.default_nodes.is_some();
         let has_default_edges = props.default_edges.is_some();
         let nodes = std::mem::take(&mut props.nodes);
@@ -227,7 +227,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         })
     }
 
-    /// The line of the connection that is being dragged, `ConnectionLine` upstream.
+    /// The line of the connection that is being dragged.
     pub(crate) fn connection_line(&self) -> Option<BaseEdge> {
         let connection = self.connection()?;
         let position = EdgePosition {
@@ -522,7 +522,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         self.props.viewport.unwrap_or(self.pan_zoom.viewport())
     }
 
-    /// `useViewportSync`: continues from the controlled viewport, whatever the app made of the
+    /// Continues from the controlled viewport, whatever the app made of the
     /// last change.
     pub(crate) fn sync_viewport(&mut self, cx: &mut Context<Self>) {
         let changed = self.synced_viewport != self.props.viewport;
@@ -698,8 +698,8 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             .iter()
             .filter(|(id, node)| {
                 // shortcut: a custom node that resizes itself without a change to its node keeps
-                // its old bounds, call `update_node_internals` for it. Upstream has a
-                // ResizeObserver; measure all nodes per frame if this turns out to matter
+                // its old bounds, call `update_node_internals` for it,
+                // measure all nodes per frame if this turns out to matter
                 let current = self
                     .measured_nodes
                     .get(*id)
@@ -786,7 +786,7 @@ fn select_changes<C>(
         .collect()
 }
 
-impl<N: NodeData, E: EdgeData> Render for ReactFlow<N, E> {
+impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut pane = div()
             .size_full()
@@ -794,7 +794,7 @@ impl<N: NodeData, E: EdgeData> Render for ReactFlow<N, E> {
             .bg(self.props.theme.background);
         pane.style().refine(&self.props.style);
         pane.track_focus(&self.focus_handle)
-            .key_context("ReactFlow")
+            .key_context("Flow")
             .on_key_down(cx.listener(Self::on_key_down))
             .on_key_up(cx.listener(Self::on_key_up))
             .child(FlowCanvas::new(cx.entity()))

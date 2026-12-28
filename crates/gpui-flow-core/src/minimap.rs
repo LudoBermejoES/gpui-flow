@@ -1,5 +1,4 @@
-//! Geometry of the minimap: the `viewBox` from `MiniMap.tsx` and the pan
-//! math from `packages/system/src/xyminimap`.
+//! Geometry of the minimap: what it shows, and the math to pan with it.
 
 use crate::{
     types::{Rect, Viewport, XYPosition},

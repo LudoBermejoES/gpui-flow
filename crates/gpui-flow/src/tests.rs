@@ -18,7 +18,7 @@ use gpui::{
 
 use crate::*;
 
-type Flow = ReactFlow<()>;
+type Flow = crate::Flow<()>;
 
 struct Host(Entity<Flow>);
 
@@ -38,15 +38,15 @@ fn node(id: &str, x: f64, y: f64) -> Node<()> {
 }
 
 /// `a` at the top left, `b` below it and `c` to the right, `a` is connected to `b`.
-fn abc() -> ReactFlowProps<()> {
-    ReactFlowProps {
+fn abc() -> FlowProps<()> {
+    FlowProps {
         default_nodes: Some(vec![
             node("a", 100.0, 100.0),
             node("b", 100.0, 300.0),
             node("c", 400.0, 300.0),
         ]),
         default_edges: Some(vec![Edge::new("a-b", "a", "b")]),
-        ..ReactFlowProps::default()
+        ..FlowProps::default()
     }
 }
 
@@ -62,7 +62,7 @@ fn at(x: f32, y: f32) -> Point<Pixels> {
 
 impl<'a> Test<'a> {
     /// Opens an 800x600 window.
-    fn new(props: ReactFlowProps<()>, cx: &'a mut TestAppContext) -> Self {
+    fn new(props: FlowProps<()>, cx: &'a mut TestAppContext) -> Self {
         let (host, cx) = cx.add_window_view(|window, cx| {
             let flow = cx.new(|cx| Flow::new(props, cx));
             window.focus(&flow.focus_handle(cx), cx);
@@ -134,7 +134,7 @@ impl<'a> Test<'a> {
     }
 
     fn drag(&mut self, from: Point<Pixels>, to: Point<Pixels>, modifiers: Modifiers) {
-        // a drag starts where the pointer passes the threshold, like upstream
+        // a drag starts where the pointer passes the threshold
         let start = at(2.0, 0.0);
         let to = to + start;
         self.press(from, modifiers);
@@ -167,7 +167,7 @@ const NONE: Modifiers = Modifiers {
 #[gpui::test]
 fn measures_nodes_and_handles_without_zoom(cx: &mut TestAppContext) {
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             default_viewport: Viewport {
                 x: 10.0,
                 y: 20.0,
@@ -177,7 +177,7 @@ fn measures_nodes_and_handles_without_zoom(cx: &mut TestAppContext) {
                 node("a", 0.0, 0.0),
                 Node::new("auto", XYPosition { x: 0.0, y: 100.0 }, ()),
             ]),
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         },
         cx,
     );
@@ -201,7 +201,7 @@ fn measures_nodes_and_handles_without_zoom(cx: &mut TestAppContext) {
 #[gpui::test]
 fn fit_view_waits_for_the_measurement(cx: &mut TestAppContext) {
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             fit_view: true,
             ..abc()
         },
@@ -218,7 +218,7 @@ fn fit_view_waits_for_the_measurement(cx: &mut TestAppContext) {
 #[gpui::test]
 fn drags_a_node_at_any_zoom(cx: &mut TestAppContext) {
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             default_viewport: Viewport {
                 x: 0.0,
                 y: 0.0,
@@ -323,7 +323,7 @@ fn connects_handles_by_dragging(cx: &mut TestAppContext) {
 #[gpui::test]
 fn is_valid_connection_can_refuse(cx: &mut TestAppContext) {
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             is_valid_connection: Some(Rc::new(|connection| connection.target != "c")),
             ..abc()
         },
@@ -389,9 +389,9 @@ fn wheel_zooms_and_dragging_the_pane_pans(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_controlled_flow_only_reports_changes(cx: &mut TestAppContext) {
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             nodes: vec![node("a", 100.0, 100.0)],
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         },
         cx,
     );
@@ -428,7 +428,7 @@ fn rem_lengths_follow_the_window_and_are_measured_again(cx: &mut TestAppContext)
         div().w_40().h_10().into_any_element()
     }
     let mut test = Test::new(
-        ReactFlowProps {
+        FlowProps {
             node_types: [("custom".to_string(), Rc::new(render) as _)].into(),
             default_nodes: Some(vec![Node {
                 r#type: Some("custom".into()),
@@ -438,7 +438,7 @@ fn rem_lengths_follow_the_window_and_are_measured_again(cx: &mut TestAppContext)
                 zoom: 2.0,
                 ..Viewport::default()
             },
-            ..ReactFlowProps::default()
+            ..FlowProps::default()
         },
         cx,
     );

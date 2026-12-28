@@ -1,9 +1,7 @@
-//! Pointer and keyboard handling of [`ReactFlow`]. Combines what upstream spreads over
-//! `ZoomPane`, `Pane`, `NodeWrapper`, `EdgeWrapper`, `Handle` and `NodesSelection`.
+//! Pointer and keyboard handling of [`Flow`].
 //!
-//! Instead of listeners per element, one listener on the pane asks [`ReactFlow::target_at`] what
-//! is below the pointer. Elements inside nodes opt out by stopping the event or with `.occlude()`,
-//! which replaces the `nodrag`, `nopan` and `nowheel` class names.
+//! Instead of listeners per element, one listener on the pane asks [`Flow::target_at`] what
+//! is below the pointer. Elements inside nodes opt out by stopping the event or with `.occlude()`.
 
 use std::{collections::HashSet, sync::Arc, time::Duration};
 
@@ -14,8 +12,8 @@ use gpui::{
 use gpui_flow_core::*;
 
 use crate::{
-    DragContext, Edge, EdgeData, FinalConnectionState, FlowEvent, GestureState, HandleRef,
-    NodeData, NodeDrag, PanMove, ReactFlow, Target, WheelAction, WheelUnit,
+    DragContext, Edge, EdgeData, FinalConnectionState, Flow, FlowEvent, GestureState, HandleRef,
+    NodeData, NodeDrag, PanMove, Target, WheelAction, WheelUnit,
     flow::{RenderedItem, key_pressed},
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
@@ -33,7 +31,7 @@ pub(crate) struct Press {
     at: XYPosition,
 }
 
-/// Port of `XYHandle.onPointerDown`'s local state.
+/// The state of a connection that is being dragged.
 pub(crate) struct ConnectionDrag<N, E> {
     /// As it was asked for, `from` may be another handle if this one has no id.
     handle: HandleRef,
@@ -47,7 +45,7 @@ pub(crate) struct ConnectionDrag<N, E> {
     connection: Option<Connection>,
 }
 
-/// The selection rectangle, `Pane`'s refs upstream.
+/// The selection rectangle.
 pub(crate) struct UserSelection {
     /// In flow coordinates, so that it stays in place while auto panning.
     start: XYPosition,
@@ -81,7 +79,7 @@ fn button_number(button: MouseButton) -> u8 {
     }
 }
 
-impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
+impl<N: NodeData, E: EdgeData> Flow<N, E> {
     // --- what is below the pointer ---
 
     /// The topmost element at a position relative to the pane.
@@ -176,7 +174,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         .map(|(end, ..)| end)
     }
 
-    /// Whether a handle reacts to the pointer, the `connectionindicator` class upstream.
+    /// Whether a handle reacts to the pointer.
     fn is_connection_indicator(&self, handle: &HandleRef) -> bool {
         let flags = self
             .connectable_handles
@@ -230,7 +228,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             })
     }
 
-    /// The connection that is being dragged, `useConnection` upstream.
+    /// The connection that is being dragged.
     pub fn connection(&self) -> Option<&ConnectionInProgress<N>> {
         match &self.gesture {
             Gesture::Connect(drag) => drag.state.as_ref(),
@@ -289,7 +287,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
             .unwrap_or(self.props.elements_selectable)
     }
 
-    /// Whether a node can be dragged by the element at a window position, `handleSelector` upstream.
+    /// Whether a node can be dragged by the element at a window position.
     fn is_drag_handle(&self, node: &InternalNodeBase<N>, position: Point<Pixels>) -> bool {
         node.drag_handle.as_ref().is_none_or(|name| {
             self.drag_handles.iter().any(|handle| {
@@ -897,7 +895,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         )
     }
 
-    /// `onPointerMove` of `XYHandle`
+    /// The pointer moved while a connection is dragged.
     fn update_connection(&self, drag: &mut ConnectionDrag<N, E>) {
         drag.connection = None;
         let pointer = self.pane_to_flow(drag.pointer);
@@ -948,7 +946,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         drag.connection = connection.filter(|_| handle_valid);
     }
 
-    /// `onConnectExtended` of `Handle`
+    /// A connection was made.
     fn connect(&mut self, connection: Connection, cx: &mut Context<Self>) {
         if self.has_default_edges() {
             let edge = match &self.props.default_edge_options {
@@ -1059,7 +1057,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         self.start_wheel_move(cx);
         match action {
             WheelAction::Zoom => {
-                // gpui scrolls up with positive deltas, the DOM with negative ones
+                // gpui scrolls up with positive deltas, `PanZoom` with negative ones
                 let (delta, unit) = match event.delta {
                     ScrollDelta::Pixels(delta) => (delta.y.as_f32(), WheelUnit::Pixels),
                     ScrollDelta::Lines(delta) => (delta.y, WheelUnit::Lines),
@@ -1249,7 +1247,7 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         }
     }
 
-    /// `useMoveSelectedNodes`: 5px per key press or one step of the snap grid, four times that
+    /// Moves the selected nodes: 5px per key press or one step of the snap grid, four times that
     /// with shift. Returns false if no selected node can move.
     fn move_selected_nodes(
         &mut self,

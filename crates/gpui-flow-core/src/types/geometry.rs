@@ -1,4 +1,4 @@
-//! Port of `types/utils.ts`.
+//! Positions, sizes and rectangles.
 
 /// Side of a node, used for edges and handles.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -10,7 +10,7 @@ pub enum Position {
 }
 
 impl Position {
-    /// `oppositePosition` in the original.
+    /// The other side.
     pub fn opposite(self) -> Self {
         match self {
             Position::Left => Position::Right,
@@ -48,7 +48,7 @@ pub struct Rect {
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-/// `Box` in the original, renamed because a glob import would shadow `std::boxed::Box`.
+/// Two corners. Not called `Box`, because a glob import would shadow `std::boxed::Box`.
 pub struct BoundingBox {
     pub x: f64,
     pub y: f64,

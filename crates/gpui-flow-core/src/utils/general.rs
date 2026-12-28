@@ -153,7 +153,7 @@ fn calc_auto_pan_velocity(value: f64, min: f64, max: f64) -> f64 {
 }
 
 /// How far to pan when the pointer is close to the edge of the canvas.
-/// The original defaults to a `speed` of 15 and a `distance` of 40.
+/// A `speed` of 15 and a `distance` of 40 work well.
 pub fn calc_auto_pan(pos: XYPosition, bounds: Dimensions, speed: f64, distance: f64) -> [f64; 2] {
     [
         calc_auto_pan_velocity(pos.x, distance, bounds.width - distance) * speed,

@@ -1,4 +1,4 @@
-//! `ReactFlowInstance` methods.
+//! Methods for apps.
 
 use super::*;
 

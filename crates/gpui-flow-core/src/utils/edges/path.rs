@@ -17,7 +17,7 @@ pub enum PathCommand {
     },
 }
 
-/// The path of an edge. The original returns it as an SVG string, which `to_string()` still does.
+/// The path of an edge. `to_string()` returns it as an SVG path.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Path(pub Vec<PathCommand>);
 
@@ -68,7 +68,7 @@ impl fmt::Display for Path {
     }
 }
 
-/// `[path, labelX, labelY, offsetX, offsetY]` in the original.
+/// A path with the position of its label, and the distance from there to the source.
 #[derive(Clone, Debug, PartialEq)]
 pub struct EdgePath {
     pub path: Path,

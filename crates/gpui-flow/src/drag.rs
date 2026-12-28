@@ -1,4 +1,4 @@
-//! Port of `packages/system/src/xydrag`: moving one node or the whole selection.
+//! Moving one node or the whole selection.
 
 use std::sync::Arc;
 
@@ -14,7 +14,7 @@ pub type DragItems = IndexMap<String, NodeDragItem>;
 /// The grabbed node and all dragged nodes.
 pub type EventNodes<D> = (Arc<NodeBase<D>>, Vec<Arc<NodeBase<D>>>);
 
-/// The store values a drag reads, `StoreItems` upstream.
+/// The store values a drag reads.
 #[derive(Clone, Copy)]
 pub struct DragContext<'a, D> {
     pub node_lookup: &'a NodeLookup<D>,

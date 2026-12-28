@@ -1,6 +1,6 @@
 [package]
 name = "gpui-flow"
-description = "Node based editors for gpui, a port of @xyflow/react"
+description = "Node based editors for gpui"
 version.workspace = true
 edition.workspace = true
 # ISC and MIT for the Lucide icons, see icons/LICENSE
