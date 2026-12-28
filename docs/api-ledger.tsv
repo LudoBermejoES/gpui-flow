@@ -653,7 +653,7 @@ prop	ReactFlowProps	nodeExtent	recorded:crates/gpui-flow/src/tests/recorded/keyb
 prop	ReactFlowProps	nodeOrigin	ported:crates/gpui-flow/src/tests/instance.rs::intersections_follow_the_node_origin
 prop	ReactFlowProps	nodeTypes	ported:crates/gpui-flow/src/tests/style.rs::built_in_nodes_can_be_extended
 prop	ReactFlowProps	nodes	ported:crates/gpui-flow/src/tests/proofs.rs::a_controlled_flow_shows_its_nodes_and_edges
-prop	ReactFlowProps	nodesConnectable	recorded:crates/gpui-flow/src/tests/recorded/connect.json
+prop	ReactFlowProps	nodesConnectable	ported:crates/gpui-flow/src/tests/proofs.rs::nodes_connectable_false_refuses_a_connection
 prop	ReactFlowProps	nodesDraggable	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	nodesFocusable	recorded:crates/gpui-flow/src/tests/recorded/focus.json
 prop	ReactFlowProps	onBeforeDelete	ported:crates/gpui-flow/src/tests/options.rs::on_before_delete_can_wait_cancel_and_change

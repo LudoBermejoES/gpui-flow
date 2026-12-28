@@ -1353,3 +1353,14 @@ fn a_node_renderer_gets_the_data_of_its_node(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(seen.take(), Some("data".into()));
 }
+
+#[gpui::test]
+fn nodes_connectable_false_refuses_a_connection(cx: &mut TestAppContext) {
+    let props = FlowProps {
+        nodes_connectable: false,
+        ..abc()
+    };
+    let mut test = Test::new(props, cx);
+    test.drag(at(150.0, 139.0), at(450.0, 301.0), NONE);
+    assert_eq!(test.edges().len(), 1);
+}
