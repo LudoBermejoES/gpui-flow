@@ -10,7 +10,6 @@ repository.workspace = true
 [dependencies]
 gpui = "0.3.0"
 gpui-flow-core = { path = "../gpui-flow-core", features = ["gpui"] }
-indexmap = "2.15"
 log = "0.4"
 # `std::time::Instant` panics in the browser
 web-time = "1.1"

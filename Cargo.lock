@@ -2006,7 +2006,6 @@ dependencies = [
  "gpui",
  "gpui-flow-core",
  "gpui_platform",
- "indexmap",
  "log",
  "web-time",
 ]

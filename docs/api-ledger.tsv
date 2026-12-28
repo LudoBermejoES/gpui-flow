@@ -58,9 +58,9 @@ export	svelte	useSvelteFlow	n/a:Svelte binding
 export	svelte	useSvelteFlowStore	n/a:Svelte binding
 export	svelte	useViewportInitialized	pending
 export	system	Changeset	recorded:crates/gpui-flow-core/tests/recorded/changes.json
-export	system	XYDrag	exists:NodeDrag
+export	system	XYDrag	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
 export	system	XYHandle	exists:is_valid_handle
-export	system	XYMinimap	exists:MiniMapView
+export	system	XYMinimap	recorded:crates/gpui-flow-core/tests/recorded/interaction.json
 export	system	XYPanZoom	exists:PanZoom
 export	system	XYResizer	exists:XYResizer
 export	system	XY_RESIZER_HANDLE_POSITIONS	recorded:crates/gpui-flow-core/tests/recorded/exports.json

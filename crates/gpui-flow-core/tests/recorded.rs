@@ -1092,7 +1092,11 @@ mod exports {
             NodeChange::Replace(c) => {
                 json!({ "id": c.id, "type": "replace", "item": c.item.id })
             }
-            NodeChange::Update(c) => json!({ "id": c.id, "type": "update" }),
+            NodeChange::Update(c) => {
+                let mut node = Node::new("", XYPosition::default(), json!({}));
+                c.item.apply(&mut node);
+                json!({ "id": c.id, "type": "update", "item": { "hidden": node.hidden } })
+            }
             NodeChange::Data(c) => match c.data {
                 DataUpdate::Replace(data) => {
                     json!({ "id": c.id, "type": "data", "data": data, "replace": true })
@@ -1168,11 +1172,9 @@ mod exports {
             "addChange" => node_change(add_change(args.get::<Node>(0))),
             "replaceChange" => node_change(replace_change(args.get::<Node>(0))),
             "updateChange" => {
-                let patch = Patch::new(|_: &mut Node| {});
-                let mut change = node_change(update_change(args.get::<String>(0), patch));
-                // a patch is a function in the port, only the change around it can be compared
-                change["item"] = args.0[1].clone();
-                change
+                let hidden: Option<bool> = args.field(1, "hidden");
+                let patch = Patch::new(move |node: &mut Node| node.hidden = hidden);
+                node_change(update_change(args.get::<String>(0), patch))
             }
             "dataChange" => {
                 let data: Value = args.get(1);

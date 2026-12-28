@@ -1021,7 +1021,7 @@ record(
 {
   const connections = () =>
     maybe(0.85, () =>
-      times(int(0, 2), (index) => [`k${index}`, { edgeId: pick('e1', 'e2'), source: 'a', target: 'b', sourceHandle: null, targetHandle: null }])
+      shuffled(['k0', 'k1', 'k2']).slice(int(0, 2)).map((key) => [key, { edgeId: pick('e1', 'e2'), source: 'a', target: 'b', sourceHandle: null, targetHandle: null }])
     ) ?? null;
   record('areConnectionMapsEqual', 80, () => [connections(), connections()], ([a, b]) => {
     // the port compares values, xyflow objects: equal values are the same object
