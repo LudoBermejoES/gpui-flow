@@ -85,6 +85,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     /// Before the draw, so that the focus of an element that is deleted, hidden or no longer
     /// focusable is never lost: the app would hear `on_focus_lost` and the keys be released.
     pub(crate) fn keep_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // `NodesSelection` focuses itself when it appears, so that the keys act on the selection
+        if std::mem::take(&mut self.focus_selection) && !self.props.disable_keyboard_a11y {
+            window.focus(&self.focus_handle, cx);
+        }
         if let Some(target) = self.focused_element(window)
             && (self.is_hidden(&target) || !self.is_focusable(&target))
         {

@@ -374,13 +374,19 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     let focus = flow
                         .focus_stop_at(&target)
                         .or_else(|| hidden.then(|| flow.focus_handle.clone()));
-                    if let Some(focus) = focus
-                        && !window.default_prevented()
+                    let prevented = window.default_prevented();
+                    let on_pane = matches!(target, Target::Pane);
+                    flow.on_mouse_down(event, target, on_child, cx);
+                    // a selection box that starts on something is not a press on it: React Flow
+                    // prevents the default, the focus stays where it is
+                    if !on_pane && matches!(flow.gesture, Gesture::Select(_)) {
+                        window.prevent_default();
+                    } else if let Some(focus) = focus
+                        && !prevented
                     {
                         window.focus(&focus, cx);
                         window.prevent_default();
                     }
-                    flow.on_mouse_down(event, target, on_child, cx);
                 });
             }
         });

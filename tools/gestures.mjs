@@ -1580,6 +1580,27 @@ const focusing = [
     flow: triple({ deleteKeyCode: 'd' }),
     steps: [...click(150, 320), ...press('d'), ...backTab],
   },
+  // the box is not a press on the node: React Flow focuses its selection rectangle instead
+  {
+    name: 'a selection box that starts on a node',
+    flow: triple(),
+    steps: [...holding('Shift', drag([150, 120], [520, 360])), ...press('ArrowRight'), ...press('Enter')],
+  },
+  {
+    name: 'a selection box that starts on the focused node takes the focus from it',
+    flow: triple(),
+    steps: [...tabs(1), ...holding('Shift', drag([150, 120], [520, 360])), ...press('ArrowRight'), ...press(' ')],
+  },
+  {
+    name: 'a selection box from the pane while a node has the focus',
+    flow: triple(),
+    steps: [...click(150, 120), ...holding('Shift', drag([80, 260], [520, 360])), ...press('ArrowRight')],
+  },
+  {
+    name: 'a click with the selection key leaves the focus where it is',
+    flow: triple(),
+    steps: [...tabs(1), ...holding('Shift', click(150, 320)), ...tab],
+  },
 ];
 
 const areas = {

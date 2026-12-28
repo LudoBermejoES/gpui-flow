@@ -919,6 +919,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             Gesture::Select(selection) => {
                 if selection.in_progress {
                     self.nodes_selection_active = !self.box_selection.0.is_empty();
+                    self.focus_selection = self.nodes_selection_active;
                     cx.emit(FlowEvent::SelectionEnd);
                 }
                 selection.in_progress

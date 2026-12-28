@@ -117,6 +117,8 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) press: Option<Press<N>>,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
+    /// The box around the selection is new, the next draw gives the flow the focus.
+    pub(crate) focus_selection: bool,
     /// Ids of the nodes and edges in the last selection box. React Flow keeps them for the next
     /// box, which reports nothing while it holds the same ones.
     pub(crate) box_selection: (HashSet<String>, HashSet<String>),
@@ -197,6 +199,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             press: None,
             hovered: None,
             nodes_selection_active: false,
+            focus_selection: false,
             box_selection: Default::default(),
             connection_click_start: None,
             wheel_end: None,
