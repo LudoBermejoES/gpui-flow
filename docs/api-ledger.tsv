@@ -218,7 +218,7 @@ field	DefaultEdgeOptions	className	n/a:CSS class; gpui styles elements directly
 field	DefaultEdgeOptions	data	exists:DefaultEdgeOptions::data
 field	DefaultEdgeOptions	deletable	exists:DefaultEdgeOptions::deletable
 field	DefaultEdgeOptions	domAttributes	n/a:DOM attributes
-field	DefaultEdgeOptions	focusable	exists:DefaultEdgeOptions::focusable
+field	DefaultEdgeOptions	focusable	recorded:crates/gpui-flow/src/tests/recorded/focus.json
 field	DefaultEdgeOptions	hidden	exists:DefaultEdgeOptions::hidden
 field	DefaultEdgeOptions	interactionWidth	exists:DefaultEdgeOptions::interaction_width
 field	DefaultEdgeOptions	label	exists:DefaultEdgeOptions::label
@@ -241,7 +241,7 @@ field	Edge	className	n/a:CSS class; gpui styles elements directly
 field	Edge	data	exists:EdgeBase::data
 field	Edge	deletable	exists:EdgeBase::deletable
 field	Edge	domAttributes	n/a:DOM attributes
-field	Edge	focusable	exists:EdgeBase::focusable
+field	Edge	focusable	recorded:crates/gpui-flow/src/tests/recorded/focus.json
 field	Edge	hidden	exists:EdgeBase::hidden
 field	Edge	id	exists:EdgeBase::id
 field	Edge	interactionWidth	exists:EdgeBase::interaction_width
@@ -300,7 +300,7 @@ field	InternalNode	draggable	exists:NodeBase::draggable
 field	InternalNode	dragging	exists:NodeBase::dragging
 field	InternalNode	expandParent	exists:NodeBase::expand_parent
 field	InternalNode	extent	exists:NodeBase::extent
-field	InternalNode	focusable	exists:NodeBase::focusable
+field	InternalNode	focusable	recorded:crates/gpui-flow/src/tests/recorded/focus.json
 field	InternalNode	handles	exists:NodeBase::handles
 field	InternalNode	height	exists:NodeBase::height
 field	InternalNode	hidden	exists:NodeBase::hidden
@@ -333,7 +333,7 @@ field	Node	draggable	exists:NodeBase::draggable
 field	Node	dragging	exists:NodeBase::dragging
 field	Node	expandParent	exists:NodeBase::expand_parent
 field	Node	extent	exists:NodeBase::extent
-field	Node	focusable	exists:NodeBase::focusable
+field	Node	focusable	recorded:crates/gpui-flow/src/tests/recorded/focus.json
 field	Node	handles	exists:NodeBase::handles
 field	Node	height	exists:NodeBase::height
 field	Node	hidden	exists:NodeBase::hidden

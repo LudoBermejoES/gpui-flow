@@ -1127,6 +1127,7 @@ impl<N: NodeData, E: EdgeData> Render for Flow<N, E> {
                 this.lose_keys(cx);
             }));
         }
+        self.keep_focus(window, cx);
         let mut pane = div()
             .size_full()
             .overflow_hidden()

@@ -411,7 +411,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for BuiltInNode<N, E> {
         let mut node = div().id("node").relative();
         node.style().refine(&look);
         node.when(
-            props.selectable && !props.selected && !has_own_shadow,
+            props.selectable && !props.selected && !props.focused && !has_own_shadow,
             |this| this.hover(|style| style.shadow(vec![hover_shadow])),
         )
         .child(frame)

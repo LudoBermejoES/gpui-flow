@@ -1109,6 +1109,60 @@ fn the_flow_takes_the_focus_of_a_node_that_is_not_drawn_anymore(cx: &mut TestApp
     assert!(cx.update(|window, cx| flow.focus_handle(cx).is_focused(window)));
 }
 
+/// The focus must not be lost on the way: the app would hear `on_focus_lost` and could take it.
+#[gpui::test]
+fn deleting_the_focused_node_does_not_lose_the_focus(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    let lost = Rc::new(Cell::new(0));
+    let count = lost.clone();
+    let host = cx.update(|window, cx| {
+        cx.new(|cx| {
+            cx.on_focus_lost(window, move |_, _, _| count.set(count.get() + 1))
+                .detach();
+        })
+    });
+    cx.simulate_click(point(px(150.0), px(120.0)), Modifiers::default());
+    cx.simulate_keystrokes("backspace");
+    cx.run_until_parked();
+    assert_eq!(flow.read_with(cx, |flow, _| flow.nodes().len()), 1);
+    assert!(cx.update(|window, cx| flow.focus_handle(cx).is_focused(window)));
+    assert_eq!(lost.get(), 0);
+    drop(host);
+}
+
+#[gpui::test]
+fn escape_on_an_element_that_is_not_selectable_unselects_the_others(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props.default_nodes.as_mut().unwrap()[0].selectable = Some(false);
+    let (flow, _, cx) = open(props, None, cx);
+    flow.update(cx, |flow, cx| flow.add_selected_nodes(&["b"], cx));
+    cx.simulate_click(point(px(150.0), px(120.0)), Modifiers::default());
+    cx.simulate_keystrokes("escape");
+    flow.read_with(cx, |flow, _| {
+        assert!(flow.nodes().iter().all(|node| node.selected != Some(true)));
+    });
+}
+
+#[gpui::test]
+fn an_edge_keeps_the_focus_while_it_is_reconnected(cx: &mut TestAppContext) {
+    let case = &parse(FOCUS)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props.edges_reconnectable = true;
+    let (flow, _, cx) = open(props, None, cx);
+    // the end of `a-b` at `b`
+    let from = point(px(150.0), px(295.0));
+    cx.simulate_mouse_move(from, None, Modifiers::default());
+    cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::default());
+    let to = point(px(400.0), px(400.0));
+    cx.simulate_mouse_move(to, MouseButton::Left, Modifiers::default());
+    cx.run_until_parked();
+    let focused = cx.update(|window, cx| flow.read(cx).focused_element(window));
+    assert!(flow.read_with(cx, |flow, _| flow.reconnecting_edge().is_some()));
+    assert_eq!(focused, Some(Target::Edge("a-b".into())));
+}
+
 #[gpui::test]
 fn a_wrong_viewport_fails_the_replay(cx: &mut TestAppContext) {
     let mut cases = parse(PAN_ZOOM);

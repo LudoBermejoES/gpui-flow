@@ -48,6 +48,50 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
     }
 
+    fn is_selectable(&self, target: &Target) -> bool {
+        match target {
+            Target::Node(id) => self
+                .node_lookup
+                .get(id)
+                .is_some_and(|node| self.is_node_selectable(node)),
+            Target::Edge(id) => self
+                .edge_lookup
+                .get(id)
+                .is_some_and(|edge| self.is_edge_selectable(&self.resolve_edge(edge))),
+            _ => false,
+        }
+    }
+
+    /// Whether the focused element takes `Escape` for itself.
+    pub(crate) fn takes_escape(&self, focused: Option<&Target>) -> bool {
+        focused.is_some_and(|target| self.is_selectable(target))
+    }
+
+    fn is_hidden(&self, target: &Target) -> bool {
+        let node = |id: &str| {
+            let node = self.node_lookup.get(id);
+            node.is_none_or(|node| node.hidden == Some(true))
+        };
+        match target {
+            Target::Node(id) => node(id),
+            Target::Edge(id) => self.edge_lookup.get(id).is_none_or(|edge| {
+                let hidden = edge.hidden.or(self.edge_default(|options| options.hidden));
+                hidden == Some(true) || node(&edge.source) || node(&edge.target)
+            }),
+            _ => true,
+        }
+    }
+
+    /// Before the draw, so that the focus of an element that is deleted, hidden or no longer
+    /// focusable is never lost: the app would hear `on_focus_lost` and the keys be released.
+    pub(crate) fn keep_focus(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(target) = self.focused_element(window)
+            && (self.is_hidden(&target) || !self.is_focusable(&target))
+        {
+            window.focus(&self.focus_handle, cx);
+        }
+    }
+
     /// Keeps a tab stop for each drawn element that can take the focus, and returns them in the
     /// order of the DOM of React Flow: the edges, then the nodes, whatever is painted above.
     pub(crate) fn sync_focus_stops(
@@ -56,12 +100,15 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Vec<FocusHandle> {
+        // React Flow keeps the element of an edge that is being reconnected
+        let reconnected = self.reconnecting_edge().map(|id| Target::Edge(id.into()));
         let drawn: HashSet<Target> = drawn
             .iter()
             .map(|(item, _)| match item {
                 RenderedItem::Node { id } => Target::Node(id.clone()),
                 RenderedItem::Edge { id, .. } => Target::Edge(id.clone()),
             })
+            .chain(reconnected)
             .collect();
         let edges = self
             .edges()
@@ -81,7 +128,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.focus_stops.insert(target, handle);
         }
 
-        // an element that is gone, or that a click has unselected, gives the focus to the flow
+        // an element that is not drawn anymore, or that a click has unselected, gives the focus to the flow
         let blurred = self.blur.take();
         let blurred = blurred.and_then(|target| self.focus_stops.get(&target).cloned());
         let gone = old.into_values().find(|handle| handle.is_focused(window));

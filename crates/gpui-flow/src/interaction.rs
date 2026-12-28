@@ -1768,8 +1768,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 "down" => (0.0, 1.0),
                 "left" => (-1.0, 0.0),
                 "right" => (1.0, 0.0),
-                // a focused element only unselects itself, above
-                "escape" if focused.is_none() => {
+                // a focused element that can be selected only unselects itself, above
+                "escape" if !self.takes_escape(focused.as_ref()) => {
                     let selected = self.nodes().iter().any(|node| node.selected == Some(true))
                         || self.edges().iter().any(|edge| edge.selected == Some(true));
                     if !selected {
