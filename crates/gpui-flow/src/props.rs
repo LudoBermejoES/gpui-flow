@@ -9,8 +9,8 @@ use gpui::{
 use gpui_flow_core::{
     Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, DefaultEdgeOptions,
     DeleteElements, EdgeBase, EdgeChange, EdgeStyle, FitViewOptionsBase, HandleBounds, HandleType,
-    INFINITE_EXTENT, NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult, PanelPosition,
-    SelectionMode, SnapGrid, Viewport, XYPosition, ZIndexMode,
+    INFINITE_EXTENT, InternalNodeBase, NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult,
+    PanelPosition, Position, SelectionMode, SnapGrid, Viewport, XYPosition, ZIndexMode,
 };
 
 use crate::{
@@ -531,19 +531,27 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
     }
 }
 
-/// `FinalConnectionState`: how a connection gesture ended. Positions are in flow coordinates.
-#[derive(Clone, Debug, PartialEq)]
-pub struct FinalConnectionState {
+/// `FinalConnectionState`: how a connection gesture ended. Positions are in flow coordinates,
+/// except `pointer`. The target fields are `None` without a handle below the end.
+#[derive(Clone, Debug)]
+pub struct FinalConnectionState<N: 'static = ()> {
     pub is_valid: Option<bool>,
     pub from: XYPosition,
     pub from_handle: HandleRef,
+    pub from_position: Position,
+    pub from_node: InternalNodeBase<N>,
     pub to: XYPosition,
     pub to_handle: Option<HandleBounds>,
+    pub to_position: Option<Position>,
+    pub to_node: Option<InternalNodeBase<N>>,
+    /// The pointer relative to the pane, in pixels.
+    pub pointer: XYPosition,
 }
 
 /// What happens in a flow. Listen with `cx.subscribe`; the flow can be updated from
 /// within the listener.
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 pub enum FlowEvent<N: 'static, E: 'static = ()> {
     NodesChange(Vec<NodeChange<N>>),
     EdgesChange(Vec<EdgeChange<E>>),
@@ -552,6 +560,7 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     NodeDoubleClick(Arc<Node<N>>),
     NodeContextMenu(Arc<Node<N>>),
     NodeMouseEnter(Arc<Node<N>>),
+    NodeMouseMove(Arc<Node<N>>),
     NodeMouseLeave(Arc<Node<N>>),
     NodeDragStart {
         node: Arc<Node<N>>,
@@ -570,6 +579,7 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     EdgeDoubleClick(Arc<Edge<E>>),
     EdgeContextMenu(Arc<Edge<E>>),
     EdgeMouseEnter(Arc<Edge<E>>),
+    EdgeMouseMove(Arc<Edge<E>>),
     EdgeMouseLeave(Arc<Edge<E>>),
 
     /// Emitted when dragging the box around a selection, each after its `NodeDrag` event.
@@ -587,9 +597,11 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     /// build the edge yourself.
     Connect(Connection),
     ConnectStart(HandleRef),
-    ConnectEnd(FinalConnectionState),
+    ConnectEnd(FinalConnectionState<N>),
     ClickConnectStart(HandleRef),
-    ClickConnectEnd,
+    /// React Flow hands out the state of the dragged connection, of which there is none during a
+    /// click connection: every field of it is null, here the whole state is `None`.
+    ClickConnectEnd(Option<FinalConnectionState<N>>),
 
     /// An end of an edge was dropped on a valid handle. The flow does not change its edges, not
     /// even an uncontrolled one: pass the result of [`reconnect_edge`](crate::reconnect_edge) to
@@ -607,11 +619,24 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     ReconnectEnd {
         edge: Arc<Edge<E>>,
         handle_type: HandleType,
-        state: FinalConnectionState,
+        state: FinalConnectionState<N>,
     },
 
     PaneClick,
     PaneContextMenu,
+    PaneMouseEnter,
+    PaneMouseMove,
+    PaneMouseLeave,
+    /// A wheel over the pane that neither pans nor zooms the flow.
+    PaneScroll,
+
+    /// Once, when the pane has its size.
+    Init,
+    /// The selected nodes and edges are others than before, also the first time.
+    SelectionChange {
+        nodes: Vec<Arc<Node<N>>>,
+        edges: Vec<Arc<Edge<E>>>,
+    },
 
     /// A new viewport. An uncontrolled flow already shows it, see [`FlowProps::viewport`].
     ViewportChange(Viewport),
@@ -619,6 +644,16 @@ pub enum FlowEvent<N: 'static, E: 'static = ()> {
     Move(Viewport),
     MoveEnd(Viewport),
 
+    /// `onError`: the id and the text of an error of xyflow, see
+    /// <https://reactflow.dev/error>. They are also logged.
+    Error {
+        id: String,
+        message: String,
+    },
+
+    /// Before the changes that remove them, and before `Delete`.
+    NodesDelete(Vec<Arc<Node<N>>>),
+    EdgesDelete(Vec<Arc<Edge<E>>>),
     /// Deleted by the delete key or [`Flow::delete_elements`].
     Delete {
         nodes: Vec<Arc<Node<N>>>,

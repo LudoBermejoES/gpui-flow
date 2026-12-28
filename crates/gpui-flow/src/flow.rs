@@ -1,6 +1,7 @@
 //! The [`Flow`] entity: state, changes and methods.
 
 use std::{
+    cell::RefCell,
     collections::{HashMap, HashSet},
     sync::Arc,
 };
@@ -111,6 +112,13 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) move_end: Option<Task<()>>,
     pub(crate) last_tick: Option<Instant>,
     pub(crate) started_at: Instant,
+    /// Errors met while drawing or hit testing, by id and message, see `report_draw_errors`.
+    draw_errors: RefCell<Vec<(String, String)>>,
+    /// Those of the last frame, which are not reported again.
+    drawn_errors: HashSet<(String, String)>,
+    selection_check_queued: bool,
+    /// Ids of the selection in the last `SelectionChange`.
+    reported_selection: Option<(Vec<String>, Vec<String>)>,
 }
 
 impl<N: NodeData, E: EdgeData> EventEmitter<FlowEvent<N, E>> for Flow<N, E> {}
@@ -175,6 +183,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             move_end: None,
             last_tick: None,
             started_at: cx.background_executor().now(),
+            draw_errors: RefCell::default(),
+            drawn_errors: HashSet::new(),
+            selection_check_queued: false,
+            reported_selection: None,
         };
         this.set_nodes(nodes.into_iter().map(Arc::new).collect(), cx);
         this.set_edges(edges.into_iter().map(Arc::new).collect(), cx);
@@ -224,7 +236,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             target_node: self.node_lookup.get(&edge.target)?,
             target_handle: edge.target_handle.as_deref(),
             connection_mode: self.props.connection_mode,
-            on_error: None,
+            on_error: Some(&|id, message| self.draw_error(id, message.to_string())),
         })
     }
 
@@ -236,8 +248,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
         let edge = &self.resolve_edge(edge);
         let position = self.edge_position(edge)?;
-        let edge_type = edge.r#type.as_deref().unwrap_or("default");
-        Some(match self.props.edge_types.get(edge_type) {
+        let mut edge_type = edge.r#type.as_deref().unwrap_or("default");
+        if !self.props.edge_types.contains_key(edge_type) && built_in_type(edge_type).is_none() {
+            self.draw_error("011", error_messages::error011(edge_type));
+            edge_type = "default";
+        }
+        let base = match self.props.edge_types.get(edge_type) {
             Some(renderer) => {
                 let props = EdgeProps {
                     edge: edge.clone(),
@@ -251,7 +267,52 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 let options = edge.path_options.unwrap_or_default();
                 BaseEdge::from_edge(edge, edge_path_with(line_type, position, options))
             }
-        })
+        };
+        for marker in [&base.marker_start, &base.marker_end] {
+            // a string marker of xyflow is the id of any SVG, here the flow has to know it
+            if let Some(EdgeMarkerType::Custom(id)) = marker
+                && !self.props.markers.contains_key(id)
+            {
+                self.draw_error("009", error_messages::error009(id));
+            }
+        }
+        Some(base)
+    }
+
+    // --- errors ---
+
+    /// gpui cannot tell whether anything subscribes, so every error is also logged.
+    pub(crate) fn report_error(&self, id: &str, message: String, cx: &mut Context<Self>) {
+        log::warn!("[xyflow error {id}] {message}");
+        cx.emit(FlowEvent::Error {
+            id: id.into(),
+            message,
+        });
+    }
+
+    pub(crate) fn report_errors(&self, errors: Vec<(String, String)>, cx: &mut Context<Self>) {
+        for (id, message) in errors {
+            self.report_error(&id, message, cx);
+        }
+    }
+
+    pub(crate) fn draw_error(&self, id: &str, message: String) {
+        self.draw_errors.borrow_mut().push((id.into(), message));
+    }
+
+    /// Called at the end of a frame. React Flow reports these with every render, here each one is
+    /// reported when it appears.
+    pub(crate) fn report_draw_errors(&mut self, cx: &mut Context<Self>) {
+        let mut drawn = HashSet::new();
+        let mut new = self.draw_errors.take();
+        new.retain(|error| drawn.insert(error.clone()) && !self.drawn_errors.contains(error));
+        self.drawn_errors = drawn;
+        if new.is_empty() {
+            return;
+        }
+        // deferred, gpui drops what a listener notifies while the flow is drawn
+        let this = cx.entity();
+        cx.defer(move |cx| this.update(cx, |this, cx| this.report_errors(new, cx)));
     }
 
     /// The line of the connection that is being dragged.
@@ -299,6 +360,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         );
         self.nodes_selection_active &= result.has_selected_nodes;
         self.nodes = nodes;
+        self.watch_selection(cx);
         cx.notify();
     }
 
@@ -315,6 +377,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     pub fn set_edges(&mut self, edges: Vec<Arc<Edge<E>>>, cx: &mut Context<Self>) {
         update_connection_lookup(&mut self.connection_lookup, &mut self.edge_lookup, &edges);
         self.edges = edges;
+        self.watch_selection(cx);
         cx.notify();
     }
 
@@ -403,34 +466,44 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let edge_changes = edges
             .iter()
             .map(|edge| EdgeChange::Remove(remove(&edge.id)));
-        let removed_edges: HashSet<String> = self
-            .apply_edge_change_list(edge_changes.collect(), cx)
-            .into_iter()
-            .filter_map(|change| match change {
-                EdgeChange::Remove(change) => Some(change.id),
-                _ => None,
-            })
-            .collect();
-        let node_changes = nodes
+        let edge_changes = self.edge_middleware(edge_changes.collect());
+        let removed: HashSet<&String> = edge_changes
             .iter()
-            .map(|node| NodeChange::Remove(remove(&node.id)));
-        let removed_nodes: HashSet<String> = self
-            .apply_node_change_list(node_changes.collect(), cx)
-            .into_iter()
             .filter_map(|change| match change {
-                NodeChange::Remove(change) => Some(change.id),
+                EdgeChange::Remove(change) => Some(&change.id),
                 _ => None,
             })
             .collect();
         // without what a middleware kept
-        let nodes: Vec<_> = nodes
-            .into_iter()
-            .filter(|node| removed_nodes.contains(&node.id))
-            .collect();
         let edges: Vec<_> = edges
             .into_iter()
-            .filter(|edge| removed_edges.contains(&edge.id))
+            .filter(|edge| removed.contains(&edge.id))
             .collect();
+        if !edges.is_empty() {
+            cx.emit(FlowEvent::EdgesDelete(edges.clone()));
+        }
+        self.commit_edge_changes(edge_changes, cx);
+
+        let node_changes = nodes
+            .iter()
+            .map(|node| NodeChange::Remove(remove(&node.id)));
+        let node_changes = self.node_middleware(node_changes.collect());
+        let removed: HashSet<&String> = node_changes
+            .iter()
+            .filter_map(|change| match change {
+                NodeChange::Remove(change) => Some(&change.id),
+                _ => None,
+            })
+            .collect();
+        let nodes: Vec<_> = nodes
+            .into_iter()
+            .filter(|node| removed.contains(&node.id))
+            .collect();
+        if !nodes.is_empty() {
+            cx.emit(FlowEvent::NodesDelete(nodes.clone()));
+        }
+        self.commit_node_changes(node_changes, cx);
+
         if !nodes.is_empty() || !edges.is_empty() {
             cx.emit(FlowEvent::Delete { nodes, edges });
         }
@@ -447,52 +520,51 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// Applies changes in an uncontrolled flow and tells listeners about them.
     pub fn emit_node_changes(&mut self, changes: Vec<NodeChange<N>>, cx: &mut Context<Self>) {
-        self.apply_node_change_list(changes, cx);
+        let changes = self.node_middleware(changes);
+        self.commit_node_changes(changes, cx);
     }
 
-    /// Returns what the middlewares let through.
-    fn apply_node_change_list(
-        &mut self,
-        mut changes: Vec<NodeChange<N>>,
-        cx: &mut Context<Self>,
-    ) -> Vec<NodeChange<N>> {
+    fn node_middleware(&self, mut changes: Vec<NodeChange<N>>) -> Vec<NodeChange<N>> {
         for middleware in &self.props.on_nodes_change_middleware {
             changes = middleware(changes);
         }
+        changes
+    }
+
+    fn commit_node_changes(&mut self, changes: Vec<NodeChange<N>>, cx: &mut Context<Self>) {
         if changes.is_empty() {
-            return changes;
+            return;
         }
         if self.has_default_nodes {
             let nodes =
                 apply_node_changes(&self.nodes, &NodeChangeset::new(changes.iter().cloned()));
             self.set_nodes(nodes, cx);
         }
-        cx.emit(FlowEvent::NodesChange(changes.clone()));
-        changes
+        cx.emit(FlowEvent::NodesChange(changes));
     }
 
     pub fn emit_edge_changes(&mut self, changes: Vec<EdgeChange<E>>, cx: &mut Context<Self>) {
-        self.apply_edge_change_list(changes, cx);
+        let changes = self.edge_middleware(changes);
+        self.commit_edge_changes(changes, cx);
     }
 
-    fn apply_edge_change_list(
-        &mut self,
-        mut changes: Vec<EdgeChange<E>>,
-        cx: &mut Context<Self>,
-    ) -> Vec<EdgeChange<E>> {
+    fn edge_middleware(&self, mut changes: Vec<EdgeChange<E>>) -> Vec<EdgeChange<E>> {
         for middleware in &self.props.on_edges_change_middleware {
             changes = middleware(changes);
         }
+        changes
+    }
+
+    fn commit_edge_changes(&mut self, changes: Vec<EdgeChange<E>>, cx: &mut Context<Self>) {
         if changes.is_empty() {
-            return changes;
+            return;
         }
         if self.has_default_edges {
             let edges =
                 apply_edge_changes(&self.edges, &EdgeChangeset::new(changes.iter().cloned()));
             self.set_edges(edges, cx);
         }
-        cx.emit(FlowEvent::EdgesChange(changes.clone()));
-        changes
+        cx.emit(FlowEvent::EdgesChange(changes));
     }
 
     /// `updateNodePositions`
@@ -604,6 +676,39 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     pub(crate) fn multi_selection_active(&self) -> bool {
         key_pressed(self.props.multi_selection_key, self.modifiers)
+    }
+
+    /// `SelectionListener`: compares after the running update, so that a selection that moves
+    /// from one element to another is reported once.
+    fn watch_selection(&mut self, cx: &mut Context<Self>) {
+        if std::mem::replace(&mut self.selection_check_queued, true) {
+            return;
+        }
+        let this = cx.entity();
+        cx.defer(move |cx| this.update(cx, |this, cx| this.report_selection(cx)));
+    }
+
+    fn report_selection(&mut self, cx: &mut Context<Self>) {
+        self.selection_check_queued = false;
+        let selected = |node: &&InternalNodeBase<N>| node.selected == Some(true);
+        let nodes: Vec<_> = self.node_lookup.values().filter(selected).collect();
+        let edges = self.edge_lookup.values();
+        let edges: Vec<_> = edges.filter(|edge| edge.selected == Some(true)).collect();
+        let ids = (
+            nodes.iter().map(|node| node.id.clone()).collect(),
+            edges.iter().map(|edge| edge.id.clone()).collect(),
+        );
+        if self.reported_selection.as_ref() == Some(&ids) {
+            return;
+        }
+        self.reported_selection = Some(ids);
+        cx.emit(FlowEvent::SelectionChange {
+            nodes: nodes
+                .iter()
+                .map(|node| node.internals.user_node.clone())
+                .collect(),
+            edges: edges.into_iter().cloned().collect(),
+        });
     }
 
     // --- viewport ---
@@ -840,6 +945,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             if self.dimensions() != Dimensions::default() {
                 self.laid_out = true;
                 Self::notify_after_draw(cx);
+                let this = cx.entity();
+                cx.defer(move |cx| this.update(cx, |_, cx| cx.emit(FlowEvent::Init)));
             }
         }
         self.sync_viewport(cx);

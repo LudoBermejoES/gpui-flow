@@ -7,6 +7,10 @@ pub const DEFAULT_FIT_VIEW_PADDING: Padding = Padding::All(PaddingWithUnit::Perc
 pub mod error_messages {
     use super::HandleType;
 
+    pub fn error003(node_type: &str) -> String {
+        format!("Node type \"{node_type}\" not found. Using fallback type \"default\".")
+    }
+
     pub fn error005() -> String {
         "Only child nodes can use a parent extent.".into()
     }
@@ -27,7 +31,27 @@ pub mod error_messages {
         )
     }
 
+    pub fn error009(marker_type: &str) -> String {
+        format!("Marker type \"{marker_type}\" doesn't exist.")
+    }
+
+    pub fn error011(edge_type: &str) -> String {
+        format!("Edge type \"{edge_type}\" not found. Using fallback type \"default\".")
+    }
+
+    pub fn error012(id: &str) -> String {
+        format!(
+            "Node with id \"{id}\" does not exist, it may have been removed. This can happen when a node is deleted before the \"onNodeClick\" handler is called."
+        )
+    }
+
     pub fn error015() -> String {
         "It seems that you are trying to drag a node that is not initialized. Please use onNodesChange as explained in the docs.".into()
+    }
+
+    pub fn error016(id: &str) -> String {
+        format!(
+            "Edge with id \"{id}\" does not exist, it may have been removed. This can happen when an edge is deleted before the \"onEdgeClick\" handler is called."
+        )
     }
 }

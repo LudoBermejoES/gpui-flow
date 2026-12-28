@@ -1197,6 +1197,16 @@ const selection = [
     flow: overlap({ elevateNodesOnSelect: false }),
     steps: [...click(120, 110), ...click(180, 130)],
   },
+  {
+    name: 'a selected node with an edge is deleted',
+    flow: flow(),
+    steps: [...click(130, 120), ...press('Backspace')],
+  },
+  {
+    name: 'the selection moves from an edge to a node and back',
+    flow: flow(),
+    steps: [...click(150, 220), ...click(130, 120), ...click(150, 220), ...click(600, 100)],
+  },
   { name: 'elevated edge', flow: crossing(), steps: crossingSteps },
   { name: 'no elevated edge', flow: crossing({ elevateEdgesOnSelect: false }), steps: crossingSteps },
   { name: 'edge and Backspace', flow: oneEdge(), steps: [...click(150, 220), ...press('Backspace')] },
@@ -1383,10 +1393,15 @@ function app() {
 
   on('NodesChange', (changes) => ({ changes: changes.toArray() }));
   on('EdgesChange', (changes) => ({ changes: changes.toArray() }));
-  for (const name of ['NodeClick', 'NodeDoubleClick', 'NodeContextMenu', 'NodeMouseEnter', 'NodeMouseLeave']) {
+  for (const name of ['PaneMouseEnter', 'PaneMouseMove', 'PaneMouseLeave', 'PaneScroll']) on(name);
+  const ids = (elements) => elements.map(({ id }) => id);
+  on('SelectionChange', ({ nodes, edges }) => ({ nodes: ids(nodes), edges: ids(edges) }));
+  on('NodesDelete', (nodes) => ({ nodes: ids(nodes) }));
+  on('EdgesDelete', (edges) => ({ edges: ids(edges) }));
+  for (const name of ['NodeClick', 'NodeDoubleClick', 'NodeContextMenu', 'NodeMouseEnter', 'NodeMouseMove', 'NodeMouseLeave']) {
     on(name, (_, node) => ({ node: node.id }));
   }
-  for (const name of ['EdgeClick', 'EdgeDoubleClick', 'EdgeContextMenu', 'EdgeMouseEnter', 'EdgeMouseLeave']) {
+  for (const name of ['EdgeClick', 'EdgeDoubleClick', 'EdgeContextMenu', 'EdgeMouseEnter', 'EdgeMouseMove', 'EdgeMouseLeave']) {
     on(name, (_, edge) => ({ edge: edge.id }));
   }
   for (const name of ['NodeDragStart', 'NodeDrag', 'NodeDragStop']) {
@@ -1401,8 +1416,13 @@ function app() {
 
   const handleRef = (handle) => handle && { nodeId: handle.nodeId, id: handle.id, type: handle.type };
   const connectionOf = ({ source, sourceHandle, target, targetHandle }) => ({ source, sourceHandle, target, targetHandle });
-  const state = ({ isValid, from, fromHandle, to, toHandle }) => ({
+  const state = ({ isValid, from, fromHandle, fromNode, fromPosition, to, toHandle, toNode, toPosition, pointer }) => ({
     isValid,
+    fromNode: fromNode?.id,
+    fromPosition,
+    toNode: toNode?.id,
+    toPosition,
+    pointer,
     from,
     fromHandle: handleRef(fromHandle),
     to,
@@ -1413,7 +1433,7 @@ function app() {
   on('ConnectStart', (_, handle) => ({ handle: { nodeId: handle.nodeId, id: handle.handleId, type: handle.handleType } }));
   on('ConnectEnd', (_, end) => ({ state: state(end) }));
   on('ClickConnectStart', (_, handle) => ({ handle: { nodeId: handle.nodeId, id: handle.handleId, type: handle.handleType } }));
-  on('ClickConnectEnd');
+  on('ClickConnectEnd', (_, end) => ({ state: state(end) }));
   on('Reconnect', (edge, connection) => ({ edge: edge.id, connection: connectionOf(connection) }));
   on('ReconnectStart', (_, edge, handleType) => ({ edge: edge.id, handleType }));
   on('ReconnectEnd', (_, edge, handleType, end) => ({ edge: edge.id, handleType, state: state(end) }));
@@ -1449,6 +1469,8 @@ function app() {
     createRoot(document.getElementById('root')).render(
       React.createElement(ReactFlow, {
         nodeTypes,
+        // the port draws none by default, and the link would cover the pane
+        proOptions: { hideAttribution: true },
         ...flow,
         ...(flow.isValidConnection && { isValidConnection: ({ target }) => target !== 'c' }),
         ...callbacks,

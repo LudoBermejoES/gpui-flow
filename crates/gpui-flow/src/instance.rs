@@ -325,6 +325,34 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         get_connections_from_lookup(self.connection_lookup(), node_id, handle_type, handle_id)
     }
 
+    /// `useNodeConnections` with `onConnect` and `onDisconnect`: calls `on_disconnect` with the
+    /// connections of a node, or of one of its handles, that are gone, then `on_connect` with the
+    /// new ones. What is connected at this call is not new. `get_node_connections` gives the list.
+    pub fn observe_node_connections<T: 'static>(
+        flow: &Entity<Self>,
+        node_id: &str,
+        handle_type: Option<HandleType>,
+        handle_id: Option<&str>,
+        cx: &mut Context<T>,
+        mut on_connect: impl FnMut(&mut T, Vec<NodeConnection>, &mut Context<T>) + 'static,
+        mut on_disconnect: impl FnMut(&mut T, Vec<NodeConnection>, &mut Context<T>) + 'static,
+    ) -> Subscription {
+        let key = get_connection_lookup_key(node_id, handle_type, handle_id);
+        let connections = move |flow: &Self| -> ConnectionMap {
+            flow.connection_lookup()
+                .get(&key)
+                .cloned()
+                .unwrap_or_default()
+        };
+        let mut last = connections(flow.read(cx));
+        cx.observe(flow, move |this, flow, cx| {
+            let now = connections(flow.read(cx));
+            handle_connection_change(&last, &now, |gone| on_disconnect(this, gone, cx));
+            handle_connection_change(&now, &last, |new| on_connect(this, new, cx));
+            last = now;
+        })
+    }
+
     pub fn fit_bounds(
         &mut self,
         bounds: Rect,

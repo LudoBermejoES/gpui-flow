@@ -40,7 +40,12 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
     ) -> Option<AnyElement> {
         let flow = self.flow.read(cx);
         let node = flow.node_lookup.get(id)?;
-        let node_type = node.r#type.as_deref().unwrap_or("default").to_string();
+        let mut node_type = node.r#type.as_deref().unwrap_or("default").to_string();
+        let built_in = ["default", "input", "output", "group"].contains(&node_type.as_str());
+        if !built_in && !flow.props.node_types.contains_key(&node_type) {
+            flow.draw_error("003", error_messages::error003(&node_type));
+            node_type = "default".into();
+        }
         let renderer = flow.props.node_types.get(&node_type).cloned();
         let measured = (!measuring).then(|| {
             let Rect { width, height, .. } = node_rect(node);
@@ -341,7 +346,10 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 flow.update(cx, |flow, cx| {
                     // the browser reports enter and leave before the move
                     let target = pointed_at(flow, event.position, hovered);
+                    // enter depends on the keys of this event
+                    flow.modifiers = event.modifiers;
                     flow.update_hovered(target, cx);
+                    flow.pointer_moved(cx);
                     flow.on_mouse_move(event, cx);
                 });
             }
@@ -705,7 +713,8 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                     prepaint_layer(layer, window, cx);
                 }
             }
-            self.flow.update(cx, |flow, _| {
+            self.flow.update(cx, |flow, cx| {
+                flow.report_draw_errors(cx);
                 flow.rendered = rendered;
                 let RenderedHandles {
                     handles,

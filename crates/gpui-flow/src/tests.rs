@@ -2,6 +2,8 @@
 
 mod components;
 mod edges;
+mod errors;
+mod events;
 mod gestures;
 mod instance;
 mod middleware;
@@ -73,23 +75,31 @@ fn at(x: f32, y: f32) -> Point<Pixels> {
 impl<'a> Test<'a> {
     /// Opens an 800x600 window.
     fn new(props: FlowProps<()>, cx: &'a mut TestAppContext) -> Self {
+        Self::with_subscriber(props, cx, |_| {})
+    }
+
+    /// `subscriber` also hears what is reported while the flow mounts.
+    fn with_subscriber(
+        props: FlowProps<()>,
+        cx: &'a mut TestAppContext,
+        subscriber: impl Fn(&FlowEvent<()>) + 'static,
+    ) -> Self {
+        let events = Rc::new(RefCell::new(Vec::new()));
+        let log = events.clone();
         let (host, cx) = cx.add_window_view(|window, cx| {
             let flow = cx.new(|cx| Flow::new(props, cx));
             window.focus(&flow.focus_handle(cx), cx);
-            Host(flow)
-        });
-        let flow = host.read_with(cx, |host, _| host.0.clone());
-        let events = Rc::new(RefCell::new(Vec::new()));
-        let log = events.clone();
-        cx.update(|_, cx| {
-            cx.subscribe(&flow, move |_, event, _| {
+            cx.subscribe(&flow, move |_, _, event, _| {
+                subscriber(event);
                 // the name of the event
                 let event = format!("{event:?}");
                 let end = event.find(['(', ' ']).unwrap_or(event.len());
                 log.borrow_mut().push(event[..end].to_string());
             })
             .detach();
+            Host(flow)
         });
+        let flow = host.read_with(cx, |host, _| host.0.clone());
         cx.simulate_resize(size(px(800.0), px(600.0)));
         cx.run_until_parked();
         Self { flow, events, cx }

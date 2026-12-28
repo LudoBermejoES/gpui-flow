@@ -124,6 +124,10 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 ## Good to know
 
 - What happens in a flow is reported as `FlowEvent`s, listen with `cx.subscribe`. The methods to read and change a flow are on the entity.
+- `FlowEvent` is `#[non_exhaustive]`, match it with a `_` arm.
+- `FlowEvent::Error` has the ids and texts of the [errors of React Flow](https://reactflow.dev/error). gpui cannot tell whether anything subscribes, so they are always logged with `log::warn!` too.
+- `ClickConnectEnd` holds `None`: React Flow has no connection state during a click connection.
+- `Flow::observe_node_connections` reports the connections that a node or handle gains and loses.
 - For a controlled viewport, set `FlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
 - `fit_view`, `set_viewport`, `set_center`, `fit_bounds` and the zoom methods return a `Task<bool>`: `true` at the target, `false` if something interrupted it. Call `.detach()` to ignore it.
 - To save a flow, turn on the `serde` feature and serialize `flow.to_object()`. The JSON is that of React Flow, and fields of nodes and edges that gpui-flow does not know are written back.

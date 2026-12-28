@@ -81,7 +81,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -112,7 +122,11 @@
      "x": 151,
      "y": 120
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -129,6 +143,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -158,6 +175,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -173,6 +197,9 @@
      "y": 187
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -346,7 +373,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -379,6 +416,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -406,6 +446,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -424,6 +471,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -475,6 +525,9 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -650,7 +703,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -681,7 +744,11 @@
      "x": 156,
      "y": 128
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -710,6 +777,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -724,7 +798,15 @@
      "x": 150,
      "y": 120
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -753,6 +835,9 @@
      "y": 129
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodeDragStart",
       "node": {
@@ -828,6 +913,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -921,7 +1009,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -968,6 +1066,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -1029,6 +1134,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
      }
     ],
     "viewport": {
@@ -1079,6 +1191,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -1094,6 +1213,9 @@
      "y": 330
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -1189,7 +1311,15 @@
      "x": 170,
      "y": 330
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1355,7 +1485,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "b"
      }
     ],
@@ -1402,6 +1542,13 @@
      {
       "name": "NodeClick",
       "node": "b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -1423,6 +1570,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -1459,6 +1613,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -1486,6 +1643,11 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -1535,7 +1697,11 @@
      "x": 190,
      "y": 150
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -1684,7 +1850,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -1731,6 +1907,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -1765,6 +1948,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "b"
      }
     ],
@@ -1811,6 +2001,14 @@
      {
       "name": "NodeClick",
       "node": "b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a",
+       "b"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -1846,6 +2044,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -1879,6 +2084,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodeDragStart",
@@ -1965,6 +2173,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
      }
     ],
     "viewport": {
@@ -1998,6 +2213,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "c"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -2037,6 +2255,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -2163,7 +2388,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -2195,6 +2430,9 @@
      "y": 121
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -2256,6 +2494,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -2270,7 +2515,11 @@
      "x": 154,
      "y": 122
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2284,6 +2533,9 @@
      "y": 137
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -2400,6 +2652,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
      }
     ],
     "viewport": {
@@ -2445,6 +2704,14 @@
      {
       "name": "NodeClick",
       "node": "b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a",
+       "b"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -2472,7 +2739,15 @@
      "x": 310,
      "y": 350
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2501,6 +2776,9 @@
      "y": 362
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodeDragStart",
       "node": {
@@ -2544,6 +2822,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -2799,7 +3080,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -2834,6 +3125,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodeDragStart",
@@ -2916,7 +3210,11 @@
      "x": 350,
      "y": 340
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -2945,6 +3243,9 @@
      "y": 10
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -3006,7 +3307,11 @@
      "x": 70,
      "y": 320
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -340,
      "y": -330,
@@ -3035,6 +3340,9 @@
      "y": 580
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -3182,7 +3490,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "inside"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "inside"
      }
     ],
@@ -3219,6 +3537,9 @@
       "node": "inside"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -3246,6 +3567,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "inside"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3299,6 +3627,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "free"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "free"
      }
     ],
     "viewport": {
@@ -3334,6 +3669,9 @@
       "node": "free"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -3366,6 +3704,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "free"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3419,6 +3764,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "p"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "p"
      }
     ],
     "viewport": {
@@ -3449,6 +3801,9 @@
      "y": 345
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -3482,6 +3837,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "p"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3552,6 +3914,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "p"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -3596,6 +3961,11 @@
         "selected": false
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3626,6 +3996,13 @@
     "events": [
      {
       "name": "NodeMouseEnter",
+      "node": "p"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "p"
      }
     ],
@@ -3658,6 +4035,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -3685,6 +4065,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "p"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3823,7 +4210,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "child"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "child"
      }
     ],
@@ -3864,6 +4261,9 @@
       "node": "p"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -3891,6 +4291,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "child"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -3909,6 +4316,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "p"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -4018,6 +4428,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "child"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "child"
      }
     ],
     "viewport": {
@@ -4048,6 +4465,9 @@
      "y": 380
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodeDragStart",
       "node": {
@@ -4084,6 +4504,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "child"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -4281,7 +4704,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -4316,6 +4749,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "MoveStart",
@@ -4382,7 +4818,15 @@
      "x": 190,
      "y": 150
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
     "viewport": {
      "x": 40,
      "y": 30,
@@ -4426,6 +4870,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -4463,7 +4914,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -4498,6 +4959,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
      }
     ],
     "viewport": {
@@ -4535,6 +4999,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -4570,6 +5041,9 @@
       "node": "a"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -4597,6 +5071,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -4717,7 +5198,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -4764,6 +5255,13 @@
      {
       "name": "NodeClick",
       "node": "dragged"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -4778,7 +5276,15 @@
      "x": 150,
      "y": 120
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "dragged"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -4810,6 +5316,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodeDragStart",
@@ -4844,6 +5353,9 @@
      "y": 301
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -5478,7 +5990,11 @@
      "x": 400,
      "y": 300
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -121.5,
      "y": 0,
@@ -5507,6 +6023,9 @@
      "y": 20
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "MoveStart",
       "viewport": {
@@ -5545,6 +6064,9 @@
      "y": 21
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "ViewportChange",
       "viewport": {
@@ -5694,7 +6216,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -5731,6 +6263,9 @@
       "node": "dragged"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -5758,6 +6293,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -5773,6 +6315,9 @@
      "y": 301
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -5952,7 +6497,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -5989,6 +6544,9 @@
       "node": "dragged"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -6016,6 +6574,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6031,6 +6596,9 @@
      "y": 591
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -6619,7 +7187,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -6656,6 +7234,9 @@
       "node": "dragged"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -6683,6 +7264,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -6698,6 +7286,9 @@
      "y": 591
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -7276,7 +7867,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -7323,6 +7924,13 @@
      {
       "name": "NodeClick",
       "node": "dragged"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7337,7 +7945,15 @@
      "x": 150,
      "y": 120
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "dragged"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -7369,6 +7985,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodeDragStart",
@@ -7403,6 +8022,9 @@
      "y": 300
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -7741,6 +8363,12 @@
     },
     "events": [
      {
+      "name": "NodesDelete",
+      "nodes": [
+       "dragged"
+      ]
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -7754,6 +8382,11 @@
       "nodes": [
        "dragged"
       ],
+      "edges": []
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
       "edges": []
      },
      {
@@ -7802,7 +8435,11 @@
      "x": 796,
      "y": 301
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
     "viewport": {
      "x": -67.5,
      "y": 0,
@@ -7904,7 +8541,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "child"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "child"
      }
     ],
@@ -7941,6 +8588,9 @@
       "node": "child"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -7968,6 +8618,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "child"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -7983,6 +8640,9 @@
      "y": 596
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -8525,7 +9185,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "child"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "child"
      }
     ],
@@ -8562,6 +9232,9 @@
       "node": "child"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -8589,6 +9262,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "child"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -8604,6 +9284,9 @@
      "y": 6
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -9032,7 +9715,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "parent"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "parent"
      }
     ],
@@ -9069,6 +9762,9 @@
       "node": "parent"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -9096,6 +9792,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "parent"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -9111,6 +9814,9 @@
      "y": 81
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -9699,7 +10405,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -9736,6 +10452,9 @@
       "node": "dragged"
      },
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -9763,6 +10482,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -9778,6 +10504,9 @@
      "y": 591
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -10125,7 +10854,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -10158,6 +10897,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -10185,6 +10927,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -10200,6 +10949,9 @@
      "y": 230
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "ViewportChange",
       "viewport": {
@@ -10416,7 +11168,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -10463,6 +11225,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -10537,6 +11306,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
      }
     ],
     "viewport": {
@@ -10589,6 +11365,14 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a",
+       "b"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -10657,6 +11441,13 @@
      {
       "name": "NodeMouseEnter",
       "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
      }
     ],
     "viewport": {
@@ -10709,6 +11500,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -10859,7 +11657,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "a"
      }
     ],
@@ -10906,6 +11714,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -10933,7 +11748,15 @@
      "x": 150,
      "y": 120
     },
-    "events": [],
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     }
+    ],
     "viewport": {
      "x": 0,
      "y": 0,
@@ -10963,6 +11786,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -10990,6 +11816,11 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
      }
     ],
     "viewport": {
@@ -11039,6 +11870,13 @@
      {
       "name": "NodeClick",
       "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -11060,6 +11898,13 @@
      },
      {
       "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "b"
      }
     ],
@@ -11091,6 +11936,9 @@
      "y": 321
     },
     "events": [
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -11126,6 +11974,14 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a",
+       "b"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -11182,6 +12038,13 @@
      {
       "name": "NodeClick",
       "node": "b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -11281,7 +12144,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -11314,6 +12187,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -11341,6 +12217,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -11359,6 +12242,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -11407,6 +12293,9 @@
      "y": 300
     },
     "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -11502,6 +12391,12 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -11602,6 +12497,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseLeave"
+     },
+     {
       "name": "NodeMouseLeave",
       "node": "dragged"
      }
@@ -11620,7 +12518,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -11714,7 +12622,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
@@ -11747,6 +12665,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseMove"
+     },
+     {
       "name": "NodesChange",
       "changes": [
        {
@@ -11774,6 +12695,13 @@
         }
        }
       ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "dragged"
+      ],
+      "edges": []
      }
     ],
     "viewport": {
@@ -11792,6 +12720,9 @@
      {
       "name": "NodeMouseLeave",
       "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
      },
      {
       "name": "NodesChange",
@@ -11840,6 +12771,9 @@
      "y": 300
     },
     "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -11934,6 +12868,12 @@
      "y": 300
     },
     "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
      {
       "name": "NodesChange",
       "changes": [
@@ -12035,6 +12975,9 @@
     },
     "events": [
      {
+      "name": "PaneMouseLeave"
+     },
+     {
       "name": "NodeMouseLeave",
       "node": "dragged"
      }
@@ -12053,7 +12996,17 @@
     },
     "events": [
      {
+      "name": "PaneMouseEnter"
+     },
+     {
       "name": "NodeMouseEnter",
+      "node": "dragged"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
       "node": "dragged"
      }
     ],
