@@ -1247,11 +1247,37 @@ const selection = [
   },
 ];
 
+// methods of the instance without a duration
+const call = (method, ...args) => ({ type: 'call', method, args });
+const viewportCalls = [
+  {
+    name: 'instant viewport calls',
+    flow: flow(),
+    steps: [
+      call('setViewport', { x: 20, y: 30, zoom: 1.5 }),
+      call('setViewport', { x: 20, y: 30, zoom: 1.5 }),
+      call('zoomTo', 1),
+      call('zoomIn'),
+      call('zoomOut'),
+      call('setCenter', 100, 50, { zoom: 0.8 }),
+      call('fitBounds', { x: 0, y: 0, width: 200, height: 100 }),
+      call('fitView'),
+      wait(200),
+    ],
+  },
+  {
+    name: 'viewport calls with panOnScroll',
+    flow: with_({ panOnScroll: true }),
+    steps: [call('zoomTo', 2), wait(100), wait(100)],
+  },
+];
+
 const areas = {
   selection,
   connect,
   'keyboard-move': keyboardMove,
   'view-props': viewProps,
+  'viewport-calls': viewportCalls,
   'pan-zoom': [
     {
       name: 'pane pan',
@@ -1523,6 +1549,9 @@ async function record({ name, flow, os, cover, steps }) {
           window.wheels.at(-1);
         return { type: 'wheel', x, y, deltaX, deltaY, deltaMode, ctrlKey, shiftKey, prevented: defaultPrevented };
       });
+    } else if (input.type === 'call') {
+      // not awaited: the promise of `fitView` waits for a frame
+      await page.evaluate(({ method, args }) => void window.instance[method](...args), input);
     } else if (input.type === 'focus') {
       await page.locator(`[data-id="${input.node}"]`).focus();
     } else if (input.type === 'key') {

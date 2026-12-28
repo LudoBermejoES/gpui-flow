@@ -45,6 +45,23 @@ fn long() -> TransitionOptions {
     TransitionOptions::duration(Duration::from_secs(5))
 }
 
+#[gpui::test]
+fn a_collapsed_pane_still_takes_viewport_calls(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    test.update(|flow, cx| flow.set_bounds(gpui::Bounds::default(), px(16.0), cx));
+    let viewport = Viewport {
+        x: 10.0,
+        y: 20.0,
+        zoom: 1.5,
+    };
+    let status = start(&mut test, |flow, cx| {
+        assert!(flow.viewport_initialized());
+        flow.set_viewport(viewport, TransitionOptions::default(), cx)
+    });
+    assert_eq!(status.get(), Some(true));
+    assert_eq!(test.viewport(), viewport);
+}
+
 type Status = Rc<Cell<Option<bool>>>;
 
 /// Makes a call and tells what it resolved with.

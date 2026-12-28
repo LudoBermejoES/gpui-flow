@@ -1167,14 +1167,16 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     // --- viewport ---
 
-    /// Shows and reports a new viewport of `pan_zoom`. A controlled flow only reports it.
-    pub(crate) fn viewport_changed(&mut self, before: Viewport, cx: &mut Context<Self>) {
+    /// Reports a call that sets the viewport. A controlled flow does not show it by itself. d3 reports the whole move also when nothing changed. A
+    /// transition reports from [`Self::tick`].
+    pub(crate) fn viewport_set(&mut self, before: Viewport, cx: &mut Context<Self>) {
         cx.notify();
-        if self.pan_zoom.viewport() == before {
+        if self.pan_zoom.is_animating() {
             return;
         }
         let viewport = self.report_viewport(before, cx);
         cx.emit(FlowEvent::Move(viewport));
+        self.end_move_after(viewport, NEXT_TASK, cx);
     }
 
     /// `onViewportChange`, which gestures also call when nothing changed.

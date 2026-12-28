@@ -250,7 +250,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
 
     /// Whether the pane has been laid out.
     pub fn viewport_initialized(&self) -> bool {
-        self.dimensions() != Dimensions::default()
+        self.laid_out
     }
 
     /// `useNodesInitialized`: whether there are nodes and all of them are measured. Hidden nodes

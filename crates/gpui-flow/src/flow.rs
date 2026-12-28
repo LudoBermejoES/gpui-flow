@@ -71,6 +71,8 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) node_lookup: NodeLookup<N>,
     pub(crate) parent_lookup: ParentLookup,
     pub(crate) has_default_nodes: bool,
+    /// Whether the pane had a size. It stays so when the pane collapses.
+    pub(crate) laid_out: bool,
     edges: Vec<Arc<Edge<E>>>,
     pub(crate) edge_lookup: EdgeLookup<E>,
     pub(crate) connection_lookup: ConnectionLookup,
@@ -144,6 +146,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             node_lookup: NodeLookup::new(),
             parent_lookup: ParentLookup::new(),
             has_default_nodes,
+            laid_out: false,
             edges: Vec::new(),
             edge_lookup: EdgeLookup::new(),
             connection_lookup: ConnectionLookup::new(),
@@ -630,7 +633,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
     }
 
-    /// The viewport that a change starts from, for [`Self::viewport_changed`].
+    /// The viewport that a change starts from, for [`Self::viewport_set`].
     pub(crate) fn viewport_before_change(&mut self, cx: &mut Context<Self>) -> Viewport {
         if self.synced_viewport != self.props.viewport {
             self.sync_viewport(cx);
@@ -664,7 +667,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     pub fn set_viewport_constrained(&mut self, viewport: Viewport, cx: &mut Context<Self>) {
         let before = self.viewport_before_change(cx);
         self.pan_zoom.set_viewport_constrained(viewport);
-        self.viewport_changed(before, cx);
+        self.viewport_set(before, cx);
     }
 
     /// `panBy` in pixels
@@ -672,9 +675,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if !self.viewport_initialized() {
             return false;
         }
+        if delta == XYPosition::default() {
+            return false;
+        }
         let before = self.viewport_before_change(cx);
         let moved = self.pan_zoom.pan_by(delta);
-        self.viewport_changed(before, cx);
+        self.viewport_set(before, cx);
         moved
     }
 
@@ -751,7 +757,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     /// The end of a call that changes the viewport.
     fn finish(&mut self, before: Viewport, cx: &mut Context<Self>) -> Task<bool> {
         let finished = self.pan_zoom.finished();
-        self.viewport_changed(before, cx);
+        self.viewport_set(before, cx);
         Self::report(finished, cx)
     }
 
@@ -817,7 +823,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.measured_rem_size = rem_size;
             self.measured_nodes.clear();
         }
-        let first = self.pan_zoom.size() == (0.0, 0.0);
+        let first = !self.laid_out;
         self.origin = bounds.origin;
         self.pan_zoom.set_size(
             bounds.size.width.as_f32().into(),
@@ -831,7 +837,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.pan_zoom.set_viewport_constrained(self.viewport());
             // `viewport_initialized` turns true, with no nodes nothing else notifies.
             // A pane without a size stays `first`, notifying would draw it again without end.
-            if self.viewport_initialized() {
+            if self.dimensions() != Dimensions::default() {
+                self.laid_out = true;
                 Self::notify_after_draw(cx);
             }
         }
@@ -933,7 +940,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         };
         let before = self.viewport_before_change(cx);
         self.pan_zoom.set_viewport(viewport, transition);
-        self.viewport_changed(before, cx);
+        self.viewport_set(before, cx);
         Self::notify_after_draw(cx);
         // replacing the task forgets the fit that this one interrupted
         let finished = self.pan_zoom.finished();

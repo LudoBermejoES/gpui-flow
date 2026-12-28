@@ -125,6 +125,9 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 
 - What happens in a flow is reported as `FlowEvent`s, listen with `cx.subscribe`. The methods to read and change a flow are on the entity.
 - For a controlled viewport, set `FlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
+- `fit_view`, `set_viewport`, `set_center`, `fit_bounds` and the zoom methods return a `Task<bool>`: `true` at the target, `false` if something interrupted it. Call `.detach()` to ignore it.
+- To save a flow, turn on the `serde` feature and serialize `flow.to_object()`. The JSON is that of React Flow, and fields of nodes and edges that gpui-flow does not know are written back.
+- `on_nodes_change_middleware` and `on_edges_change_middleware` change or drop changes before they are applied and reported.
 - gpui cannot scale an element tree, so nodes render at the current zoom. In a custom node, use lengths in rem or `NodeProps::px`.
 - Markers have the color of their edge, unless they or `default_marker_color` set one. Marker colors are hex strings (`#ff0072`). A marker with a custom id is a `CustomMarker` in `FlowProps::markers`.
 - `style` of a node is a gpui `StyleRefinement` whose pixels are flow units. The built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for.

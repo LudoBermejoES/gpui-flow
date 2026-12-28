@@ -4,5 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
+# the workspace turns `serde` on, the default build is without it
+cargo check -p gpui-flow
 cargo test --workspace --no-fail-fast
 openspec validate --all

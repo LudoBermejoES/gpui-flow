@@ -10,6 +10,7 @@ use gpui_flow_core::{
 
 use super::*;
 
+const VIEWPORT_CALLS: &str = include_str!("recorded/viewport-calls.json");
 const PAN_ZOOM: &str = include_str!("recorded/pan-zoom.json");
 const NODE_DRAG: &str = include_str!("recorded/node-drag.json");
 const SELECTION: &str = include_str!("recorded/selection.json");
@@ -598,6 +599,8 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
             .get("cover")
             .map(|cover| ["x", "y", "width", "height"].map(|side| number(&cover[side]) as f32));
         let (flow, scrolled, cx) = open(flow_props(&case["flow"], mac), cover, cx);
+        // the recorder leaves out what follows from the mount, like the end of `fitView`
+        pass(&flow, Duration::from_secs(1), cx);
         let log = Rc::new(RefCell::new(Vec::new()));
         let events = log.clone();
         cx.update(|_, cx| {
@@ -699,6 +702,41 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                     if matches!(text(&input["key"]), "Shift" | "Control" | "Alt" | "Meta") {
                         cx.simulate_modifiers_change(modifiers);
                     }
+                }
+                "call" => {
+                    let args = &input["args"];
+                    let options = TransitionOptions::default();
+                    flow.update(cx, |flow, cx| {
+                        let task = match text(&input["method"]) {
+                            "setViewport" => {
+                                let viewport = Viewport {
+                                    x: number(&args[0]["x"]),
+                                    y: number(&args[0]["y"]),
+                                    zoom: number(&args[0]["zoom"]),
+                                };
+                                flow.set_viewport(viewport, options, cx)
+                            }
+                            "zoomTo" => flow.zoom_to(number(&args[0]), options, cx),
+                            "zoomIn" => flow.zoom_in(options, cx),
+                            "zoomOut" => flow.zoom_out(options, cx),
+                            "setCenter" => {
+                                let center = XYPosition::new(number(&args[0]), number(&args[1]));
+                                flow.set_center(center, args[2]["zoom"].as_f64(), options, cx)
+                            }
+                            "fitBounds" => {
+                                let bounds = Rect {
+                                    x: number(&args[0]["x"]),
+                                    y: number(&args[0]["y"]),
+                                    width: number(&args[0]["width"]),
+                                    height: number(&args[0]["height"]),
+                                };
+                                flow.fit_bounds(bounds, DEFAULT_FIT_VIEW_PADDING, options, cx)
+                            }
+                            "fitView" => flow.fit_view(FitViewOptionsBase::default(), options, cx),
+                            other => panic!("unknown method {other}"),
+                        };
+                        task.detach();
+                    });
                 }
                 // the flow has the focus, not each node
                 "focus" => {}
@@ -806,6 +844,11 @@ fn assert_replays(recording: &str, cx: &mut TestAppContext) {
 #[gpui::test]
 fn pans_and_zooms_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(PAN_ZOOM, cx);
+}
+
+#[gpui::test]
+fn reports_viewport_calls_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(VIEWPORT_CALLS, cx);
 }
 
 #[gpui::test]

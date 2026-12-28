@@ -418,7 +418,7 @@ method	ReactFlowInstance	screenToFlowPosition	ported:crates/gpui-flow/src/tests/
 method	ReactFlowInstance	setCenter	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
 method	ReactFlowInstance	setEdges	exists:Flow::set_edges
 method	ReactFlowInstance	setNodes	exists:Flow::set_nodes
-method	ReactFlowInstance	setViewport	ported:crates/gpui-flow/src/tests/promises.rs::a_viewport_change_cancels_a_transition_before_it_starts
+method	ReactFlowInstance	setViewport	recorded:crates/gpui-flow/src/tests/recorded/viewport-calls.json
 method	ReactFlowInstance	toObject	recorded:crates/gpui-flow-core/tests/recorded/to-object.json
 method	ReactFlowInstance	updateEdge	ported:crates/gpui-flow/src/tests/instance.rs::updates_can_replace
 method	ReactFlowInstance	updateEdgeData	ported:crates/gpui-flow/src/tests/instance.rs::updates_can_replace
