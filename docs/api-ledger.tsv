@@ -255,12 +255,12 @@ field	Edge	markerEnd	ported:crates/gpui-flow/src/tests/proofs.rs::markers_are_pa
 field	Edge	markerStart	ported:crates/gpui-flow/src/tests/proofs.rs::markers_are_painted_as_their_props_say
 field	Edge	reconnectable	ported:crates/gpui-flow/src/tests/reconnect.rs::the_edge_overrides_the_flow
 field	Edge	selectable	recorded:crates/gpui-flow/src/tests/recorded/selection.json
-field	Edge	selected	recorded:crates/gpui-flow-core/tests/recorded/graph.json
+field	Edge	selected	ported:crates/gpui-flow/src/tests/proofs.rs::an_edge_renderer_gets_the_props_of_the_edge
 field	Edge	source	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-field	Edge	sourceHandle	recorded:crates/gpui-flow-core/tests/recorded/graph.json
+field	Edge	sourceHandle	ported:crates/gpui-flow/src/tests/proofs.rs::an_edge_renderer_gets_the_props_of_the_edge
 field	Edge	style	ported:crates/gpui-flow/src/tests/proofs.rs::animated_edges_and_their_styles_reach_the_painter
 field	Edge	target	recorded:crates/gpui-flow/src/tests/recorded/connect.json
-field	Edge	targetHandle	recorded:crates/gpui-flow-core/tests/recorded/graph.json
+field	Edge	targetHandle	ported:crates/gpui-flow/src/tests/proofs.rs::an_edge_renderer_gets_the_props_of_the_edge
 field	Edge	type	ported:crates/gpui-flow/src/tests/edges.rs::custom_edges_render_elements_that_scale_and_take_clicks
 field	Edge	zIndex	recorded:crates/gpui-flow/src/tests/recorded/nodrag.json
 field	EdgeMarker	color	ported:crates/gpui-flow/src/tests/proofs.rs::markers_are_painted_as_their_props_say
@@ -566,7 +566,7 @@ prop	MiniMapProps	position	ported:crates/gpui-flow/src/tests/proofs.rs::the_mini
 prop	MiniMapProps	width	ported:crates/gpui-flow/src/tests/components.rs::minimap_takes_its_width_and_height
 prop	MiniMapProps	zoomStep	ported:crates/gpui-flow/src/tests/proofs.rs::the_minimap_pans_and_zooms_as_its_props_say
 prop	MiniMapProps	zoomable	ported:crates/gpui-flow/src/tests/components.rs::minimap_clicks_pans_and_zooms
-prop	NodeProps	data	ported:crates/gpui-flow/src/tests/gestures.rs::a_screen_reader_gets_the_flow_and_the_text_of_its_nodes
+prop	NodeProps	data	ported:crates/gpui-flow/src/tests/proofs.rs::a_node_renderer_gets_the_data_of_its_node
 prop	NodeProps	deletable	ported:crates/gpui-flow/src/tests/proofs.rs::a_node_renderer_gets_the_props_of_the_node
 prop	NodeProps	dragHandle	ported:crates/gpui-flow/src/tests/options.rs::a_node_is_only_dragged_by_its_drag_handle
 prop	NodeProps	draggable	ported:crates/gpui-flow/src/tests/proofs.rs::a_node_renderer_gets_the_props_of_the_node

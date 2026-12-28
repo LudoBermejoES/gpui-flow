@@ -469,7 +469,12 @@ fn an_edge_renderer_gets_the_props_of_the_edge(cx: &mut TestAppContext) {
     let mut nodes = with_handles().default_nodes.unwrap();
     for node in &mut nodes {
         let handles = node.handles.as_mut().unwrap();
-        (handles[0].id, handles[1].id) = (Some("in".into()), Some("out".into()));
+        for index in 0..2 {
+            let mut named = handles[index].clone();
+            named.id = Some(["in", "out"][index].into());
+            named.x = 67.0;
+            handles.push(named);
+        }
     }
     let props: FlowProps<(), u32> = FlowProps {
         edge_types: [("seen".to_string(), renderer)].into(),
@@ -483,9 +488,9 @@ fn an_edge_renderer_gets_the_props_of_the_edge(cx: &mut TestAppContext) {
     assert_eq!(*passed, edge);
     assert!(selected);
     let expected = EdgePosition {
-        source_x: 150.0,
+        source_x: 170.0,
         source_y: 143.0,
-        target_x: 150.0,
+        target_x: 170.0,
         target_y: 297.0,
         source_position: Position::Bottom,
         target_position: Position::Top,
@@ -795,6 +800,41 @@ fn a_transition_takes_its_options(cx: &mut TestAppContext) {
     // `interpolateZoom` zooms out on the way
     let smooth = halfway(&mut test, ViewportInterpolation::Smooth, Some(|t| t));
     assert!(smooth.zoom < 1.0, "{smooth:?}");
+
+    // `fitView` takes the same options
+    let fit = |test: &mut Test, options: TransitionOptions, frames: &[u64]| {
+        test.update(|flow, cx| {
+            flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+                .detach();
+            flow.fit_view(FitViewOptionsBase::default(), options, cx)
+                .detach();
+        });
+        for &ms in frames {
+            test.cx.executor().advance_clock(Duration::from_millis(ms));
+            test.update(|flow, cx| flow.tick(cx));
+        }
+        test.viewport()
+    };
+    let target = fit(&mut test, TransitionOptions::default(), &[]).zoom;
+    assert!(target > 1.0);
+    let mut halfway_to_fit = |interpolate, ease: fn(f64) -> f64| {
+        let options = TransitionOptions {
+            duration: Duration::from_millis(100),
+            interpolate,
+            ease: Some(ease),
+        };
+        fit(&mut test, options, &[0, 50]).zoom
+    };
+    // the linear interpolation is one of the width of the view, which gives the progress
+    let progress = |zoom: f64| (1.0 / zoom - 1.0) / (1.0 / target - 1.0);
+    halfway_to_fit(linear, |t| t);
+    let straight = halfway_to_fit(linear, |t| t);
+    let p = progress(straight);
+    assert!(p > 0.0 && p < 1.0, "{straight}");
+    let eased = halfway_to_fit(linear, |t| t * t);
+    assert!((progress(eased) - p * p).abs() < 1e-9, "{eased} {p}");
+    let smooth = halfway_to_fit(ViewportInterpolation::Smooth, |t| t);
+    assert!((smooth - straight).abs() > 1e-3, "{smooth} {straight}");
 }
 
 /// `MiniMap.tsx` and `MiniMapNodes.tsx`
@@ -951,6 +991,8 @@ fn a_minimap_node_component_gets_the_props_of_a_node(cx: &mut TestAppContext) {
         );
     }
     let (at_b, ..) = &seen["b"];
+    let (at_c, ..) = &seen["c"];
+    assert!((at_c.x - at_a.x - px(300.0 * 150.0 / 640.0)).abs() < px(0.01));
     assert_eq!(at_a.x, at_b.x);
     assert!((at_b.y - at_a.y - px(200.0 * 150.0 / 640.0)).abs() < px(0.01));
 }
@@ -1292,4 +1334,22 @@ fn a_resize_control_can_be_a_line_keep_the_ratio_and_one_direction(cx: &mut Test
         let test = Test::new(props, &mut context8);
         assert_eq!(filled(test.cx, red())[0].bounds[2], size);
     }
+}
+
+#[gpui::test]
+fn a_node_renderer_gets_the_data_of_its_node(cx: &mut TestAppContext) {
+    let seen = Rc::new(RefCell::new(None));
+    let log = seen.clone();
+    let renderer = move |props: NodeProps<gpui::SharedString>, _: &mut Window, _: &mut App| {
+        *log.borrow_mut() = Some(props.node.data.clone());
+        div().into_any_element()
+    };
+    let props: FlowProps<gpui::SharedString> = FlowProps {
+        node_types: [("default".to_string(), Rc::new(renderer) as _)].into(),
+        default_nodes: Some(vec![Node::new("a", XYPosition::default(), "data".into())]),
+        ..FlowProps::default()
+    };
+    let (_, cx) = cx.add_window_view(|_, cx| crate::Flow::new(props, cx));
+    cx.run_until_parked();
+    assert_eq!(seen.take(), Some("data".into()));
 }
