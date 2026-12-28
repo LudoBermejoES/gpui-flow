@@ -469,6 +469,54 @@ fn elements_in_a_custom_node_can_keep_the_pointer(cx: &mut TestAppContext) {
     assert_eq!(test.position("a"), (150.0, 100.0));
 }
 
+/// DOM `click` and `mouseleave` take a child that keeps the pointer for a part of its node, what
+/// lies over the pane is not one.
+#[gpui::test]
+fn an_occluded_child_is_a_part_of_its_node(cx: &mut TestAppContext) {
+    fn render(props: NodeProps<()>, _: &mut Window, _: &mut App) -> AnyElement {
+        div()
+            .size_full()
+            .child(div().id("nodrag").occlude().h(props.px(20.0)).w_full())
+            .into_any_element()
+    }
+    let mut props = abc();
+    props.node_types.insert("custom".into(), Rc::new(render));
+    let nodes = props.default_nodes.as_mut().unwrap();
+    nodes[0].r#type = Some("custom".into());
+    // over the right half of `a`
+    props.layers.push((
+        LayerPosition::Foreground,
+        Rc::new(|_, _, _| {
+            let cover = div().absolute().occlude().left(px(150.0)).top(px(100.0));
+            cover.w(px(50.0)).h(px(40.0)).into_any_element()
+        }),
+    ));
+    // the release has to end a press, not a drag
+    props.node_drag_threshold = 100.0;
+    let mut test = Test::new(props, cx);
+    let (body, child, cover) = (at(120.0, 130.0), at(120.0, 110.0), at(170.0, 130.0));
+    let seen = |events: Vec<String>, name: &str| events.iter().any(|event| event == name);
+
+    test.press(body, NONE);
+    test.take_events();
+    test.move_to(child, NONE);
+    test.cx.simulate_mouse_up(child, MouseButton::Left, NONE);
+    let events = test.take_events();
+    assert!(!seen(events.clone(), "NodeMouseLeave"), "{events:?}");
+    assert!(seen(events.clone(), "NodeClick"), "{events:?}");
+    assert_eq!(test.selected(), ["a"]);
+
+    test.click(at(600.0, 100.0), NONE);
+    test.press(body, NONE);
+    test.take_events();
+    test.move_to(cover, NONE);
+    test.cx.simulate_mouse_up(cover, MouseButton::Left, NONE);
+    let events = test.take_events();
+    assert!(seen(events.clone(), "NodeMouseLeave"), "{events:?}");
+    assert!(!seen(events.clone(), "NodeClick"), "{events:?}");
+    assert!(test.selected().is_empty());
+}
+
 #[gpui::test]
 fn rem_lengths_follow_the_window_and_are_measured_again(cx: &mut TestAppContext) {
     fn render(_: NodeProps<()>, _: &mut Window, _: &mut App) -> AnyElement {
