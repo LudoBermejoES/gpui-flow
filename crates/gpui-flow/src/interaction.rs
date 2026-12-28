@@ -1,7 +1,8 @@
 //! Pointer and keyboard handling of [`Flow`].
 //!
 //! Instead of listeners per element, one listener on the pane asks [`Flow::target_at`] what
-//! is below the pointer. Elements inside nodes opt out by stopping the event or with `.occlude()`.
+//! is below the pointer. An element inside a node keeps a press for itself by stopping the event.
+//! With `.occlude()` it only keeps it from dragging, panning and zooming, the click goes on.
 
 use std::{cell::RefCell, collections::HashSet, sync::Arc, time::Duration};
 
@@ -392,11 +393,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             return;
         }
         let at = self.window_to_pane(event.position);
-        let target = match self.target_at(at) {
-            // the element is on the node, not on its handle
-            Target::Handle(handle) if on_child => Target::Node(handle.node_id),
-            target => target,
-        };
+        let target = self.target_at(at);
         let button = button_number(event.button);
         let node = match &target {
             Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. }) => {

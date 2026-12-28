@@ -207,6 +207,14 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
     };
     node_types.insert("nodrag".into(), Rc::new(child));
     node_types.insert("nopan".into(), Rc::new(child));
+    let filled = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div().id("nodrag").occlude().size_full();
+        let node = div().relative().size_full().child(child);
+        node.child(props.handle(HandleType::Target, Position::Top))
+            .child(props.handle(HandleType::Source, Position::Bottom))
+            .into_any_element()
+    };
+    node_types.insert("filled".into(), Rc::new(filled));
     let refusing = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
         let no = |handle: Handle| handle.is_valid_connection(|_| false);
         let node = div().relative().size_full();

@@ -1353,6 +1353,11 @@ const nodragChild = [
     steps: [move(...PANE_AT), ...click(...CHILD), ...click(...PANE_AT)],
   },
   {
+    name: 'handle on the border of a nodrag child',
+    flow: nodrag({ defaultEdges: [] }, { type: 'filled', handles: undefined }),
+    steps: [...click(150, 139), ...click(400, 200), ...drag([150, 139], [150, 301])],
+  },
+  {
     // `nopan` as the port's `.occlude()`, which also keeps the pointer from the pane
     name: 'nodrag nopan child of a node that is not draggable',
     flow: nodrag({}, { type: 'nopan', draggable: false }),
@@ -1539,8 +1544,18 @@ function app() {
   const both = (flag) => withHandles({ ...top, [flag]: false }, { ...bottom, [flag]: false });
   const child = (className) => () =>
     React.createElement('div', { style: { width: '100%', height: '100%' } }, fill(className, '100%', 20));
+  // handles on the border of a child that fills the node
+  const filled = () =>
+    React.createElement(
+      'div',
+      { style: { width: '100%', height: '100%' } },
+      fill('nodrag', '100%', '100%'),
+      React.createElement(Handle, top),
+      React.createElement(Handle, bottom)
+    );
   const nodeTypes = {
     handled,
+    filled,
     nodrag: child('nodrag'),
     nopan: child('nodrag nopan'),
     refusing: withHandles(
