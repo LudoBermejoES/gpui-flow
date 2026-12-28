@@ -10,12 +10,14 @@
 //!   feature, which the `gpui-flow` crate turns on.
 
 mod changes;
+mod drag;
 mod minimap;
 mod resizer;
 mod types;
 mod utils;
 
 pub use changes::*;
+pub use drag::*;
 pub use minimap::*;
 pub use resizer::*;
 pub use types::*;

@@ -154,10 +154,10 @@ e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > stays false 
 e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > stays false with empty nodes	pending
 e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > switches to true with controlled nodes	pending
 e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > switches to true with default nodes	pending
-e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > keeps the id when shouldReplaceId is false	pending
-e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id when no options are passed	pending
-e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id when only onError is passed	pending
-e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id with getEdgeId when shouldReplaceId is omitted	pending
+e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > keeps the id when shouldReplaceId is false	ported:crates/gpui-flow-core/tests/edges.rs::keeps_the_id_when_should_replace_id_is_false
+e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id when no options are passed	ported:crates/gpui-flow-core/tests/edges.rs::replaces_the_id_when_no_options_are_passed
+e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id when only onError is passed	ported:crates/gpui-flow-core/tests/edges.rs::replaces_the_id_when_only_on_error_is_passed
+e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id with getEdgeId when shouldReplaceId is omitted	ported:crates/gpui-flow-core/tests/edges.rs::replaces_the_id_with_get_edge_id_when_should_replace_id_is_omitted
 e2e	tests/playwright/e2e/shadow-dom.spec.ts	Shadow DOM node clicks > selects a node and calls onNodeClick	n/a:Shadow DOM
 e2e	tests/playwright/e2e/shadow-dom.spec.ts	Shadow DOM node clicks > still suppresses a click when the mouse is released outside the node	n/a:Shadow DOM
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the bottom right corner by default	pending

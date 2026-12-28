@@ -3,6 +3,8 @@
 
 use std::{cell::RefCell, collections::BTreeMap, sync::Arc};
 
+use indexmap::IndexMap;
+
 use gpui_flow_core::*;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::{Map, Value, json};
@@ -258,8 +260,8 @@ mod geometry {
 mod graph {
     use super::*;
 
-    struct Lookups {
-        nodes: NodeLookup<Value>,
+    pub(super) struct Lookups {
+        pub(super) nodes: NodeLookup<Value>,
         parents: ParentLookup,
         result: AdoptUserNodesReturn,
     }
@@ -277,7 +279,7 @@ mod graph {
         }
     }
 
-    fn adopt(nodes: &[Arc<Node>], options: &UpdateNodesOptions) -> Lookups {
+    pub(super) fn adopt(nodes: &[Arc<Node>], options: &UpdateNodesOptions) -> Lookups {
         let mut lookups = NodeLookup::new();
         let mut parents = ParentLookup::new();
         let result = adopt_user_nodes(nodes, &mut lookups, &mut parents, options);
@@ -288,14 +290,14 @@ mod graph {
         }
     }
 
-    fn with_origin(node_origin: NodeOrigin) -> UpdateNodesOptions {
+    pub(super) fn with_origin(node_origin: NodeOrigin) -> UpdateNodesOptions {
         UpdateNodesOptions {
             node_origin,
             ..Default::default()
         }
     }
 
-    fn nodes(args: &Args, index: usize) -> Vec<Arc<Node>> {
+    pub(super) fn nodes(args: &Args, index: usize) -> Vec<Arc<Node>> {
         args.get::<Vec<Node>>(index)
             .into_iter()
             .map(Arc::new)
@@ -844,5 +846,361 @@ mod changes {
     #[test]
     fn matches_xyflow() {
         replay("changes.json", run);
+    }
+}
+
+mod interaction {
+    use super::{
+        graph::{adopt, nodes, with_origin},
+        *,
+    };
+
+    fn control(name: &str) -> ControlDirection {
+        get_control_direction(match name {
+            "top" => ControlPosition::Top,
+            "right" => ControlPosition::Right,
+            "bottom" => ControlPosition::Bottom,
+            "left" => ControlPosition::Left,
+            "top-left" => ControlPosition::TopLeft,
+            "top-right" => ControlPosition::TopRight,
+            "bottom-left" => ControlPosition::BottomLeft,
+            "bottom-right" => ControlPosition::BottomRight,
+            name => panic!("{name}"),
+        })
+    }
+
+    fn drag_items(items: &DragItems) -> Value {
+        items
+            .values()
+            .map(|item| {
+                json!({
+                    "id": item.id,
+                    "position": to_json(item.position),
+                    "distance": to_json(item.distance),
+                    "measured": to_json(item.measured),
+                    "positionAbsolute": to_json(item.position_absolute),
+                    "extent": to_json(item.extent),
+                    "parentId": item.parent_id,
+                    "origin": item.origin,
+                    "expandParent": item.expand_parent,
+                })
+            })
+            .collect()
+    }
+
+    /// A started drag of the box around the selection, as `selectionDrag` in `tools/system.mjs`.
+    fn selection_drag(
+        setup: &Value,
+        start: XYPosition,
+        run: impl FnOnce(&mut NodeDrag, &dyn Fn() -> DragContext<'static, Value>) -> Value,
+    ) -> (Value, Vec<(String, String)>) {
+        let node_origin = from_json(&setup["nodeOrigin"]);
+        let args = Args(vec![setup["nodes"].clone()]);
+        // leaked: the context borrows both, and a test ends soon
+        let lookup = Box::leak(Box::new(
+            adopt(&nodes(&args, 0), &with_origin(node_origin)).nodes,
+        ));
+        let errors: &'static Errors = Box::leak(Box::default());
+        let on_error: &'static dyn Fn(&str, &str) =
+            Box::leak(Box::new(move |id: &str, message: &str| {
+                errors.push(id, message)
+            }));
+        let node_extent = from_json::<Option<_>>(&setup["nodeExtent"]).unwrap_or(INFINITE_EXTENT);
+        let snap_grid = from_json(&setup["snapGrid"]);
+        let context = || DragContext {
+            node_lookup: &*lookup,
+            node_extent,
+            node_origin,
+            snap_grid,
+            nodes_draggable: true,
+            on_error: Some(on_error),
+        };
+
+        let mut drag = NodeDrag::new(None, start);
+        drag.start(start, false, context());
+        let result = run(&mut drag, &context);
+        (result, errors.0.take())
+    }
+
+    /// Points are recorded as `[x, y]`.
+    fn point(json: &Value) -> XYPosition {
+        let [x, y] = from_json(json);
+        XYPosition::new(x, y)
+    }
+
+    fn run(name: &str, args: &Args) -> Value {
+        match name {
+            "getDragItems" => {
+                let lookup = adopt(&nodes(args, 0), &Default::default()).nodes;
+                drag_items(&get_drag_items(
+                    &lookup,
+                    args.get(1),
+                    args.get(2),
+                    args.get::<Option<String>>(3).as_deref(),
+                    args.get(4),
+                ))
+            }
+            "selectionDrag" => {
+                let (steps, errors) =
+                    selection_drag(&args.0[0], point(&args.0[1]), |drag, context| {
+                        let targets = args.0[2].as_array().unwrap().iter();
+                        targets
+                            .map(|to| {
+                                let changed = drag.update(point(to), context());
+                                let items: Vec<_> = drag
+                                    .items
+                                    .values()
+                                    .map(|item| {
+                                        json!({
+                                            "id": item.id,
+                                            "position": to_json(item.position),
+                                            "positionAbsolute": to_json(item.position_absolute),
+                                        })
+                                    })
+                                    .collect();
+                                json!({ "items": items, "changed": changed })
+                            })
+                            .collect()
+                    });
+                json!({ "steps": steps, "errors": errors })
+            }
+            "autoPan" => {
+                let (delta, _) = selection_drag(&args.0[0], point(&args.0[1]), |drag, context| {
+                    let to = point(&args.0[2]);
+                    drag.update(to, context());
+                    drag.pointer = to;
+                    let pane = Dimensions {
+                        width: 400.0,
+                        height: 300.0,
+                    };
+                    let delta = drag.auto_pan(pane, args.get(3), context());
+                    json!([delta.x, delta.y])
+                });
+                delta
+            }
+            "getDimensionsAfterResize" => {
+                let number = |name| args.field::<f64>(0, name).unwrap();
+                let start = ResizeStart {
+                    params: ResizeParams {
+                        x: number("x"),
+                        y: number("y"),
+                        width: number("width"),
+                        height: number("height"),
+                    },
+                    pointer: XYPosition::new(number("pointerX"), number("pointerY")),
+                    aspect_ratio: number("aspectRatio"),
+                };
+                let boundary = |name| args.field::<f64>(3, name).unwrap();
+                let next = get_dimensions_after_resize(
+                    start,
+                    control(&args.get::<String>(1)),
+                    XYPosition::new(
+                        args.field(2, "xSnapped").unwrap(),
+                        args.field(2, "ySnapped").unwrap(),
+                    ),
+                    ResizeBoundaries {
+                        min_width: boundary("minWidth"),
+                        max_width: boundary("maxWidth"),
+                        min_height: boundary("minHeight"),
+                        max_height: boundary("maxHeight"),
+                    },
+                    args.get(4),
+                    args.get(5),
+                    args.get(6),
+                    args.get(7),
+                );
+                json!({ "x": next.x, "y": next.y, "width": next.width, "height": next.height })
+            }
+            "miniMapView" => {
+                let view = MiniMapView::new(
+                    args.get(0),
+                    args.get(1),
+                    args.get(2),
+                    args.get(3),
+                    args.get(4),
+                );
+                json!({
+                    "viewBB": to_json(view.view_bb),
+                    "viewBox": to_json(view.view_box),
+                    "viewScale": view.view_scale,
+                })
+            }
+            "miniMapPan" => to_json(minimap_pan(
+                args.get(0),
+                // the drag goes from `args[1]` over `args[2]`
+                args.get(2),
+                args.get(3),
+                args.get(4),
+            )),
+            _ => panic!("no replay for {name}"),
+        }
+    }
+
+    #[test]
+    fn matches_xyflow() {
+        replay("interaction.json", run);
+    }
+}
+
+mod exports {
+    use super::{
+        graph::{adopt, nodes},
+        *,
+    };
+
+    /// Calls `run` with the node as the user gave it, or as the lookup holds it.
+    fn geometry<T: Serialize>(
+        args: &Args,
+        internal: bool,
+        raw: impl Fn(&Node) -> T,
+        looked_up: impl Fn(&InternalNodeBase<Value>) -> T,
+    ) -> Value {
+        let node: Node = args.get(0);
+        if internal {
+            let lookup = adopt(&[Arc::new(node)], &Default::default()).nodes;
+            to_json(looked_up(&lookup[0]))
+        } else {
+            to_json(raw(&node))
+        }
+    }
+
+    fn node_change(change: NodeChange<Value>) -> Value {
+        match change {
+            NodeChange::Select(c) => {
+                json!({ "id": c.id, "type": "select", "selected": c.selected })
+            }
+            NodeChange::Position(c) => {
+                assert_eq!((c.dragging, c.position_absolute), (None, None));
+                json!({ "id": c.id, "type": "position", "position": to_json(c.position) })
+            }
+            NodeChange::Dimensions(c) => {
+                assert_eq!((c.resizing, c.set_attributes), (None, None));
+                json!({ "id": c.id, "type": "dimensions", "dimensions": to_json(c.dimensions) })
+            }
+            NodeChange::Remove(c) => json!({ "id": c.id, "type": "remove" }),
+            NodeChange::Add(c) => {
+                assert_eq!(c.index, None);
+                json!({ "id": c.id, "type": "add", "item": c.item.id })
+            }
+            NodeChange::Replace(c) => {
+                json!({ "id": c.id, "type": "replace", "item": c.item.id })
+            }
+            NodeChange::Update(c) => json!({ "id": c.id, "type": "update" }),
+            NodeChange::Data(c) => match c.data {
+                DataUpdate::Replace(data) => {
+                    json!({ "id": c.id, "type": "data", "data": data, "replace": true })
+                }
+                DataUpdate::Merge(merge) => {
+                    let mut data = json!({});
+                    merge.apply(&mut data);
+                    json!({ "id": c.id, "type": "data", "data": data })
+                }
+            },
+        }
+    }
+
+    fn connection_map(entries: Option<Vec<(String, NodeConnection)>>) -> Option<ConnectionMap> {
+        entries.map(|entries| Arc::new(IndexMap::from_iter(entries)))
+    }
+
+    fn run(name: &str, args: &Args) -> Value {
+        match name {
+            "nodeToRect" => geometry(
+                args,
+                args.get(2),
+                |node| node_to_rect(node, args.get(1)),
+                |node| node_to_rect(node, args.get(1)),
+            ),
+            "nodeToBox" => geometry(
+                args,
+                args.get(2),
+                |node| node_to_box(node, args.get(1)),
+                |node| node_to_box(node, args.get(1)),
+            ),
+            "getNodeDimensions" => to_json(get_node_dimensions(&args.get::<Node>(0))),
+            "nodeHasDimensions" => json!(node_has_dimensions(&args.get::<Node>(0))),
+            "getNodePositionWithOrigin" => to_json(get_node_position_with_origin(
+                &args.get::<Node>(0),
+                args.get(1),
+            )),
+            "getNodeExtent" => {
+                let lookup = adopt(&nodes(args, 0), &Default::default()).nodes;
+                let node = &lookup[&args.get::<String>(1)];
+                let errors = Errors::default();
+                let extent = get_node_extent(
+                    node.extent,
+                    node.parent_id.as_deref(),
+                    node.expand_parent == Some(true),
+                    &lookup,
+                    args.get(2),
+                    Some(&|id: &str, message: &str| errors.push(id, message)),
+                );
+                json!({ "extent": extent, "errors": errors.0.take() })
+            }
+            "clampPositionToParent" => {
+                let lookup = adopt(&nodes(args, 0), &Default::default()).nodes;
+                to_json(clamp_position_to_parent(
+                    args.get(1),
+                    args.get(2),
+                    &lookup[0],
+                ))
+            }
+            "getConnectionLookupKey" => json!(get_connection_lookup_key(
+                &args.get::<String>(0),
+                args.get(1),
+                args.get::<Option<String>>(2).as_deref(),
+            )),
+            "areConnectionMapsEqual" => json!(are_connection_maps_equal(
+                connection_map(args.get(0)).as_ref(),
+                connection_map(args.get(1)).as_ref(),
+            )),
+            "selectionChange" => node_change(selection_change(args.get::<String>(0), args.get(1))),
+            "positionChange" => node_change(position_change(args.get::<String>(0), args.get(1))),
+            "dimensionChange" => node_change(dimension_change(args.get::<String>(0), args.get(1))),
+            "removeChange" => node_change(remove_change(args.get::<String>(0))),
+            "addChange" => node_change(add_change(args.get::<Node>(0))),
+            "replaceChange" => node_change(replace_change(args.get::<Node>(0))),
+            "updateChange" => {
+                let patch = Patch::new(|_: &mut Node| {});
+                let mut change = node_change(update_change(args.get::<String>(0), patch));
+                // a patch is a function in the port, only the change around it can be compared
+                change["item"] = args.0[1].clone();
+                change
+            }
+            "dataChange" => {
+                let data: Value = args.get(1);
+                let update = if args.get(2) {
+                    DataUpdate::Replace(data)
+                } else {
+                    DataUpdate::Merge(Patch::new(move |into: &mut Value| *into = data.clone()))
+                };
+                node_change(data_change(args.get::<String>(0), update))
+            }
+            "constants" => {
+                let kebab = |position: &ControlPosition| {
+                    let name = format!("{position:?}");
+                    let second = name.rfind(char::is_uppercase).filter(|at| *at > 0);
+                    match second {
+                        Some(at) => format!("{}-{}", &name[..at], &name[at..]),
+                        None => name,
+                    }
+                    .to_lowercase()
+                };
+                let extent = INFINITE_EXTENT
+                    .map(|point| point.map(|n| n.to_string().replace("inf", "Infinity")));
+                json!({
+                    "infiniteExtent": extent,
+                    "defaultFitViewPadding": to_json(DEFAULT_FIT_VIEW_PADDING),
+                    "XY_RESIZER_HANDLE_POSITIONS": XY_RESIZER_HANDLE_POSITIONS.iter().map(kebab).collect::<Vec<_>>(),
+                    "XY_RESIZER_LINE_POSITIONS": XY_RESIZER_LINE_POSITIONS.iter().map(kebab).collect::<Vec<_>>(),
+                })
+            }
+            _ => panic!("no replay for {name}"),
+        }
+    }
+
+    #[test]
+    fn matches_xyflow() {
+        replay("exports.json", run);
     }
 }

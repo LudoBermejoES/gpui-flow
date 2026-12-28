@@ -5,7 +5,8 @@
 //
 // Needs the built reference in `.ref/xyflow`, see CLAUDE.md. The seed is fixed, so two runs write
 // the same bytes.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { reference } from './reference.mjs';
 
@@ -712,6 +713,349 @@ for (const fn of ['getSelectionChanges', 'getDeselectionChanges']) {
     ([nodes, chosen]) => xy[fn](new Map(nodes.map((node) => [node.id, node])), chosen && new Set(chosen))
   );
 }
+
+/* ---------------------------------------------------------------- drag, resize, minimap */
+
+// What `dist` does not export, and the minimap component, are bundled from their source. React and
+// d3 are replaced: the stubs keep the handlers that xyflow gives them, so that the cases can call them.
+const source = await (async () => {
+  const pnpm = `${reference()}/node_modules/.pnpm`;
+  const esbuild = readdirSync(pnpm).find((name) => name.startsWith('esbuild@'));
+  const { build } = createRequire(`${reference()}/package.json`)(`${pnpm}/${esbuild}/node_modules/esbuild`);
+  const system = `${reference()}/packages/system/src`;
+  const chain = `(on) => ({ on(name, handler) { on[name] = handler; return this; }, clickDistance() { return this; }, filter() { return this; } })`;
+  const stubs = {
+    'd3-drag': `exports.drag = () => (${chain})((globalThis.d3Drag = {}));`,
+    'd3-zoom': `exports.zoom = () => (${chain})((globalThis.d3Zoom = {}));`,
+    'd3-selection': `exports.select = () => ({ call() {}, on() {} });`,
+    react: `exports.memo = exports.useCallback = (value) => value; exports.useRef = (current) => ({ current }); exports.useEffect = () => {};`,
+    'react/jsx-runtime': `exports.jsx = exports.jsxs = (type, props) => ({ type, props });`,
+    classcat: `module.exports = () => '';`,
+    useReactFlowStore: `
+      const select = (selector) => selector(globalThis.miniMapStore);
+      const store = { getState: () => globalThis.miniMapStore };
+      exports.useOptionsStore = exports.useViewportStore = exports.useNodesStore = select;
+      exports.useEqualSelector = exports.useShallow = (selector) => selector;
+      exports.useReactFlowStoreApi = () => ({ optionsStore: store, viewportStore: store, nodesStore: store });`,
+  };
+  const { outputFiles } = await build({
+    stdin: {
+      contents: `
+        export { XYDrag } from './xydrag/XYDrag';
+        export { getDragItems } from './xydrag/utils';
+        export { getDimensionsAfterResize, getControlDirection } from './xyresizer/utils';
+        export { XYMinimap } from './xyminimap';
+        export { MiniMap } from '../../react/src/additional-components/MiniMap/MiniMap';`,
+      resolveDir: system,
+      loader: 'ts',
+    },
+    bundle: true,
+    write: false,
+    format: 'esm',
+    jsx: 'automatic',
+    logLevel: 'error',
+    alias: { '@xyflow/system': `${system}/index.ts` },
+    plugins: [
+      {
+        name: 'stubs',
+        setup({ onResolve, onLoad }) {
+          const filter = /^(d3-(drag|zoom|selection)|react(\/jsx-runtime)?|classcat)$|useReactFlowStore|MiniMapNodes|components\/Panel|useIsomorphicLayoutEffect/;
+          onResolve({ filter }, ({ path }) => ({ path: stubs[path] ? path : path.split('/').at(-1), namespace: 'stub' }));
+          onLoad({ filter: /.*/, namespace: 'stub' }, ({ path }) => ({
+            contents: stubs[path] ?? `exports.${path} = () => {};`,
+          }));
+        },
+      },
+    ],
+  });
+  return import(`data:text/javascript,${encodeURIComponent(outputFiles[0].text)}`);
+})();
+
+globalThis.MouseEvent = class {
+  constructor(clientX, clientY) {
+    Object.assign(this, { clientX, clientY });
+  }
+};
+globalThis.WheelEvent = class {};
+// the auto pan loop asks for the next frame, one is enough
+globalThis.requestAnimationFrame = () => 0;
+globalThis.cancelAnimationFrame = () => {};
+
+start('interaction', 4);
+
+const selection = () => makeNodes(6).map((node) => (chance(0.6) ? { ...node, selected: true } : node));
+const dragItem = ({ internals, ...item }) => ({ ...item, positionAbsolute: internals.positionAbsolute });
+
+record(
+  'getDragItems',
+  200,
+  () => [selection(), chance(0.7), point(), pick(null, ...ids), chance(0.3)],
+  ([nodes, nodesDraggable, pointer, nodeId, onlyDragNode]) =>
+    [...source.getDragItems(adopt(nodes).nodeLookup, nodesDraggable, pointer, nodeId ?? undefined, onlyDragNode).values()].map(
+      dragItem
+    )
+);
+
+/** A drag of the box around the selection, with the real `XYDrag`. */
+function selectionDrag({ nodes, nodeOrigin, nodeExtent, snapGrid }, startAt) {
+  const { list, onError } = errors();
+  const store = {
+    nodeLookup: adopt(nodes, { nodeOrigin }).nodeLookup,
+    nodeExtent: nodeExtent ?? xy.infiniteExtent,
+    snapGrid: snapGrid ?? [1, 1],
+    snapToGrid: !!snapGrid,
+    nodeOrigin,
+    transform: [0, 0, 1],
+    nodesDraggable: true,
+    nodeDragThreshold: 0,
+    autoPanOnNodeDrag: false,
+    onError,
+    updateNodePositions: () => (drag.changed = true),
+    panBy: async (delta) => ((drag.pan = [delta.x, delta.y]), false),
+    domNode: { getBoundingClientRect: () => ({ left: 0, top: 0, ...drag.pane }) },
+  };
+  const drag = { store, errors: list, items: new Map(), pane: { width: 400, height: 300 } };
+  const instance = source.XYDrag({ getStoreItems: () => store, onDragStart: (_, items) => (drag.items = items) });
+  instance.update({ domNode: {} });
+  const handlers = globalThis.d3Drag;
+  const event = ([x, y]) => ({ sourceEvent: new MouseEvent(x, y) });
+  handlers.start(event(startAt));
+  drag.move = (to) => handlers.drag(event(to));
+  return drag;
+}
+
+// no grid line goes through a quarter, so xyflow never skips a move as one without movement
+const quarter = (min, max) => [int(min, max) + 0.25, int(min, max) + 0.25];
+const dragSetup = () => ({
+  nodes: selection(),
+  nodeOrigin: origin(),
+  nodeExtent: maybe(0.4, extent) ?? null,
+  snapGrid: maybe(0.7, grid) ?? null,
+});
+
+const moves = (setup, startAt, targets) => {
+  const drag = selectionDrag(setup, startAt);
+  const steps = targets.map((to) => {
+    drag.changed = false;
+    drag.move(to);
+    const items = [...drag.items.values()].map(({ id, position, internals }) => ({
+      id,
+      position,
+      positionAbsolute: internals.positionAbsolute,
+    }));
+    return structuredClone({ items, changed: drag.changed });
+  });
+  return { steps, errors: drag.errors };
+};
+record('selectionDrag', 500, () => [dragSetup(), quarter(-300, 300), [quarter(-300, 300), quarter(-300, 300)]], (args) =>
+  moves(...args)
+);
+// a half between two whole numbers below zero, which `Math.round` rounds up
+record(
+  'selectionDrag',
+  1,
+  () => [
+    {
+      nodes: [0, -10.5].map((x, index) => ({ id: ids[index], position: { x, y: 0 }, data: {}, selected: true, measured: { width: 100, height: 40 } })),
+      nodeOrigin: [0, 0],
+      nodeExtent: null,
+      snapGrid: [10, 10],
+    },
+    [0.25, 0.25],
+    [[10.25, 0.25]],
+  ],
+  (args) => moves(...args)
+);
+
+record(
+  'autoPan',
+  250,
+  () => [
+    { ...dragSetup(), snapGrid: null, nodeExtent: maybe(0.7, extent) ?? null },
+    quarter(100, 200),
+    // mostly close to the edges of the pane
+    [pick(int(-20, 40), int(360, 420), int(0, 399)) + 0.25, pick(int(-20, 40), int(260, 320), int(0, 299)) + 0.25],
+    pick(15, int(1, 40)),
+  ],
+  ([setup, startAt, to, speed]) => {
+    const drag = selectionDrag(setup, startAt);
+    drag.move(to);
+    // the loop starts with the move after the one that turns it on, from where the pointer was
+    Object.assign(drag.store, { autoPanOnNodeDrag: true, autoPanSpeed: speed });
+    drag.pan = [0, 0];
+    drag.move(to);
+    return drag.pan;
+  }
+);
+
+record(
+  'getDimensionsAfterResize',
+  1500,
+  () => {
+    const [x, y, pointerX, pointerY] = [coord(), coord(), coord(), coord()];
+    const [width, height] = [int(10, 300) + pick(0, 0.5), int(10, 300) + pick(0, 0.5)];
+    const margin = () => int(0, 150);
+    const inside = (size) => int(0, Math.floor(size / 2));
+    return [
+      { x, y, width, height, pointerX, pointerY, aspectRatio: width / height },
+      pick('top', 'right', 'bottom', 'left', 'top-left', 'top-right', 'bottom-left', 'bottom-right'),
+      { xSnapped: pointerX + coord(200), ySnapped: pointerY + coord(200) },
+      {
+        minWidth: pick(10, int(0, 150)),
+        maxWidth: pick(Number.MAX_VALUE, int(150, 500)),
+        minHeight: pick(10, int(0, 150)),
+        maxHeight: pick(Number.MAX_VALUE, int(150, 500)),
+      },
+      chance(0.5),
+      origin(),
+      maybe(0.4, () => [
+        [x - margin(), y - margin()],
+        [x + width + margin(), y + height + margin()],
+      ]) ?? null,
+      maybe(0.4, () => [
+        [x + inside(width), y + inside(height)],
+        [x + width - inside(width), y + height - inside(height)],
+      ]) ?? null,
+    ];
+  },
+  ([startValues, control, pointer, boundaries, keepAspectRatio, nodeOrigin, parent, children]) =>
+    source.getDimensionsAfterResize(
+      startValues,
+      source.getControlDirection(control),
+      pointer,
+      boundaries,
+      keepAspectRatio,
+      nodeOrigin,
+      parent ?? undefined,
+      children ?? undefined
+    )
+);
+
+const numbersIn = (text) => text.match(/-?[\d.]+(?:e[-+]?\d+)?/g).map(Number);
+record(
+  'miniMapView',
+  200,
+  () => [maybe(0.8, rect) ?? null, viewport(), [int(1, 1500), int(1, 1000)], [int(50, 300), int(50, 200)], pick(5, int(0, 20))],
+  ([bounds, { x, y, zoom }, [flowWidth, flowHeight], [width, height], offsetScale]) => {
+    const nodes = bounds
+      ? [{ id: 'a', position: { x: bounds.x, y: bounds.y }, data: {}, measured: { width: bounds.width, height: bounds.height } }]
+      : [];
+    globalThis.miniMapStore = {
+      transform: [x, y, zoom],
+      width: flowWidth,
+      height: flowHeight,
+      nodeLookup: adopt(nodes).nodeLookup,
+      ariaLabelConfig: {},
+    };
+    // with a stroke width of 1, the variable for it holds the view scale
+    const panel = source.MiniMap({ width, height, offsetScale, maskStrokeWidth: 1 });
+    const svg = panel.props.children.props;
+    const [, visible] = svg.children.at(-1).props.d.split('M').filter(Boolean);
+    const [bbX, bbY, bbWidth, bbHeight] = numbersIn(visible);
+    const [boxX, boxY, boxWidth, boxHeight] = numbersIn(svg.viewBox);
+    return {
+      viewBB: { x: bbX, y: bbY, width: bbWidth, height: bbHeight },
+      viewBox: { x: boxX, y: boxY, width: boxWidth, height: boxHeight },
+      viewScale: panel.props.style['--xy-minimap-mask-stroke-width-props'],
+    };
+  }
+);
+record(
+  'miniMapPan',
+  200,
+  () => [viewport(), point(), point(), int(1, 2000) / 100, chance(0.5)],
+  ([{ x, y, zoom }, from, delta, viewScale, inversePan]) => {
+    let panned = null;
+    const minimap = source.XYMinimap({
+      domNode: {},
+      panZoom: { setViewportConstrained: async (viewport) => (panned = viewport) },
+      getTransform: () => [x, y, zoom],
+      getViewScale: () => viewScale,
+    });
+    minimap.update({ translateExtent: xy.infiniteExtent, width: 800, height: 600, inversePan });
+    globalThis.d3Zoom.start({ sourceEvent: Object.assign(new MouseEvent(from.x, from.y), { type: 'mousedown' }) });
+    globalThis.d3Zoom.zoom({ sourceEvent: new MouseEvent(from.x + delta.x, from.y + delta.y) });
+    return panned;
+  }
+);
+
+/* ---------------------------------------------------------------- the small exports */
+
+start('exports', 5);
+
+const oneNode = () => makeNodes(1)[0];
+/** The node as the user gave it, or as the lookup holds it. */
+const asGiven = (node, internal) => (internal ? adopt([node]).nodeLookup.get(node.id) : node);
+
+for (const fn of ['nodeToRect', 'nodeToBox']) {
+  record(fn, 60, () => [oneNode(), origin(), chance(0.5)], ([node, nodeOrigin, internal]) =>
+    xy[fn](asGiven(node, internal), nodeOrigin)
+  );
+}
+record('getNodeDimensions', 40, () => [oneNode()], ([node]) => xy.getNodeDimensions(node));
+record('nodeHasDimensions', 40, () => [oneNode()], ([node]) => xy.nodeHasDimensions(node));
+record('getNodePositionWithOrigin', 40, () => [oneNode(), origin()], (args) => xy.getNodePositionWithOrigin(...args));
+record(
+  'getNodeExtent',
+  100,
+  () => {
+    const nodes = makeNodes();
+    return [nodes, pick(...nodes).id, maybe(0.6, extent) ?? null];
+  },
+  ([nodes, id, nodeExtent]) => {
+    const { nodeLookup } = adopt(nodes);
+    const { list, onError } = errors();
+    const result = xy.getNodeExtent(nodeLookup.get(id), nodeLookup, nodeExtent ?? undefined, onError);
+    return { extent: result ?? null, errors: list };
+  }
+);
+record('clampPositionToParent', 60, () => [makeNodes(1), point(), dimensions()], ([nodes, position, size]) =>
+  xy.clampPositionToParent(position, size, adopt(nodes).nodeLookup.get(nodes[0].id))
+);
+record(
+  'getConnectionLookupKey',
+  30,
+  () => [pick(...ids), pick(null, 'source', 'target'), pick(null, '', 'h1')],
+  ([id, type, handle]) => xy.getConnectionLookupKey(id, type ?? undefined, handle)
+);
+{
+  const connections = () =>
+    maybe(0.85, () =>
+      times(int(0, 2), (index) => [`k${index}`, { edgeId: pick('e1', 'e2'), source: 'a', target: 'b', sourceHandle: null, targetHandle: null }])
+    ) ?? null;
+  record('areConnectionMapsEqual', 80, () => [connections(), connections()], ([a, b]) => {
+    // the port compares values, xyflow objects: equal values are the same object
+    const pool = new Map();
+    const shared = (connection) => {
+      const key = JSON.stringify(connection);
+      return pool.get(key) ?? pool.set(key, connection).get(key);
+    };
+    const map = (entries) => (entries ? new Map(entries.map(([key, value]) => [key, shared(value)])) : undefined);
+    return xy.areConnectionMapsEqual(map(a), map(b));
+  });
+}
+for (const [fn, args] of [
+  ['selectionChange', () => [pick(...ids), chance(0.5)]],
+  ['positionChange', () => [pick(...ids), point()]],
+  ['dimensionChange', () => [pick(...ids), dimensions()]],
+  ['removeChange', () => [pick(...ids)]],
+  ['addChange', () => [oneNode()]],
+  ['replaceChange', () => [oneNode()]],
+  ['updateChange', () => [pick(...ids), { hidden: chance(0.5) }]],
+  ['dataChange', () => [pick(...ids), { x: int(0, 9) }, chance(0.5)]],
+]) {
+  record(fn, 5, args, (args) => {
+    const change = xy[fn](...args);
+    // the item of an added or replaced element is compared by its id
+    return change.type === 'add' || change.type === 'replace' ? { ...change, item: change.item.id } : change;
+  });
+}
+record('constants', 1, () => [], () => ({
+  infiniteExtent: xy.infiniteExtent.map((point) => point.map(String)),
+  defaultFitViewPadding: xy.defaultFitViewPadding,
+  XY_RESIZER_HANDLE_POSITIONS: xy.XY_RESIZER_HANDLE_POSITIONS,
+  XY_RESIZER_LINE_POSITIONS: xy.XY_RESIZER_LINE_POSITIONS,
+}));
 
 /* ---------------------------------------------------------------- files */
 

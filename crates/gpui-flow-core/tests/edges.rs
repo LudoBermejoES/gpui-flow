@@ -141,3 +141,54 @@ fn edge_paths_match_the_fixture() {
         );
     }
 }
+
+/// `old-edge` from `a` to `b`, moved to `c`.
+fn reconnect_old_edge(options: ReconnectEdgeOptions) -> Vec<Arc<EdgeBase>> {
+    let old_edge: Arc<EdgeBase> = EdgeBase::new("old-edge", "a", "b").into();
+    let connection = Connection {
+        source: "a".into(),
+        target: "c".into(),
+        ..Default::default()
+    };
+    reconnect_edge(&old_edge.clone(), connection, &[old_edge], options)
+}
+
+fn ids(edges: &[Arc<EdgeBase>]) -> Vec<&str> {
+    edges.iter().map(|edge| edge.id.as_str()).collect()
+}
+
+#[test]
+fn replaces_the_id_when_no_options_are_passed() {
+    let edges = reconnect_old_edge(Default::default());
+    assert_eq!(ids(&edges), ["xy-edge__a-c"]);
+}
+
+#[test]
+fn keeps_the_id_when_should_replace_id_is_false() {
+    let edges = reconnect_old_edge(ReconnectEdgeOptions {
+        should_replace_id: false,
+        ..Default::default()
+    });
+    assert_eq!(ids(&edges), ["old-edge"]);
+    assert_eq!((&*edges[0].source, &*edges[0].target), ("a", "c"));
+}
+
+#[test]
+fn replaces_the_id_with_get_edge_id_when_should_replace_id_is_omitted() {
+    let custom =
+        |connection: &Connection| format!("custom-{}-{}", connection.source, connection.target);
+    let edges = reconnect_old_edge(ReconnectEdgeOptions {
+        get_edge_id: Some(&custom),
+        ..Default::default()
+    });
+    assert_eq!(ids(&edges), ["custom-a-c"]);
+}
+
+#[test]
+fn replaces_the_id_when_only_on_error_is_passed() {
+    let edges = reconnect_old_edge(ReconnectEdgeOptions {
+        on_error: Some(&|_, _| {}),
+        ..Default::default()
+    });
+    assert_eq!(ids(&edges), ["xy-edge__a-c"]);
+}
