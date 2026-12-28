@@ -931,8 +931,25 @@ mod tests {
             };
             reaches(points, width, clip, clip.origin, viewport)
         };
-        let curve = [(-50.0, 100.0), (400.0, 100.0), (-50.0, 500.0)];
-        assert!(shows(&curve, 1.0, 1.0));
+        // ends left of the pane, the curve reaches into it
+        let at = XYPosition::new;
+        let start = PathCommand::MoveTo(at(-50.0, 100.0));
+        let to = at(-50.0, 500.0);
+        for curve in [
+            PathCommand::QuadTo {
+                control: at(400.0, 300.0),
+                to,
+            },
+            PathCommand::CubicTo {
+                source_control: at(400.0, 100.0),
+                target_control: at(400.0, 500.0),
+                to,
+            },
+        ] {
+            let path = Path(vec![start, curve]);
+            let viewport = Viewport::default();
+            assert!(reaches(points_of(&path), 1.0, clip, clip.origin, viewport));
+        }
         assert!(shows(&[(810.0, 0.0), (810.0, 600.0)], 20.0, 1.0));
         assert!(!shows(&[(810.0, 0.0), (810.0, 600.0)], 1.0, 1.0));
         assert!(shows(&[(810.0, 0.0), (810.0, 600.0)], 1.0, 0.5));

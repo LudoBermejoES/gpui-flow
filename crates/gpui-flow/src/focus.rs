@@ -161,8 +161,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if let Some(id) = self.reconnecting_edge().map(String::as_str)
             && !edge_ids.contains(id)
         {
-            let before = self.edges().iter().take_while(|edge| edge.id != id);
-            let at = before.filter(|edge| edge_ids.contains(edge.id.as_str()));
+            let before = self.edges().iter().take_while(|edge| edge.id != *id);
+            let before: HashSet<&str> = before.map(|edge| edge.id.as_str()).collect();
+            let at = targets.iter().take_while(
+                |target| matches!(target, Target::Edge(edge) if before.contains(edge.as_str())),
+            );
             targets.insert(at.count(), Target::Edge(id.into()));
         }
         let mut old = std::mem::take(&mut self.focus_stops);
@@ -248,7 +251,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         });
     }
 
-    /// Whether a press can hit the element, with room for what it draws beyond its rectangle.
+    /// Whether a press can reach the element. Its stop has to be in the frame by then, or until the
+    /// next one gpui does not find the focus within the flow.
     fn is_near_view(&self, target: &Target) -> bool {
         const MARGIN: f64 = 100.0;
         let Viewport { x, y, zoom } = self.viewport();

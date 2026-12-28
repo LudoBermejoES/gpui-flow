@@ -27,23 +27,42 @@ are provisional until the orchestrator repeats both runs on a quiet machine.
 
 ## Results
 
-Milliseconds per event, before and after the changes of gf-ao8 and gf-8vl, run one after the other
-(load average 5 to 10, provisional). `per frame` is the median divided by the frames of the event.
+Milliseconds per event before and after the changes of gf-ao8 and gf-8vl, run one after the other
+(load average 5 to 10, provisional).
 
-| nodes | only_render_visible_elements | gesture | frames per event | before median | before p95 | before per frame | median ms | p95 ms | median ms per frame |
-|---|---|---|---|---|---|---|---|---|---|
-| 1000 | off | drag | 2 | 32.42 | 33.42 | 16.21 | 18.50 | 21.77 | 9.25 |
-| 1000 | off | pan | 1 | 16.95 | 18.20 | 16.95 | 9.18 | 9.68 | 9.18 |
-| 1000 | off | zoom | 1 | 17.10 | 18.00 | 17.10 | 10.96 | 11.59 | 10.96 |
-| 1000 | on | drag | 2 | 2.10 | 2.14 | 1.05 | 1.83 | 1.87 | 0.92 |
-| 1000 | on | pan | 1 | 1.13 | 1.20 | 1.13 | 1.03 | 1.18 | 1.03 |
-| 1000 | on | zoom | 1 | 1.92 | 2.75 | 1.92 | 1.72 | 2.52 | 1.72 |
-| 5000 | off | drag | 2 | 243.21 | 251.02 | 121.61 | 97.42 | 99.02 | 48.71 |
-| 5000 | off | pan | 1 | 133.77 | 142.46 | 133.77 | 51.03 | 51.67 | 51.03 |
-| 5000 | off | zoom | 1 | 120.47 | 124.27 | 120.47 | 58.70 | 64.66 | 58.70 |
-| 5000 | on | drag | 2 | 4.00 | 4.31 | 2.00 | 3.09 | 3.43 | 1.55 |
-| 5000 | on | pan | 1 | 1.75 | 1.98 | 1.75 | 1.36 | 1.45 | 1.36 |
-| 5000 | on | zoom | 1 | 2.59 | 3.52 | 2.59 | 2.27 | 3.21 | 2.27 |
+### Before
+
+| nodes | only_render_visible_elements | gesture | frames per event | median ms | p95 ms | median ms per frame |
+|---|---|---|---|---|---|---|
+| 1000 | off | drag | 2 | 32.42 | 33.42 | 16.21 |
+| 1000 | off | pan | 1 | 16.95 | 18.20 | 16.95 |
+| 1000 | off | zoom | 1 | 17.10 | 18.00 | 17.10 |
+| 1000 | on | drag | 2 | 2.10 | 2.14 | 1.05 |
+| 1000 | on | pan | 1 | 1.13 | 1.20 | 1.13 |
+| 1000 | on | zoom | 1 | 1.92 | 2.75 | 1.92 |
+| 5000 | off | drag | 2 | 243.21 | 251.02 | 121.61 |
+| 5000 | off | pan | 1 | 133.77 | 142.46 | 133.77 |
+| 5000 | off | zoom | 1 | 120.47 | 124.27 | 120.47 |
+| 5000 | on | drag | 2 | 4.00 | 4.31 | 2.00 |
+| 5000 | on | pan | 1 | 1.75 | 1.98 | 1.75 |
+| 5000 | on | zoom | 1 | 2.59 | 3.52 | 2.59 |
+
+### After
+
+| nodes | only_render_visible_elements | gesture | frames per event | median ms | p95 ms | median ms per frame |
+|---|---|---|---|---|---|---|
+| 1000 | off | drag | 2 | 18.50 | 21.77 | 9.25 |
+| 1000 | off | pan | 1 | 9.18 | 9.68 | 9.18 |
+| 1000 | off | zoom | 1 | 10.96 | 11.59 | 10.96 |
+| 1000 | on | drag | 2 | 1.83 | 1.87 | 0.92 |
+| 1000 | on | pan | 1 | 1.03 | 1.18 | 1.03 |
+| 1000 | on | zoom | 1 | 1.72 | 2.52 | 1.72 |
+| 5000 | off | drag | 2 | 97.42 | 99.02 | 48.71 |
+| 5000 | off | pan | 1 | 51.03 | 51.67 | 51.03 |
+| 5000 | off | zoom | 1 | 58.70 | 64.66 | 58.70 |
+| 5000 | on | drag | 2 | 3.09 | 3.43 | 1.55 |
+| 5000 | on | pan | 1 | 1.36 | 1.45 | 1.36 |
+| 5000 | on | zoom | 1 | 2.27 | 3.21 | 2.27 |
 
 ## Custom node types
 
