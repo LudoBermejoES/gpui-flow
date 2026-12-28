@@ -524,6 +524,50 @@ fn distance_to_line(line: &[XYPosition], position: XYPosition) -> f64 {
     closest
 }
 
+pub(crate) fn points_of(path: &Path) -> impl Iterator<Item = XYPosition> {
+    path.0.iter().flat_map(|command| {
+        let (first, second, to) = match *command {
+            PathCommand::MoveTo(to) | PathCommand::LineTo(to) => (None, None, to),
+            PathCommand::QuadTo { control, to } => (Some(control), None, to),
+            PathCommand::CubicTo {
+                source_control,
+                target_control,
+                to,
+            } => (Some(source_control), Some(target_control), to),
+        };
+        [first, second, Some(to)].into_iter().flatten()
+    })
+}
+
+/// Whether a line of `width` flow units along these points can show within `clip`. A curve stays
+/// within its control points. What cannot show is not tessellated, which costs far more than this.
+pub(crate) fn reaches(
+    points: impl Iterator<Item = XYPosition>,
+    width: f64,
+    clip: gpui::Bounds<Pixels>,
+    origin: Point<Pixels>,
+    viewport: Viewport,
+) -> bool {
+    let (mut min, mut max) = (
+        XYPosition::new(f64::INFINITY, f64::INFINITY),
+        XYPosition::new(f64::NEG_INFINITY, f64::NEG_INFINITY),
+    );
+    for point in points {
+        (min.x, min.y) = (min.x.min(point.x), min.y.min(point.y));
+        (max.x, max.y) = (max.x.max(point.x), max.y.max(point.y));
+    }
+    // a miter goes out up to 4 half widths, and a pixel for the antialiasing
+    let reach = px((2.0 * width * viewport.zoom) as f32 + 1.0);
+    let (min, max) = (
+        to_window(min, origin, viewport),
+        to_window(max, origin, viewport),
+    );
+    max.x + reach >= clip.left()
+        && min.x - reach <= clip.right()
+        && max.y + reach >= clip.top()
+        && min.y - reach <= clip.bottom()
+}
+
 /// Paints a path. `origin` is the window position of the pane.
 fn paint_path(
     path: &Path,
@@ -532,6 +576,10 @@ fn paint_path(
     viewport: Viewport,
     window: &mut Window,
 ) {
+    let clip = window.content_mask().bounds;
+    if !reaches(points_of(path), stroke.width, clip, origin, viewport) {
+        return;
+    }
     let map = |position| to_window(position, origin, viewport);
     let mut builder = PathBuilder::default().with_style(PathStyle::Stroke(StrokeOptions {
         line_width: (stroke.width * viewport.zoom) as f32,
@@ -575,9 +623,20 @@ fn to_window(position: XYPosition, origin: Point<Pixels>, viewport: Viewport) ->
         )
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Each path that was handed to gpui.
+    pub(crate) static PAINTED: std::cell::RefCell<Vec<gpui::Path>> = Default::default();
+}
+
 fn build_and_paint(builder: PathBuilder, color: Hsla, window: &mut Window) {
     match builder.build() {
-        Ok(path) => window.paint_path(path, color),
+        Ok(path) => {
+            // gpui drops what is clipped itself, so only this tells what was left out
+            #[cfg(test)]
+            PAINTED.with_borrow_mut(|painted| painted.push(path.clone()));
+            window.paint_path(path, color);
+        }
         Err(error) => log::warn!("could not build the path of an edge: {error}"),
     }
 }
@@ -742,6 +801,10 @@ pub(crate) fn paint_marker(
     else {
         return;
     };
+    let clip = window.content_mask().bounds;
+    if !reaches(points.into_iter(), width, clip, origin, viewport) {
+        return;
+    }
     let points = points.map(|position| to_window(position, origin, viewport));
     let draw = |mut builder: PathBuilder, window: &mut Window| {
         builder.move_to(points[0]);
@@ -775,7 +838,10 @@ fn paint_custom_marker(
 ) {
     let path = place_marker(&marker.path, at, direction, end);
     let map = |position| to_window(position, origin, viewport);
-    if let Some(color) = marker.fill.color(edge_color) {
+    let clip = window.content_mask().bounds;
+    if let Some(color) = marker.fill.color(edge_color)
+        && reaches(points_of(&path), 0.0, clip, origin, viewport)
+    {
         let mut builder = PathBuilder::fill();
         add_path(&mut builder, &path, map);
         build_and_paint(builder, color, window);
@@ -859,6 +925,53 @@ fn dash_line(line: &[XYPosition], dash: &Dash) -> Vec<Vec<XYPosition>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Both ends of a curve can be outside while its belly shows, and a thick line beside the
+    /// pane still reaches into it.
+    #[test]
+    fn a_line_is_only_left_out_if_nothing_of_it_can_show() {
+        let clip = gpui::Bounds {
+            origin: point(px(0.0), px(0.0)),
+            size: gpui::size(px(800.0), px(600.0)),
+        };
+        let shows = |points: &[(f64, f64)], width, zoom| {
+            let points = points.iter().map(|&(x, y)| XYPosition::new(x, y));
+            let viewport = Viewport {
+                zoom,
+                ..Viewport::default()
+            };
+            reaches(points, width, clip, clip.origin, viewport)
+        };
+        // ends left of the pane, the curve reaches into it
+        let at = XYPosition::new;
+        let start = PathCommand::MoveTo(at(-50.0, 100.0));
+        let to = at(-50.0, 500.0);
+        for curve in [
+            PathCommand::QuadTo {
+                control: at(400.0, 300.0),
+                to,
+            },
+            PathCommand::CubicTo {
+                source_control: at(400.0, 100.0),
+                target_control: at(400.0, 500.0),
+                to,
+            },
+        ] {
+            let path = Path(vec![start, curve]);
+            let viewport = Viewport::default();
+            assert!(reaches(points_of(&path), 1.0, clip, clip.origin, viewport));
+        }
+        assert!(shows(&[(810.0, 0.0), (810.0, 600.0)], 20.0, 1.0));
+        // the miter of a sharp corner reaches 37 out of it, more than 3 half widths
+        assert!(shows(
+            &[(930.0, 272.0), (830.0, 300.0), (930.0, 328.0)],
+            20.0,
+            1.0
+        ));
+        assert!(!shows(&[(810.0, 0.0), (810.0, 600.0)], 1.0, 1.0));
+        assert!(shows(&[(810.0, 0.0), (810.0, 600.0)], 1.0, 0.5));
+        assert!(!shows(&[(100.0, -100.0), (700.0, -10.0)], 1.0, 1.0));
+    }
 
     fn pos(x: f64, y: f64) -> XYPosition {
         XYPosition { x, y }

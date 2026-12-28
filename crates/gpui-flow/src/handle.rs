@@ -59,7 +59,7 @@ pub struct HandleValidation {
     pub to_handle: Option<HandleBounds>,
 }
 
-fn all_handles<D>(node: &InternalNodeBase<D>) -> impl Iterator<Item = &HandleBounds> {
+pub(crate) fn all_handles<D>(node: &InternalNodeBase<D>) -> impl Iterator<Item = &HandleBounds> {
     node.internals
         .handle_bounds
         .iter()

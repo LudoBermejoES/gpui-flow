@@ -12,14 +12,14 @@ use std::{
 };
 
 use gpui::{
-    Context, Entity, InputEvent, IntoElement, Modifiers, MouseButton, MouseDownEvent,
+    App, Context, Entity, InputEvent, IntoElement, Modifiers, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, Point, Render, ScrollDelta, ScrollEvent, TestAppContext,
     VisualTestContext, Window, div, point, prelude::*, px, size,
 };
-use gpui_flow::{Edge, Flow, FlowProps, Node, Viewport, XYPosition};
+use gpui_flow::{BuiltInNode, Edge, Flow, FlowProps, Node, NodeTypes, Viewport, XYPosition};
 
-/// How long each gesture is measured: 12 of them take about a minute with the setup.
-const BUDGET: Duration = Duration::from_secs(4);
+/// How long each gesture is measured: 18 of them take about a minute with the setup.
+const BUDGET: Duration = Duration::from_secs(3);
 /// Also when the budget is used up.
 const MIN_FRAMES: usize = 20;
 
@@ -35,8 +35,9 @@ impl Render for Host {
     }
 }
 
-/// A square grid, each node connected to the next one of its row.
-fn props(count: usize, only_render_visible_elements: bool) -> FlowProps<()> {
+/// A square grid, each node connected to the next one of its row. With `custom` the app renders
+/// the nodes, which look the same.
+fn props(count: usize, only_render_visible_elements: bool, custom: bool) -> FlowProps<()> {
     let columns = (count as f64).sqrt().ceil() as usize;
     let nodes = (0..count).map(|i| {
         let position = XYPosition {
@@ -53,7 +54,15 @@ fn props(count: usize, only_render_visible_elements: bool) -> FlowProps<()> {
         let (source, target) = ((i - 1).to_string(), i.to_string());
         Edge::new(format!("e{i}"), source, target)
     });
+    let mut node_types = NodeTypes::new();
+    if custom {
+        let built_in = |props, _: &mut Window, _: &mut App| {
+            BuiltInNode::new("default", props).into_any_element()
+        };
+        node_types.insert("default".into(), Rc::new(built_in));
+    }
     FlowProps {
+        node_types,
         default_nodes: Some(nodes.collect()),
         default_edges: Some(edges.collect()),
         only_render_visible_elements,
@@ -114,11 +123,11 @@ fn measure<E: InputEvent>(
     }
 }
 
-fn report(count: usize, only_visible: bool, gesture: &str, times: &Times) {
+fn report(nodes: &str, only_visible: bool, gesture: &str, times: &Times) {
     let events = &times.events;
     let ms = |percent: usize| events[(events.len() - 1) * percent / 100].as_secs_f64() * 1000.0;
     println!(
-        "| {count} | {} | {gesture} | {:.0} | {:.2} | {:.2} | {:.2} |",
+        "| {nodes} | {} | {gesture} | {:.0} | {:.2} | {:.2} | {:.2} |",
         if only_visible { "on" } else { "off" },
         times.frames_per_event,
         ms(50),
@@ -127,13 +136,14 @@ fn report(count: usize, only_visible: bool, gesture: &str, times: &Times) {
     );
 }
 
-fn run(count: usize, only_visible: bool) {
+fn run(count: usize, only_visible: bool, custom: bool) {
+    let nodes = format!("{count}{}", if custom { " custom" } else { "" });
     let mut cx = TestAppContext::single();
     let frames = Rc::new(Cell::new(0));
     let (host, cx) = cx.add_window_view({
         let frames = frames.clone();
         |_, cx| Host {
-            flow: cx.new(|cx| Flow::new(props(count, only_visible), cx)),
+            flow: cx.new(|cx| Flow::new(props(count, only_visible, custom), cx)),
             frames,
         }
     });
@@ -173,7 +183,7 @@ fn run(count: usize, only_visible: bool) {
     cx.simulate_event(drag(5));
     assert_ne!(position(cx), before, "the node was not dragged");
     release(cx, grab + at(25.0, 15.0));
-    report(count, only_visible, "drag", &times);
+    report(&nodes, only_visible, "drag", &times);
 
     // between the columns and rows
     let grab = at(595.0, 290.0);
@@ -185,7 +195,7 @@ fn run(count: usize, only_visible: bool) {
     cx.simulate_event(pan(5));
     assert_ne!(viewport(cx), before, "the pane was not panned");
     release(cx, grab - at(100.0, 50.0));
-    report(count, only_visible, "pan", &times);
+    report(&nodes, only_visible, "pan", &times);
 
     // ten steps out to zoom 0.5, ten steps back in
     let zoom = |step: usize| ScrollEvent {
@@ -200,7 +210,7 @@ fn run(count: usize, only_visible: bool) {
         viewport(cx).zoom != before
     });
     assert!(zoomed, "the flow did not zoom");
-    report(count, only_visible, "zoom", &times);
+    report(&nodes, only_visible, "zoom", &times);
 }
 
 fn main() {
@@ -210,7 +220,8 @@ fn main() {
     println!("|---|---|---|---|---|---|---|");
     for count in [1000, 5000] {
         for only_visible in [false, true] {
-            run(count, only_visible);
+            run(count, only_visible, false);
         }
+        run(count, false, true);
     }
 }

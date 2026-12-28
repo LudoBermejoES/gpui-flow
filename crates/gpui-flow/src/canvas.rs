@@ -49,7 +49,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         Self { flow }
     }
 
-    /// The element of a node. `measuring` leaves out the measured size.
+    /// The element of a node, and whether a renderer of the app drew it. `measuring` leaves out
+    /// the measured size.
     fn node_element(
         &self,
         id: &str,
@@ -58,7 +59,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         handles: &HandleCollector,
         window: &mut Window,
         cx: &mut App,
-    ) -> Option<AnyElement> {
+    ) -> Option<(AnyElement, bool)> {
         let flow = self.flow.read(cx);
         let node = flow.node_lookup.get(id)?;
         let node_type = checked_node_type(flow, node).to_string();
@@ -86,19 +87,19 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             measured,
             handles: handles.clone(),
         };
+        let custom = renderer.is_some();
         let content = match renderer {
             Some(renderer) => renderer(props, window, cx),
             None => BuiltInNode::new(node_type, props).into_any_element(),
         };
         let scaled = |length: f64| px(length as f32 * zoom);
-        Some(
-            div()
-                .id(SharedString::from(id.to_string()))
-                .when_some(width, |this, width| this.w(scaled(width)))
-                .when_some(height, |this, height| this.h(scaled(height)))
-                .child(content)
-                .into_any_element(),
-        )
+        let element = div()
+            .id(SharedString::from(id.to_string()))
+            .when_some(width, |this, width| this.w(scaled(width)))
+            .when_some(height, |this, height| this.h(scaled(height)))
+            .child(content)
+            .into_any_element();
+        Some((element, custom))
     }
 
     /// Lays out new and changed nodes at zoom 1 without painting them.
@@ -108,7 +109,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         let mut updates = Vec::new();
         for id in self.flow.read(cx).nodes_to_measure() {
             let handles = HandleCollector::default();
-            let Some(mut element) = self.node_element(&id, 1.0, true, &handles, window, cx) else {
+            let Some((mut element, _)) = self.node_element(&id, 1.0, true, &handles, window, cx)
+            else {
                 continue;
             };
             // the error rolls back the hitboxes of the prepaint, which only runs to find the handles
@@ -136,8 +138,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         }
     }
 
-    /// Nodes and edges from bottom to top.
-    fn visible_items(&self, cx: &App) -> Vec<(RenderedItem, Option<BaseEdge>)> {
+    /// The drawn edges and then the nodes, each with its z index.
+    fn visible_items(&self, cx: &App) -> Vec<(i64, RenderedItem, Option<Box<BaseEdge>>)> {
         let flow = self.flow.read(cx);
         let props = &flow.props;
         let Viewport { x, y, zoom } = flow.viewport();
@@ -191,7 +193,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 interaction_width: flow.interaction_width(&base, edge),
                 label: None,
             };
-            Some((z, item, Some(base)))
+            // boxed, it is kilobytes with its styles and sorting would move it around
+            Some((z, item, Some(Box::new(base))))
         });
         let nodes = flow.node_lookup.iter().filter_map(|(id, node)| {
             // `getNodesInside` leaves hidden nodes out, without it they are wrapped too
@@ -207,13 +210,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 (node.internals.z, item, None)
             })
         });
-        let mut items: Vec<_> = edges.chain(nodes).collect();
-        // stable, so edges stay below nodes with the same z index
-        items.sort_by_key(|(z, ..)| *z);
-        items
-            .into_iter()
-            .map(|(_, item, base)| (item, base))
-            .collect()
+        edges.chain(nodes).collect()
     }
 
     fn layers(&self, window: &mut Window, cx: &mut App) -> Vec<(LayerPosition, AnyElement)> {
@@ -528,8 +525,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
 #[derive(Clone)]
 struct PaneHitboxes {
     pane: Hitbox,
-    /// One below each drawn node, in the order of painting. The first one is above the layers and
-    /// edge labels.
+    /// One below each drawn custom node, in the order of painting. The first one is above the
+    /// layers and edge labels.
     below_nodes: Vec<(String, Hitbox)>,
     above_nodes: Hitbox,
 }
@@ -747,13 +744,16 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let handles = HandleCollector::default();
             let mut rendered = Vec::new();
             let mut items = Vec::new();
-            let visible_items = self.visible_items(cx);
+            let mut visible_items = self.visible_items(cx);
             let stops = self.flow.update(cx, |flow, cx| {
-                flow.sync_focus_stops(&visible_items, window, cx)
+                let drawn = visible_items.iter().map(|(_, item, _)| item);
+                flow.sync_focus_stops(drawn, window, cx)
             });
+            // from bottom to top; stable, so edges stay below nodes with the same z index
+            visible_items.sort_by_key(|(z, ..)| *z);
             // before the nodes, which are above them
             let mut edge_labels = Vec::new();
-            for (item, base) in &visible_items {
+            for (_, item, base) in &visible_items {
                 let (RenderedItem::Edge { id, .. }, Some(base)) = (item, base) else {
                     continue;
                 };
@@ -763,7 +763,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let mut below_nodes = Vec::new();
             let mut nodes = HashMap::new();
             let mut handles_moved = false;
-            for (item, _) in &visible_items {
+            for (_, item, _) in &visible_items {
                 let RenderedItem::Node { id } = item else {
                     continue;
                 };
@@ -771,11 +771,16 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 let position = position.map(|node| node.internals.position_absolute);
                 let first_handle = handles.borrow().handles.len();
                 let element = self.node_element(id, zoom, false, &handles, window, cx);
-                let (Some(position), Some(mut element)) = (position, element) else {
+                let (Some(position), Some((mut element, custom))) = (position, element) else {
                     continue;
                 };
-                let below = window.insert_hitbox(bounds, HitboxBehavior::Normal);
-                below_nodes.push((id.clone(), below));
+                // Only a renderer of the app can put something into a node that hides the pane.
+                // gpui goes through all hitboxes under the pointer in each `is_hovered`, so one of
+                // the size of the pane per node makes a frame quadratic.
+                if custom {
+                    let below = window.insert_hitbox(bounds, HitboxBehavior::Normal);
+                    below_nodes.push((id.clone(), below));
+                }
                 let origin = self.flow.read(cx).flow_to_screen_position(position);
                 window.with_rem_size(Some(rem_size * zoom), |window| {
                     let available = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
@@ -809,7 +814,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 });
             }
             let above_nodes = window.insert_hitbox(bounds, HitboxBehavior::Normal);
-            for (mut item, mut base) in visible_items {
+            for (_, mut item, mut base) in visible_items {
                 if handles_moved
                     && let RenderedItem::Edge {
                         id,
@@ -820,7 +825,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 {
                     let flow = self.flow.read(cx);
                     let edge = flow.edge_lookup.get(id);
-                    base = edge.and_then(|edge| flow.base_edge(edge));
+                    base = edge.and_then(|edge| flow.base_edge(edge)).map(Box::new);
                     if let Some((base, edge)) = base.as_ref().zip(edge) {
                         *path = base.path.clone();
                         *interaction_width = flow.interaction_width(base, edge);
@@ -834,7 +839,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                         let (element, bounds) = text.unzip();
                         *label = bounds.filter(|_| has_background);
                         items.push(PaintItem::Edge {
-                            line: Box::new(self.edge_line(id, base, cx)),
+                            line: Box::new(self.edge_line(id, *base, cx)),
                             label: element,
                         });
                     }
@@ -875,7 +880,10 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                         rects.entry(node_id).or_default().push(rect);
                     }
                 }
-                self.flow.read(cx).focus_elements(stops, rects, window)
+                let flow = self.flow.read(cx);
+                let mut stops = stops;
+                flow.leave_out_far_stops(&mut stops, &rendered, window);
+                flow.focus_elements(stops, rects, window)
             };
             for element in &mut focus_stops {
                 let available = size(AvailableSpace::MinContent, AvailableSpace::MinContent);

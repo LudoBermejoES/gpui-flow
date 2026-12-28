@@ -1788,11 +1788,48 @@ const touch = [
   { name: 'taps on two handles', flow: triple(), steps: [...tap(...HANDLE.aOut), wait(600), ...tap(...HANDLE.cIn)] },
 ];
 
+/** More elements than are near the view, edges first: `a` to `h` 400 apart, each connected to the next. */
+const many = () => {
+  const ids = [...'abcdefgh'];
+  return {
+    defaultNodes: ids.map((id, at) => node(id, 100 + 400 * at, 100)),
+    defaultEdges: ids.slice(1).map((target, at) => ({ id: `${ids[at]}-${target}`, source: ids[at], target })),
+    autoPanOnNodeFocus: false,
+  };
+};
+const backTabs = (count) => Array(count).fill(backTab);
+const remove = (id) => call('deleteElements', { nodes: [{ id }] });
+const manyElements = [
+  { name: 'tab and shift tab through elements outside the view', flow: many(), steps: [...tabs(15), ...backTabs(14)] },
+  {
+    name: 'leaving to an element beside the flow and coming back',
+    flow: many(),
+    steps: [...tabs(16), ...backTab, ...backTab, ...tab, ...tab],
+  },
+  {
+    name: 'adding and deleting elements while one outside the view has the focus',
+    // the focus is on `f`
+    flow: many(),
+    steps: [
+      ...tabs(13),
+      call('addNodes', [node('i', 3300, 100)]),
+      ...tabs(3),
+      remove('h'),
+      ...backTab,
+      ...tab,
+      remove('i'),
+      ...backTab,
+      ...tab,
+    ],
+  },
+];
+
 const areas = {
   touch: touch.map((one) => ({ ...one, touch: true })),
   aria: spoken.map((one) => ({ ...one, focus: true, aria: true })),
   'node-focus': panning.map((one) => ({ ...one, focus: true })),
   focus: focusing.map((one) => ({ ...one, focus: true })),
+  'large-focus': manyElements.map((one) => ({ ...one, focus: true, beside: true })),
   keys,
   selection,
   connect,
@@ -1906,7 +1943,9 @@ function app() {
   };
 
   on('Error', (id) => ({ id }));
-  on('NodesChange', (changes) => ({ changes: changes.toArray() }));
+  // of an added node only the id: the replay has the node from the call
+  const change = (one) => (one.type === 'add' ? { type: 'add', id: one.item.id } : one);
+  on('NodesChange', (changes) => ({ changes: changes.toArray().map(change) }));
   on('EdgesChange', (changes) => ({ changes: changes.toArray() }));
   for (const name of ['PaneMouseEnter', 'PaneMouseMove', 'PaneMouseLeave', 'PaneScroll']) on(name);
   const ids = (elements) => elements.map(({ id }) => id);
@@ -2070,7 +2109,7 @@ function ariaOf() {
   };
 }
 
-async function record({ name, flow, os, cover, focus, aria, chrome, touch, steps }) {
+async function record({ name, flow, os, cover, beside, focus, aria, chrome, touch, steps }) {
   const page = await browser.newPage({ viewport: WINDOW, userAgent: AGENTS[os ?? 'linux'], hasTouch: !!touch });
   // Playwright's own touchscreen only taps
   const cdp = touch && (await page.context().newCDPSession(page));
@@ -2086,6 +2125,10 @@ async function record({ name, flow, os, cover, focus, aria, chrome, touch, steps
       const element = document.body.appendChild(document.createElement('div'));
       element.style.cssText = `position: fixed; left: ${x}px; top: ${y}px; width: ${width}px; height: ${height}px; z-index: 10`;
     }, cover);
+  }
+  if (beside) {
+    // after the flow in the order of Tab
+    await page.evaluate(() => (document.body.appendChild(document.createElement('button')).id = 'beside'));
   }
   await page.evaluate(([flow, chrome]) => window.mount(flow, chrome), [flow, chrome]);
   await page.locator('.react-flow__node').first().waitFor();
@@ -2150,6 +2193,12 @@ async function record({ name, flow, os, cover, focus, aria, chrome, touch, steps
     } else if (input.type === 'call') {
       // not awaited: the promise of `fitView` waits for a frame
       await page.evaluate(({ method, args }) => void window.instance[method](...args), input);
+      // `ResizeObserver` does not follow the clock of the page, as at the mount
+      if (input.method === 'addNodes') {
+        await until(page, name, 'measurement of the new nodes', () =>
+          window.log.some((event) => event.changes?.some(({ type }) => type === 'dimensions'))
+        );
+      }
     } else if (input.type === 'focus') {
       await page.locator(`[data-id="${input.node}"]`).focus();
     } else if (input.type === 'lost') {
@@ -2169,7 +2218,10 @@ async function record({ name, flow, os, cover, focus, aria, chrome, touch, steps
       events: window.log.splice(0),
       viewport: window.instance.getViewport(),
       ...(focus && {
-        focused: document.activeElement?.closest('.react-flow__node, .react-flow__edge')?.dataset.id ?? null,
+        focused:
+          document.activeElement?.id === 'beside'
+            ? 'beside'
+            : (document.activeElement?.closest('.react-flow__node, .react-flow__edge')?.dataset.id ?? null),
       }),
     }), focus);
     if (aria) result.aria = await page.evaluate(ariaOf);
@@ -2180,7 +2232,7 @@ async function record({ name, flow, os, cover, focus, aria, chrome, touch, steps
   }
   await page.close();
   if (errors.length) throw errors[0];
-  return { name, flow, ...(os && { os }), ...(cover && { cover }), ...(chrome && { chrome }), steps: recorded };
+  return { name, flow, ...(os && { os }), ...(cover && { cover }), ...(beside && { beside }), ...(chrome && { chrome }), steps: recorded };
 }
 
 const check = process.argv.includes('--check');
