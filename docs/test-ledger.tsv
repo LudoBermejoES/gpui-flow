@@ -160,8 +160,8 @@ e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id 
 e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id with getEdgeId when shouldReplaceId is omitted	ported:crates/gpui-flow-core/tests/edges.rs::replaces_the_id_with_get_edge_id_when_should_replace_id_is_omitted
 e2e	tests/playwright/e2e/shadow-dom.spec.ts	Shadow DOM node clicks > selects a node and calls onNodeClick	n/a:Shadow DOM
 e2e	tests/playwright/e2e/shadow-dom.spec.ts	Shadow DOM node clicks > still suppresses a click when the mouse is released outside the node	recorded:crates/gpui-flow/src/tests/recorded/selection.json
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the bottom right corner by default	pending
-e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the given position	pending
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the bottom right corner by default	n/a:off by default on purpose; FlowProps::attribution_position turns it on
+e2e	tests/playwright/e2e/view-props.spec.ts	View props > attributionPosition > renders the attribution in the given position	ported:crates/gpui-flow/src/tests/components.rs::the_attribution_sits_at_its_position
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > clamps a default viewport zoom above maxZoom	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > clamps a default viewport zoom below minZoom	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > fitView fits nodes that are initially outside of the view	recorded:crates/gpui-flow/src/tests/recorded/view-props.json

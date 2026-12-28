@@ -9,8 +9,8 @@ use gpui::{
 use gpui_flow_core::{
     Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, DefaultEdgeOptions,
     DeleteElements, EdgeBase, EdgeChange, EdgeStyle, FitViewOptionsBase, HandleBounds, HandleType,
-    INFINITE_EXTENT, NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult, SelectionMode,
-    SnapGrid, Viewport, XYPosition, ZIndexMode,
+    INFINITE_EXTENT, NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult, PanelPosition,
+    SelectionMode, SnapGrid, Viewport, XYPosition, ZIndexMode,
 };
 
 use crate::{
@@ -429,6 +429,11 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     /// Defaults to cmd on macOS and ctrl elsewhere.
     pub zoom_activation_key: Option<Modifiers>,
     pub disable_keyboard_a11y: bool,
+    /// Where the "React Flow" link of the xyflow authors is drawn. Unlike in React Flow it is off
+    /// by default, `None`.
+    pub attribution_position: Option<PanelPosition>,
+    /// `proOptions.hideAttribution`: hides it whatever `attribution_position` says.
+    pub hide_attribution: bool,
 }
 
 impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
@@ -507,6 +512,8 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             multi_selection_key: Some(secondary),
             zoom_activation_key: Some(secondary),
             disable_keyboard_a11y: false,
+            attribution_position: None,
+            hide_attribution: false,
         }
     }
 }

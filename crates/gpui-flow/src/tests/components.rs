@@ -456,3 +456,58 @@ fn node_toolbars_are_at_their_side_and_alignment(cx: &mut TestAppContext) {
         }
     }
 }
+
+#[gpui::test]
+fn the_attribution_is_off_by_default_and_can_be_hidden(cx: &mut TestAppContext) {
+    let test = Test::new(abc(), cx);
+    assert_eq!(test.cx.debug_bounds("attribution"), None);
+    let props = FlowProps {
+        attribution_position: Some(PanelPosition::BottomRight),
+        hide_attribution: true,
+        ..abc()
+    };
+    let test = Test::new(props, cx);
+    assert_eq!(test.cx.debug_bounds("attribution"), None);
+}
+
+#[gpui::test]
+fn the_attribution_sits_at_its_position(cx: &mut TestAppContext) {
+    use PanelPosition::*;
+    // where it starts and ends, as parts of the space that it leaves free in the pane
+    for (position, x, y) in [
+        (TopLeft, 0.0, 0.0),
+        (TopCenter, 0.5, 0.0),
+        (TopRight, 1.0, 0.0),
+        (CenterLeft, 0.0, 0.5),
+        (CenterRight, 1.0, 0.5),
+        (BottomLeft, 0.0, 1.0),
+        (BottomCenter, 0.5, 1.0),
+        (BottomRight, 1.0, 1.0),
+    ] {
+        let props = FlowProps {
+            attribution_position: Some(position),
+            ..abc()
+        };
+        let mut test = Test::new(props, cx);
+        let bounds = test.cx.debug_bounds("attribution").unwrap();
+        let expected = (
+            (px(800.0) - bounds.size.width) * x,
+            (px(600.0) - bounds.size.height) * y,
+        );
+        let off = |a: Pixels, b: Pixels| (a - b).abs() > px(1.0);
+        assert!(
+            !off(bounds.origin.x, expected.0) && !off(bounds.origin.y, expected.1),
+            "{position:?}: {bounds:?}"
+        );
+        // it keeps the click from the pane and opens the page of React Flow
+        test.take_events();
+        test.click(bounds.center(), NONE);
+        assert!(test.take_events().is_empty(), "{position:?}");
+        let url = test.cx.opened_url();
+        assert_eq!(
+            url.as_deref(),
+            Some("https://reactflow.dev"),
+            "{position:?}"
+        );
+    }
+}

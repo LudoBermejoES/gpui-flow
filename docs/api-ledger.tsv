@@ -124,7 +124,7 @@ export	system	handleExpandParent	recorded:crates/gpui-flow-core/tests/recorded/g
 export	system	hasReliableModifierState	n/a:DOM or browser API
 export	system	infiniteExtent	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	initialConnection	exists:Flow::connection
-export	system	isAttributionVisible	pending
+export	system	isAttributionVisible	n/a:DOM check behind the console warning for a hidden attribution; here it is off by default
 export	system	isCoordinateExtent	n/a:tells JavaScript values apart
 export	system	isEdgeBase	n/a:tells JavaScript values apart
 export	system	isEdgeVisible	recorded:crates/gpui-flow-core/tests/recorded/graph.json
@@ -361,7 +361,7 @@ field	NodeHandle	width	exists:NodeHandle::width
 field	NodeHandle	x	exists:NodeHandle::x
 field	NodeHandle	y	exists:NodeHandle::y
 field	ProOptions	account	n/a:not read by xyflow
-field	ProOptions	hideAttribution	pending
+field	ProOptions	hideAttribution	ported:crates/gpui-flow/src/tests/components.rs::the_attribution_is_off_by_default_and_can_be_hidden
 field	ViewportHelperFunctionOptions	duration	exists:TransitionOptions::duration
 field	ViewportHelperFunctionOptions	ease	exists:TransitionOptions::ease
 field	ViewportHelperFunctionOptions	interpolate	exists:TransitionOptions::interpolate
@@ -608,7 +608,7 @@ prop	NodeToolbarProps	offset	exists:NodeToolbar::offset
 prop	NodeToolbarProps	position	exists:NodeToolbar::position
 prop	PanelProps	position	exists:Panel::new
 prop	ReactFlowProps	ariaLabelConfig	pending
-prop	ReactFlowProps	attributionPosition	pending
+prop	ReactFlowProps	attributionPosition	ported:crates/gpui-flow/src/tests/components.rs::the_attribution_sits_at_its_position
 prop	ReactFlowProps	autoPanOnConnect	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	autoPanOnNodeDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 prop	ReactFlowProps	autoPanOnNodeFocus	pending
@@ -712,7 +712,7 @@ prop	ReactFlowProps	panOnScrollMode	recorded:crates/gpui-flow/src/tests/recorded
 prop	ReactFlowProps	panOnScrollSpeed	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	paneDragThreshold	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	preventScrolling	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-prop	ReactFlowProps	proOptions	pending
+prop	ReactFlowProps	proOptions	exists:FlowProps::hide_attribution
 prop	ReactFlowProps	reconnectRadius	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 prop	ReactFlowProps	selectNodesOnDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 prop	ReactFlowProps	selectionKeyCode	pending
