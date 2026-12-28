@@ -1,6 +1,6 @@
 //! The additional components, driven through layers of a flow.
 
-use gpui::{Bounds, TouchPhase};
+use gpui::{Bounds, TouchDragEvent, TouchPhase};
 
 use super::{touch::touch, *};
 
@@ -615,4 +615,32 @@ fn a_finger_pans_and_clicks_the_minimap(cx: &mut TestAppContext) {
     touch(&mut test, TouchPhase::Ended, at(750.0, 525.0));
     assert_eq!(visible(&mut test), by_mouse);
     assert_eq!(clicks.get(), 1);
+}
+
+/// The minimap claims the next finger before the flow hears of it.
+#[gpui::test]
+fn a_finger_on_the_minimap_ends_a_lost_one(cx: &mut TestAppContext) {
+    let props = with_layer(|flow| MiniMap {
+        pannable: true,
+        ..MiniMap::new(flow)
+    });
+    let mut test = Test::new(props, cx);
+    // past the recognizer of gpui, which would ignore a finger while it knows of another one
+    let finger = |test: &mut Test, phase, start_position, position| {
+        test.cx.simulate_event(TouchDragEvent {
+            phase,
+            start_position,
+            position,
+        });
+        test.cx.run_until_parked();
+    };
+    let on_a = at(150.0, 120.0);
+    finger(&mut test, TouchPhase::Started, on_a, on_a);
+    finger(&mut test, TouchPhase::Moved, on_a, at(175.0, 135.0));
+    let dragged = test.position("a");
+    let on_map = at(700.0, 500.0);
+    finger(&mut test, TouchPhase::Started, on_map, on_map);
+    finger(&mut test, TouchPhase::Moved, on_map, at(750.0, 525.0));
+    finger(&mut test, TouchPhase::Ended, on_map, at(750.0, 525.0));
+    assert_eq!(test.position("a"), dragged);
 }

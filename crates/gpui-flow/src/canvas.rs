@@ -364,6 +364,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
             if phase == DispatchPhase::Bubble {
                 flow.update(cx, |flow, cx| {
+                    // a mouse press ends a finger whose end got lost
+                    flow.on_touch_end(event.position, true, window, cx);
                     let Some((target, on_child)) = pointed_at(flow, event.position, &pane, window)
                     else {
                         return;
@@ -438,11 +440,15 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             let position = event.position;
             flow.update(cx, |flow, cx| match event.phase {
                 TouchPhase::Started => {
-                    if phase != DispatchPhase::Bubble || window.default_prevented() {
+                    if phase != DispatchPhase::Bubble {
                         return;
                     }
-                    // gpui follows one finger: of an earlier one the end got lost
+                    // gpui follows one finger: of an earlier one the end got lost, also when what
+                    // is above the flow claims this one
                     flow.on_touch_end(position, true, window, cx);
+                    if window.default_prevented() {
+                        return;
+                    }
                     // an element that keeps the pointer gets the taps and scrolls of gpui
                     if flow.takes_finger()
                         && let Some((target, false)) = pointed_at(flow, position, &pane, window)

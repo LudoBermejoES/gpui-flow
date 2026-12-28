@@ -144,3 +144,12 @@ fn keys_reach_a_node_that_a_finger_dragged(cx: &mut TestAppContext) {
     test.type_keys("backspace");
     assert!(test.read(|flow| !flow.node_lookup().contains_key("a")));
 }
+
+#[gpui::test]
+fn the_mouse_takes_over_from_a_finger_that_got_lost(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    touch(&mut test, TouchPhase::Started, at(150.0, 120.0));
+    touch(&mut test, TouchPhase::Moved, at(175.0, 135.0));
+    test.drag(at(150.0, 320.0), at(200.0, 350.0), NONE);
+    assert_eq!(test.position("b"), (150.0, 330.0));
+}
