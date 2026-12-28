@@ -54,6 +54,8 @@ pub(crate) enum RenderedItem {
     Edge {
         id: String,
         path: EdgePath,
+        /// [`BaseEdge::interaction_width`], else that of the edge with its defaults.
+        interaction_width: Option<f64>,
         /// Bounds of the label background in flow coordinates, it belongs to the edge.
         label: Option<Rect>,
     },

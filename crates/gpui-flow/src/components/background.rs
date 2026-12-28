@@ -1,4 +1,7 @@
-use gpui::{App, Bounds, Entity, Hsla, Pixels, Window, canvas, fill, point, prelude::*, px, size};
+use gpui::{
+    App, Bounds, Entity, Hsla, Pixels, StyleRefinement, Window, canvas, fill, point, prelude::*,
+    px, size,
+};
 use gpui_flow_core::Viewport;
 
 use crate::{EdgeData, Flow, FlowTheme, NodeData};
@@ -24,6 +27,8 @@ pub struct Background {
     pub line_width: f64,
     pub color: Option<Hsla>,
     pub bg_color: Option<Hsla>,
+    /// Look of the layer of the pattern, set with the methods of [`Styled`].
+    pub style: StyleRefinement,
     pub viewport: Viewport,
     pub theme: FlowTheme,
 }
@@ -39,6 +44,7 @@ impl Background {
             line_width: 1.0,
             color: None,
             bg_color: None,
+            style: StyleRefinement::default(),
             viewport: flow.viewport(),
             theme: flow.props.theme,
         }
@@ -151,14 +157,23 @@ impl Background {
     }
 }
 
+impl Styled for Background {
+    fn style(&mut self) -> &mut StyleRefinement {
+        &mut self.style
+    }
+}
+
 impl RenderOnce for Background {
     fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
-        canvas(
+        let style = self.style.clone();
+        let mut pattern = canvas(
             |_, _, _| {},
             move |bounds, _, window, _| self.paint(bounds, window),
         )
         .absolute()
-        .size_full()
+        .size_full();
+        pattern.style().refine(&style);
+        pattern
     }
 }
 
@@ -177,6 +192,7 @@ mod tests {
             line_width: 1.0,
             color: None,
             bg_color: None,
+            style: StyleRefinement::default(),
             viewport: Viewport {
                 x: 105.0,
                 y: -30.0,
@@ -213,6 +229,7 @@ mod tests {
             line_width: 1.0,
             color: None,
             bg_color: None,
+            style: StyleRefinement::default(),
             viewport: Viewport::default(),
             theme: FlowTheme::light(),
         };

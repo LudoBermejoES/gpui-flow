@@ -188,6 +188,10 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
             let item = RenderedItem::Edge {
                 id: edge.id.clone(),
                 path: base.path.clone(),
+                interaction_width: base
+                    .interaction_width
+                    .or(edge.interaction_width)
+                    .or(flow.edge_default(|options| options.interaction_width)),
                 label: None,
             };
             Some((z, item, Some(base)))
@@ -953,11 +957,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 stop.paint(window, cx);
             }
             let props = &self.flow.read(cx).props;
-            let markers = Markers {
-                custom: props.markers.clone(),
-                default_color: props.default_marker_color,
-                theme: props.theme,
-            };
+            let markers = Markers::of(props);
             let mut edge_labels = std::mem::take(&mut state.edge_labels);
             let mut paint_labels = |window: &mut Window, cx: &mut App| {
                 window.with_rem_size(Some(rem_size), |window| {

@@ -1,5 +1,6 @@
 //! The ledgers in `docs` say what the port did with each part and each test of xyflow. A status
-//! that names a Rust test or a case file has to point at something that exists.
+//! that names a Rust test or a case file has to point at something that exists, and no row may be
+//! left without one.
 
 use std::path::Path;
 
@@ -7,8 +8,8 @@ use std::path::Path;
 fn problem(root: &Path, status: &str) -> Option<&'static str> {
     let (kind, rest) = status.split_once(':').unwrap_or((status, ""));
     match kind {
-        "pending" if rest.is_empty() => None,
-        "n/a" | "exists" if !rest.is_empty() => None,
+        "pending" | "exists" => Some("no proof yet"),
+        "n/a" if !rest.is_empty() => None,
         "recorded" if root.join(rest).is_file() => None,
         "recorded" => Some("no such case file"),
         "ported" => {
@@ -51,6 +52,8 @@ fn a_wrong_status_is_reported() {
         "recorded:nope.json",
         "n/a",
         "exists",
+        "exists:Background",
+        "pending",
         "done",
     ] {
         assert!(problem(&root(), status).is_some(), "{status}");
