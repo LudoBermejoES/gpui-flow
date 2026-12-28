@@ -166,18 +166,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         Target::Pane
     }
 
-    /// Whether a drawn node is at a position relative to the pane.
-    pub(crate) fn is_over_a_node(&self, position: XYPosition) -> bool {
-        let flow = self.pane_to_flow(position);
-        self.rendered.iter().any(|item| {
-            let RenderedItem::Node { id } = item else {
-                return false;
-            };
-            let node = self.node_lookup.get(id);
-            node.is_some_and(|node| contains(node_rect(node), flow))
-        })
-    }
-
     /// The end of an edge whose `EdgeAnchor` is at a flow position. The circle touches the handle.
     fn edge_anchor_at(&self, edge: &Edge<E>, at: XYPosition) -> Option<HandleType> {
         let default = if self.props.edges_reconnectable {
@@ -384,6 +372,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     pub(crate) fn on_mouse_down(
         &mut self,
         event: &MouseDownEvent,
+        target: Target,
         on_child: bool,
         cx: &mut Context<Self>,
     ) {
@@ -393,7 +382,6 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             return;
         }
         let at = self.window_to_pane(event.position);
-        let target = self.target_at(at);
         let button = button_number(event.button);
         let node = match &target {
             Target::Node(id) | Target::Handle(HandleRef { node_id: id, .. }) => {
@@ -745,12 +733,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         }
     }
 
-    /// `hovered` is false if the pointer is outside the pane or on what covers it.
+    /// `pointed` is what is below the pointer and `on_child`, `None` outside of the pane and on
+    /// what covers it.
     pub(crate) fn on_mouse_up(
         &mut self,
         event: &MouseUpEvent,
-        hovered: bool,
-        on_child: bool,
+        pointed: Option<(Target, bool)>,
         cx: &mut Context<Self>,
     ) {
         self.modifiers = event.modifiers;
@@ -764,14 +752,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 // nodes take the pointer again once the box is gone
                 if selecting {
                     let at = self.window_to_pane(event.position);
-                    let target = hovered.then(|| self.target_at(at));
+                    let target = pointed.is_some().then(|| self.target_at(at));
                     self.update_hovered(target, cx);
                 }
             }
             return;
         };
         // the click goes to what holds both ends, which is above the pane
-        if !hovered && button == 0 {
+        if pointed.is_none() && button == 0 {
             self.finish_gesture(cx);
             return;
         }
@@ -800,7 +788,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             _ => None,
         };
-        let released = self.target_at(at);
+        let on_child = pointed.as_ref().is_some_and(|(_, on_child)| *on_child);
+        let released = pointed.map_or_else(|| self.target_at(at), |(target, _)| target);
         // a connection does not take the click: down and up on one node click that node
         let connected = matches!(&self.gesture, Gesture::Connect(drag) if drag.state.is_some());
         let node_of = |target: &Target| match target {

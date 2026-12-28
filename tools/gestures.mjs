@@ -1308,8 +1308,8 @@ const viewportCalls = [
 /** `a` of `flow` as a custom node whose upper half is a child with the classes of `type`. */
 const nodrag = (props, fields) => {
   const { defaultNodes, defaultEdges } = flow();
-  const [a, b] = defaultNodes;
-  return { defaultNodes: [{ ...a, type: 'nodrag', ...fields }, b], defaultEdges, ...props };
+  const { defaultNodes: [a, ...others] = defaultNodes, ...rest } = props ?? {};
+  return { defaultNodes: [{ ...a, type: 'nodrag', ...fields }, ...others], defaultEdges, ...rest };
 };
 /** An edge above `a` that crosses its child at x 150. */
 const crossingEdge = () => {
@@ -1362,6 +1362,26 @@ const nodragChild = [
     name: 'nodrag nopan child of a node that is not draggable',
     flow: nodrag({}, { type: 'nopan', draggable: false }),
     steps: [...drag(CHILD, PANE_AT), ...doubleClick(...CHILD)],
+  },
+  {
+    name: 'node over a nodrag child',
+    flow: nodrag({ defaultNodes: [node('a', 100, 100), node('b', 160, 80)], defaultEdges: [] }, {}),
+    steps: [...click(180, 110), ...click(...PANE_AT), ...drag([180, 110], [300, 220])],
+  },
+  {
+    // `b` is drawn first, so the child of `a` is above it
+    name: 'nodrag child that reaches out of its node',
+    flow: {
+      defaultNodes: [node('b', 100, 150), { ...node('a', 100, 100), type: 'reaching' }],
+      defaultEdges: [],
+    },
+    steps: [
+      ...click(150, 145),
+      ...click(...PANE_AT),
+      ...drag([150, 160], PANE_AT),
+      ...click(...PANE_AT),
+      ...click(150, 160),
+    ],
   },
 ];
 
@@ -1553,7 +1573,14 @@ function app() {
       React.createElement(Handle, top),
       React.createElement(Handle, bottom)
     );
+  // a child that lies below the node
+  const reaching = () =>
+    React.createElement('div', {
+      className: 'nodrag',
+      style: { position: 'absolute', top: 20, width: '100%', height: 60 },
+    });
   const nodeTypes = {
+    reaching,
     handled,
     filled,
     nodrag: child('nodrag'),

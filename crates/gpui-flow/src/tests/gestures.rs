@@ -207,6 +207,12 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
     };
     node_types.insert("nodrag".into(), Rc::new(child));
     node_types.insert("nopan".into(), Rc::new(child));
+    let reaching = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div().id("nodrag").occlude().absolute().w_full();
+        let child = child.top(props.px(20.0)).h(props.px(60.0));
+        div().relative().size_full().child(child).into_any_element()
+    };
+    node_types.insert("reaching".into(), Rc::new(reaching));
     let filled = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
         let child = div().id("nodrag").occlude().size_full();
         let node = div().relative().size_full().child(child);
@@ -935,6 +941,19 @@ fn shows_the_viewport_of_react_flow_for_its_props(cx: &mut TestAppContext) {
 #[gpui::test]
 fn takes_a_press_on_a_nodrag_child_like_react_flow(cx: &mut TestAppContext) {
     assert_replays(NODRAG, cx);
+}
+
+/// Without the focus that `open` gives: a press on the child focuses the flow, as in the browser.
+#[gpui::test]
+fn a_click_on_a_nodrag_child_focuses_the_flow(cx: &mut TestAppContext) {
+    let case = &parse(NODRAG)[0];
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    cx.update(|window, cx| window.blur(cx));
+    cx.run_until_parked();
+    cx.simulate_click(point(px(150.0), px(110.0)), Modifiers::default());
+    cx.simulate_keystrokes("backspace");
+    let left = flow.read_with(cx, |flow, _| flow.nodes().len());
+    assert_eq!(left, 1);
 }
 
 #[gpui::test]

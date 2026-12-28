@@ -645,7 +645,7 @@ prop	ReactFlowProps	isValidConnection	recorded:crates/gpui-flow/src/tests/record
 prop	ReactFlowProps	maxZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	minZoom	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 prop	ReactFlowProps	multiSelectionKeyCode	pending
-prop	ReactFlowProps	noDragClassName	exists:.occlude()
+prop	ReactFlowProps	noDragClassName	recorded:crates/gpui-flow/src/tests/recorded/nodrag.json
 prop	ReactFlowProps	noPanClassName	exists:.occlude()
 prop	ReactFlowProps	noWheelClassName	exists:.occlude()
 prop	ReactFlowProps	nodeDragThreshold	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json

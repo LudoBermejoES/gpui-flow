@@ -1,5 +1,6 @@
 //! The element that lays out and paints a [`Flow`]: edges, nodes, layers and selection.
 
+use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
 use gpui::{
@@ -358,10 +359,17 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
             if phase == DispatchPhase::Bubble {
                 flow.update(cx, |flow, cx| {
-                    let pointed = pointed_at(flow, event.position, &pane, window);
-                    if let Some((_, on_child)) = pointed {
-                        flow.on_mouse_down(event, on_child, cx);
+                    let Some((target, on_child)) = pointed_at(flow, event.position, &pane, window)
+                    else {
+                        return;
+                    };
+                    // the element that hides the flow also keeps its `track_focus` from the press,
+                    // an input in the node has prevented the default before
+                    if on_child && !window.default_prevented() {
+                        window.focus(&flow.focus_handle, cx);
+                        window.prevent_default();
                     }
+                    flow.on_mouse_down(event, target, on_child, cx);
                 });
             }
         });
@@ -386,10 +394,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 flow.update(cx, |flow, cx| {
                     // a pan or a transition can have moved what the pointer is over
                     let pointed = pointed_at(flow, event.position, &pane, window);
-                    let hovered = pointed.is_some();
-                    let on_child = pointed.as_ref().is_some_and(|(_, on_child)| *on_child);
-                    flow.update_hovered(pointed.map(|(target, _)| target), cx);
-                    flow.on_mouse_up(event, hovered, on_child, cx);
+                    flow.update_hovered(pointed.as_ref().map(|(target, _)| target.clone()), cx);
+                    flow.on_mouse_up(event, pointed, cx);
                 });
             }
         });
@@ -455,16 +461,15 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
 #[derive(Clone)]
 struct PaneHitboxes {
     pane: Hitbox,
-    /// Above the layers and edge labels, below the nodes.
-    below_nodes: Hitbox,
+    /// One below each drawn node, in the order of painting. The first one is above the layers and
+    /// edge labels.
+    below_nodes: Vec<(String, Hitbox)>,
     above_nodes: Hitbox,
 }
 
 /// What the pointer is over, and whether that is through an element of a node that keeps the
-/// pointer with `.occlude()`. Such an element is a part of its node, as a `nodrag nopan` one in
-/// the DOM. What lies over the nodes hides all hitboxes.
-// shortcut: the node is guessed from its rectangle, so an element that reaches out of its node or
-// lies below another node counts for what is at that place; keep a hitbox per node when that matters
+/// pointer with `.occlude()`. Such an element is a part of its node, as a `nodrag nopan nowheel` one
+/// in the DOM. What lies over the nodes hides all hitboxes.
 fn pointed_at<N: NodeData, E: EdgeData>(
     flow: &Flow<N, E>,
     position: Point<Pixels>,
@@ -474,18 +479,42 @@ fn pointed_at<N: NodeData, E: EdgeData>(
     if !hitboxes.above_nodes.is_hovered(window) {
         return None;
     }
-    let at = flow.window_to_pane(position);
-    let target = flow.target_at(at);
-    let uncovered = hitboxes.pane.is_hovered(window);
-    let on_child = !uncovered && !hitboxes.below_nodes.is_hovered(window);
-    let reached = uncovered
-        || match target {
-            Target::Node(_) | Target::Handle(_) | Target::NodesSelection => true,
-            // above the node whose element is in the way
-            Target::Edge(_) | Target::EdgeAnchor { .. } => on_child && flow.is_over_a_node(at),
-            Target::Pane => false,
-        };
-    reached.then_some((target, on_child))
+    let target = flow.target_at(flow.window_to_pane(position));
+    if hitboxes.pane.is_hovered(window) {
+        return Some((target, false));
+    }
+    // the element hides the hitboxes below its node
+    let hidden = hitboxes
+        .below_nodes
+        .partition_point(|(_, hitbox)| !hitbox.is_hovered(window));
+    let Some((owner, _)) = hidden
+        .checked_sub(1)
+        .and_then(|index| hitboxes.below_nodes.get(index))
+    else {
+        // hidden by what is below the nodes
+        let on_node = matches!(
+            target,
+            Target::Node(_) | Target::Handle(_) | Target::NodesSelection
+        );
+        return on_node.then_some((target, false));
+    };
+    // what is painted above the node of the element wins, also over one that reaches out of it
+    let painted = |target: &Target| {
+        flow.rendered.iter().position(|item| match (item, target) {
+            (RenderedItem::Node { id }, Target::Node(other)) => id == other,
+            (RenderedItem::Node { id }, Target::Handle(handle)) => *id == handle.node_id,
+            (RenderedItem::Edge { id, .. }, Target::Edge(other)) => id == other,
+            (RenderedItem::Edge { id, .. }, Target::EdgeAnchor { edge_id, .. }) => id == edge_id,
+            _ => false,
+        })
+    };
+    let node = Target::Node(owner.clone());
+    Some(match painted(&target).cmp(&painted(&node)) {
+        _ if target == Target::NodesSelection => (target, false),
+        Ordering::Greater => (target, false),
+        Ordering::Equal => (target, true),
+        Ordering::Less => (node, true),
+    })
 }
 
 /// An edge with the defaults of the flow.
@@ -660,7 +689,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 let scaled_rem = rem_size * zoom;
                 edge_labels.extend(self.edge_label_elements(id, base, scaled_rem, window, cx));
             }
-            let below_nodes = window.insert_hitbox(bounds, HitboxBehavior::Normal);
+            let mut below_nodes = Vec::new();
             let mut nodes = HashMap::new();
             let mut handles_moved = false;
             for (item, _) in &visible_items {
@@ -674,6 +703,8 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 let (Some(position), Some(mut element)) = (position, element) else {
                     continue;
                 };
+                let below = window.insert_hitbox(bounds, HitboxBehavior::Normal);
+                below_nodes.push((id.clone(), below));
                 let origin = self.flow.read(cx).flow_to_screen_position(position);
                 window.with_rem_size(Some(rem_size * zoom), |window| {
                     let available = size(AvailableSpace::MaxContent, AvailableSpace::MaxContent);
