@@ -3,8 +3,8 @@ use std::{rc::Rc, sync::Arc};
 use gpui::{
     AbsoluteLength, App, Bounds, Corners, DispatchPhase, Entity, Hitbox, HitboxBehavior, Hsla,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Role, ScrollDelta,
-    ScrollEvent, SharedString, StyleRefinement, Window, canvas, div, fill, point, prelude::*, px,
-    size,
+    ScrollEvent, ScrollSource, SharedString, StyleRefinement, Window, canvas, div, fill, point,
+    prelude::*, px, size,
 };
 use gpui_flow_core::{
     InternalNodeBase, MiniMapView, PanelPosition, Rect, XYPosition, get_internal_nodes_bounds,
@@ -287,7 +287,11 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
         });
         if this.zoomable {
             window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
-                if phase != DispatchPhase::Bubble || !hitbox.should_handle_scroll(window) {
+                // a finger that drags is no wheel
+                if phase != DispatchPhase::Bubble
+                    || event.source == ScrollSource::Touch
+                    || !hitbox.should_handle_scroll(window)
+                {
                     return;
                 }
                 let (delta, unit) = match event.delta {

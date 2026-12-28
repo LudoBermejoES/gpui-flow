@@ -3,6 +3,7 @@
 
 // the JSON of gpui, so that the tests need no dependency of their own
 use gpui::private::serde_json::{Value, json};
+use gpui::{TouchEvent, TouchId, TouchPhase};
 use gpui_flow_core::{
     Connection, ConnectionMode, CoordinateExtent, DefaultEdgeOptions, Dimensions, EdgeChange,
     HandleType, NodeChange, NodeChangeset, NodeExtent, NodeHandle, PanOnScrollMode, Position,
@@ -22,6 +23,7 @@ const NODRAG: &str = include_str!("recorded/nodrag.json");
 const ARIA: &str = include_str!("recorded/aria.json");
 const FOCUS: &str = include_str!("recorded/focus.json");
 const NODE_FOCUS: &str = include_str!("recorded/node-focus.json");
+const TOUCH: &str = include_str!("recorded/touch.json");
 
 /// As `FRAME` of the recorder.
 const FRAME: Duration = Duration::from_millis(16);
@@ -808,6 +810,7 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
         // gpui events carry what the browser keeps track of
         let mut pressed = None;
         let mut modifiers = NONE;
+        let mut finger = 0;
         let steps = list(&case["steps"]);
         let mut expected = Vec::new();
         let mut edges = flow.read_with(cx, |flow, _| edges_json(flow.edges()));
@@ -961,6 +964,21 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
                         window.focus(&handle, cx);
                     });
                 }
+                "touch" => {
+                    let phase = match text(&input["phase"]) {
+                        "start" => TouchPhase::Started,
+                        "move" => TouchPhase::Moved,
+                        "end" => TouchPhase::Ended,
+                        other => panic!("unknown phase {other}"),
+                    };
+                    finger += u64::from(phase == TouchPhase::Started);
+                    cx.simulate_event(TouchEvent {
+                        id: TouchId(finger),
+                        phase,
+                        position: position(),
+                        ..TouchEvent::default()
+                    });
+                }
                 "wait" => pass(
                     &flow,
                     Duration::from_millis(number(&input["ms"]) as u64),
@@ -1084,6 +1102,11 @@ fn replay(cases: &Value, cx: &mut TestAppContext) -> Vec<String> {
 fn assert_replays(recording: &str, cx: &mut TestAppContext) {
     let differences = replay(&parse(recording), cx);
     assert!(differences.is_empty(), "{}", differences.join("\n\n"));
+}
+
+#[gpui::test]
+fn takes_a_finger_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(TOUCH, cx);
 }
 
 #[gpui::test]

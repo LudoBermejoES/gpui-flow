@@ -1,0 +1,3357 @@
+[
+ {
+  "name": "touch drag of a node",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 174,
+     "y": 136
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDragStart",
+      "node": {
+       "id": "a",
+       "position": {
+        "x": 100,
+        "y": 100
+       }
+      },
+      "nodes": [
+       {
+        "id": "a",
+        "position": {
+         "x": 100,
+         "y": 100
+        }
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 198,
+     "y": 152
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "position",
+        "position": {
+         "x": 124,
+         "y": 116
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "a",
+       "position": {
+        "x": 124,
+        "y": 116
+       }
+      },
+      "nodes": [
+       {
+        "id": "a",
+        "position": {
+         "x": 124,
+         "y": 116
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 222,
+     "y": 168
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "position",
+        "position": {
+         "x": 148,
+         "y": 132
+        },
+        "dragging": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDrag",
+      "node": {
+       "id": "a",
+       "position": {
+        "x": 148,
+        "y": 132
+       }
+      },
+      "nodes": [
+       {
+        "id": "a",
+        "position": {
+         "x": 148,
+         "y": 132
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 222,
+     "y": 168
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "position",
+        "position": {
+         "x": 148,
+         "y": 132
+        },
+        "dragging": false
+       }
+      ]
+     },
+     {
+      "name": "NodeDragStop",
+      "node": {
+       "id": "a",
+       "position": {
+        "x": 148,
+        "y": 132
+       }
+      },
+      "nodes": [
+       {
+        "id": "a",
+        "position": {
+         "x": 148,
+         "y": 132
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "touch drag within the node drag threshold",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "nodeDragThreshold": 30
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 153,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 170,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 190,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeDragStart",
+      "node": {
+       "id": "a",
+       "position": {
+        "x": 100,
+        "y": 100
+       }
+      },
+      "nodes": [
+       {
+        "id": "a",
+        "position": {
+         "x": 100,
+         "y": 100
+        }
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 190,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "NodeDragStop",
+      "node": {
+       "id": "a",
+       "position": {
+        "x": 100,
+        "y": 100
+       }
+      },
+      "nodes": [
+       {
+        "id": "a",
+        "position": {
+         "x": 100,
+         "y": 100
+        }
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "touch connects two handles",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 400,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": []
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 139
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 200,
+     "y": 200
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "ConnectStart",
+      "handle": {
+       "nodeId": "a",
+       "id": null,
+       "type": "source"
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 450,
+     "y": 301
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 450,
+     "y": 301
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "Connect",
+      "connection": {
+       "source": "a",
+       "sourceHandle": null,
+       "target": "c",
+       "targetHandle": null
+      }
+     },
+     {
+      "name": "ConnectEnd",
+      "state": {
+       "isValid": true,
+       "fromNode": "a",
+       "fromPosition": "bottom",
+       "toNode": "c",
+       "toPosition": "top",
+       "pointer": {
+        "x": 450,
+        "y": 301
+       },
+       "from": {
+        "x": 150,
+        "y": 140
+       },
+       "fromHandle": {
+        "nodeId": "a",
+        "id": null,
+        "type": "source"
+       },
+       "to": {
+        "x": 450,
+        "y": 300
+       },
+       "toHandle": {
+        "nodeId": "c",
+        "id": null,
+        "type": "target",
+        "x": 450,
+        "y": 300
+       }
+      }
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "edges": [
+     {
+      "id": "xy-edge__a-c",
+      "source": "a",
+      "target": "c"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "touch pans the pane",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 500,
+     "y": 400
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 501,
+     "y": 400
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 480,
+     "y": 380
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -20,
+       "y": -20,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -20,
+       "y": -20,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -20,
+     "y": -20,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 420,
+     "y": 320
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -80,
+       "y": -80,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -80,
+       "y": -80,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -80,
+     "y": -80,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 420,
+     "y": 320
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -80,
+       "y": -80,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -80,
+     "y": -80,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "touch pans when the primary button is reserved for selecting",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "selectionOnDrag": true,
+   "panOnDrag": [
+    1,
+    2
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 600,
+     "y": 450
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 580,
+     "y": 430
+    },
+    "events": [
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -20,
+       "y": -20,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -20,
+       "y": -20,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -20,
+     "y": -20,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 560,
+     "y": 410
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -40,
+       "y": -40,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -40,
+       "y": -40,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -40,
+     "y": -40,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 520,
+     "y": 370
+    },
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -80,
+       "y": -80,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -80,
+       "y": -80,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -80,
+     "y": -80,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 520,
+     "y": 370
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -80,
+       "y": -80,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": -80,
+     "y": -80,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "touch selects with the selection key down",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "selectionOnDrag": true,
+   "panOnDrag": [
+    1,
+    2
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 600,
+     "y": 450
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 350,
+     "y": 300
+    },
+    "events": [
+     {
+      "name": "SelectionStart"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 90,
+     "y": 90
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       },
+       {
+        "id": "b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a",
+       "b"
+      ],
+      "edges": [
+       "a-b"
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 90,
+     "y": 90
+    },
+    "events": [
+     {
+      "name": "SelectionEnd"
+     },
+     {
+      "name": "PaneMouseLeave"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "touch selects when nothing pans",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "selectionOnDrag": true,
+   "panOnDrag": false
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 600,
+     "y": 450
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 350,
+     "y": 300
+    },
+    "events": [
+     {
+      "name": "SelectionStart"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 50,
+     "y": 50
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       },
+       {
+        "id": "b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a",
+       "b"
+      ],
+      "edges": [
+       "a-b"
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 50,
+     "y": 50
+    },
+    "events": [
+     {
+      "name": "SelectionEnd"
+     },
+     {
+      "name": "PaneMouseLeave"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "touch on the pane when nothing pans",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "panOnDrag": false
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 500,
+     "y": 400
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 450,
+     "y": 350
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 450,
+     "y": 350
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "touch drag of an edge and of a node that is not draggable",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "draggable": false
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 220
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 200,
+     "y": 250
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 220,
+     "y": 260
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 220,
+     "y": 260
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 320
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 200,
+     "y": 350
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": 50,
+       "y": 30,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": 50,
+       "y": 30,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 50,
+     "y": 30,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 200,
+     "y": 350
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": 50,
+       "y": 30,
+       "zoom": 1
+      }
+     }
+    ],
+    "viewport": {
+     "x": 50,
+     "y": 30,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "touch drag of an edge end",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 400,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ],
+   "edgesReconnectable": true
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 148
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 250,
+     "y": 200
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "move",
+     "x": 450,
+     "y": 301
+    },
+    "events": [
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 450,
+     "y": 301
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "taps",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 600
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 220
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 150,
+     "y": 220
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "NodeMouseLeave",
+      "node": "a"
+     },
+     {
+      "name": "EdgeMouseEnter",
+      "edge": "a-b"
+     },
+     {
+      "name": "EdgeMouseMove",
+      "edge": "a-b"
+     },
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "EdgeClick",
+      "edge": "a-b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": [
+       "a-b"
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 600
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 500,
+     "y": 400
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 500,
+     "y": 400
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "EdgeMouseLeave",
+      "edge": "a-b"
+     },
+     {
+      "name": "PaneClick"
+     },
+     {
+      "name": "EdgesChange",
+      "changes": [
+       {
+        "id": "a-b",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "double tap on the pane",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 500,
+     "y": 400
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 500,
+     "y": 400
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "PaneClick"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 500,
+     "y": 400
+    },
+    "animated": true,
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 500,
+     "y": 400
+    },
+    "animated": true,
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "MoveStart",
+      "viewport": {
+       "x": 0,
+       "y": 0,
+       "zoom": 1
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.29083267753765085,
+       "zoom": 1.000727081693844
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -0.36354084692203514,
+       "y": -0.29083267753765085,
+       "zoom": 1.000727081693844
+      }
+     }
+    ],
+    "viewport": {
+     "x": -0.36354084692203514,
+     "y": -0.29083267753765085,
+     "zoom": 1.000727081693844
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 600
+    },
+    "animated": true,
+    "events": [
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -2.3325908932641823,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -2.9157386165802563,
+       "y": -2.3325908932641823,
+       "zoom": 1.0058314772331605
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -7.927156124664975,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -9.90894515583119,
+       "y": -7.927156124664975,
+       "zoom": 1.0198178903116624
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -19.04607034991585,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -23.80758793739483,
+       "y": -19.04607034991585,
+       "zoom": 1.0476151758747896
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -47.55356124982882,
+       "y": -38.042848999863054,
+       "zoom": 1.0951071224996576
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -47.55356124982882,
+       "y": -38.042848999863054,
+       "zoom": 1.0951071224996576
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -84.99346603047286,
+       "y": -67.99477282437829,
+       "zoom": 1.1699869320609457
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -84.99346603047286,
+       "y": -67.99477282437829,
+       "zoom": 1.1699869320609457
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -141.56243136815476,
+       "y": -113.24994509452381,
+       "zoom": 1.2831248627363094
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -141.56243136815476,
+       "y": -113.24994509452381,
+       "zoom": 1.2831248627363094
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -224.5428462486359,
+       "y": -179.63427699890872,
+       "zoom": 1.4490856924972717
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -224.5428462486359,
+       "y": -179.63427699890872,
+       "zoom": 1.4490856924972717
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -309.4982708852302,
+       "y": -247.59861670818418,
+       "zoom": 1.6189965417704604
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -309.4982708852302,
+       "y": -247.59861670818418,
+       "zoom": 1.6189965417704604
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -378.6594375569339,
+       "y": -302.92755004554715,
+       "zoom": 1.7573188751138678
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -378.6594375569339,
+       "y": -302.92755004554715,
+       "zoom": 1.7573188751138678
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -430.6190701056945,
+       "y": -344.49525608455565,
+       "zoom": 1.8612381402113891
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -430.6190701056945,
+       "y": -344.49525608455565,
+       "zoom": 1.8612381402113891
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -465.9706954822011,
+       "y": -372.77655638576095,
+       "zoom": 1.9319413909644023
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -465.9706954822011,
+       "y": -372.77655638576095,
+       "zoom": 1.9319413909644023
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -486.93944362438185,
+       "y": -389.5515548995054,
+       "zoom": 1.9738788872487636
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -486.93944362438185,
+       "y": -389.5515548995054,
+       "zoom": 1.9738788872487636
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -496.88607311819635,
+       "y": -397.5088584945571,
+       "zoom": 1.9937721462363927
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -496.88607311819635,
+       "y": -397.5088584945571,
+       "zoom": 1.9937721462363927
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -499.82257006432974,
+       "y": -399.8580560514638,
+       "zoom": 1.9996451401286595
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -499.82257006432974,
+       "y": -399.8580560514638,
+       "zoom": 1.9996451401286595
+      }
+     },
+     {
+      "name": "ViewportChange",
+      "viewport": {
+       "x": -500,
+       "y": -400,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "Move",
+      "viewport": {
+       "x": -500,
+       "y": -400,
+       "zoom": 2
+      }
+     },
+     {
+      "name": "MoveEnd",
+      "viewport": {
+       "x": -500,
+       "y": -400,
+       "zoom": 2
+      }
+     }
+    ],
+    "viewport": {
+     "x": -500,
+     "y": -400,
+     "zoom": 2
+    }
+   }
+  ]
+ },
+ {
+  "name": "double tap on a node",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 150,
+     "y": 120
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "NodeDoubleClick",
+      "node": "a"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 600
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   }
+  ]
+ },
+ {
+  "name": "taps on two handles",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 400,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": []
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 150,
+     "y": 139
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 150,
+     "y": 139
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "a"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "a"
+     },
+     {
+      "name": "ClickConnectStart",
+      "handle": {
+       "nodeId": "a",
+       "id": null,
+       "type": "source"
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "a"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "wait",
+     "ms": 600
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "start",
+     "x": 450,
+     "y": 301
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    }
+   },
+   {
+    "input": {
+     "type": "touch",
+     "phase": "end",
+     "x": 450,
+     "y": 301
+    },
+    "events": [
+     {
+      "name": "PaneMouseLeave"
+     },
+     {
+      "name": "NodeMouseLeave",
+      "node": "a"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "c"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "c"
+     },
+     {
+      "name": "Connect",
+      "connection": {
+       "source": "a",
+       "sourceHandle": null,
+       "target": "c",
+       "targetHandle": null
+      }
+     },
+     {
+      "name": "ClickConnectEnd",
+      "state": {
+       "isValid": null,
+       "fromPosition": null,
+       "toPosition": null,
+       "pointer": null,
+       "from": null,
+       "fromHandle": null,
+       "to": null,
+       "toHandle": null
+      }
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": false
+       },
+       {
+        "id": "c",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "c"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "edges": [
+     {
+      "id": "xy-edge__a-c",
+      "source": "a",
+      "target": "c"
+     }
+    ]
+   }
+  ]
+ }
+]

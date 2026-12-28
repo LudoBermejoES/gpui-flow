@@ -146,9 +146,10 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 - `on_before_delete` returns a gpui `Task` with an `OnBeforeDeleteResult`.
 - `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar`, `NodeResizer` and `ViewportPortal` go into `FlowProps::layers`. The toolbars and the resizer take an id.
 - Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`.
+- One finger drags nodes, connects and pans; with the selection key, or with `pan_on_drag` off and `selection_on_drag` on, it draws a selection box. A finger does not resize nodes, reconnect edges or move the minimap, and there is no context menu for it. After such a box, React Flow reports a `SelectionEnd` for every later touch; gpui-flow does not.
 - The "React Flow" attribution is off by default, unlike in React Flow. `attribution_position: Some(PanelPosition::BottomRight)` shows it where React Flow does.
 
-Not supported yet: touch.
+Touch is only tested with simulated input. Two fingers do nothing: gpui 0.3.0 does not report the second one to the elements.
 
 ## Contributing
 

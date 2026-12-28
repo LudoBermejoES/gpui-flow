@@ -7,15 +7,15 @@
 use std::{cell::RefCell, collections::HashSet, sync::Arc, time::Duration};
 
 use gpui::{
-    Context, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, ModifiersChangedEvent, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point, ScrollDelta,
-    ScrollEvent, Task, Window, px,
+    Context, GestureTuning, InputEvent, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers,
+    ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent,
+    Pixels, Point, ScrollDelta, ScrollEvent, ScrollSource, Task, Window, px,
 };
 use gpui_flow_core::*;
 
 use crate::{
     DragContext, Edge, EdgeData, FinalConnectionState, Flow, FlowEvent, GestureState, HandleRef,
-    Node, NodeData, NodeDrag, PanMove, Target, WheelAction, WheelUnit,
+    Node, NodeData, NodeDrag, PanMove, PanOnDrag, Target, WheelAction, WheelUnit,
     flow::RenderedItem,
     get_closest_handle, get_handle,
     handle::{contains, handle_center, node_rect},
@@ -74,6 +74,14 @@ pub(crate) struct UserSelection {
     pub(crate) in_progress: bool,
     /// As in [`ConnectionDrag`].
     auto_panning: bool,
+}
+
+/// The finger that the flow claimed. gpui reports no other one while it is down.
+pub(crate) struct Finger {
+    start: Point<Pixels>,
+    target: Target,
+    /// It left the touch slop: its gesture has the mouse down, and lifting it is no tap.
+    pressed: bool,
 }
 
 pub(crate) enum Gesture<N, E> {
@@ -380,6 +388,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         event: &MouseDownEvent,
         target: Target,
         on_child: bool,
+        touch: bool,
         cx: &mut Context<Self>,
     ) {
         self.sync_modifiers(event.modifiers);
@@ -414,12 +423,19 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.context_menu(&target, cx);
         }
         if button == 0 {
+            let pan_on_drag = &self.props.pan_zoom.pan_on_drag;
+            // a finger pans with any list of buttons, so only nothing to pan reserves it
+            let reserved = if touch {
+                !pan_on_drag.is_enabled()
+            } else {
+                !pan_on_drag.allows(0)
+            };
             let selects = self.props.elements_selectable
                 && (state.selection_key_pressed
                     || (self.props.selection_on_drag
                         && target == Target::Pane
                         && !state.pan_activation_key_pressed
-                        && !self.props.pan_zoom.pan_on_drag.allows(0)));
+                        && reserved));
             if selects {
                 self.gesture = Gesture::Select(UserSelection {
                     start: self.pane_to_flow(at),
@@ -480,11 +496,11 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             _ => {}
         }
 
-        if self
-            .props
-            .pan_zoom
-            .can_start_pan(state, no_pan, button, event.modifiers.control)
-        {
+        let mut options = self.props.pan_zoom.clone();
+        if touch && options.pan_on_drag.is_enabled() {
+            options.pan_on_drag = PanOnDrag::Enabled(true);
+        }
+        if options.can_start_pan(state, no_pan, button, event.modifiers.control) {
             let transition = self.transition_viewport();
             self.pan_zoom.pan_start(at, button);
             self.end_interrupted(transition, cx);
@@ -640,8 +656,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.notify();
     }
 
-    /// Emits the enter and leave events.
-    pub(crate) fn update_hovered(&mut self, target: Option<Target>, cx: &mut Context<Self>) {
+    /// Emits the enter and leave events, those of the pane only if `pane`.
+    pub(crate) fn update_hovered(
+        &mut self,
+        target: Option<Target>,
+        pane: bool,
+        cx: &mut Context<Self>,
+    ) {
         // the pane captures the pointer while it draws a selection
         if self.hovered == target || matches!(self.gesture, Gesture::Select(_)) {
             return;
@@ -670,7 +691,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         let (was_over, is_over) = (previous.is_some(), self.hovered.is_some());
         // the browser leaves the old element before it enters the new one, and reports the
         // pointer events of the pane before the mouse events of what is in it
-        if was_over && !is_over {
+        if pane && was_over && !is_over {
             cx.emit(FlowEvent::PaneMouseLeave);
         }
         if old_node != new_node
@@ -683,7 +704,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         {
             cx.emit(FlowEvent::EdgeMouseLeave(edge));
         }
-        if !was_over && is_over && !self.is_selecting() {
+        if pane && !was_over && is_over && !self.is_selecting() {
             cx.emit(FlowEvent::PaneMouseEnter);
         }
         if old_node != new_node
@@ -711,12 +732,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 || drags)
     }
 
-    /// Emits the move events, after [`Self::update_hovered`] and before the gesture moves.
-    pub(crate) fn pointer_moved(&mut self, cx: &mut Context<Self>) {
+    /// Emits the move events, after [`Self::update_hovered`] and before the gesture moves, that of
+    /// the pane only if `pane`.
+    pub(crate) fn pointer_moved(&mut self, pane: bool, cx: &mut Context<Self>) {
         let Some(target) = &self.hovered else {
             return;
         };
-        if !self.is_selecting() {
+        if pane && !self.is_selecting() {
             cx.emit(FlowEvent::PaneMouseMove);
         }
         // d3 keeps the `mousemove` of a pan and of a node drag from the elements
@@ -841,6 +863,159 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         } else if button == 0 {
             self.click(released, at, connected, on_child, event, cx);
         }
+    }
+
+    // --- touch ---
+
+    /// Whether a finger that goes down now can be claimed.
+    pub(crate) fn takes_finger(&self) -> bool {
+        self.finger.is_none() && matches!(self.gesture, Gesture::None)
+    }
+
+    pub(crate) fn on_touch_start(
+        &mut self,
+        position: Point<Pixels>,
+        target: Target,
+        modifiers: Modifiers,
+        cx: &mut Context<Self>,
+    ) {
+        self.sync_modifiers(modifiers);
+        if !self.is_selecting() {
+            cx.emit(FlowEvent::PaneMouseEnter);
+        }
+        self.finger = Some(Finger {
+            start: position,
+            target,
+            pressed: false,
+        });
+        cx.notify();
+    }
+
+    pub(crate) fn on_touch_move(
+        &mut self,
+        position: Point<Pixels>,
+        modifiers: Modifiers,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(finger) = &mut self.finger else {
+            return;
+        };
+        // a browser holds the moves of a tap back from the gestures
+        let slop = GestureTuning::default().touch_slop;
+        let pressed = finger.pressed;
+        finger.pressed |= (position - finger.start).magnitude() > f64::from(slop);
+        let (moves, start, target) = (finger.pressed, finger.start, finger.target.clone());
+        self.sync_modifiers(modifiers);
+        if !self.is_selecting() {
+            cx.emit(FlowEvent::PaneMouseMove);
+        }
+        if !moves {
+            return;
+        }
+        if !pressed {
+            // React Flow reconnects on mouse down only, which a finger that moves does not send
+            let target = match target {
+                Target::EdgeAnchor { edge_id, .. } => Target::Edge(edge_id),
+                target => target,
+            };
+            let down = MouseDownEvent {
+                position: start,
+                modifiers,
+                ..MouseDownEvent::default()
+            };
+            self.on_mouse_down(&down, target, false, true, cx);
+        }
+        let event = MouseMoveEvent {
+            position,
+            modifiers,
+            pressed_button: Some(MouseButton::Left),
+        };
+        self.on_mouse_move(&event, cx);
+    }
+
+    /// A finger that was lifted, or `cancelled` by the system.
+    pub(crate) fn on_touch_end(
+        &mut self,
+        position: Point<Pixels>,
+        cancelled: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(finger) = self.finger.take() else {
+            return;
+        };
+        // the pane captures the pointer of a selection: it is released before it leaves
+        let selecting = matches!(self.gesture, Gesture::Select(_));
+        if !selecting {
+            cx.emit(FlowEvent::PaneMouseLeave);
+        }
+        if finger.pressed {
+            if cancelled && let Gesture::Connect(drag) = &mut self.gesture {
+                drag.connection = None;
+            }
+            self.press = None;
+            self.finish_gesture(cx);
+        }
+        if selecting {
+            cx.emit(FlowEvent::PaneMouseLeave);
+        }
+        if !cancelled && !finger.pressed {
+            self.tap(position, finger.target, window, cx);
+        }
+        cx.notify();
+    }
+
+    /// What a browser does with a tap: the mouse events, or the double tap of d3-zoom.
+    fn tap(
+        &mut self,
+        position: Point<Pixels>,
+        target: Target,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let tuning = GestureTuning::default();
+        let now = cx.background_executor().now();
+        let again = self.last_tap.take().is_some_and(|(time, at)| {
+            now - time <= tuning.multi_tap_interval
+                && (position - at).magnitude() <= f64::from(tuning.multi_tap_slop)
+        });
+        if !again {
+            self.last_tap = Some((now, position));
+        }
+        let modifiers = window.modifiers();
+        let options = &self.props.pan_zoom;
+        // d3-zoom takes the touch events of a pane it can pan, and with them the click
+        if again
+            && target == Target::Pane
+            && options.zoom_on_double_click
+            && options.pan_on_drag.is_enabled()
+            && !self.keys.selection.is_pressed()
+        {
+            let at = self.window_to_pane(position);
+            self.double_click_zoom(at, modifiers, cx);
+            return;
+        }
+        self.update_hovered(Some(target), false, cx);
+        self.pointer_moved(false, cx);
+        let click_count = if again { 2 } else { 1 };
+        // as real events, so that the elements of the app get the click too
+        window.defer(cx, move |window, cx| {
+            let down = MouseDownEvent {
+                button: MouseButton::Left,
+                position,
+                modifiers,
+                click_count,
+                first_mouse: false,
+            };
+            window.dispatch_event(down.to_platform_input(), cx);
+            let up = MouseUpEvent {
+                button: MouseButton::Left,
+                position,
+                modifiers,
+                click_count,
+            };
+            window.dispatch_event(up.to_platform_input(), cx);
+        });
     }
 
     /// Ends the running gesture. Returns true if it moved something, so there is no click.
@@ -1468,6 +1643,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     }
 
     pub(crate) fn on_scroll(&mut self, event: &ScrollEvent, cx: &mut Context<Self>) -> bool {
+        // a finger is not a wheel: a touch that catches the momentum of another list is not claimed
+        if event.source == ScrollSource::Touch {
+            return false;
+        }
         self.sync_modifiers(event.modifiers);
         let options = self.props.pan_zoom.clone();
         let is_pinch = event.modifiers.control;

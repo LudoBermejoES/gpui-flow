@@ -20,7 +20,7 @@ use crate::{
     canvas::FlowCanvas,
     components::attribution,
     edges::{built_in_type, edge_path_with, get_edge_path},
-    interaction::{Gesture, Press},
+    interaction::{Finger, Gesture, Press},
     keys::Keys,
     nodes::{HandleCallbacks, RenderedDragHandle},
 };
@@ -117,6 +117,9 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     focus_out: Option<Subscription>,
     pub(crate) gesture: Gesture<N, E>,
     pub(crate) press: Option<Press<N>>,
+    pub(crate) finger: Option<Finger>,
+    /// When and where the last tap was, for a double tap.
+    pub(crate) last_tap: Option<(Instant, Point<Pixels>)>,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
     /// The box around the selection is new, the next draw gives the flow the focus.
@@ -200,6 +203,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             focus_out: None,
             gesture: Gesture::None,
             press: None,
+            finger: None,
+            last_tap: None,
             hovered: None,
             nodes_selection_active: false,
             focus_selection: false,
