@@ -72,6 +72,8 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) focus_stops: HashMap<Target, FocusHandle>,
     /// The one that had the focus at the last draw.
     pub(crate) focused: Option<Target>,
+    /// What a screen reader is told after the keys moved a node.
+    pub(crate) aria_live_message: String,
     /// Gives the focus back to the flow at the next draw: a click unselected it.
     pub(crate) blur: Option<Target>,
     /// Where Tab goes on from after a blur, as the browser does: the stop that had the focus and
@@ -169,6 +171,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             focus_handle: cx.focus_handle(),
             focus_stops: HashMap::new(),
             focused: None,
+            aria_live_message: String::new(),
             blur: None,
             tab_from: None,
             stop_order: Vec::new(),

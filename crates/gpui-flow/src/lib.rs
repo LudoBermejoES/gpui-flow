@@ -4,6 +4,7 @@
 //! `examples/basic.rs`. Background, minimap and the other extras are [`LayerRenderer`]s, see
 //! `examples/components.rs`.
 
+mod a11y;
 mod canvas;
 mod components;
 mod drag;

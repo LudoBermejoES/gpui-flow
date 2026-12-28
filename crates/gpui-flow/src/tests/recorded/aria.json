@@ -1,0 +1,2525 @@
+[
+ {
+  "name": "names and descriptions",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "ariaLabel": "First"
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 300,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "plain",
+     "source": "a",
+     "target": "b"
+    },
+    {
+     "id": "named",
+     "source": "a",
+     "target": "c",
+     "ariaLabel": "from the first"
+    },
+    {
+     "id": "nameless",
+     "source": "b",
+     "target": "c",
+     "ariaLabel": null
+    },
+    {
+     "id": "empty",
+     "source": "c",
+     "target": "a",
+     "ariaLabel": ""
+    }
+   ]
+  },
+  "chrome": true,
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "Edge from a to b",
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "from the first",
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": null,
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "Edge from c to a",
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      }
+     ],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": "First",
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "",
+     "controls": {
+      "label": "Control Panel",
+      "buttons": [
+       "Zoom In",
+       "Zoom Out",
+       "Fit View",
+       "Toggle Interactivity"
+      ]
+     },
+     "minimap": "Mini Map"
+    }
+   }
+  ]
+ },
+ {
+  "name": "elements that are not focusable and have a role",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "ariaRole": "button",
+     "ariaLabel": "First"
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "a-b",
+     "source": "a",
+     "target": "b"
+    },
+    {
+     "id": "b-a",
+     "source": "b",
+     "target": "a",
+     "ariaRole": "button"
+    }
+   ],
+   "nodesFocusable": false,
+   "edgesFocusable": false
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [
+      {
+       "role": "img",
+       "roledescription": "edge",
+       "label": "Edge from a to b",
+       "description": null
+      },
+      {
+       "role": "button",
+       "roledescription": "edge",
+       "label": "Edge from b to a",
+       "description": null
+      }
+     ],
+     "nodes": [
+      {
+       "role": "button",
+       "roledescription": "node",
+       "label": "First",
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": null,
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "default edge options with a role and a name",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "ariaLabel": "First"
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 300,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "plain",
+     "source": "a",
+     "target": "b"
+    },
+    {
+     "id": "named",
+     "source": "a",
+     "target": "c",
+     "ariaLabel": "from the first"
+    },
+    {
+     "id": "nameless",
+     "source": "b",
+     "target": "c",
+     "ariaLabel": null
+    }
+   ],
+   "defaultEdgeOptions": {
+    "ariaRole": "link",
+    "ariaLabel": "shared"
+   }
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [
+      {
+       "role": "link",
+       "roledescription": "edge",
+       "label": "shared",
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      },
+      {
+       "role": "link",
+       "roledescription": "edge",
+       "label": "from the first",
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      },
+      {
+       "role": "link",
+       "roledescription": "edge",
+       "label": null,
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      }
+     ],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": "First",
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   }
+  ]
+ },
+ {
+  "name": "names without keyboard accessibility",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "ariaLabel": "First"
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 300,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "plain",
+     "source": "a",
+     "target": "b"
+    },
+    {
+     "id": "named",
+     "source": "a",
+     "target": "c",
+     "ariaLabel": "from the first"
+    },
+    {
+     "id": "nameless",
+     "source": "b",
+     "target": "c",
+     "ariaLabel": null
+    },
+    {
+     "id": "empty",
+     "source": "c",
+     "target": "a",
+     "ariaLabel": ""
+    }
+   ],
+   "disableKeyboardA11y": true
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "Edge from a to b",
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "from the first",
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": null,
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "Edge from c to a",
+       "description": "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel."
+      }
+     ],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": "First",
+       "description": null
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": null
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": null
+      }
+     ],
+     "live": null
+    }
+   }
+  ]
+ },
+ {
+  "name": "texts of the app",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 100,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "ariaLabel": "First"
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 100,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 300,
+      "y": 300
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "defaultEdges": [
+    {
+     "id": "plain",
+     "source": "a",
+     "target": "b"
+    },
+    {
+     "id": "named",
+     "source": "a",
+     "target": "c",
+     "ariaLabel": "from the first"
+    },
+    {
+     "id": "nameless",
+     "source": "b",
+     "target": "c",
+     "ariaLabel": null
+    },
+    {
+     "id": "empty",
+     "source": "c",
+     "target": "a",
+     "ariaLabel": ""
+    }
+   ],
+   "ariaLabelConfig": {
+    "node.a11yDescription.default": "A node.",
+    "edge.a11yDescription.default": "An edge.",
+    "controls.ariaLabel": "Panel",
+    "controls.zoomIn.ariaLabel": "Closer",
+    "controls.zoomOut.ariaLabel": "Closer",
+    "controls.fitView.ariaLabel": "All",
+    "controls.interactive.ariaLabel": "Lock",
+    "minimap.ariaLabel": "Map"
+   }
+  },
+  "chrome": true,
+  "steps": [
+   {
+    "input": {
+     "type": "move",
+     "x": 500,
+     "y": 100
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "Edge from a to b",
+       "description": "An edge."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "from the first",
+       "description": "An edge."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": null,
+       "description": "An edge."
+      },
+      {
+       "role": "group",
+       "roledescription": "edge",
+       "label": "Edge from c to a",
+       "description": "An edge."
+      }
+     ],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": "First",
+       "description": "A node."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "A node."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "A node."
+      }
+     ],
+     "live": "",
+     "controls": {
+      "label": "Panel",
+      "buttons": [
+       "Closer",
+       "Closer",
+       "All",
+       "Lock"
+      ]
+     },
+     "minimap": "Map"
+    }
+   }
+  ]
+ },
+ {
+  "name": "announces a node that the keys move",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "focus",
+     "node": "a"
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "position",
+        "position": {
+         "x": 5,
+         "y": 0
+        },
+        "dragging": false
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node right. New position, x: 5, y: 0"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node right. New position, x: 5, y: 0"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowDown",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "position",
+        "position": {
+         "x": 5,
+         "y": 5
+        },
+        "dragging": false
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node down. New position, x: 5, y: 5"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowDown",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node down. New position, x: 5, y: 5"
+    }
+   }
+  ]
+ },
+ {
+  "name": "announces a clamped and truncated position",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": -5,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ],
+   "snapToGrid": true,
+   "snapGrid": [
+    2.5,
+    2.5
+   ],
+   "nodeExtent": [
+    [
+     -10,
+     -10
+    ],
+    [
+     102.5,
+     100
+    ]
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "focus",
+     "node": "a"
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "a"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "position",
+        "position": {
+         "x": -2.5,
+         "y": 60
+        },
+        "dragging": false
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node right. New position, x: -2, y: 60"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node right. New position, x: -2, y: 60"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowDown",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "position",
+        "position": {
+         "x": -2.5,
+         "y": 60
+        },
+        "dragging": false
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node down. New position, x: -2, y: 60"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowDown",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node down. New position, x: -2, y: 60"
+    }
+   }
+  ]
+ },
+ {
+  "name": "announces the absolute position of a child node",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "p",
+     "position": {
+      "x": 200,
+      "y": 100
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "c",
+     "position": {
+      "x": 10,
+      "y": 20
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "parentId": "p"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "focus",
+     "node": "c"
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "c",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "c"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Enter",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowLeft",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "c",
+        "type": "position",
+        "position": {
+         "x": 5,
+         "y": 20
+        },
+        "dragging": false
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node left. New position, x: 205, y: 120"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowLeft",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node left. New position, x: 205, y: 120"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node left. New position, x: 205, y: 120"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowUp",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "c",
+        "type": "position",
+        "position": {
+         "x": 5,
+         "y": 0
+        },
+        "dragging": false
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node up. New position, x: 205, y: 100"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowUp",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node up. New position, x: 205, y: 100"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "Shift",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "c",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node up. New position, x: 205, y: 100"
+    }
+   }
+  ]
+ },
+ {
+  "name": "announces a move that the app does not apply",
+  "flow": {
+   "nodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ],
+     "selected": true
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "focus",
+     "node": "a"
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": true
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "a",
+        "type": "position",
+        "position": {
+         "x": 5,
+         "y": 0
+        },
+        "dragging": false
+       }
+      ]
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node right. New position, x: 5, y: 0"
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": "Moved selected node right. New position, x: 5, y: 0"
+    }
+   }
+  ]
+ },
+ {
+  "name": "no announcement for a node that is not selected or from the pane",
+  "flow": {
+   "defaultNodes": [
+    {
+     "id": "a",
+     "position": {
+      "x": 0,
+      "y": 0
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "position": {
+      "x": 0,
+      "y": 200
+     },
+     "data": {},
+     "width": 100,
+     "height": 40,
+     "handles": [
+      {
+       "id": null,
+       "type": "target",
+       "position": "top",
+       "x": 47,
+       "y": -3,
+       "width": 6,
+       "height": 6
+      },
+      {
+       "id": null,
+       "type": "source",
+       "position": "bottom",
+       "x": 47,
+       "y": 37,
+       "width": 6,
+       "height": 6
+      }
+     ]
+    }
+   ]
+  },
+  "steps": [
+   {
+    "input": {
+     "type": "focus",
+     "node": "a"
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 50,
+     "y": 220
+    },
+    "events": [
+     {
+      "name": "PaneMouseEnter"
+     },
+     {
+      "name": "NodeMouseEnter",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     },
+     {
+      "name": "NodeMouseMove",
+      "node": "b"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "a",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 50,
+     "y": 220,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 50,
+     "y": 220,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "b",
+        "type": "select",
+        "selected": true
+       }
+      ]
+     },
+     {
+      "name": "NodeClick",
+      "node": "b"
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [
+       "b"
+      ],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "move",
+     "x": 600,
+     "y": 500
+    },
+    "events": [
+     {
+      "name": "NodeMouseLeave",
+      "node": "b"
+     },
+     {
+      "name": "PaneMouseMove"
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": "b",
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "down",
+     "x": 600,
+     "y": 500,
+     "button": 0,
+     "count": 1
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "up",
+     "x": 600,
+     "y": 500,
+     "button": 0,
+     "count": 1
+    },
+    "events": [
+     {
+      "name": "PaneClick"
+     },
+     {
+      "name": "NodesChange",
+      "changes": [
+       {
+        "id": "b",
+        "type": "select",
+        "selected": false
+       }
+      ]
+     },
+     {
+      "name": "SelectionChange",
+      "nodes": [],
+      "edges": []
+     }
+    ],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": true
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   },
+   {
+    "input": {
+     "type": "key",
+     "key": "ArrowRight",
+     "down": false
+    },
+    "events": [],
+    "viewport": {
+     "x": 0,
+     "y": 0,
+     "zoom": 1
+    },
+    "focused": null,
+    "aria": {
+     "edges": [],
+     "nodes": [
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      },
+      {
+       "role": "group",
+       "roledescription": "node",
+       "label": null,
+       "description": "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel."
+      }
+     ],
+     "live": ""
+    }
+   }
+  ]
+ }
+]

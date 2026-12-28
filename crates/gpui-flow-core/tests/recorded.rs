@@ -1213,6 +1213,40 @@ mod exports {
                     "XY_RESIZER_LINE_POSITIONS": XY_RESIZER_LINE_POSITIONS.iter().map(kebab).collect::<Vec<_>>(),
                 })
             }
+            "mergeAriaLabelConfig" => {
+                let given = &args.0[0];
+                let text = |key: &str| given.get(key).map(|value| value.as_str().unwrap().into());
+                let config = merge_aria_label_config(&PartialAriaLabelConfig {
+                    node_a11y_description_default: text("node.a11yDescription.default"),
+                    node_a11y_description_keyboard_disabled: text(
+                        "node.a11yDescription.keyboardDisabled",
+                    ),
+                    node_a11y_description_aria_live_message: None,
+                    edge_a11y_description_default: text("edge.a11yDescription.default"),
+                    controls_aria_label: text("controls.ariaLabel"),
+                    controls_zoom_in_aria_label: text("controls.zoomIn.ariaLabel"),
+                    controls_zoom_out_aria_label: text("controls.zoomOut.ariaLabel"),
+                    controls_fit_view_aria_label: text("controls.fitView.ariaLabel"),
+                    controls_interactive_aria_label: text("controls.interactive.ariaLabel"),
+                    minimap_aria_label: text("minimap.ariaLabel"),
+                    handle_aria_label: text("handle.ariaLabel"),
+                });
+                json!({
+                    "node.a11yDescription.default": config.node_a11y_description_default,
+                    "node.a11yDescription.keyboardDisabled":
+                        config.node_a11y_description_keyboard_disabled,
+                    "node.a11yDescription.ariaLiveMessage":
+                        (config.node_a11y_description_aria_live_message)("left", -3, 12),
+                    "edge.a11yDescription.default": config.edge_a11y_description_default,
+                    "controls.ariaLabel": config.controls_aria_label,
+                    "controls.zoomIn.ariaLabel": config.controls_zoom_in_aria_label,
+                    "controls.zoomOut.ariaLabel": config.controls_zoom_out_aria_label,
+                    "controls.fitView.ariaLabel": config.controls_fit_view_aria_label,
+                    "controls.interactive.ariaLabel": config.controls_interactive_aria_label,
+                    "minimap.ariaLabel": config.minimap_aria_label,
+                    "handle.ariaLabel": config.handle_aria_label,
+                })
+            }
             _ => panic!("no replay for {name}"),
         }
     }

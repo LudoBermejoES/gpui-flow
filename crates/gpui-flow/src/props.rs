@@ -10,8 +10,8 @@ use gpui_flow_core::{
     Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, DefaultEdgeOptions,
     DeleteElements, EdgeBase, EdgeChange, EdgeStyle, FitViewOptionsBase, HandleBounds, HandleType,
     INFINITE_EXTENT, InternalNodeBase, KeyCode, NodeBase, NodeChange, NodeOrigin,
-    OnBeforeDeleteResult, PanelPosition, Position, SelectionMode, SnapGrid, Viewport, XYPosition,
-    ZIndexMode,
+    OnBeforeDeleteResult, PanelPosition, PartialAriaLabelConfig, Position, SelectionMode, SnapGrid,
+    Viewport, XYPosition, ZIndexMode,
 };
 
 use crate::{
@@ -436,6 +436,8 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
 
     pub auto_pan_on_connect: bool,
     pub auto_pan_on_node_drag: bool,
+    /// Centers a node that the keyboard focuses outside the view.
+    pub auto_pan_on_node_focus: bool,
     pub auto_pan_on_selection: bool,
     /// Pixels per 60th of a second.
     pub auto_pan_speed: f64,
@@ -453,6 +455,8 @@ pub struct FlowProps<N: NodeData, E: EdgeData = ()> {
     /// Defaults to Meta on macOS and Control elsewhere.
     pub zoom_activation_key_code: KeyCode,
     pub disable_keyboard_a11y: bool,
+    /// Replaces texts that a screen reader gets, see [`AriaLabelConfig`].
+    pub aria_label_config: PartialAriaLabelConfig,
     /// Where the "React Flow" link of the xyflow authors is drawn. Unlike in React Flow it is off
     /// by default, `None`.
     pub attribution_position: Option<PanelPosition>,
@@ -522,6 +526,7 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             on_edges_change_middleware: Vec::new(),
             auto_pan_on_connect: true,
             auto_pan_on_node_drag: true,
+            auto_pan_on_node_focus: true,
             auto_pan_on_selection: true,
             auto_pan_speed: 15.0,
             selection_on_drag: false,
@@ -532,6 +537,7 @@ impl<N: NodeData, E: EdgeData> Default for FlowProps<N, E> {
             multi_selection_key_code: secondary.into(),
             zoom_activation_key_code: secondary.into(),
             disable_keyboard_a11y: false,
+            aria_label_config: PartialAriaLabelConfig::default(),
             attribution_position: None,
             hide_attribution: false,
         }

@@ -58,3 +58,57 @@ pub mod error_messages {
         )
     }
 }
+
+/// Writes the message after a key moved a node: direction, then x and y of its new position.
+pub type AriaLiveMessage = std::sync::Arc<dyn Fn(&str, i64, i64) -> String + Send + Sync>;
+
+macro_rules! aria_label_config {
+    ($($(#[$doc:meta])* $name:ident: $type:ty = $default:expr,)*) => {
+        /// The texts for screen readers.
+        #[derive(Clone)]
+        pub struct AriaLabelConfig {
+            $($(#[$doc])* pub $name: $type,)*
+        }
+
+        /// The texts that replace those of [`AriaLabelConfig`].
+        #[derive(Clone, Default)]
+        pub struct PartialAriaLabelConfig {
+            $($(#[$doc])* pub $name: Option<$type>,)*
+        }
+
+        impl Default for AriaLabelConfig {
+            /// `defaultAriaLabelConfig`
+            fn default() -> Self {
+                Self {
+                    $($name: $default,)*
+                }
+            }
+        }
+
+        /// The defaults with what `partial` replaces.
+        pub fn merge_aria_label_config(partial: &PartialAriaLabelConfig) -> AriaLabelConfig {
+            let default = AriaLabelConfig::default();
+            AriaLabelConfig {
+                $($name: partial.$name.clone().unwrap_or(default.$name),)*
+            }
+        }
+    };
+}
+
+aria_label_config! {
+    node_a11y_description_default: String = "Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel.".into(),
+    /// Like in React Flow, no node refers to it: without keyboard accessibility nodes have no
+    /// description.
+    node_a11y_description_keyboard_disabled: String = "Press enter or space to select a node. Press delete to remove it and escape to cancel.".into(),
+    node_a11y_description_aria_live_message: AriaLiveMessage = std::sync::Arc::new(|direction, x, y| {
+        format!("Moved selected node {direction}. New position, x: {x}, y: {y}")
+    }),
+    edge_a11y_description_default: String = "Press enter or space to select an edge. You can then press delete to remove it or escape to cancel.".into(),
+    controls_aria_label: String = "Control Panel".into(),
+    controls_zoom_in_aria_label: String = "Zoom In".into(),
+    controls_zoom_out_aria_label: String = "Zoom Out".into(),
+    controls_fit_view_aria_label: String = "Fit View".into(),
+    controls_interactive_aria_label: String = "Toggle Interactivity".into(),
+    minimap_aria_label: String = "Mini Map".into(),
+    handle_aria_label: String = "Handle".into(),
+}
