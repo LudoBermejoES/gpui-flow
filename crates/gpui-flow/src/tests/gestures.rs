@@ -974,6 +974,26 @@ fn a_click_on_a_node_over_a_nodrag_child_focuses_the_flow(cx: &mut TestAppContex
 }
 
 #[gpui::test]
+fn a_focusable_element_on_a_node_keeps_its_focus(cx: &mut TestAppContext) {
+    let input = cx.update(|cx| cx.focus_handle());
+    let focused = input.clone();
+    let child = move |_: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div()
+            .id("input")
+            .track_focus(&focused)
+            .occlude()
+            .size_full();
+        child.into_any_element()
+    };
+    let case = &parse(NODRAG)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props.node_types.insert("nodrag".into(), Rc::new(child));
+    let (_, _, cx) = open(props, None, cx);
+    cx.simulate_click(point(px(150.0), px(110.0)), Modifiers::default());
+    assert!(cx.update(|window, _| input.is_focused(window)));
+}
+
+#[gpui::test]
 fn a_wrong_viewport_fails_the_replay(cx: &mut TestAppContext) {
     let mut cases = parse(PAN_ZOOM);
     let x = &mut cases[0]["steps"][3]["viewport"]["x"];
