@@ -1778,6 +1778,13 @@ const touch = [
   },
   { name: 'double tap on the pane', flow: flow(), steps: [...tap(500, 400), ...animated(tap(500, 400), [wait(600)])] },
   { name: 'double tap on a node', flow: flow(), steps: [...tap(150, 120), ...tap(150, 120), wait(600)] },
+  // the limits of d3-zoom: under 10px, within 500ms from the start of the first tap, both on the pane
+  { name: 'double tap 12px apart', flow: flow(), steps: [...tap(500, 400), ...animated(tap(512, 400), [wait(600)])] },
+  {
+    name: 'double tap on the pane just in time',
+    flow: flow(),
+    steps: [...tap(500, 400), wait(430), ...animated(tap(500, 400), [wait(600)])],
+  },
   { name: 'taps on two handles', flow: triple(), steps: [...tap(...HANDLE.aOut), wait(600), ...tap(...HANDLE.cIn)] },
 ];
 

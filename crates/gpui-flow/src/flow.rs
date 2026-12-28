@@ -118,8 +118,10 @@ pub struct Flow<N: NodeData, E: EdgeData = ()> {
     pub(crate) gesture: Gesture<N, E>,
     pub(crate) press: Option<Press<N>>,
     pub(crate) finger: Option<Finger>,
-    /// When and where the last tap was, for a double tap.
-    pub(crate) last_tap: Option<(Instant, Point<Pixels>)>,
+    /// For a double tap.
+    pub(crate) last_tap: Option<crate::interaction::LastTap>,
+    /// A tap left the pane, but not what `hovered` is over.
+    pub(crate) pane_left: bool,
     pub(crate) hovered: Option<Target>,
     pub(crate) nodes_selection_active: bool,
     /// The box around the selection is new, the next draw gives the flow the focus.
@@ -205,6 +207,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             press: None,
             finger: None,
             last_tap: None,
+            pane_left: false,
             hovered: None,
             nodes_selection_active: false,
             focus_selection: false,

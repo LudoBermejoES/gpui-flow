@@ -407,7 +407,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     let pointed = pointed_at(flow, event.position, &pane, window);
                     // enter depends on the keys of this event
                     flow.sync_modifiers(event.modifiers);
-                    flow.update_hovered(pointed.map(|(target, _)| target), true, cx);
+                    flow.mouse_moves(pointed.map(|(target, _)| target), cx);
                     flow.pointer_moved(true, cx);
                     // a mouse beside a finger does not take part in its gesture
                     if flow.finger.is_none() {
@@ -425,7 +425,9 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     let target = pointed.as_ref().map(|(target, _)| target.clone());
                     flow.update_hovered(target, true, cx);
                     let selecting = matches!(flow.gesture, Gesture::Select(_));
-                    flow.on_mouse_up(event, pointed, cx);
+                    if flow.finger.is_none() {
+                        flow.on_mouse_up(event, pointed, cx);
+                    }
                     // nodes take the pointer again once the box is gone
                     if selecting {
                         let pointed = pointed_at(flow, event.position, &pane, window);

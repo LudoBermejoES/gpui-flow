@@ -153,3 +153,59 @@ fn the_mouse_takes_over_from_a_finger_that_got_lost(cx: &mut TestAppContext) {
     test.drag(at(150.0, 320.0), at(200.0, 350.0), NONE);
     assert_eq!(test.position("b"), (150.0, 330.0));
 }
+
+/// d3-zoom needs both taps on the pane, so the second one is a click and a `dblclick` of the
+/// browser. Chromium moves such a tap onto the node: it cannot be recorded.
+#[gpui::test]
+fn a_tap_on_a_node_and_one_next_to_it_are_no_double_tap_of_the_pane(cx: &mut TestAppContext) {
+    let clicks = Rc::new(Cell::new(0));
+    let counter = clicks.clone();
+    let mut test = Test::with_subscriber(abc(), cx, move |event| {
+        if let FlowEvent::PaneClick = event {
+            counter.set(counter.get() + 1);
+        }
+    });
+    for x in [199.0, 208.0] {
+        swipe(&mut test, at(x, 120.0), at(x, 120.0), TouchPhase::Ended);
+    }
+    assert_eq!(clicks.get(), 1);
+}
+
+/// The pane was left with the finger: a mouse enters it again, and leaves it once.
+#[gpui::test]
+fn a_mouse_enters_the_pane_again_after_a_tap(cx: &mut TestAppContext) {
+    let events = Rc::new(RefCell::new(Vec::new()));
+    let log = events.clone();
+    let mut test = Test::with_subscriber(abc(), cx, move |event| {
+        let name = match event {
+            FlowEvent::PaneMouseEnter => "enter",
+            FlowEvent::PaneMouseLeave => "leave",
+            _ => return,
+        };
+        log.borrow_mut().push(name);
+    });
+    let pane = at(600.0, 500.0);
+    for outside in [at(-10.0, -10.0), pane] {
+        swipe(&mut test, pane, pane, TouchPhase::Ended);
+        assert_eq!(events.take(), ["enter", "leave"]);
+        test.cx.simulate_mouse_move(outside, None, NONE);
+        let entered: &[&str] = if outside == pane { &["enter"] } else { &[] };
+        assert_eq!(events.take(), entered);
+    }
+}
+
+/// The button was pressed where it starts no gesture, and is released during the drag.
+#[gpui::test]
+fn a_mouse_that_is_released_does_not_end_the_drag_of_a_finger(cx: &mut TestAppContext) {
+    let mut props = abc();
+    props.pan_zoom.pan_on_drag = PanOnDrag::Enabled(false);
+    let mut test = Test::new(props, cx);
+    let pane = at(600.0, 500.0);
+    test.cx.simulate_mouse_down(pane, MouseButton::Left, NONE);
+    touch(&mut test, TouchPhase::Started, at(150.0, 120.0));
+    touch(&mut test, TouchPhase::Moved, at(175.0, 135.0));
+    test.cx.simulate_mouse_up(pane, MouseButton::Left, NONE);
+    touch(&mut test, TouchPhase::Moved, at(200.0, 150.0));
+    touch(&mut test, TouchPhase::Ended, at(200.0, 150.0));
+    assert_eq!(test.position("a"), (125.0, 115.0));
+}

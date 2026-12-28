@@ -12,6 +12,7 @@ use gpui::{
     Pixels, Point, ScrollDelta, ScrollEvent, ScrollSource, Task, Window, px,
 };
 use gpui_flow_core::*;
+use web_time::Instant;
 
 use crate::{
     DragContext, Edge, EdgeData, FinalConnectionState, Flow, FlowEvent, GestureState, HandleRef,
@@ -79,9 +80,22 @@ pub(crate) struct UserSelection {
 /// The finger that the flow claimed. gpui reports no other one while it is down.
 pub(crate) struct Finger {
     start: Point<Pixels>,
+    down: Instant,
     target: Target,
     /// It left the touch slop: its gesture has the mouse down, and lifting it is no tap.
     pressed: bool,
+}
+
+/// The limits of d3-zoom for a double tap: `touchDelay` and `tapDistance`.
+const D3_TAP_DELAY: Duration = Duration::from_millis(500);
+const D3_TAP_DISTANCE: f64 = 10.0;
+
+pub(crate) struct LastTap {
+    down: Instant,
+    start: Point<Pixels>,
+    up: Instant,
+    end: Point<Pixels>,
+    on_pane: bool,
 }
 
 pub(crate) enum Gesture<N, E> {
@@ -725,6 +739,16 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         cx.notify();
     }
 
+    /// A mouse that moves, before [`Self::update_hovered`]: after a finger it enters the pane
+    /// again, or has nothing to leave.
+    pub(crate) fn mouse_moves(&mut self, target: Option<Target>, cx: &mut Context<Self>) {
+        let left = std::mem::take(&mut self.pane_left) && self.hovered.is_some();
+        if left && target.is_some() && !self.is_selecting() {
+            cx.emit(FlowEvent::PaneMouseEnter);
+        }
+        self.update_hovered(target, !left || self.is_selecting(), cx);
+    }
+
     /// Whether the pane is set up to draw a selection: `isSelecting` of React Flow.
     fn is_selecting(&self) -> bool {
         // the pan activation key pans with every button
@@ -888,8 +912,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if !self.is_selecting() {
             cx.emit(FlowEvent::PaneMouseEnter);
         }
+        self.pane_left = false;
         self.finger = Some(Finger {
             start: position,
+            down: cx.background_executor().now(),
             target,
             pressed: false,
         });
@@ -957,6 +983,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if !selecting {
             cx.emit(FlowEvent::PaneMouseLeave);
         }
+        // a mouse has to enter again
+        self.pane_left = true;
         if finger.pressed {
             if cancelled && let Gesture::Connect(drag) = &self.gesture {
                 let pointer = drag.pointer;
@@ -975,7 +1003,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             cx.emit(FlowEvent::PaneMouseLeave);
         }
         if !cancelled && !finger.pressed {
-            self.tap(position, finger.target, window, cx);
+            self.tap(position, finger, window, cx);
         }
         cx.notify();
     }
@@ -984,24 +1012,45 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
     fn tap(
         &mut self,
         position: Point<Pixels>,
-        target: Target,
+        finger: Finger,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let tuning = GestureTuning::default();
         let now = cx.background_executor().now();
-        let again = self.last_tap.take().is_some_and(|(time, at)| {
-            now - time <= tuning.multi_tap_interval
-                && (position - at).magnitude() <= f64::from(tuning.multi_tap_slop)
+        let Finger {
+            start,
+            down,
+            target,
+            ..
+        } = finger;
+        let on_pane = target == Target::Pane;
+        let last = self.last_tap.take();
+        // what the browser counts as a double click
+        let again = last.as_ref().is_some_and(|last| {
+            now - last.up <= tuning.multi_tap_interval
+                && (position - last.end).magnitude() <= f64::from(tuning.multi_tap_slop)
         });
-        if !again {
-            self.last_tap = Some((now, position));
+        // what d3-zoom counts as one, on the pane only
+        let d3_again = last.is_some_and(|last| {
+            on_pane
+                && last.on_pane
+                && down - last.down < D3_TAP_DELAY
+                && (position - last.start).magnitude() < D3_TAP_DISTANCE
+        });
+        if !again && !d3_again {
+            self.last_tap = Some(LastTap {
+                down,
+                start,
+                up: now,
+                end: position,
+                on_pane,
+            });
         }
         let modifiers = window.modifiers();
         let options = &self.props.pan_zoom;
         // d3-zoom takes the touch events of a pane it can pan, and with them the click
-        if again
-            && target == Target::Pane
+        if d3_again
             && options.zoom_on_double_click
             && options.pan_on_drag.is_enabled()
             && !self.keys.selection.is_pressed()
