@@ -1,14 +1,15 @@
 //! A database diagram with the look of the
 //! [Database Schema Node](https://reactflow.dev/ui/components/database-schema-node) of React Flow
-//! UI: every table is a node and every column has a handle on both sides. The keys, and the crow's
-//! feet with `1` and `n` at the ends of the relations, are our own additions.
+//! UI: every table is a node and every column has a handle on both sides. The keys, and the ends of
+//! the relations, are our own additions. The buttons at the top right draw the ends as `1` and `n`
+//! or as crow's feet.
 //!
 //! Drag from a column to another one of the same type to add a relation, one of them has to be a
 //! primary key. Drag the end of a relation to move it, or select it and press backspace to remove it.
 //!
 //! `cargo run -p gpui-flow --example erd`
 
-use std::rc::Rc;
+use std::{cell::Cell, rc::Rc};
 
 use gpui::{
     AnyElement, App, BoxShadow, Context, Entity, Focusable, FontWeight, Window, WindowOptions, div,
@@ -17,8 +18,8 @@ use gpui::{
 use gpui_flow::{
     Background, BaseEdge, Connection, ConnectionLineType, Controls, DefaultEdgeOptions, Edge,
     EdgeLabelRenderer, EdgePosition, EdgeProps, FlowEvent, HandleType, LayerPosition, MiniMap,
-    Node, NodeData, NodeProps, PathCommand, Position, ReactFlow, ReactFlowProps, XYPosition,
-    get_edge_path, reconnect_edge,
+    Node, NodeData, NodeProps, Panel, PanelPosition, PathCommand, Position, ReactFlow,
+    ReactFlowProps, XYPosition, get_edge_path, reconnect_edge,
 };
 
 // https://lucide.dev, see ../icons/LICENSE
@@ -141,6 +142,13 @@ enum End {
     Many,
 }
 
+/// How the ends of the relations are drawn.
+#[derive(Clone, Copy, PartialEq)]
+enum Notation {
+    Text,
+    CrowsFoot,
+}
+
 /// The source and target end of a relation, `None` follows from the primary keys.
 type RelationData = Option<[End; 2]>;
 
@@ -198,8 +206,8 @@ fn relation_ends(edge: &Edge<RelationData>) -> [End; 2] {
     })
 }
 
-/// The path of the default edge, with room for the crow's feet at its ends.
-fn relation(props: &EdgeProps<RelationData>) -> BaseEdge {
+/// The path of the default edge, with room for the notation at its ends.
+fn relation(props: &EdgeProps<RelationData>, notation: Notation) -> BaseEdge {
     const ROOM: f64 = 18.0;
     let position = props.position;
     let outwards = |side| if side == Position::Left { -1.0 } else { 1.0 };
@@ -222,42 +230,40 @@ fn relation(props: &EdgeProps<RelationData>) -> BaseEdge {
     commands.insert(0, PathCommand::MoveTo(source));
     commands.push(PathCommand::LineTo(target));
 
-    let mut label_renderers = Vec::new();
     let ends = relation_ends(&props.edge);
-    for (end, at, direction) in [
+    let label_renderers = [
         (ends[0], source, source_direction),
         (ends[1], target, target_direction),
-    ] {
-        let (label, symbol) = match end {
-            End::One => ("1", "M7-6V6M11-6V6"),
-            End::Many => ("n", "M0-6 12 0 0 6M15-6V6"),
-        };
-        let left = if direction < 0.0 { -16 } else { 0 };
-        let symbol = format!(
-            r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} -8 16 16"><path d="{symbol}" transform="scale({direction} 1)" fill="none" stroke="black" stroke-width="1.5"/></svg>"#
-        );
-        label_renderers.push(EdgeLabelRenderer::new(
-            at.x + direction * 8.0,
-            at.y,
-            move |_, _| {
-                svg()
-                    .data(symbol.as_bytes())
-                    .size(rems(1.0))
-                    .text_color(rgb(FOREGROUND))
-            },
-        ));
-        label_renderers.push(EdgeLabelRenderer::new(
-            at.x + direction * 9.0,
-            at.y - 14.0,
-            move |_, _| {
+    ]
+    .map(|(end, at, direction)| match notation {
+        Notation::Text => {
+            let label = if end == End::One { "1" } else { "n" };
+            EdgeLabelRenderer::new(at.x + direction * 12.0, at.y - 9.0, move |_, _| {
                 div()
                     .text_size(rems(0.75))
                     .line_height(rems(1.0))
                     .text_color(rgb(FOREGROUND))
                     .child(label)
-            },
-        ));
-    }
+            })
+        }
+        Notation::CrowsFoot => {
+            let symbol = match end {
+                End::One => "M7-6V6M11-6V6",
+                End::Many => "M0-6 12 0 0 6M15-6V6",
+            };
+            let left = if direction < 0.0 { -16 } else { 0 };
+            let symbol = format!(
+                r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left} -8 16 16"><path d="{symbol}" transform="scale({direction} 1)" fill="none" stroke="black" stroke-width="1.5"/></svg>"#
+            );
+            EdgeLabelRenderer::new(at.x + direction * 8.0, at.y, move |_, _| {
+                svg()
+                    .data(symbol.as_bytes())
+                    .size(rems(1.0))
+                    .text_color(rgb(FOREGROUND))
+            })
+        }
+    })
+    .into();
     BaseEdge {
         label_renderers,
         ..BaseEdge::new(path)
@@ -387,6 +393,44 @@ fn table_node(props: NodeProps<TableData>, _: &mut Window, _: &mut App) -> AnyEl
         .into_any_element()
 }
 
+/// The buttons that choose the notation.
+fn notation_panel(flow: &Entity<Flow>, notation: &Rc<Cell<Notation>>) -> Panel {
+    let button = |(label, value)| {
+        let (flow, notation) = (flow.clone(), notation.clone());
+        div()
+            .id(label)
+            .px_2()
+            .py_1()
+            .rounded_sm()
+            .cursor_pointer()
+            .map(|this| match notation.get() == value {
+                true => this
+                    .bg(gpui::white())
+                    .text_color(rgb(FOREGROUND))
+                    .shadow_sm(),
+                false => this.hover(|style| style.text_color(rgb(FOREGROUND))),
+            })
+            .child(label)
+            .on_click(move |_, _, cx| {
+                notation.set(value);
+                flow.update(cx, |_, cx| cx.notify());
+            })
+    };
+    let options = [
+        ("1 – n", Notation::Text),
+        ("Crow's foot", Notation::CrowsFoot),
+    ];
+    Panel::new(PanelPosition::TopRight)
+        .flex()
+        .gap_1()
+        .p_1()
+        .rounded_md()
+        .bg(rgb(SECONDARY))
+        .text_size(px(12.0))
+        .text_color(rgb(MUTED_FOREGROUND))
+        .children(options.map(button))
+}
+
 /// Marks the columns that refer to another table.
 fn update_foreign_keys(flow: &mut Flow, cx: &mut Context<Flow>) {
     let foreign_keys: Vec<(String, Option<String>)> = flow
@@ -448,11 +492,17 @@ impl Erd {
                 ..options.new_edge(connection)
             }
         });
+        let notation = Rc::new(Cell::new(Notation::Text));
+        let edge_notation = notation.clone();
         let props = ReactFlowProps {
             default_nodes: Some(nodes.collect()),
             default_edges: Some(edges.into()),
             node_types: [("table".to_string(), Rc::new(table_node) as _)].into(),
-            edge_types: [("relation".to_string(), Rc::new(relation) as _)].into(),
+            edge_types: [(
+                "relation".to_string(),
+                Rc::new(move |props: &_| relation(props, edge_notation.get())) as _,
+            )]
+            .into(),
             default_edge_options: Some(options),
             is_valid_connection: Some(Rc::new(is_valid_relation)),
             edges_reconnectable: true,
@@ -476,6 +526,10 @@ impl Erd {
                         }
                         .into_any_element()
                     }),
+                ),
+                (
+                    LayerPosition::Foreground,
+                    Rc::new(move |flow, _, _| notation_panel(flow, &notation).into_any_element()),
                 ),
             ],
             ..ReactFlowProps::default()
