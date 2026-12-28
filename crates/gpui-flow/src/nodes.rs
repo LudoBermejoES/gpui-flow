@@ -317,14 +317,14 @@ impl<N: NodeData, E: EdgeData> ParentElement for BuiltInNode<N, E> {
     }
 }
 
-impl<N: NodeData, E: EdgeData> RenderOnce for BuiltInNode<N, E> {
-    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+impl<N: NodeData, E: EdgeData> BuiltInNode<N, E> {
+    /// What is drawn: the theme, then the [`style`](Node::style) and what was set on the node.
+    pub(crate) fn look(&self) -> StyleRefinement {
         let Self {
             node_type,
             props,
             style,
-            handle_style,
-            children,
+            ..
         } = self;
         let theme = props.theme;
         let shadow = |color, blur: f32, spread: f32, y: f32| BoxShadow {
@@ -334,9 +334,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for BuiltInNode<N, E> {
             spread_radius: props.px(spread),
             inset: false,
         };
-        let hover_shadow = shadow(theme.shadow, 4.0, 1.0, 1.0);
         let is_group = node_type == "group";
-        let has_own_shadow = style.box_shadow.is_some();
         let full_height = props.measured.is_some() || props.node.height.is_some();
 
         let mut look = StyleRefinement::default()
@@ -368,13 +366,37 @@ impl<N: NodeData, E: EdgeData> RenderOnce for BuiltInNode<N, E> {
         if props.selectable && props.selected {
             look = look.shadow(vec![shadow(theme.node_selected_shadow, 0.0, 0.5, 0.0)]);
         }
-        look.refine(&scaled(&style, props.zoom));
+        look.refine(&scaled(style, props.zoom));
         if props.measured.is_some() {
             // the measured size already has these
             look = look.size_full();
             look.min_size = Default::default();
             look.max_size = Default::default();
         }
+        look
+    }
+}
+
+impl<N: NodeData, E: EdgeData> RenderOnce for BuiltInNode<N, E> {
+    fn render(self, _: &mut Window, _: &mut App) -> impl IntoElement {
+        let mut look = self.look();
+        let Self {
+            node_type,
+            props,
+            style,
+            handle_style,
+            children,
+        } = self;
+        let theme = props.theme;
+        let hover_shadow = BoxShadow {
+            color: theme.shadow,
+            offset: point(px(0.0), props.px(1.0)),
+            blur_radius: props.px(4.0),
+            spread_radius: props.px(1.0),
+            inset: false,
+        };
+        let is_group = node_type == "group";
+        let has_own_shadow = style.box_shadow.is_some();
         let frame = take_frame(&mut look);
 
         let handle = |r#type, position| {

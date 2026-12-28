@@ -1305,11 +1305,101 @@ const viewportCalls = [
   },
 ];
 
+/** `a` of `flow` as a custom node whose upper half is a child with the classes of `type`. */
+const nodrag = (props, fields) => {
+  const { defaultNodes, defaultEdges } = flow();
+  const { defaultNodes: [a, ...others] = defaultNodes, ...rest } = props ?? {};
+  return { defaultNodes: [{ ...a, type: 'nodrag', ...fields }, ...others], defaultEdges, ...rest };
+};
+/** An edge above `a` that crosses its child at x 150. */
+const crossingEdge = () => {
+  const { defaultNodes } = nodrag();
+  return {
+    defaultNodes: [...defaultNodes, node('s', 100, 0), node('t', 100, 200)],
+    defaultEdges: [{ id: 's-t', source: 's', target: 't', zIndex: 1 }],
+  };
+};
+/** On the child, on the rest of `a` and on the pane. */
+const CHILD = [150, 110];
+const BODY = [150, 130];
+const PANE_AT = [400, 200];
+
+const nodragChild = [
+  { name: 'click on a nodrag child', flow: nodrag(), steps: [...click(...CHILD), ...click(...PANE_AT), ...click(...CHILD)] },
+  {
+    name: 'drag from a nodrag child',
+    flow: nodrag(),
+    steps: [...drag(CHILD, BODY), ...click(...PANE_AT), ...drag(CHILD, PANE_AT), ...drag(BODY, CHILD)],
+  },
+  { name: 'double click on a nodrag child', flow: nodrag(), steps: doubleClick(...CHILD) },
+  {
+    name: 'other buttons on a nodrag child',
+    flow: nodrag({ panOnDrag: [0, 1, 2] }),
+    steps: [...click(...CHILD, 2), ...drag(CHILD, PANE_AT, 1)],
+  },
+  {
+    name: 'click on a nodrag child without a drag threshold',
+    flow: nodrag({ nodeDragThreshold: 0 }),
+    steps: click(...CHILD),
+  },
+  {
+    name: 'selection key from a nodrag child',
+    flow: nodrag(),
+    steps: [move(...CHILD), ...holding('Shift', drag(CHILD, [250, 350]))],
+  },
+  {
+    name: 'edge above a nodrag child',
+    flow: crossingEdge(),
+    steps: [move(...PANE_AT), ...click(...CHILD), ...click(...PANE_AT)],
+  },
+  {
+    name: 'handle on the border of a nodrag child',
+    flow: nodrag({ defaultEdges: [] }, { type: 'filled', handles: undefined }),
+    steps: [...click(150, 139), ...click(400, 200), ...drag([150, 139], [150, 301])],
+  },
+  {
+    // `nopan` as the port's `.occlude()`, which also keeps the pointer from the pane
+    name: 'nodrag nopan child of a node that is not draggable',
+    flow: nodrag({}, { type: 'nopan', draggable: false }),
+    steps: [...drag(CHILD, PANE_AT), ...doubleClick(...CHILD)],
+  },
+  {
+    name: 'node over a nodrag child',
+    flow: nodrag({ defaultNodes: [node('a', 100, 100), node('b', 160, 80)], defaultEdges: [] }, {}),
+    steps: [...click(180, 110), ...click(...PANE_AT), ...drag([180, 110], [300, 220])],
+  },
+  {
+    // `b` is drawn first, so the child of `a` is above it
+    name: 'nodrag child that reaches out of its node',
+    flow: {
+      defaultNodes: [node('b', 100, 150), { ...node('a', 100, 100), type: 'reaching' }],
+      defaultEdges: [],
+    },
+    steps: [
+      ...click(150, 145),
+      ...click(...PANE_AT),
+      ...drag([150, 160], PANE_AT),
+      ...click(...PANE_AT),
+      ...click(150, 160),
+    ],
+  },
+  {
+    name: 'selection box that ends on a nodrag child out of its node',
+    flow: {
+      defaultNodes: [node('b', 100, 150), { ...node('a', 100, 100), type: 'reaching' }],
+      defaultEdges: [],
+    },
+    // too small to select a node, whose rectangle would take the pointer
+    steps: [move(90, 200), ...holding('Shift', drag([90, 200], [150, 160]))],
+  },
+];
+
 const areas = {
   selection,
   connect,
   'keyboard-move': keyboardMove,
   'view-props': viewProps,
+  nodrag: nodragChild,
   'viewport-calls': viewportCalls,
   'pan-zoom': [
     {
@@ -1481,8 +1571,29 @@ function app() {
   const top = { type: 'target', position: 'top' };
   const bottom = { type: 'source', position: 'bottom' };
   const both = (flag) => withHandles({ ...top, [flag]: false }, { ...bottom, [flag]: false });
+  const child = (className) => () =>
+    React.createElement('div', { style: { width: '100%', height: '100%' } }, fill(className, '100%', 20));
+  // handles on the border of a child that fills the node
+  const filled = () =>
+    React.createElement(
+      'div',
+      { style: { width: '100%', height: '100%' } },
+      fill('nodrag', '100%', '100%'),
+      React.createElement(Handle, top),
+      React.createElement(Handle, bottom)
+    );
+  // a child that lies below the node
+  const reaching = () =>
+    React.createElement('div', {
+      className: 'nodrag',
+      style: { position: 'absolute', top: 20, width: '100%', height: 60 },
+    });
   const nodeTypes = {
+    reaching,
     handled,
+    filled,
+    nodrag: child('nodrag'),
+    nopan: child('nodrag nopan'),
     refusing: withHandles(
       { ...top, isValidConnection: () => false },
       { ...bottom, isValidConnection: () => false }

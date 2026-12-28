@@ -173,7 +173,8 @@ fn delete_and_release(
     let release = release(to);
     test.update(|flow, cx| {
         flow.delete_elements(&["a"], &[], cx);
-        flow.on_mouse_up(&release, true, cx);
+        let target = flow.target_at(flow.window_to_pane(release.position));
+        flow.on_mouse_up(&release, Some((target, false)), cx);
     });
     log.take()
 }
@@ -236,7 +237,8 @@ fn reports_016_for_an_edge_that_was_deleted_before_the_click(cx: &mut TestAppCon
     // in one update, so that the edge is still drawn
     test.update(|flow, cx| {
         flow.delete_elements(&[], &["a-b"], cx);
-        flow.on_mouse_up(&release, true, cx);
+        let target = flow.target_at(flow.window_to_pane(release.position));
+        flow.on_mouse_up(&release, Some((target, false)), cx);
     });
     let expected = error(
         "016",

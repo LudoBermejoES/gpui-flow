@@ -17,6 +17,7 @@ const SELECTION: &str = include_str!("recorded/selection.json");
 const CONNECT: &str = include_str!("recorded/connect.json");
 const KEYBOARD_MOVE: &str = include_str!("recorded/keyboard-move.json");
 const VIEW_PROPS: &str = include_str!("recorded/view-props.json");
+const NODRAG: &str = include_str!("recorded/nodrag.json");
 
 /// As `FRAME` of the recorder.
 const FRAME: Duration = Duration::from_millis(16);
@@ -199,6 +200,27 @@ fn flow_props(value: &Value, mac: bool) -> FlowProps<()> {
             .into_any_element()
     };
     node_types.insert("sides".into(), Rc::new(sides));
+    // the upper half keeps the pointer, as `nodrag` and `nodrag nopan` do
+    let child = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div().id("nodrag").occlude().h(props.px(20.0)).w_full();
+        div().size_full().child(child).into_any_element()
+    };
+    node_types.insert("nodrag".into(), Rc::new(child));
+    node_types.insert("nopan".into(), Rc::new(child));
+    let reaching = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div().id("nodrag").occlude().absolute().w_full();
+        let child = child.top(props.px(20.0)).h(props.px(60.0));
+        div().relative().size_full().child(child).into_any_element()
+    };
+    node_types.insert("reaching".into(), Rc::new(reaching));
+    let filled = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div().id("nodrag").occlude().size_full();
+        let node = div().relative().size_full().child(child);
+        node.child(props.handle(HandleType::Target, Position::Top))
+            .child(props.handle(HandleType::Source, Position::Bottom))
+            .into_any_element()
+    };
+    node_types.insert("filled".into(), Rc::new(filled));
     let refusing = |props: NodeProps<()>, _: &mut Window, _: &mut App| {
         let no = |handle: Handle| handle.is_valid_connection(|_| false);
         let node = div().relative().size_full();
@@ -914,6 +936,61 @@ fn selects_like_react_flow(cx: &mut TestAppContext) {
 #[gpui::test]
 fn shows_the_viewport_of_react_flow_for_its_props(cx: &mut TestAppContext) {
     assert_replays(VIEW_PROPS, cx);
+}
+
+#[gpui::test]
+fn takes_a_press_on_a_nodrag_child_like_react_flow(cx: &mut TestAppContext) {
+    assert_replays(NODRAG, cx);
+}
+
+/// Clicks and presses backspace in a flow without the focus that `open` gives. Returns the nodes
+/// that are left.
+fn delete_after_click(name: &str, at: [f32; 2], cx: &mut TestAppContext) -> Vec<String> {
+    let cases = parse(NODRAG);
+    let mut cases = cases.as_array().expect("cases").iter();
+    let case = cases.find(|case| case["name"] == name).expect("a case");
+    let (flow, _, cx) = open(flow_props(&case["flow"], false), None, cx);
+    cx.update(|window, cx| window.blur(cx));
+    cx.run_until_parked();
+    cx.simulate_click(point(px(at[0]), px(at[1])), Modifiers::default());
+    cx.simulate_keystrokes("backspace");
+    flow.read_with(cx, |flow, _| {
+        flow.nodes().iter().map(|node| node.id.clone()).collect()
+    })
+}
+
+/// A press on the child focuses the flow, as in the browser.
+#[gpui::test]
+fn a_click_on_a_nodrag_child_focuses_the_flow(cx: &mut TestAppContext) {
+    let left = delete_after_click("click on a nodrag child", [150.0, 110.0], cx);
+    assert_eq!(left, ["b"]);
+}
+
+/// The child of `a` also hides the root of the flow below `b`.
+#[gpui::test]
+fn a_click_on_a_node_over_a_nodrag_child_focuses_the_flow(cx: &mut TestAppContext) {
+    let left = delete_after_click("node over a nodrag child", [180.0, 110.0], cx);
+    assert_eq!(left, ["a"]);
+}
+
+#[gpui::test]
+fn a_focusable_element_on_a_node_keeps_its_focus(cx: &mut TestAppContext) {
+    let input = cx.update(|cx| cx.focus_handle());
+    let focused = input.clone();
+    let child = move |_: NodeProps<()>, _: &mut Window, _: &mut App| {
+        let child = div()
+            .id("input")
+            .track_focus(&focused)
+            .occlude()
+            .size_full();
+        child.into_any_element()
+    };
+    let case = &parse(NODRAG)[0];
+    let mut props = flow_props(&case["flow"], false);
+    props.node_types.insert("nodrag".into(), Rc::new(child));
+    let (_, _, cx) = open(props, None, cx);
+    cx.simulate_click(point(px(150.0), px(110.0)), Modifiers::default());
+    assert!(cx.update(|window, _| input.is_focused(window)));
 }
 
 #[gpui::test]

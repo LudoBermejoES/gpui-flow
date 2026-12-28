@@ -113,13 +113,13 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging a node	record
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging one node of a selection moves the whole selection	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > stops auto-panning when the dragged node is deleted	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > touch > dragging a node with a touch gesture	pending
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > hidden=true hides the node	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > hidden=true hides the node	ported:crates/gpui-flow/src/tests/options.rs::a_hidden_node_is_not_drawn
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > keyboard > moving a selected node with arrow keys announces its new position	pending
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > panning from a multi-selection rectangle with the middle mouse button	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selectable=false prevents selection	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting a node by click	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > selecting multiple nodes with shift drag	recorded:crates/gpui-flow/src/tests/recorded/selection.json
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > styles get applied	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > styles get applied	ported:crates/gpui-flow/src/tests/style.rs::the_style_of_a_node_wins_over_the_theme
 e2e	tests/playwright/e2e/pane.spec.ts	Pane activation keys > Control and primary-button drag pans the pane	pending
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnConnect	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane default > autoPan > autoPanOnNodeDrag	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
@@ -136,9 +136,9 @@ e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch inpu
 e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > keeps the viewport still at a corner that blocks both axes	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > only pans in the direction a child can still move	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > still auto-pans when dragging the parent	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
-e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > forceColorMode overrides the page theme	pending
-e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > render dark page theme via html data-theme	pending
-e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > render without forced theme on the flow wrapper	pending
+e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > forceColorMode overrides the page theme	n/a:CSS color-scheme of the page; FlowProps::theme is set by the app
+e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > render dark page theme via html data-theme	n/a:CSS color-scheme of the page; FlowProps::theme is set by the app
+e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > render without forced theme on the flow wrapper	n/a:DOM attribute data-theme
 e2e	tests/playwright/e2e/react-wiring.spec.ts	Controlled nodes without a change handler > does not drag a node	ported:crates/gpui-flow/src/tests/observe.rs::the_owner_of_the_nodes_decides
 e2e	tests/playwright/e2e/react-wiring.spec.ts	Controlled nodes without a change handler > falls back to the default node and edge type for unknown types	ported:crates/gpui-flow/src/tests/observe.rs::unknown_types_are_drawn_as_the_default
 e2e	tests/playwright/e2e/react-wiring.spec.ts	Multiple instances > each provider renders its own edge labels	n/a:React portals

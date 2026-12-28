@@ -258,6 +258,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                     edge: edge.clone(),
                     position,
                     selected: edge.selected == Some(true),
+                    selectable: self.is_edge_selectable(edge),
+                    deletable: edge.deletable.unwrap_or(true),
                 };
                 renderer(&props, self)
             }
@@ -549,12 +551,25 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if changes.is_empty() {
             return;
         }
+        self.log_changes("node", &changes);
         if self.has_default_nodes {
             let nodes =
                 apply_node_changes(&self.nodes, &NodeChangeset::new(changes.iter().cloned()));
             self.set_nodes(nodes, cx);
         }
         cx.emit(FlowEvent::NodesChange(changes));
+    }
+
+    /// Only ids and types, the data of an element need not be printable.
+    fn log_changes<C: ElementChange>(&self, kind: &str, changes: &[C]) {
+        if !self.props.debug {
+            return;
+        }
+        let changes = changes
+            .iter()
+            .map(|change| format!("{} {:?}", change.id(), change.change_type()));
+        let changes = changes.collect::<Vec<_>>().join(", ");
+        log::info!("React Flow: queue {kind} changes {changes}");
     }
 
     pub fn emit_edge_changes(&mut self, changes: Vec<EdgeChange<E>>, cx: &mut Context<Self>) {
@@ -573,6 +588,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         if changes.is_empty() {
             return;
         }
+        self.log_changes("edge", &changes);
         if self.has_default_edges {
             let edges =
                 apply_edge_changes(&self.edges, &EdgeChangeset::new(changes.iter().cloned()));
