@@ -623,9 +623,20 @@ fn to_window(position: XYPosition, origin: Point<Pixels>, viewport: Viewport) ->
         )
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Each path that was handed to gpui.
+    pub(crate) static PAINTED: std::cell::RefCell<Vec<gpui::Path>> = Default::default();
+}
+
 fn build_and_paint(builder: PathBuilder, color: Hsla, window: &mut Window) {
     match builder.build() {
-        Ok(path) => window.paint_path(path, color),
+        Ok(path) => {
+            // gpui drops what is clipped itself, so only this tells what was left out
+            #[cfg(test)]
+            PAINTED.with_borrow_mut(|painted| painted.push(path.clone()));
+            window.paint_path(path, color);
+        }
         Err(error) => log::warn!("could not build the path of an edge: {error}"),
     }
 }
@@ -951,6 +962,12 @@ mod tests {
             assert!(reaches(points_of(&path), 1.0, clip, clip.origin, viewport));
         }
         assert!(shows(&[(810.0, 0.0), (810.0, 600.0)], 20.0, 1.0));
+        // the miter of a sharp corner reaches 37 out of it, more than 3 half widths
+        assert!(shows(
+            &[(930.0, 272.0), (830.0, 300.0), (930.0, 328.0)],
+            20.0,
+            1.0
+        ));
         assert!(!shows(&[(810.0, 0.0), (810.0, 600.0)], 1.0, 1.0));
         assert!(shows(&[(810.0, 0.0), (810.0, 600.0)], 1.0, 0.5));
         assert!(!shows(&[(100.0, -100.0), (700.0, -10.0)], 1.0, 1.0));
