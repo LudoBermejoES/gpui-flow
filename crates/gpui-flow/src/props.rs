@@ -2,17 +2,20 @@
 
 use std::{collections::HashMap, rc::Rc, sync::Arc};
 
-use gpui::{AnyElement, App, Entity, Hsla, Modifiers, SharedString, Task, Window, rgb, rgba};
+use gpui::{
+    AnyElement, App, CursorStyle, Entity, Hsla, Modifiers, SharedString, StyleRefinement, Task,
+    Window, rgb, rgba,
+};
 use gpui_flow_core::{
     Connection, ConnectionLineType, ConnectionMode, CoordinateExtent, DefaultEdgeOptions,
-    DeleteElements, EdgeBase, EdgeChange, FitViewOptionsBase, HandleBounds, HandleType,
+    DeleteElements, EdgeBase, EdgeChange, EdgeStyle, FitViewOptionsBase, HandleBounds, HandleType,
     INFINITE_EXTENT, NodeBase, NodeChange, NodeOrigin, OnBeforeDeleteResult, SelectionMode,
     SnapGrid, Viewport, XYPosition, ZIndexMode,
 };
 
 use crate::{
     HandleRef, PanZoomOptions, ReactFlow,
-    edges::{BaseEdge, EdgeProps},
+    edges::{BaseEdge, ConnectionLineProps, CustomMarker, EdgeProps},
     nodes::NodeProps,
 };
 
@@ -39,12 +42,16 @@ pub trait EdgeData: Clone + Default + 'static {}
 
 impl<T: Clone + Default + 'static> EdgeData for T {}
 
-pub type NodeRenderer<N> = Rc<dyn Fn(NodeProps<N>, &mut Window, &mut App) -> AnyElement>;
-/// `nodeTypes`
-pub type NodeTypes<N> = HashMap<String, NodeRenderer<N>>;
-pub type EdgeRenderer<E> = Rc<dyn Fn(&EdgeProps<E>) -> BaseEdge>;
-/// `edgeTypes`
-pub type EdgeTypes<E> = HashMap<String, EdgeRenderer<E>>;
+pub type NodeRenderer<N, E = ()> = Rc<dyn Fn(NodeProps<N, E>, &mut Window, &mut App) -> AnyElement>;
+/// `nodeTypes`. The names of the built-in types replace them.
+pub type NodeTypes<N, E = ()> = HashMap<String, NodeRenderer<N, E>>;
+/// Also gets the flow, to read e.g. the nodes at both ends or what is hovered.
+pub type EdgeRenderer<N, E = ()> = Rc<dyn Fn(&EdgeProps<E>, &ReactFlow<N, E>) -> BaseEdge>;
+/// `edgeTypes`. The names of the built-in types replace them.
+pub type EdgeTypes<N, E = ()> = HashMap<String, EdgeRenderer<N, E>>;
+/// `ConnectionLineComponent`
+pub type ConnectionLineRenderer<N, E = ()> =
+    Rc<dyn Fn(&ConnectionLineProps<N>, &ReactFlow<N, E>) -> BaseEdge>;
 pub type IsValidConnection = Rc<dyn Fn(&Connection) -> bool>;
 /// Gets the elements that are about to be deleted, with children and connected edges. Answer with
 /// `Task::ready(..)`, or with a task that waits, e.g. for a dialog.
@@ -84,6 +91,8 @@ pub struct FlowTheme {
     pub handle_border: Hsla,
     pub edge: Hsla,
     pub edge_selected: Hsla,
+    /// An edge whose end can be dragged from where the pointer is.
+    pub edge_updating: Hsla,
     pub edge_label: Hsla,
     pub edge_label_background: Hsla,
     pub connection_line: Hsla,
@@ -115,6 +124,7 @@ impl FlowTheme {
             handle_border: rgb(0xffffff).into(),
             edge: rgb(0xb1b1b7).into(),
             edge_selected: rgb(0x555555).into(),
+            edge_updating: rgb(0x777777).into(),
             edge_label: rgb(0x000000).into(),
             edge_label_background: rgb(0xffffff).into(),
             connection_line: rgb(0xb1b1b7).into(),
@@ -146,6 +156,7 @@ impl FlowTheme {
             handle_border: rgb(0x1e1e1e).into(),
             edge: rgb(0x3e3e3e).into(),
             edge_selected: rgb(0x727272).into(),
+            edge_updating: rgb(0x777777).into(),
             edge_label: rgb(0xf8f8f8).into(),
             edge_label_background: rgb(0x141414).into(),
             connection_line: rgb(0xb1b1b7).into(),
@@ -166,6 +177,49 @@ impl FlowTheme {
     }
 }
 
+/// Mouse cursors of the flow, the `cursor` rules of `style.css`. Elements in nodes and layers set
+/// their own with `.cursor(..)`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FlowCursors {
+    /// While the pane can be dragged.
+    pub pane: CursorStyle,
+    pub pane_dragging: CursorStyle,
+    /// Nodes that can be dragged.
+    pub node: CursorStyle,
+    pub node_dragging: CursorStyle,
+    /// Edges, and nodes that can only be selected.
+    pub selectable: CursorStyle,
+    pub handle: CursorStyle,
+    pub connecting: CursorStyle,
+    /// The ends of edges that can be reconnected.
+    pub edge_anchor: CursorStyle,
+    /// While drawing a selection rectangle.
+    pub selecting: CursorStyle,
+    /// The box around selected nodes.
+    pub nodes_selection: CursorStyle,
+    /// Everywhere else.
+    pub default: CursorStyle,
+}
+
+impl Default for FlowCursors {
+    fn default() -> Self {
+        Self {
+            pane: CursorStyle::OpenHand,
+            pane_dragging: CursorStyle::ClosedHand,
+            node: CursorStyle::OpenHand,
+            node_dragging: CursorStyle::ClosedHand,
+            selectable: CursorStyle::PointingHand,
+            handle: CursorStyle::Crosshair,
+            connecting: CursorStyle::Crosshair,
+            // gpui has no move cursor
+            edge_anchor: CursorStyle::OpenHand,
+            selecting: CursorStyle::PointingHand,
+            nodes_selection: CursorStyle::OpenHand,
+            default: CursorStyle::Arrow,
+        }
+    }
+}
+
 /// `ReactFlowProps`. Fields keep the names and defaults of the original; `on*` callbacks are
 /// [`FlowEvent`]s instead.
 ///
@@ -179,10 +233,19 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
     /// Nodes of an uncontrolled flow, which applies all changes itself.
     pub default_nodes: Option<Vec<Node<N>>>,
     pub default_edges: Option<Vec<Edge<E>>>,
-    pub node_types: NodeTypes<N>,
-    pub edge_types: EdgeTypes<E>,
+    pub node_types: NodeTypes<N, E>,
+    pub edge_types: EdgeTypes<N, E>,
     pub layers: Vec<(LayerPosition, LayerRenderer<N, E>)>,
     pub theme: FlowTheme,
+    /// Look of the whole pane, e.g. its background, border and font.
+    pub style: StyleRefinement,
+    /// Look of the rectangle that is drawn to select, on top of the theme.
+    pub selection_style: StyleRefinement,
+    /// Look of the box around the nodes that were selected with it.
+    pub nodes_selection_style: StyleRefinement,
+    pub cursors: FlowCursors,
+    /// Markers for [`EdgeMarkerType::Custom`](crate::EdgeMarkerType::Custom), by id.
+    pub markers: Rc<HashMap<String, CustomMarker>>,
     /// Used for all edges where they do not set an option themselves. `deletable` and `data` only
     /// get into new edges; a controlled flow adds them with [`DefaultEdgeOptions::new_edge`].
     pub default_edge_options: Option<DefaultEdgeOptions<E>>,
@@ -225,6 +288,10 @@ pub struct ReactFlowProps<N: NodeData, E: EdgeData = ()> {
 
     pub connection_mode: ConnectionMode,
     pub connection_line_type: ConnectionLineType,
+    pub connection_line_style: EdgeStyle,
+    /// Renders the line while connecting. It has to apply `connection_line_style` itself, see
+    /// [`BaseEdge::with_style`].
+    pub connection_line_component: Option<ConnectionLineRenderer<N, E>>,
     pub connection_radius: f64,
     pub connection_drag_threshold: f64,
     pub connect_on_click: bool,
@@ -273,6 +340,11 @@ impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
             edge_types: HashMap::new(),
             layers: Vec::new(),
             theme: FlowTheme::light(),
+            style: StyleRefinement::default(),
+            selection_style: StyleRefinement::default(),
+            nodes_selection_style: StyleRefinement::default(),
+            cursors: FlowCursors::default(),
+            markers: Rc::default(),
             default_edge_options: None,
             default_marker_color: Some(rgb(0xb1b1b7).into()),
             viewport: None,
@@ -300,6 +372,8 @@ impl<N: NodeData, E: EdgeData> Default for ReactFlowProps<N, E> {
             z_index_mode: ZIndexMode::Basic,
             connection_mode: ConnectionMode::Strict,
             connection_line_type: ConnectionLineType::Bezier,
+            connection_line_style: EdgeStyle::default(),
+            connection_line_component: None,
             connection_radius: 20.0,
             connection_drag_threshold: 1.0,
             connect_on_click: true,

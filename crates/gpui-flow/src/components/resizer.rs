@@ -29,6 +29,8 @@ pub struct NodeResizer<N: NodeData, E: EdgeData = ()> {
     pub is_visible: bool,
     /// Color of lines and handles.
     pub color: Option<Hsla>,
+    pub handle_style: StyleRefinement,
+    pub line_style: StyleRefinement,
     pub boundaries: ResizeBoundaries,
     pub keep_aspect_ratio: bool,
     /// Keeps handles at least at their original size when zoomed out.
@@ -46,6 +48,8 @@ impl<N: NodeData, E: EdgeData> NodeResizer<N, E> {
         Self {
             is_visible: true,
             color: None,
+            handle_style: StyleRefinement::default(),
+            line_style: StyleRefinement::default(),
             boundaries: ResizeBoundaries::default(),
             keep_aspect_ratio: false,
             auto_scale: true,
@@ -72,6 +76,10 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizer<N, E> {
             on_resize_start: self.on_resize_start.clone(),
             on_resize: self.on_resize.clone(),
             on_resize_end: self.on_resize_end.clone(),
+            style: match variant {
+                ResizeControlVariant::Handle => self.handle_style.clone(),
+                ResizeControlVariant::Line => self.line_style.clone(),
+            },
             ..NodeResizeControl::new(&self.flow, self.node_id.clone())
         };
         let lines = XY_RESIZER_LINE_POSITIONS.map(|at| control(ResizeControlVariant::Line, at));

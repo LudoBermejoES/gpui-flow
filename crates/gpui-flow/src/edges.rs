@@ -1,25 +1,34 @@
 //! What an edge is rendered with, the built-in edge types, and painting and hit testing of paths.
 
-use std::{fmt, rc::Rc, sync::Arc};
+use std::{collections::HashMap, fmt, rc::Rc, sync::Arc};
 
 use gpui::{
     AnyElement, App, Hsla, IntoElement, LineCap, LineJoin, PathBuilder, PathStyle, Pixels, Point,
     SharedString, StrokeOptions, StyleRefinement, Window, div, point, prelude::*, px, relative,
 };
 use gpui_flow_core::{
-    ConnectionLineType, EdgeMarker, EdgeMarkerType, EdgePath, EdgePosition, GetBezierPathParams,
-    GetSmoothStepPathParams, GetStraightPathParams, MarkerType, Path, PathCommand, Position,
-    Viewport, XYPosition, get_bezier_edge_center, get_bezier_path, get_smooth_step_path,
-    get_straight_path,
+    ConnectionInProgress, ConnectionLineType, EdgeMarker, EdgeMarkerType, EdgePath, EdgePosition,
+    EdgeStyle, GetBezierPathParams, GetSmoothStepPathParams, GetStraightPathParams, MarkerType,
+    Path, PathCommand, Position, Viewport, XYPosition, get_bezier_edge_center, get_bezier_path,
+    get_smooth_step_path, get_straight_path,
 };
 
-use crate::{Edge, FlowTheme};
+use crate::{Edge, FlowTheme, style::scaled};
 
 /// Props of an edge renderer, see `edge_types`. Positions are in flow coordinates.
 pub struct EdgeProps<E> {
     pub edge: Arc<Edge<E>>,
     pub position: EdgePosition,
     pub selected: bool,
+}
+
+/// Props of the renderer in `connection_line_component`. Positions are in flow coordinates.
+pub struct ConnectionLineProps<'a, N> {
+    pub position: EdgePosition,
+    /// `None` while the pointer is not near a handle, `connectionStatus` upstream.
+    pub is_valid: Option<bool>,
+    /// The nodes and handles at both ends, and the position of the pointer.
+    pub connection: &'a ConnectionInProgress<N>,
 }
 
 /// What an edge renderer returns, `<BaseEdge />` upstream.
@@ -30,8 +39,14 @@ pub struct BaseEdge {
     pub color: Option<Hsla>,
     /// Width in flow units.
     pub stroke_width: f64,
-    /// A custom edge has to pass on the markers and the label of its edge, like upstream.
-    /// Custom marker ids are not drawn, gpui has no SVG definitions they could refer to.
+    /// Lengths of dashes and gaps in turn, in flow units.
+    pub stroke_dasharray: Option<Vec<f64>>,
+    pub stroke_linecap: LineCap,
+    /// Paints the line instead of the flow, e.g. for two lines side by side. Clicks still go by
+    /// `path`.
+    pub painter: Option<EdgePainter>,
+    /// A custom edge has to pass on the style, the markers and the label of its edge, like
+    /// upstream. [`BaseEdge::from_edge`] does it.
     pub marker_start: Option<EdgeMarkerType>,
     pub marker_end: Option<EdgeMarkerType>,
     pub label: Option<EdgeText>,
@@ -45,10 +60,151 @@ impl BaseEdge {
             path,
             color: None,
             stroke_width: 1.0,
+            stroke_dasharray: None,
+            stroke_linecap: LineCap::Butt,
+            painter: None,
             marker_start: None,
             marker_end: None,
             label: None,
             label_renderers: Vec::new(),
+        }
+    }
+
+    /// Takes over the style, the markers and the label of an edge, like the built-in types.
+    pub fn from_edge<E>(edge: &Edge<E>, path: EdgePath) -> Self {
+        let base = Self {
+            marker_start: edge.marker_start.clone(),
+            marker_end: edge.marker_end.clone(),
+            label: EdgeText::from_edge(edge, &path),
+            ..Self::new(path)
+        };
+        match &edge.style {
+            Some(style) => base.with_style(style),
+            None => base,
+        }
+    }
+
+    /// Changes what the style sets.
+    pub fn with_style(self, style: &EdgeStyle) -> Self {
+        Self {
+            color: style.stroke.or(self.color),
+            stroke_width: style.stroke_width.unwrap_or(self.stroke_width),
+            stroke_dasharray: style.stroke_dasharray.clone().or(self.stroke_dasharray),
+            stroke_linecap: style.stroke_linecap.unwrap_or(self.stroke_linecap),
+            ..self
+        }
+    }
+}
+
+type PaintEdge = Rc<dyn Fn(&EdgePaintProps, &mut Window, &mut App)>;
+
+/// Paints the line of an edge, see [`BaseEdge::painter`].
+#[derive(Clone)]
+pub struct EdgePainter(pub(crate) PaintEdge);
+
+impl EdgePainter {
+    pub fn new(paint: impl Fn(&EdgePaintProps, &mut Window, &mut App) + 'static) -> Self {
+        Self(Rc::new(paint))
+    }
+}
+
+impl fmt::Debug for EdgePainter {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("EdgePainter").finish_non_exhaustive()
+    }
+}
+
+/// What an [`EdgePainter`] gets.
+pub struct EdgePaintProps<'a> {
+    /// In flow coordinates.
+    pub path: &'a Path,
+    /// The line as the flow would paint it. `stroke` and `stroke_width` are always set.
+    pub style: EdgeStyle,
+    pub viewport: Viewport,
+    /// Window position of the pane.
+    pub(crate) origin: Point<Pixels>,
+    /// Seconds since the start of the animation of an animated edge.
+    pub(crate) animated: Option<f64>,
+}
+
+impl EdgePaintProps<'_> {
+    /// Converts a flow position to a window position, for painting with the methods of the window.
+    pub fn to_window(&self, position: XYPosition) -> Point<Pixels> {
+        to_window(position, self.origin, self.viewport)
+    }
+
+    /// Paints any path in flow coordinates. What `style` leaves out comes from
+    /// [`style`](Self::style), and it moves if the edge is animated.
+    pub fn paint_path(&self, path: &Path, style: EdgeStyle, window: &mut Window) {
+        let style = style.or(&self.style);
+        let stroke = Stroke {
+            color: style.stroke.unwrap_or_default(),
+            width: style.stroke_width.unwrap_or(1.0),
+            cap: style.stroke_linecap.unwrap_or(LineCap::Butt),
+            dash: self.dash(style.stroke_dasharray),
+        };
+        paint_path(path, &stroke, self.origin, self.viewport, window);
+    }
+
+    /// `stroke-dasharray: 5; animation: dashdraw 0.5s linear infinite` for animated edges.
+    fn dash(&self, pattern: Option<Vec<f64>>) -> Option<Dash> {
+        let mut pattern = pattern.or_else(|| self.animated.map(|_| vec![5.0]))?;
+        if pattern.len() % 2 == 1 {
+            pattern.extend_from_within(..);
+        }
+        let period: f64 = pattern.iter().sum();
+        // SVG draws a solid line for invalid patterns. Below half a pixel it looks solid anyway.
+        let valid = pattern.iter().all(|length| *length >= 0.0)
+            && period.is_finite()
+            && period * self.viewport.zoom >= 0.5;
+        // 10 units in 0.5s, at the same speed for all patterns
+        let moved = self.animated.map_or(0.0, |seconds| 20.0 * seconds);
+        valid.then(|| Dash {
+            offset: (-moved).rem_euclid(period),
+            pattern,
+        })
+    }
+}
+
+/// A marker for [`EdgeMarkerType::Custom`], a `<marker>` in the `<defs>` of an SVG upstream. Add it
+/// to `markers` of the flow.
+#[derive(Clone, Debug)]
+pub struct CustomMarker {
+    /// In flow units. The edge ends at 0, 0 and comes from the left. At the start of an edge the
+    /// marker is turned around.
+    pub path: Path,
+    pub fill: MarkerPaint,
+    pub stroke: MarkerPaint,
+    pub stroke_width: f64,
+}
+
+impl CustomMarker {
+    /// Filled with the color of the edge.
+    pub fn new(path: Path) -> Self {
+        Self {
+            path,
+            fill: MarkerPaint::Edge,
+            stroke: MarkerPaint::None,
+            stroke_width: 1.0,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum MarkerPaint {
+    #[default]
+    None,
+    /// The color of the edge, `context-stroke` in SVG.
+    Edge,
+    Color(Hsla),
+}
+
+impl MarkerPaint {
+    fn color(self, edge: Hsla) -> Option<Hsla> {
+        match self {
+            Self::None => None,
+            Self::Edge => Some(edge),
+            Self::Color(color) => Some(color),
         }
     }
 }
@@ -56,7 +212,7 @@ impl BaseEdge {
 /// `<EdgeText />`: a text centered at a flow position. It belongs to its edge, so clicks on its
 /// background are clicks on the edge.
 ///
-/// Lengths in rem scale with the zoom, lengths in pixels do not.
+/// Lengths in the styles are flow units, they scale with the zoom.
 #[derive(Clone, Debug)]
 pub struct EdgeText {
     pub x: f64,
@@ -94,27 +250,31 @@ impl EdgeText {
             label_bg_border_radius: edge
                 .label_bg_border_radius
                 .unwrap_or(text.label_bg_border_radius),
+            label_style: edge.label_style.clone().unwrap_or_default(),
+            label_bg_style: edge.label_bg_style.clone().unwrap_or_default(),
             ..text
         })
     }
 
     pub(crate) fn render(&self, theme: &FlowTheme, zoom: f64) -> AnyElement {
-        let scaled = |length: f64| px((length * zoom) as f32);
+        let length = |length: f64| px((length * zoom) as f32);
         let mut text = div()
             .whitespace_nowrap()
-            .text_size(scaled(10.0))
+            .text_size(length(10.0))
             .line_height(relative(1.2))
             .text_color(theme.edge_label)
             .child(self.label.clone());
-        text.style().refine(&self.label_style);
+        text.style().refine(&scaled(&self.label_style, zoom as f32));
         let mut background = div();
         if self.label_show_bg {
             background = background
-                .px(scaled(self.label_bg_padding[0]))
-                .py(scaled(self.label_bg_padding[1]))
-                .rounded(scaled(self.label_bg_border_radius))
+                .px(length(self.label_bg_padding[0]))
+                .py(length(self.label_bg_padding[1]))
+                .rounded(length(self.label_bg_border_radius))
                 .bg(theme.edge_label_background);
-            background.style().refine(&self.label_bg_style);
+            background
+                .style()
+                .refine(&scaled(&self.label_bg_style, zoom as f32));
         }
         background.child(text).into_any_element()
     }
@@ -241,19 +401,19 @@ pub(crate) fn built_in_type(name: &str) -> Option<ConnectionLineType> {
     })
 }
 
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct Stroke {
-    pub color: Hsla,
+struct Stroke {
+    color: Hsla,
     /// In flow units.
-    pub width: f64,
-    pub dash: Option<Dash>,
+    width: f64,
+    cap: LineCap,
+    dash: Option<Dash>,
 }
 
-/// `stroke-dasharray: length` with a `stroke-dashoffset`, in flow units.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct Dash {
-    pub length: f64,
-    pub offset: f64,
+/// `stroke-dasharray` and `stroke-dashoffset`, in flow units.
+struct Dash {
+    /// Dashes and gaps in turn, an even number of them. Their sum is not 0.
+    pattern: Vec<f64>,
+    offset: f64,
 }
 
 /// The path as polylines, one per `MoveTo`.
@@ -324,16 +484,20 @@ fn distance_to_segment(p: XYPosition, a: XYPosition, b: XYPosition) -> f64 {
 }
 
 /// Paints a path. `origin` is the window position of the pane.
-pub(crate) fn paint_path(
+fn paint_path(
     path: &Path,
-    stroke: Stroke,
+    stroke: &Stroke,
     origin: Point<Pixels>,
     viewport: Viewport,
     window: &mut Window,
 ) {
     let map = |position| to_window(position, origin, viewport);
-    let mut builder = PathBuilder::stroke(px((stroke.width * viewport.zoom) as f32));
-    if let Some(dash) = stroke.dash {
+    let mut builder = PathBuilder::default().with_style(PathStyle::Stroke(StrokeOptions {
+        line_width: (stroke.width * viewport.zoom) as f32,
+        line_cap: stroke.cap,
+        ..StrokeOptions::default()
+    }));
+    if let Some(dash) = &stroke.dash {
         // PathBuilder::dash_array has no offset, which the animation needs
         for piece in flatten(path).iter().flat_map(|line| dash_line(line, dash)) {
             builder.move_to(map(piece[0]));
@@ -342,20 +506,24 @@ pub(crate) fn paint_path(
             }
         }
     } else {
-        for command in &path.0 {
-            match *command {
-                PathCommand::MoveTo(to) => builder.move_to(map(to)),
-                PathCommand::LineTo(to) => builder.line_to(map(to)),
-                PathCommand::QuadTo { control, to } => builder.curve_to(map(to), map(control)),
-                PathCommand::CubicTo {
-                    source_control,
-                    target_control,
-                    to,
-                } => builder.cubic_bezier_to(map(to), map(source_control), map(target_control)),
-            }
-        }
+        add_path(&mut builder, path, map);
     }
     build_and_paint(builder, stroke.color, window);
+}
+
+fn add_path(builder: &mut PathBuilder, path: &Path, map: impl Fn(XYPosition) -> Point<Pixels>) {
+    for command in &path.0 {
+        match *command {
+            PathCommand::MoveTo(to) => builder.move_to(map(to)),
+            PathCommand::LineTo(to) => builder.line_to(map(to)),
+            PathCommand::QuadTo { control, to } => builder.curve_to(map(to), map(control)),
+            PathCommand::CubicTo {
+                source_control,
+                target_control,
+                to,
+            } => builder.cubic_bezier_to(map(to), map(source_control), map(target_control)),
+        }
+    }
 }
 
 fn to_window(position: XYPosition, origin: Point<Pixels>, viewport: Viewport) -> Point<Pixels> {
@@ -442,12 +610,19 @@ fn marker_shape(
     (scale > 0.0).then(|| (points, marker.stroke_width.unwrap_or(1.0) * scale))
 }
 
+/// How a flow paints markers, from its props.
+pub(crate) struct Markers {
+    pub custom: Rc<HashMap<String, CustomMarker>>,
+    pub default_color: Option<Hsla>,
+    pub theme: FlowTheme,
+}
+
 /// Paints the marker at an end of an edge.
 pub(crate) fn paint_marker(
     base: &BaseEdge,
+    edge_color: Hsla,
     end: PathEnd,
-    default_color: Option<Hsla>,
-    theme: &FlowTheme,
+    markers: &Markers,
     origin: Point<Pixels>,
     viewport: Viewport,
     window: &mut Window,
@@ -456,8 +631,17 @@ pub(crate) fn paint_marker(
         PathEnd::Start => &base.marker_start,
         PathEnd::End => &base.marker_end,
     };
-    let Some(EdgeMarkerType::Marker(marker)) = marker else {
-        return;
+    let marker = match marker {
+        None => return,
+        Some(EdgeMarkerType::Marker(marker)) => marker,
+        Some(EdgeMarkerType::Custom(id)) => {
+            if let Some(marker) = markers.custom.get(id)
+                && let Some(at) = path_end(&base.path.path, end)
+            {
+                paint_custom_marker(marker, at, end, edge_color, origin, viewport, window);
+            }
+            return;
+        }
     };
     let Some((points, width)) = marker_shape(&base.path.path, end, marker, base.stroke_width)
     else {
@@ -468,10 +652,10 @@ pub(crate) fn paint_marker(
             Ok(color) => color.into(),
             Err(error) => {
                 log::warn!("invalid marker color {color:?}: {error}");
-                theme.edge
+                markers.theme.edge
             }
         },
-        None => default_color.unwrap_or(theme.edge),
+        None => markers.default_color.unwrap_or(markers.theme.edge),
     };
     let points = points.map(|position| to_window(position, origin, viewport));
     let closed = marker.r#type == MarkerType::ArrowClosed;
@@ -496,12 +680,59 @@ pub(crate) fn paint_marker(
     draw(PathBuilder::default().with_style(stroke), window);
 }
 
+fn paint_custom_marker(
+    marker: &CustomMarker,
+    (at, direction): (XYPosition, f64),
+    end: PathEnd,
+    edge_color: Hsla,
+    origin: Point<Pixels>,
+    viewport: Viewport,
+    window: &mut Window,
+) {
+    let path = place_marker(&marker.path, at, direction, end);
+    let map = |position| to_window(position, origin, viewport);
+    if let Some(color) = marker.fill.color(edge_color) {
+        let mut builder = PathBuilder::fill();
+        add_path(&mut builder, &path, map);
+        build_and_paint(builder, color, window);
+    }
+    if let Some(color) = marker.stroke.color(edge_color) {
+        let stroke = Stroke {
+            color,
+            width: marker.stroke_width,
+            cap: LineCap::Round,
+            dash: None,
+        };
+        paint_path(&path, &stroke, origin, viewport, window);
+    }
+}
+
+/// Moves a marker to an end of an edge, pointing away from the edge.
+fn place_marker(path: &Path, at: XYPosition, direction: f64, end: PathEnd) -> Path {
+    let angle = match end {
+        PathEnd::Start => direction + std::f64::consts::PI,
+        PathEnd::End => direction,
+    };
+    let (sin, cos) = angle.sin_cos();
+    path.map(|XYPosition { x, y }| XYPosition {
+        x: at.x + x * cos - y * sin,
+        y: at.y + x * sin + y * cos,
+    })
+}
+
 /// Splits a polyline into its visible dashes.
-fn dash_line(line: &[XYPosition], dash: Dash) -> Vec<Vec<XYPosition>> {
-    let period = dash.length * 2.0;
-    let mut phase = dash.offset.rem_euclid(period);
+fn dash_line(line: &[XYPosition], dash: &Dash) -> Vec<Vec<XYPosition>> {
+    let Dash { pattern, offset } = dash;
+    // dashes have even indices, gaps odd ones
+    let mut index = 0;
+    let mut passed = *offset;
+    while passed >= pattern[index] {
+        passed -= pattern[index];
+        index = (index + 1) % pattern.len();
+    }
+    let mut left = pattern[index] - passed;
     let mut pieces = Vec::new();
-    let mut piece = if phase < dash.length {
+    let mut piece = if index % 2 == 0 {
         vec![line[0]]
     } else {
         Vec::new()
@@ -511,30 +742,28 @@ fn dash_line(line: &[XYPosition], dash: Dash) -> Vec<Vec<XYPosition>> {
         let length = (b.x - a.x).hypot(b.y - a.y);
         let mut done = 0.0;
         while done < length {
-            let visible = phase < dash.length;
-            let until_switch = if visible { dash.length } else { period } - phase;
-            let step = until_switch.min(length - done);
-            let at_switch = step == until_switch;
+            let step = left.min(length - done);
+            let at_switch = step == left;
             done = if at_switch { done + step } else { length };
             let t = done / length;
             let end = XYPosition {
                 x: a.x + (b.x - a.x) * t,
                 y: a.y + (b.y - a.y) * t,
             };
-            if visible {
+            if index % 2 == 0 {
                 piece.push(end);
             }
-            match (at_switch, visible) {
-                (true, true) => {
-                    pieces.push(std::mem::take(&mut piece));
-                    phase = dash.length;
-                }
-                (true, false) => {
-                    piece = vec![end];
-                    phase = 0.0;
-                }
-                (false, _) => phase += step,
+            if !at_switch {
+                left -= step;
+                continue;
             }
+            if index % 2 == 0 {
+                pieces.push(std::mem::take(&mut piece));
+            } else {
+                piece = vec![end];
+            }
+            index = (index + 1) % pattern.len();
+            left = pattern[index];
         }
     }
     if piece.len() > 1 {
@@ -580,21 +809,62 @@ mod tests {
     #[test]
     fn dashes_cover_half_of_the_line_and_follow_the_offset() {
         let line = [pos(0.0, 0.0), pos(12.0, 0.0), pos(30.0, 0.0)];
-        let spans = |offset| -> Vec<(f64, f64)> {
-            dash_line(
-                &line,
-                Dash {
-                    length: 5.0,
-                    offset,
-                },
-            )
-            .iter()
-            .map(|piece| (piece[0].x.round(), piece[piece.len() - 1].x.round()))
-            .collect()
+        let spans = |pattern: &[f64], offset| -> Vec<(f64, f64)> {
+            let pattern = pattern.to_vec();
+            dash_line(&line, &Dash { pattern, offset })
+                .iter()
+                .map(|piece| (piece[0].x.round(), piece[piece.len() - 1].x.round()))
+                .collect()
         };
-        assert_eq!(spans(0.0), [(0.0, 5.0), (10.0, 15.0), (20.0, 25.0)]);
-        assert_eq!(spans(5.0), [(5.0, 10.0), (15.0, 20.0), (25.0, 30.0)]);
-        assert_eq!(spans(2.0)[0], (0.0, 3.0));
+        let even = [5.0, 5.0];
+        assert_eq!(spans(&even, 0.0), [(0.0, 5.0), (10.0, 15.0), (20.0, 25.0)]);
+        assert_eq!(spans(&even, 5.0), [(5.0, 10.0), (15.0, 20.0), (25.0, 30.0)]);
+        assert_eq!(spans(&even, 2.0)[0], (0.0, 3.0));
+        let dash_dot = [8.0, 3.0, 2.0, 3.0];
+        let expected = [(0.0, 8.0), (11.0, 13.0), (16.0, 24.0), (27.0, 29.0)];
+        assert_eq!(spans(&dash_dot, 0.0), expected);
+        assert_eq!(spans(&dash_dot, 12.0)[0], (0.0, 1.0));
+    }
+
+    #[test]
+    fn dash_patterns_follow_svg() {
+        let path = Path::default();
+        let dash = |pattern: Option<&[f64]>, animated| {
+            let props = EdgePaintProps {
+                path: &path,
+                style: EdgeStyle::default(),
+                viewport: Viewport::default(),
+                origin: Point::default(),
+                animated,
+            };
+            let dash = props.dash(pattern.map(<[f64]>::to_vec));
+            dash.map(|dash| (dash.pattern, dash.offset))
+        };
+        assert_eq!(dash(None, None), None);
+        assert_eq!(dash(None, Some(0.125)), Some((vec![5.0, 5.0], 7.5)));
+        let odd = dash(Some(&[1.0, 2.0, 3.0]), None);
+        assert_eq!(odd, Some((vec![1.0, 2.0, 3.0, 1.0, 2.0, 3.0], 0.0)));
+        for solid in [&[][..], &[0.0], &[4.0, -1.0], &[f64::NAN]] {
+            assert_eq!(dash(Some(solid), None), None, "{solid:?}");
+        }
+    }
+
+    #[test]
+    fn custom_markers_turn_with_the_edge() {
+        let marker = Path(vec![PathCommand::MoveTo(pos(-10.0, 2.0))]);
+        let place = |direction, end| {
+            let placed = place_marker(&marker, pos(100.0, 50.0), direction, end);
+            let PathCommand::MoveTo(to) = placed.0[0] else {
+                unreachable!()
+            };
+            (to.x.round(), to.y.round())
+        };
+        assert_eq!(place(0.0, PathEnd::End), (90.0, 52.0));
+        assert_eq!(place(0.0, PathEnd::Start), (110.0, 48.0));
+        assert_eq!(
+            place(std::f64::consts::FRAC_PI_2, PathEnd::End),
+            (98.0, 40.0)
+        );
     }
 
     /// The points of an arrow of scale 1 on an edge that leaves downwards and arrives rightwards.

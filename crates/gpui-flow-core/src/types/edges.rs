@@ -44,6 +44,14 @@ pub struct EdgeBase<D = ()> {
     /// Which ends can be dragged to another handle. `None` follows `edges_reconnectable` of the
     /// flow. Part of the react package upstream.
     pub reconnectable: Option<Reconnectable>,
+    /// Look of the line.
+    #[cfg(feature = "gpui")]
+    pub style: Option<super::EdgeStyle>,
+    /// Look of the label's text. Lengths are in flow units, like in `label_bg_style`.
+    #[cfg(feature = "gpui")]
+    pub label_style: Option<gpui::StyleRefinement>,
+    #[cfg(feature = "gpui")]
+    pub label_bg_style: Option<gpui::StyleRefinement>,
 }
 
 /// `boolean | HandleType` upstream.
@@ -92,6 +100,14 @@ pub struct DefaultEdgeOptions<D = ()> {
     pub label_bg_padding: Option<[f64; 2]>,
     pub label_bg_border_radius: Option<f64>,
     pub reconnectable: Option<Reconnectable>,
+    /// Look of the line.
+    #[cfg(feature = "gpui")]
+    pub style: Option<super::EdgeStyle>,
+    /// Look of the label's text. Lengths are in flow units, like in `label_bg_style`.
+    #[cfg(feature = "gpui")]
+    pub label_style: Option<gpui::StyleRefinement>,
+    #[cfg(feature = "gpui")]
+    pub label_bg_style: Option<gpui::StyleRefinement>,
 }
 
 // derived, this would need `D: Default`
@@ -114,6 +130,12 @@ impl<D> Default for DefaultEdgeOptions<D> {
             label_bg_padding: None,
             label_bg_border_radius: None,
             reconnectable: None,
+            #[cfg(feature = "gpui")]
+            style: None,
+            #[cfg(feature = "gpui")]
+            label_style: None,
+            #[cfg(feature = "gpui")]
+            label_bg_style: None,
         }
     }
 }
@@ -138,6 +160,12 @@ impl<D: Clone> DefaultEdgeOptions<D> {
             label_bg_padding: edge.label_bg_padding.or(self.label_bg_padding),
             label_bg_border_radius: edge.label_bg_border_radius.or(self.label_bg_border_radius),
             reconnectable: edge.reconnectable.or(self.reconnectable),
+            #[cfg(feature = "gpui")]
+            style: edge.style.or_else(|| self.style.clone()),
+            #[cfg(feature = "gpui")]
+            label_style: edge.label_style.or_else(|| self.label_style.clone()),
+            #[cfg(feature = "gpui")]
+            label_bg_style: edge.label_bg_style.or_else(|| self.label_bg_style.clone()),
             ..edge
         }
     }

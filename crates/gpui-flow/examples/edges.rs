@@ -11,7 +11,7 @@ use gpui::{
 };
 use gpui_flow::{
     BaseEdge, ConnectionLineType, Edge, EdgeLabelRenderer, EdgeMarker, EdgeMarkerType, EdgeProps,
-    EdgeText, FlowEvent, MarkerType, Node, ReactFlow, ReactFlowProps, XYPosition, get_edge_path,
+    FlowEvent, MarkerType, Node, ReactFlow, ReactFlowProps, XYPosition, get_edge_path,
     reconnect_edge,
 };
 
@@ -43,22 +43,8 @@ fn marker(r#type: MarkerType, color: Option<&str>, size: f64) -> Option<EdgeMark
     }))
 }
 
-/// `CustomEdge2` upstream: an own style for the label.
-fn styled_label(props: &EdgeProps<()>) -> BaseEdge {
-    let path = get_edge_path(ConnectionLineType::Bezier, props.position);
-    BaseEdge {
-        label: EdgeText::from_edge(&props.edge, &path).map(|text| EdgeText {
-            label_style: StyleRefinement::default().text_color(rgb(0xffffff)),
-            label_bg_style: StyleRefinement::default().bg(rgb(0xff0000)),
-            ..text
-        }),
-        marker_end: props.edge.marker_end.clone(),
-        ..BaseEdge::new(path)
-    }
-}
-
 /// An edge with a button.
-fn button_edge(props: &EdgeProps<()>) -> BaseEdge {
+fn button_edge(props: &EdgeProps<()>, _: &ReactFlow<SharedString>) -> BaseEdge {
     let path = get_edge_path(ConnectionLineType::SmoothStep, props.position);
     let id = props.edge.id.clone();
     let button = move |_: &mut Window, _: &mut App| {
@@ -124,7 +110,9 @@ impl Edges {
                 },
                 Edge {
                     marker_end: marker(Arrow, None, 25.0),
-                    ..edge("4", "7", "styled", "styled label")
+                    label_style: Some(StyleRefinement::default().text_color(rgb(0xffffff))),
+                    label_bg_style: Some(StyleRefinement::default().bg(rgb(0xff0000))),
+                    ..edge("4", "7", "default", "styled label")
                 },
                 Edge {
                     marker_end: marker(ArrowClosed, None, 25.0),
@@ -132,11 +120,7 @@ impl Edges {
                 },
                 edge("6", "9", "straight", "no marker"),
             ]),
-            edge_types: [
-                ("styled".to_string(), Rc::new(styled_label) as _),
-                ("button".to_string(), Rc::new(button_edge) as _),
-            ]
-            .into(),
+            edge_types: [("button".to_string(), Rc::new(button_edge) as _)].into(),
             edges_reconnectable: true,
             fit_view: true,
             ..ReactFlowProps::default()

@@ -21,6 +21,30 @@ pub enum PathCommand {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Path(pub Vec<PathCommand>);
 
+impl Path {
+    /// The path with all of its points moved, e.g. by an offset or a rotation.
+    pub fn map(&self, f: impl Fn(XYPosition) -> XYPosition) -> Self {
+        let commands = self.0.iter().map(|command| match *command {
+            PathCommand::MoveTo(to) => PathCommand::MoveTo(f(to)),
+            PathCommand::LineTo(to) => PathCommand::LineTo(f(to)),
+            PathCommand::QuadTo { control, to } => PathCommand::QuadTo {
+                control: f(control),
+                to: f(to),
+            },
+            PathCommand::CubicTo {
+                source_control,
+                target_control,
+                to,
+            } => PathCommand::CubicTo {
+                source_control: f(source_control),
+                target_control: f(target_control),
+                to: f(to),
+            },
+        });
+        Self(commands.collect())
+    }
+}
+
 impl fmt::Display for Path {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         for (index, command) in self.0.iter().enumerate() {

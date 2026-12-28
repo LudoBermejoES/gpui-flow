@@ -13,8 +13,8 @@ use gpui_flow_core::*;
 use web_time::Instant;
 
 use crate::{
-    BaseEdge, ConnectableHandles, DragItems, Edge, EdgeData, EdgeProps, EdgeText, FlowEvent,
-    HandleRef, Node, NodeData, PanZoom, ReactFlowProps, TransitionOptions,
+    BaseEdge, ConnectableHandles, ConnectionLineProps, DragItems, Edge, EdgeData, EdgeProps,
+    FlowEvent, HandleRef, Node, NodeData, PanZoom, ReactFlowProps, TransitionOptions,
     canvas::FlowCanvas,
     edges::{built_in_type, get_edge_path},
     interaction::{Gesture, Press},
@@ -212,20 +212,44 @@ impl<N: NodeData, E: EdgeData> ReactFlow<N, E> {
         let position = self.edge_position(edge)?;
         let edge_type = edge.r#type.as_deref().unwrap_or("default");
         Some(match self.props.edge_types.get(edge_type) {
-            Some(renderer) => renderer(&EdgeProps {
-                edge: edge.clone(),
-                position,
-                selected: edge.selected == Some(true),
-            }),
+            Some(renderer) => {
+                let props = EdgeProps {
+                    edge: edge.clone(),
+                    position,
+                    selected: edge.selected == Some(true),
+                };
+                renderer(&props, self)
+            }
             None => {
                 let line_type = built_in_type(edge_type).unwrap_or_default();
-                let path = get_edge_path(line_type, position);
-                BaseEdge {
-                    marker_start: edge.marker_start.clone(),
-                    marker_end: edge.marker_end.clone(),
-                    label: EdgeText::from_edge(edge, &path),
-                    ..BaseEdge::new(path)
-                }
+                BaseEdge::from_edge(edge, get_edge_path(line_type, position))
+            }
+        })
+    }
+
+    /// The line of the connection that is being dragged, `ConnectionLine` upstream.
+    pub(crate) fn connection_line(&self) -> Option<BaseEdge> {
+        let connection = self.connection()?;
+        let position = EdgePosition {
+            source_x: connection.from.x,
+            source_y: connection.from.y,
+            target_x: connection.to.x,
+            target_y: connection.to.y,
+            source_position: connection.from_position,
+            target_position: connection.to_position,
+        };
+        Some(match &self.props.connection_line_component {
+            Some(component) => {
+                let props = ConnectionLineProps {
+                    position,
+                    is_valid: connection.is_valid,
+                    connection,
+                };
+                component(&props, self)
+            }
+            None => {
+                let path = get_edge_path(self.props.connection_line_type, position);
+                BaseEdge::new(path).with_style(&self.props.connection_line_style)
             }
         })
     }
@@ -764,11 +788,12 @@ fn select_changes<C>(
 
 impl<N: NodeData, E: EdgeData> Render for ReactFlow<N, E> {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div()
+        let mut pane = div()
             .size_full()
             .overflow_hidden()
-            .bg(self.props.theme.background)
-            .track_focus(&self.focus_handle)
+            .bg(self.props.theme.background);
+        pane.style().refine(&self.props.style);
+        pane.track_focus(&self.focus_handle)
             .key_context("ReactFlow")
             .on_key_down(cx.listener(Self::on_key_down))
             .on_key_up(cx.listener(Self::on_key_up))

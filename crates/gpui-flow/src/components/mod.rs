@@ -9,6 +9,7 @@ mod minimap;
 mod panel;
 mod resizer;
 mod toolbar;
+mod viewport_portal;
 
 pub use background::{Background, BackgroundVariant};
 pub use controls::{ControlButton, Controls, Orientation};
@@ -16,3 +17,4 @@ pub use minimap::{MiniMap, MiniMapNodeProps, MiniMapNodeRenderer, NodeColor};
 pub use panel::Panel;
 pub use resizer::{NodeResizeControl, NodeResizer, OnResize, OnResizeParams, ShouldResize};
 pub use toolbar::{EdgeToolbar, NodeToolbar};
+pub use viewport_portal::ViewportPortal;

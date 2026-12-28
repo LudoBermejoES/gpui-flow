@@ -44,6 +44,30 @@ fn main() {
 }
 ```
 
+## Your own look
+
+Everything the flow draws can be restyled or replaced. What you leave alone keeps the look of React Flow. The [custom look example](crates/gpui-flow/examples/custom.rs) uses most of it.
+
+[![The custom look example](docs/custom.png)](https://alexnguyen03.github.io/gpui-flow/?example=custom)
+
+| What | Restyle it | Replace it |
+|---|---|---|
+| All colors | `ReactFlowProps::theme` | |
+| Pane | `style`, `cursors` | `layers` below, between and above nodes and edges |
+| One node | `Node::new(..).bg(color).rounded_lg()`, any method of `gpui::Styled` | `node_types` |
+| All nodes of a built-in type | `node_types` with `BuiltInNode` | `node_types` with the name of the type |
+| Handles | any method of `gpui::Styled`, `BuiltInNode::handle_style` | their children, e.g. an icon |
+| Edges | `Edge::style`: color, width, dashes, line cap | `edge_types`, with `BaseEdge::painter` to paint the line yourself |
+| Edge labels | `label_style`, `label_bg_style` | `BaseEdge::label_renderers` |
+| Markers | `EdgeMarker` | `ReactFlowProps::markers` and `EdgeMarkerType::Custom` |
+| Connection line | `connection_line_style` | `connection_line_component` |
+| Selection | `selection_style`, `nodes_selection_style` | a layer that reads `user_selection_rect()` and `nodes_selection_bounds()` |
+| `Controls` | any method of `gpui::Styled`, `button_style`, `tooltip` | `buttons`, or a `Panel` of your own |
+| `MiniMap` | any method of `gpui::Styled`, color fields | `node_component` |
+| `NodeResizer` | `handle_style`, `line_style` | `NodeResizeControl` with children |
+
+Renderers of nodes and edges, and the connection line, can read the flow. A node can for example turn green while a connection ends on it.
+
 ## Crates
 
 - `crates/gpui-flow-core`: the UI independent part (types, changesets, graph helpers, edge paths, sub flows), ported from `packages/system` of xyflow (`@xyflow/system` 1.0.2, commit `69efc8e`).
@@ -63,6 +87,7 @@ fn main() {
 ```sh
 cargo run -p gpui-flow --example basic
 cargo run -p gpui-flow --example components
+cargo run -p gpui-flow --example custom
 cargo run -p gpui-flow --example edges
 cargo run -p gpui-flow --example erd
 cargo run -p gpui-flow --example flowchart
@@ -76,11 +101,13 @@ The same examples run in the browser at <https://alexnguyen03.github.io/gpui-flo
 - `on*` callbacks are `FlowEvent`s, listen with `cx.subscribe`. The methods of `useReactFlow()` are on the entity.
 - For a controlled viewport, set `ReactFlowProps::viewport` and write `FlowEvent::ViewportChange` back to it while handling the event. The next change starts from what you wrote, also when you rejected or limited the last one.
 - gpui cannot scale an element tree, so nodes render at the current zoom. In a custom node, use lengths in rem or `NodeProps::px`.
+- `style` of a node is a gpui `StyleRefinement` whose pixels are flow units. The built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for.
+- A connection line component returns a `BaseEdge`, like a custom edge.
 - `nodrag`, `nopan` and `nowheel` are `.occlude()` on the element.
 - `dragHandle` is a name instead of a CSS selector. Add `NodeProps::drag_handle(name)` as a child to the elements a node can be dragged by.
 - `onBeforeDelete` returns a gpui `Task` with an `OnBeforeDeleteResult`.
-- `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar` and `NodeResizer` are not children of the flow or of a node. They go into `ReactFlowProps::layers`, and the toolbars and the resizer take an id.
-- A custom edge returns a `BaseEdge`. Its `label` is the `EdgeText`, and its `label_renderers` replace `<EdgeLabelRenderer>`. Marker colors are hex strings (`#ff0072`), and markers with a custom SVG id are not drawn.
+- `Background`, `Controls`, `MiniMap`, `Panel`, `NodeToolbar`, `EdgeToolbar`, `NodeResizer` and `ViewportPortal` are not children of the flow or of a node. They go into `ReactFlowProps::layers`, and the toolbars and the resizer take an id.
+- A custom edge returns a `BaseEdge`. Its `label` is the `EdgeText`, and its `label_renderers` replace `<EdgeLabelRenderer>`. Its `painter` paints the line itself. Marker colors are hex strings (`#ff0072`). A marker with a custom id is a `CustomMarker` in `ReactFlowProps::markers` instead of an SVG `<marker>`.
 - Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`. The original looks for an `onReconnect` handler instead, a `FlowEvent` cannot tell whether anyone listens.
 
 Not ported yet: focus and tab order of single nodes and edges, touch. [docs/api-parity.md](docs/api-parity.md) lists every API.
