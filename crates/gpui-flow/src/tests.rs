@@ -12,6 +12,7 @@ mod middleware;
 mod observe;
 mod options;
 mod promises;
+mod proofs;
 mod reconnect;
 mod style;
 mod touch;

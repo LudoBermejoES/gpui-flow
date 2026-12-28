@@ -1,8 +1,9 @@
 // Lists what xyflow has, with what the port did with it. Running again keeps the statuses.
 //   docs/api-ledger.tsv   props, fields, methods, hooks and exports, read from its types
 //   docs/test-ledger.tsv  unit tests and end-to-end tests of React Flow
-// A status is `pending`, `exists:<Rust name>` (in the port, nothing compares it with xyflow yet),
-// `ported:<file>::<test fn>`, `recorded:<case file>` or `n/a:<reason>`.
+// A status is `ported:<file>::<test fn>`, `recorded:<case file>` or `n/a:<reason>`, with a test or
+// a recording that fails if the port ignores the row. A new row starts as `pending`, which
+// `cargo test` refuses.
 // Usage: node tools/ledger.mjs [xyflow checkout]   (default .ref/xyflow of the main checkout, installed and built)
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -13,7 +14,7 @@ import { reference } from './reference.mjs'
 const ref = process.argv[2] ? resolve(process.argv[2]) : reference()
 const ts = createRequire(join(ref, 'package.json'))('typescript')
 
-function write(file, header, rows, statusOf = () => 'pending') {
+function write(file, header, rows) {
   const old = new Map()
   if (existsSync(file)) {
     for (const line of readFileSync(file, 'utf8').trimEnd().split('\n').slice(1)) {
@@ -25,12 +26,12 @@ function write(file, header, rows, statusOf = () => 'pending') {
   const lines = rows
     .map(row => row.join('\t'))
     .sort()
-    .map(key => `${key}\t${old.get(key)?.shift() ?? statusOf(key.split('\t'))}`)
+    .map(key => `${key}\t${old.get(key)?.shift() ?? 'pending'}`)
   const lost = [...old].flatMap(([key, statuses]) => statuses.filter(s => s !== 'pending').map(s => `${key}\t${s}`))
   if (lost.length) throw new Error(`${file}: xyflow no longer has these rows:\n${lost.join('\n')}`)
   writeFileSync(file, [[...header, 'status'].join('\t'), ...lines].join('\n') + '\n')
   const count = kind => lines.filter(line => line.split('\t').at(-1).split(':')[0] === kind).length
-  console.log(file, lines.length, 'rows:', ['pending', 'exists', 'ported', 'recorded', 'n/a'].map(k => `${count(k)} ${k}`).join(', '))
+  console.log(file, lines.length, 'rows:', ['pending', 'ported', 'recorded', 'n/a'].map(k => `${count(k)} ${k}`).join(', '))
 }
 
 // --- API

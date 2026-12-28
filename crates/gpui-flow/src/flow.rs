@@ -54,6 +54,8 @@ pub(crate) enum RenderedItem {
     Edge {
         id: String,
         path: EdgePath,
+        /// [`BaseEdge::interaction_width`], else that of the edge with its defaults.
+        interaction_width: Option<f64>,
         /// Bounds of the label background in flow coordinates, it belongs to the edge.
         label: Option<Rect>,
     },
@@ -261,6 +263,13 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         option: impl Fn(&DefaultEdgeOptions<E>) -> Option<T>,
     ) -> Option<T> {
         self.props.default_edge_options.as_ref().and_then(option)
+    }
+
+    /// That of the rendered edge, else of the edge with its defaults.
+    pub(crate) fn interaction_width(&self, base: &BaseEdge, edge: &Edge<E>) -> Option<f64> {
+        base.interaction_width
+            .or(edge.interaction_width)
+            .or(self.edge_default(|options| options.interaction_width))
     }
 
     pub(crate) fn edge_position(&self, edge: &Edge<E>) -> Option<EdgePosition> {

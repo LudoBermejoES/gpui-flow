@@ -90,13 +90,16 @@ fn default_edge_options_apply_to_new_and_existing_edges(cx: &mut TestAppContext)
     test.drag(at(50.0, 50.0), at(250.0, 400.0), Modifiers::shift());
     assert_eq!(test.selected(), ["a", "b"], "the edge is not selectable");
 
+    // drops the selection box, which lies over the edge
+    test.click(at(700.0, 50.0), NONE);
+    let target = |test: &mut Test| test.read(|flow| flow.target_at(XYPosition::new(150.0, 220.0)));
+    assert_eq!(target(&mut test), Target::Edge("a-b".into()));
     test.update(|flow, cx| {
         let options = flow.props.default_edge_options.as_mut().unwrap();
         options.hidden = Some(true);
         cx.notify();
     });
-    let target = test.read(|flow| flow.target_at(XYPosition::new(150.0, 220.0)));
-    assert_ne!(target, Target::Edge("a-b".into()));
+    assert_eq!(target(&mut test), Target::Pane);
 }
 
 #[gpui::test]

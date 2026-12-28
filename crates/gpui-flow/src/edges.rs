@@ -13,7 +13,7 @@ use gpui_flow_core::{
     get_bezier_path, get_smooth_step_path, get_straight_path,
 };
 
-use crate::{Edge, FlowTheme, style::scaled};
+use crate::{Edge, EdgeData, FlowProps, FlowTheme, NodeData, style::scaled};
 
 /// Props of an edge renderer, see `edge_types`. Positions are in flow coordinates.
 pub struct EdgeProps<E> {
@@ -45,6 +45,10 @@ pub struct BaseEdge {
     /// Lengths of dashes and gaps in turn, in flow units.
     pub stroke_dasharray: Option<Vec<f64>>,
     pub stroke_linecap: LineCap,
+    /// Width of the area that takes clicks, in flow units. `None` is that of the edge or of
+    /// `default_edge_options`, then 20. xyflow's `BaseEdge` instead takes 20 unless a custom edge
+    /// passes the width on.
+    pub interaction_width: Option<f64>,
     /// Paints the line instead of the flow, e.g. for two lines side by side. Clicks still go by
     /// `path`.
     pub painter: Option<EdgePainter>,
@@ -65,6 +69,7 @@ impl BaseEdge {
             stroke_width: 1.0,
             stroke_dasharray: None,
             stroke_linecap: LineCap::Butt,
+            interaction_width: None,
             painter: None,
             marker_start: None,
             marker_end: None,
@@ -645,11 +650,69 @@ fn marker_shape(
     (scale > 0.0).then(|| (points, marker.stroke_width.unwrap_or(1.0) * scale))
 }
 
+impl PathEnd {
+    fn marker(self, base: &BaseEdge) -> Option<&EdgeMarkerType> {
+        match self {
+            Self::Start => base.marker_start.as_ref(),
+            Self::End => base.marker_end.as_ref(),
+        }
+    }
+}
+
 /// How a flow paints markers, from its props.
 pub(crate) struct Markers {
     pub custom: Rc<HashMap<String, CustomMarker>>,
     pub default_color: Option<Hsla>,
     pub theme: FlowTheme,
+}
+
+impl Markers {
+    pub(crate) fn of<N: NodeData, E: EdgeData>(props: &FlowProps<N, E>) -> Self {
+        Self {
+            custom: props.markers.clone(),
+            default_color: props.default_marker_color,
+            theme: props.theme,
+        }
+    }
+}
+
+/// A built-in marker as it is painted.
+pub(crate) struct MarkerLook {
+    /// In flow coordinates.
+    pub points: [XYPosition; 3],
+    /// Of its line, in flow units.
+    pub width: f64,
+    pub color: Hsla,
+    pub closed: bool,
+}
+
+/// `None` if that end has no built-in marker.
+pub(crate) fn marker_look(
+    base: &BaseEdge,
+    edge_color: Hsla,
+    end: PathEnd,
+    markers: &Markers,
+) -> Option<MarkerLook> {
+    let Some(EdgeMarkerType::Marker(marker)) = end.marker(base) else {
+        return None;
+    };
+    let (points, width) = marker_shape(&base.path.path, end, marker, base.stroke_width)?;
+    let color = match marker.color.as_deref() {
+        Some(color) => match gpui::Rgba::try_from(color) {
+            Ok(color) => color.into(),
+            Err(error) => {
+                log::warn!("invalid marker color {color:?}: {error}");
+                markers.theme.edge
+            }
+        },
+        None => markers.default_color.unwrap_or(edge_color),
+    };
+    Some(MarkerLook {
+        points,
+        width,
+        color,
+        closed: marker.r#type == MarkerType::ArrowClosed,
+    })
 }
 
 /// Paints the marker at an end of an edge.
@@ -662,38 +725,24 @@ pub(crate) fn paint_marker(
     viewport: Viewport,
     window: &mut Window,
 ) {
-    let marker = match end {
-        PathEnd::Start => &base.marker_start,
-        PathEnd::End => &base.marker_end,
-    };
-    let marker = match marker {
-        None => return,
-        Some(EdgeMarkerType::Marker(marker)) => marker,
-        Some(EdgeMarkerType::Custom(id)) => {
-            if let Some(marker) = markers.custom.get(id)
-                && let Some(at) = path_end(&base.path.path, end)
-            {
-                paint_custom_marker(marker, at, end, edge_color, origin, viewport, window);
-            }
-            return;
+    if let Some(EdgeMarkerType::Custom(id)) = end.marker(base) {
+        if let Some(marker) = markers.custom.get(id)
+            && let Some(at) = path_end(&base.path.path, end)
+        {
+            paint_custom_marker(marker, at, end, edge_color, origin, viewport, window);
         }
-    };
-    let Some((points, width)) = marker_shape(&base.path.path, end, marker, base.stroke_width)
+        return;
+    }
+    let Some(MarkerLook {
+        points,
+        width,
+        color,
+        closed,
+    }) = marker_look(base, edge_color, end, markers)
     else {
         return;
     };
-    let color = match marker.color.as_deref() {
-        Some(color) => match gpui::Rgba::try_from(color) {
-            Ok(color) => color.into(),
-            Err(error) => {
-                log::warn!("invalid marker color {color:?}: {error}");
-                markers.theme.edge
-            }
-        },
-        None => markers.default_color.unwrap_or(edge_color),
-    };
     let points = points.map(|position| to_window(position, origin, viewport));
-    let closed = marker.r#type == MarkerType::ArrowClosed;
     let draw = |mut builder: PathBuilder, window: &mut Window| {
         builder.move_to(points[0]);
         builder.line_to(points[1]);

@@ -339,6 +339,8 @@ fn controls_lock_the_flow_and_disable_zoom(cx: &mut TestAppContext) {
     assert_eq!((zooms_out.get(), test.viewport().zoom), (0, 0.5));
     test.click(button(0.0), NONE);
     assert_eq!(zooms.get(), 1);
+    test.click(button(1.0), NONE);
+    assert_eq!(zooms_out.get(), 1);
 }
 
 /// `fits the view`: `b` starts outside of the pane.

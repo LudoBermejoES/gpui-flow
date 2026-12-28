@@ -208,7 +208,8 @@ fn controls_take_styles(cx: &mut TestAppContext) {
     };
     let mut test = Test::new(props, cx);
     // four buttons without a margin, the second one zooms out
-    test.click(at(38.0, 600.0 - 160.0 + 42.0), NONE);
+    // without the margin they start at the border of the pane
+    test.click(at(5.0, 600.0 - 160.0 + 42.0), NONE);
     assert!((test.viewport().zoom - 1.0 / 1.2).abs() < 1e-9);
 }
 

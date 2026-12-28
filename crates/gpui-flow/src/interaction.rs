@@ -179,7 +179,12 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                         return Target::Node(id.clone());
                     }
                 }
-                RenderedItem::Edge { id, path, label } => {
+                RenderedItem::Edge {
+                    id,
+                    path,
+                    interaction_width,
+                    label,
+                } => {
                     let edge = self.edge_lookup.get(id);
                     if let Some(end) = edge.and_then(|edge| self.edge_anchor_at(edge, flow)) {
                         return Target::EdgeAnchor {
@@ -187,10 +192,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                             end,
                         };
                     }
-                    let width = edge
-                        .and_then(|edge| edge.interaction_width)
-                        .or(self.edge_default(|options| options.interaction_width))
-                        .unwrap_or(20.0);
+                    let width = interaction_width.unwrap_or(20.0);
                     if label.is_some_and(|label| contains(label, flow))
                         || crate::edges::distance_to_path(path, flow) <= width / 2.0
                     {
