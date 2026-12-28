@@ -92,7 +92,7 @@ Listen with `cx.subscribe(&flow, ..)`; each handler is a variant of `FlowEvent`.
 | `ReactFlowInstance` | `Flow` |
 |---|---|
 | `getNodes`, `getEdges` | `nodes`, `edges` |
-| `setNodes`, `setEdges`, `addNodes`, `addEdges` | `set_nodes`, `set_edges`, `add_nodes`, `add_edges` |
+| `setNodes`, `setEdges`, `addNodes`, `addEdges` | `set_nodes`, `set_edges`, `add_nodes`, `add_edges`; [what they report differs](../README.md#differences-from-react-flow) |
 | `getNode`, `getInternalNode` | `node_lookup().get(id)`, the node itself is in `internals.user_node` |
 | `getEdge` | `edge_lookup().get(id)` |
 | `updateNode`, `updateNodeData` | `update_node`, `update_node_data` with a closure; `replace_node`, `replace_node_data` for `replace: true` |
@@ -121,7 +121,7 @@ The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionO
 | `useNodes`, `useEdges` | `nodes()`, `edges()` |
 | `useNode`, `useInternalNode`, `useInternalNodes` | `node_lookup()` |
 | `useEdge` | `edge_lookup()` |
-| `useNodesState`, `useEdgesState` | `default_nodes` and `default_edges`, or your own list: apply the `Vec` of `NodesChange` with `NodeChangeset::new(changes.clone()).apply_to(&nodes)` (edges: `EdgeChangeset`) and hand the result to `set_nodes` |
+| `useNodesState`, `useEdgesState` | `default_nodes` and `default_edges`, or your own list: apply the `Vec` of `NodesChange` with `NodeChangeset::new(changes.clone()).apply_to(&nodes)` (edges: `EdgeChangeset`) and hand the result to `set_nodes` (edges: `set_edges`) |
 | `useNodesData`, `useEdgesData` | `get_nodes_data`, `get_edges_data`; `Flow::observe_nodes_data`, `Flow::observe_edges_data` |
 | `useNodeConnections` | `get_node_connections`, `Flow::observe_node_connections` |
 | `useNodesInitialized` | `nodes_initialized(include_hidden)` |
@@ -130,7 +130,7 @@ The options of a transition (`duration`, `ease`, `interpolate`) are `TransitionO
 | `useOnSelectionChange` | `SelectionChange` |
 | `useConnection` | `connection()` |
 | `useNodeId` | `NodeProps::id` |
-| `useUpdateNodeInternals` | `update_node_internals(ids)` |
+| `useUpdateNodeInternals` | `update_node_internals(ids)`; needed also when a custom node changes its size without a change to its `Node` |
 | `experimental_useOnNodesChangeMiddleware`, `experimental_useOnEdgesChangeMiddleware` | `FlowProps::on_nodes_change_middleware`, `FlowProps::on_edges_change_middleware` |
 | `useKeyPress` | none, use actions and key bindings of gpui; `KeyMatcher` matches key codes |
 | `useReactFlowStoreApi`, `useNodesStore`, `useEdgesStore`, `useViewportStore`, `useConnectionStore`, `useSelectionStore`, `useOptionsStore`, `useShallow`, `useEqualSelector` | none, read the `Flow` entity |
@@ -163,11 +163,11 @@ Same names in `snake_case`: `id`, `position`, `data`, `type`, `sourcePosition`, 
 
 ### `Edge`, `DefaultEdgeOptions`, `EdgeMarker`
 
-`DefaultEdgeOptions` has all of these except `id`, `source`, `target`, `sourceHandle`, `targetHandle` and `selected`.
+`DefaultEdgeOptions` has all of these except `id`, `source`, `target`, `sourceHandle`, `targetHandle` and `selected`. Its `data` does not reach existing edges.
 
 Same names in `snake_case`: `id`, `type`, `source`, `target`, `sourceHandle`, `targetHandle`, `animated`, `hidden`, `deletable`, `selectable`, `selected`, `focusable`, `reconnectable`, `data`, `zIndex`, `style`, `interactionWidth`, `ariaLabel`, `ariaRole`, `markerStart`, `markerEnd`, `pathOptions`, `label`, `labelStyle`, `labelShowBg`, `labelBgStyle`, `labelBgPadding`, `labelBgBorderRadius`. `style` is an `EdgeStyle`, the label styles are a gpui `StyleRefinement`. `label` is a `String`; an element goes into `BaseEdge::label_renderers` of a custom edge.
 
-`className` and `domAttributes`: none.
+`className` and `domAttributes`: none, JSON keeps them.
 
 `EdgeMarker` has the same fields: `type`, `color`, `width`, `height`, `markerUnits`, `orient`, `strokeWidth`.
 
@@ -232,13 +232,13 @@ Props are fields of the same name in `snake_case`, set with `Background { gap: [
 | `MiniMap` | `nodeColor`, `nodeStrokeColor`, `nodeBorderRadius`, `nodeStrokeWidth`, `nodeComponent`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `position`, `onClick`, `onNodeClick`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `ariaLabel` | `width`, `height`: numbers. `nodeColor`, `nodeStrokeColor`: only a function, no string. `style`: `Styled`. `nodeClassName`: none |
 | `Panel` | | `position`: the argument of `Panel::new` |
 
-`MiniMap::node_component` gets `MiniMapNodeProps`: `borderRadius`, `color`, `selected`, `strokeColor` and `strokeWidth` are its fields; `x`, `y`, `width` and `height` are `bounds`, in window pixels; `id` and `style` are in `node`; `onClick` is `MiniMap::on_node_click`; `className` and `shapeRendering`: none.
+`MiniMap::node_component` returns no element: it paints the node with the `Window`. It gets `MiniMapNodeProps`: `borderRadius`, `color`, `selected`, `strokeColor` and `strokeWidth` are its fields; `x`, `y`, `width` and `height` are `bounds`, in window pixels; `id` and `style` are in `node`; `onClick` is `MiniMap::on_node_click`; `className` and `shapeRendering`: none.
 
 ### `NodeResizer`, `NodeResizeControl`, `NodeToolbar`, `EdgeToolbar`
 
 | Component | Fields | Other |
 |---|---|---|
 | `NodeResizer` | `isVisible`, `color`, `handleStyle`, `lineStyle`, `keepAspectRatio`, `autoScale`, `shouldResize`, `onResizeStart`, `onResize`, `onResizeEnd` | `nodeId`: the argument of `new`. `minWidth`, `minHeight`, `maxWidth`, `maxHeight`: `boundaries`. `handleClassName`, `lineClassName`: none |
-| `NodeResizeControl` | `position`, `variant`, `resizeDirection`, `color`, `keepAspectRatio`, `autoScale`, `shouldResize`, `onResizeStart`, `onResize`, `onResizeEnd` | `nodeId`, the sizes: as `NodeResizer`. `children`: `.child(..)`. `style`: `Styled`. `className`: none |
+| `NodeResizeControl` | `position`, `variant`, `resizeDirection`, `color`, `keepAspectRatio`, `autoScale`, `shouldResize`, `onResizeStart`, `onResize`, `onResizeEnd` | `nodeId`, the sizes: as `NodeResizer`. `children`: `.child(..)`. `style`: `Styled`. `className`: none. `position` does not follow `variant`: set a side for a line |
 | `NodeToolbar` | `isVisible`, `position`, `offset`, `align` | `nodeId`: the argument of `new`. Children: `.child(..)` |
 | `EdgeToolbar` | `isVisible`, `alignX`, `alignY` | `edgeId`: the argument of `new`. `x`, `y`: `at`. `children`: `.child(..)` |

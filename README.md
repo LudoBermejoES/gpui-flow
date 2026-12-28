@@ -143,18 +143,25 @@ Two ledgers list what xyflow 13.1.0 has and what proves it here:
 Props and defaults:
 
 - Edges can only be reconnected with `edges_reconnectable: true` or `Edge::reconnectable`. In React Flow an `onReconnect` handler is enough.
-- Markers have the color of their edge, unless they or `default_marker_color` set one; in React Flow they are `#b1b1b7`. Marker colors are hex strings. A marker with a custom id is a `CustomMarker` in `FlowProps::markers`, and an unknown id is reported as error 009.
+- Markers have the color of their edge, unless they or `default_marker_color` set one; in React Flow they are `#b1b1b7`. `EdgeMarker::color` is a hex string, `default_marker_color` an `Hsla`. `EdgeMarker::orient` reads `auto`, `auto-start-reverse` and degrees; another CSS angle unit counts as 0. A marker with a custom id is a `CustomMarker` in `FlowProps::markers`, and an unknown id is reported as error 009.
 - The "React Flow" attribution is off by default. `attribution_position: Some(PanelPosition::BottomRight)` shows it where React Flow does.
 - `BaseEdge::interaction_width` of a custom edge falls back to the width of the edge, then of `default_edge_options`, then 20. In React Flow it is 20 unless the custom edge passes the width on.
+- The `data` of `default_edge_options` only gets into the edges that connecting creates and that `DefaultEdgeOptions::new_edge` makes. Existing edges keep their data; in React Flow an edge without `data` gets the default.
 - There are no CSS classes. `style` of a node is a gpui `StyleRefinement` whose pixels are flow units: the built-in types apply it, a custom node applies `NodeProps::style()` to the element it is meant for. `style` and `className` in JSON are written back, not applied.
 - The flow does not follow the light or dark scheme by itself: the app sets `FlowProps::theme`.
 - Without a counterpart: `domAttributes` (JSON keeps them), `connectionLineContainerStyle`, `width` and `height` for server rendering, and CSS length strings for the size of the minimap. `MiniMap::width` and `height` are numbers.
 - The `label` of an edge is a `String`, not an element. A custom edge adds elements with `BaseEdge::label_renderers`.
 - The fit of `FlowProps::fit_view` and of the button of `Controls` is never animated: their `fit_view_options` have no `duration`, `ease` or `interpolate`. To animate, pass `TransitionOptions` to `Flow::fit_view`.
 - Nodes render at the current zoom, gpui cannot scale an element tree. In a custom node, use lengths in rem or `NodeProps::px`.
+- A custom node that changes its size or handles without a change to its `Node` keeps its old bounds and handles, so its edges stay in the old place, until the app calls `Flow::update_node_internals`. React Flow measures it again by itself.
+- `EdgeToolbar`, in the `Foreground` layer, is always above the nodes. In React Flow it has the z-index of its edge, so nodes on the same level stay above it.
+- `NodeResizeControl::new` sets `position` to `BottomRight` whatever the `variant`: set a side such as `Right` with `variant: ResizeControlVariant::Line`. In React Flow the default position follows the variant.
+- `auto_pan_speed` is in pixels per 60th of a second, at any refresh rate. React Flow pans by `autoPanSpeed` every frame, so twice as fast at 120 Hz.
 
 Events and methods:
 
+- `set_nodes` and `set_edges` replace the list at once, also in a controlled flow, and report nothing. In React Flow `setNodes` calls `onNodesChange`, `setEdges` calls `onEdgesChange` in a controlled flow, and there the owner applies the changes.
+- `add_edges` and `update_edge` report `EdgesChange` also in an uncontrolled flow, where React Flow reports nothing.
 - A `FlowEvent` carries no mouse, touch or wheel event: the events of nodes, edges and the pane, like `NodeContextMenu`, `PaneClick` or `PaneScroll`, have no position, button, modifiers or wheel delta. `ConnectEnd` and `ReconnectEnd` have the `pointer` of their state. A listener that has the window, from `cx.subscribe_in`, reads `window.mouse_position()` and `window.modifiers()`.
 - `Connect` and `Handle::on_connect` get the connection without `default_edge_options`.
 - `ClickConnectEnd` holds `None`, where React Flow hands out a state with every field null.
@@ -188,7 +195,7 @@ Touch, which is only tested with simulated input:
 - One finger drags nodes, connects, pans, resizes and moves the minimap; with the selection key, or with `pan_on_drag` off and `selection_on_drag` on, it draws a selection box.
 - The key props (`delete_key_code` and the four others) take a `KeyCode`: a key with the name of the DOM (`"Backspace"`, `"Meta"`), a combination (`"Meta+a"`) or a list of which one is enough; an empty one turns the behaviour off.
 - Tab and Shift+Tab stop at each node and edge. `FlowProps::nodes_focusable`, `edges_focusable` and the `focusable` field of a node or edge control those stops. With `only_render_visible_elements`, only drawn elements take the focus. A node that the keyboard focuses wholly outside the view is centred, unless `auto_pan_on_node_focus` is off; as in React Flow, a child node is centred by its position in the parent.
-- A screen reader gets the roles, names and descriptions of React Flow. `FlowProps::aria_label_config` replaces the texts; `aria_label` and `aria_role` (a name of ARIA like `"button"`) are on nodes, edges and `DefaultEdgeOptions`. The name of an edge is an `Option<Option<String>>`: `Some(None)` gives it none.
+- A screen reader gets the roles, names and descriptions of React Flow. `FlowProps::aria_label_config` replaces the texts; `aria_label` and `aria_role` (a name of ARIA like `"button"`; an unknown name, `none` and `presentation` count as not set, where React Flow puts any role on the element) are on nodes, edges and `DefaultEdgeOptions`. The name of an edge is an `Option<Option<String>>`: `Some(None)` gives it none.
 - What happens in a flow is reported as `FlowEvent`s, listen with `cx.subscribe`. The methods to read and change a flow are on the entity.
 - `FlowEvent` is `#[non_exhaustive]`, match it with a `_` arm.
 - `Handle::is_valid_connection` replaces the validator of the flow and `Handle::on_connect` runs after `FlowEvent::Connect`. A drag takes those of the handle where it starts, two clicks those of the second handle, as React Flow does.
