@@ -3,8 +3,8 @@ use std::{rc::Rc, sync::Arc};
 use gpui::{
     AbsoluteLength, App, Bounds, Corners, DispatchPhase, Entity, Hitbox, HitboxBehavior, Hsla,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Role, ScrollDelta,
-    ScrollEvent, SharedString, StyleRefinement, Window, canvas, div, fill, point, prelude::*, px,
-    size,
+    ScrollEvent, ScrollSource, SharedString, StyleRefinement, TouchDragEvent, TouchPhase, Window,
+    canvas, div, fill, point, prelude::*, px, size,
 };
 use gpui_flow_core::{
     InternalNodeBase, MiniMapView, PanelPosition, Rect, XYPosition, get_internal_nodes_bounds,
@@ -13,7 +13,8 @@ use gpui_flow_core::{
 
 use super::Panel;
 use crate::{
-    EdgeData, Flow, Node, NodeData, TransitionOptions, WheelUnit, handle::node_rect, wheel_delta,
+    EdgeData, Flow, Node, NodeData, TransitionOptions, WheelUnit, handle::node_rect,
+    interaction::past_slop, wheel_delta,
 };
 
 /// Color of a node on the minimap, `None` for the default.
@@ -222,9 +223,36 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
     }
 
     fn listen(self, hitbox: Hitbox, press: Entity<Option<Press>>, window: &mut Window) {
-        let bounds = hitbox.bounds;
         let this = Rc::new(self);
 
+        // a finger does what the left button does
+        window.on_mouse_event({
+            let (this, hitbox, press) = (this.clone(), hitbox.clone(), press.clone());
+            move |event: &TouchDragEvent, phase, window, cx| match event.phase {
+                TouchPhase::Started => {
+                    if phase == DispatchPhase::Bubble
+                        && !window.default_prevented()
+                        && hitbox.is_hovered(window)
+                    {
+                        window.prevent_default();
+                        press.write(cx, Some(Press::at(event.position)));
+                    }
+                }
+                _ if phase != DispatchPhase::Capture => {}
+                TouchPhase::Moved => {
+                    let held = press
+                        .read(cx)
+                        .is_some_and(|p| !p.moved && !past_slop(p.last, event.position));
+                    if !held {
+                        this.pan(&press, event.position, cx);
+                    }
+                }
+                TouchPhase::Ended => {
+                    this.release(&press, event.position, &hitbox, window, cx);
+                }
+                TouchPhase::Cancelled => press.write(cx, None),
+            }
+        });
         window.on_mouse_event({
             let (hitbox, press) = (hitbox.clone(), press.clone());
             move |event: &MouseDownEvent, phase, window, cx| {
@@ -232,13 +260,7 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
                     && event.button == MouseButton::Left
                     && hitbox.is_hovered(window)
                 {
-                    press.write(
-                        cx,
-                        Some(Press {
-                            last: event.position,
-                            moved: false,
-                        }),
-                    );
+                    press.write(cx, Some(Press::at(event.position)));
                 }
             }
         });
@@ -246,48 +268,28 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
         window.on_mouse_event({
             let (this, press) = (this.clone(), press.clone());
             move |event: &MouseMoveEvent, phase, _, cx| {
-                let Some(Press { last, .. }) = *press.read(cx) else {
-                    return;
-                };
-                if phase != DispatchPhase::Capture || event.position == last {
-                    return;
-                }
-                press.write(
-                    cx,
-                    Some(Press {
-                        last: event.position,
-                        moved: true,
-                    }),
-                );
-                if this.pannable {
-                    let delta = event.position - last;
-                    let delta = XYPosition::new(delta.x.as_f32().into(), delta.y.as_f32().into());
-                    let view_scale = this.view(cx).view_scale;
-                    this.flow.update(cx, |flow, cx| {
-                        let viewport =
-                            minimap_pan(flow.viewport(), delta, view_scale, this.inverse_pan);
-                        flow.set_viewport_constrained(viewport, cx);
-                    });
+                if phase == DispatchPhase::Capture
+                    && event.pressed_button == Some(MouseButton::Left)
+                {
+                    this.pan(&press, event.position, cx);
                 }
             }
         });
         window.on_mouse_event({
             let (this, hitbox) = (this.clone(), hitbox.clone());
             move |event: &MouseUpEvent, phase, window, cx| {
-                if phase != DispatchPhase::Capture || event.button != MouseButton::Left {
-                    return;
-                }
-                let Some(released) = press.update(cx, |press, _| press.take()) else {
-                    return;
-                };
-                if !released.moved && hitbox.is_hovered(window) {
-                    this.click(event.position - bounds.origin, window, cx);
+                if phase == DispatchPhase::Capture && event.button == MouseButton::Left {
+                    this.release(&press, event.position, &hitbox, window, cx);
                 }
             }
         });
         if this.zoomable {
             window.on_mouse_event(move |event: &ScrollEvent, phase, window, cx| {
-                if phase != DispatchPhase::Bubble || !hitbox.should_handle_scroll(window) {
+                // a finger that drags is no wheel
+                if phase != DispatchPhase::Bubble
+                    || event.source == ScrollSource::Touch
+                    || !hitbox.should_handle_scroll(window)
+                {
                     return;
                 }
                 let (delta, unit) = match event.delta {
@@ -303,6 +305,49 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
                 });
                 cx.stop_propagation();
             });
+        }
+    }
+
+    /// The pointer that pressed the minimap moved.
+    fn pan(&self, press: &Entity<Option<Press>>, position: Point<Pixels>, cx: &mut App) {
+        let Some(Press { last, .. }) = *press.read(cx) else {
+            return;
+        };
+        if position == last {
+            return;
+        }
+        press.write(
+            cx,
+            Some(Press {
+                last: position,
+                moved: true,
+            }),
+        );
+        if self.pannable {
+            let delta = position - last;
+            let delta = XYPosition::new(delta.x.as_f32().into(), delta.y.as_f32().into());
+            let view_scale = self.view(cx).view_scale;
+            self.flow.update(cx, |flow, cx| {
+                let viewport = minimap_pan(flow.viewport(), delta, view_scale, self.inverse_pan);
+                flow.set_viewport_constrained(viewport, cx);
+            });
+        }
+    }
+
+    /// The pointer that pressed the minimap is up: without a move, that is a click.
+    fn release(
+        &self,
+        press: &Entity<Option<Press>>,
+        position: Point<Pixels>,
+        hitbox: &Hitbox,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let Some(released) = press.update(cx, |press, _| press.take()) else {
+            return;
+        };
+        if !released.moved && hitbox.is_hovered(window) {
+            self.click(position - hitbox.bounds.origin, window, cx);
         }
     }
 
@@ -335,11 +380,20 @@ impl<N: NodeData, E: EdgeData> MiniMap<N, E> {
     }
 }
 
-/// The left mouse button is down on the minimap.
+/// The left mouse button or a finger is down on the minimap.
 #[derive(Clone, Copy)]
 struct Press {
     last: Point<Pixels>,
     moved: bool,
+}
+
+impl Press {
+    fn at(position: Point<Pixels>) -> Self {
+        Self {
+            last: position,
+            moved: false,
+        }
+    }
 }
 
 fn is_shown<N: NodeData>(node: &InternalNodeBase<N>) -> bool {

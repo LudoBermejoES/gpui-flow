@@ -7,7 +7,8 @@ use gpui::{
     AnyElement, App, AvailableSpace, Bounds, ContentMask, CursorStyle, DispatchPhase, Element,
     ElementId, Entity, GlobalElementId, Hitbox, HitboxBehavior, Hsla, InspectorElementId,
     IntoElement, LayoutId, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PinchEvent, Pixels, Point,
-    ScrollEvent, SharedString, Size, Style, Window, div, point, prelude::*, px, relative, size,
+    ScrollEvent, SharedString, Size, Style, TouchDragEvent, TouchPhase, Window, div, point,
+    prelude::*, px, relative, size,
 };
 use gpui_flow_core::*;
 
@@ -363,6 +364,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         window.on_mouse_event(move |event: &MouseDownEvent, phase, window, cx| {
             if phase == DispatchPhase::Bubble {
                 flow.update(cx, |flow, cx| {
+                    // a mouse press ends a finger whose end got lost
+                    flow.on_touch_end(event.position, true, window, cx);
                     let Some((target, on_child)) = pointed_at(flow, event.position, &pane, window)
                     else {
                         return;
@@ -377,7 +380,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                         .or_else(|| hidden.then(|| flow.focus_handle.clone()));
                     let prevented = window.default_prevented();
                     let on_pane = matches!(target, Target::Pane);
-                    flow.on_mouse_down(event, target, on_child, cx);
+                    flow.on_mouse_down(event, target, on_child, false, cx);
                     // a selection box that starts on something is not a press on it: React Flow
                     // prevents the default, the focus stays where it is
                     if !on_pane && matches!(flow.gesture, Gesture::Select(_)) {
@@ -404,9 +407,12 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     let pointed = pointed_at(flow, event.position, &pane, window);
                     // enter depends on the keys of this event
                     flow.sync_modifiers(event.modifiers);
-                    flow.update_hovered(pointed.map(|(target, _)| target), cx);
-                    flow.pointer_moved(cx);
-                    flow.on_mouse_move(event, cx);
+                    flow.mouse_moves(pointed.map(|(target, _)| target), cx);
+                    flow.pointer_moved(true, cx);
+                    // a mouse beside a finger does not take part in its gesture
+                    if flow.finger.is_none() {
+                        flow.on_mouse_move(event, cx);
+                    }
                 });
             }
         });
@@ -416,16 +422,48 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 flow.update(cx, |flow, cx| {
                     // a pan or a transition can have moved what the pointer is over
                     let pointed = pointed_at(flow, event.position, &pane, window);
-                    flow.update_hovered(pointed.as_ref().map(|(target, _)| target.clone()), cx);
+                    let target = pointed.as_ref().map(|(target, _)| target.clone());
+                    flow.update_hovered(target, true, cx);
                     let selecting = matches!(flow.gesture, Gesture::Select(_));
-                    flow.on_mouse_up(event, pointed, cx);
+                    if flow.finger.is_none() {
+                        flow.on_mouse_up(event, pointed, cx);
+                    }
                     // nodes take the pointer again once the box is gone
                     if selecting {
                         let pointed = pointed_at(flow, event.position, &pane, window);
-                        flow.update_hovered(pointed.map(|(target, _)| target), cx);
+                        flow.update_hovered(pointed.map(|(target, _)| target), true, cx);
                     }
                 });
             }
+        });
+        // gpui offers a finger when it goes down: claimed, it is no scroll, tap or long press
+        let (flow, pane) = (self.flow.clone(), hitboxes.clone());
+        window.on_mouse_event(move |event: &TouchDragEvent, phase, window, cx| {
+            let position = event.position;
+            flow.update(cx, |flow, cx| match event.phase {
+                TouchPhase::Started => {
+                    if phase != DispatchPhase::Bubble {
+                        return;
+                    }
+                    // gpui follows one finger: of an earlier one the end got lost, also when what
+                    // is above the flow claims this one
+                    flow.on_touch_end(position, true, window, cx);
+                    if window.default_prevented() {
+                        return;
+                    }
+                    // an element that keeps the pointer gets the taps and scrolls of gpui
+                    if flow.takes_finger()
+                        && let Some((target, false)) = pointed_at(flow, position, &pane, window)
+                    {
+                        window.prevent_default();
+                        flow.on_touch_start(position, target, window.modifiers(), cx);
+                    }
+                }
+                _ if phase != DispatchPhase::Capture => {}
+                TouchPhase::Moved => flow.on_touch_move(position, window.modifiers(), window, cx),
+                TouchPhase::Ended => flow.on_touch_end(position, false, window, cx),
+                TouchPhase::Cancelled => flow.on_touch_end(position, true, window, cx),
+            });
         });
         let hitbox = &hitboxes.pane;
         let (flow, pane) = (self.flow.clone(), hitbox.clone());

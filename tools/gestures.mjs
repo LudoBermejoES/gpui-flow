@@ -1716,7 +1716,80 @@ const spoken = [
   },
 ];
 
+/** One finger, see `touch.json`. */
+const touched = (phase, x, y) => ({ type: 'touch', phase, x, y });
+/**
+ * A finger that goes down at `from`, through every other point, and up. Chromium sends no
+ * `touchmove` within 15px of the start, the port none within the 8px of gpui: keep moves out of
+ * between.
+ */
+const swipe = (from, ...points) => [
+  touched('start', ...from),
+  ...points.map((point) => touched('move', ...point)),
+  touched('end', ...points.at(-1)),
+];
+const tap = (x, y) => [touched('start', x, y), touched('end', x, y)];
+const reserved = { selectionOnDrag: true, panOnDrag: [1, 2] };
+const touch = [
+  { name: 'touch drag of a node', flow: flow(), steps: swipe([150, 120], [174, 136], [198, 152], [222, 168]) },
+  {
+    name: 'touch drag within the node drag threshold',
+    flow: with_({ nodeDragThreshold: 30 }),
+    steps: swipe([150, 120], [153, 120], [170, 120], [190, 120]),
+  },
+  { name: 'touch connects two handles', flow: triple(), steps: swipe(HANDLE.aOut, [200, 200], HANDLE.cIn) },
+  { name: 'touch pans the pane', flow: flow(), steps: swipe([500, 400], [501, 400], [480, 380], [420, 320]) },
+  {
+    name: 'touch pans when the primary button is reserved for selecting',
+    flow: with_(reserved),
+    steps: swipe([600, 450], [580, 430], [560, 410], [520, 370]),
+  },
+  {
+    name: 'touch selects with the selection key down',
+    flow: with_(reserved),
+    steps: holding('Shift', swipe([600, 450], [350, 300], [90, 90])),
+  },
+  // nothing is recorded after a box: React Flow then reports a `SelectionEnd` for every later touch
+  {
+    name: 'tap on the pane does not unselect while the primary button is reserved for selecting',
+    flow: with_(reserved),
+    steps: [...tap(150, 120), wait(600), ...tap(600, 100)],
+  },
+  {
+    name: 'touch selects when nothing pans',
+    flow: with_({ selectionOnDrag: true, panOnDrag: false }),
+    steps: swipe([600, 450], [350, 300], [50, 50]),
+  },
+  { name: 'touch on the pane when nothing pans', flow: with_({ panOnDrag: false }), steps: swipe([500, 400], [450, 350]) },
+  {
+    name: 'touch drag of an edge and of a node that is not draggable',
+    flow: { ...flow(), defaultNodes: [node('a', 100, 100), with__('b', 100, 300, { draggable: false })] },
+    steps: [...swipe([150, 220], [200, 250], [220, 260]), ...swipe([150, 320], [200, 350])],
+  },
+  {
+    name: 'touch drag of an edge end',
+    flow: reconnectable(),
+    steps: swipe([150, 148], [250, 200], HANDLE.cIn),
+  },
+  {
+    name: 'taps',
+    flow: flow(),
+    steps: [...tap(150, 120), wait(600), ...tap(150, 220), wait(600), ...tap(500, 400)],
+  },
+  { name: 'double tap on the pane', flow: flow(), steps: [...tap(500, 400), ...animated(tap(500, 400), [wait(600)])] },
+  { name: 'double tap on a node', flow: flow(), steps: [...tap(150, 120), ...tap(150, 120), wait(600)] },
+  // the limits of d3-zoom: under 10px, within 500ms from the start of the first tap, both on the pane
+  { name: 'double tap 12px apart', flow: flow(), steps: [...tap(500, 400), ...animated(tap(512, 400), [wait(600)])] },
+  {
+    name: 'double tap on the pane just in time',
+    flow: flow(),
+    steps: [...tap(500, 400), wait(430), ...animated(tap(500, 400), [wait(600)])],
+  },
+  { name: 'taps on two handles', flow: triple(), steps: [...tap(...HANDLE.aOut), wait(600), ...tap(...HANDLE.cIn)] },
+];
+
 const areas = {
+  touch: touch.map((one) => ({ ...one, touch: true })),
   aria: spoken.map((one) => ({ ...one, focus: true, aria: true })),
   'node-focus': panning.map((one) => ({ ...one, focus: true })),
   focus: focusing.map((one) => ({ ...one, focus: true })),
@@ -1820,6 +1893,8 @@ function app() {
 
   window.log = [];
   window.wheels = [];
+  window.pointerMoves = 0;
+  addEventListener('pointermove', () => window.pointerMoves++, { capture: true, passive: true });
   addEventListener('wheel', (event) => window.wheels.push(event), { capture: true, passive: true });
 
   // copied at once, React Flow may change the objects later
@@ -1995,8 +2070,10 @@ function ariaOf() {
   };
 }
 
-async function record({ name, flow, os, cover, focus, aria, chrome, steps }) {
-  const page = await browser.newPage({ viewport: WINDOW, userAgent: AGENTS[os ?? 'linux'] });
+async function record({ name, flow, os, cover, focus, aria, chrome, touch, steps }) {
+  const page = await browser.newPage({ viewport: WINDOW, userAgent: AGENTS[os ?? 'linux'], hasTouch: !!touch });
+  // Playwright's own touchscreen only taps
+  const cdp = touch && (await page.context().newCDPSession(page));
   const errors = [];
   page.on('pageerror', (error) => errors.push(error));
   await page.clock.install({ time: 0 });
@@ -2045,6 +2122,16 @@ async function record({ name, flow, os, cover, focus, aria, chrome, steps }) {
     if (input.type === 'move') {
       pointer = input;
       await page.mouse.move(input.x, input.y);
+    } else if (input.type === 'touch') {
+      const before = await page.evaluate(() => window.pointerMoves);
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: { start: 'touchStart', move: 'touchMove', end: 'touchEnd' }[input.phase],
+        touchPoints: input.phase === 'end' ? [] : [{ x: input.x, y: input.y, id: 0 }],
+      });
+      // Chromium holds moves back until its next frame, which does not follow the clock of the page
+      if (input.phase === 'move') {
+        await until(page, name, 'pointer move', (before) => window.pointerMoves > before, before);
+      }
     } else if (['down', 'up', 'wheel'].includes(input.type) && (input.x !== pointer?.x || input.y !== pointer?.y)) {
       // moving here would report events that the replay does not cause
       throw new Error(`${name}: move to ${input.x},${input.y} before ${input.type}`);

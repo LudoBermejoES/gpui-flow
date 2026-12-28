@@ -1,8 +1,8 @@
 //! The additional components, driven through layers of a flow.
 
-use gpui::Bounds;
+use gpui::{Bounds, TouchDragEvent, TouchPhase};
 
-use super::*;
+use super::{touch::touch, *};
 
 /// The flow of [`abc`] with one layer in the foreground.
 fn with_layer<Element: IntoElement>(
@@ -522,4 +522,125 @@ fn the_attribution_sits_at_its_position(cx: &mut TestAppContext) {
             "{position:?}"
         );
     }
+}
+
+/// xyresizer takes touches through d3-drag: the same paths as with the mouse.
+#[gpui::test]
+fn a_finger_resizes_a_node(cx: &mut TestAppContext) {
+    let ends = Rc::new(RefCell::new(Vec::new()));
+    let log = ends.clone();
+    let props = with_layer(move |flow| {
+        let log = log.clone();
+        NodeResizer {
+            on_resize_end: Some(Rc::new(move |params, _, _| {
+                log.borrow_mut().push((params.width, params.height));
+            })),
+            ..NodeResizer::new(flow, "a")
+        }
+    });
+    let mut test = Test::new(props, cx);
+
+    // a tap that shakes resizes nothing
+    touch(&mut test, TouchPhase::Started, at(200.0, 140.0));
+    touch(&mut test, TouchPhase::Moved, at(203.0, 141.0));
+    touch(&mut test, TouchPhase::Ended, at(203.0, 141.0));
+    assert_eq!(size_of(&mut test, "a"), (100.0, 40.0));
+    ends.take();
+
+    // on the border of the handle at the bottom right
+    touch(&mut test, TouchPhase::Started, at(202.0, 140.0));
+    touch(&mut test, TouchPhase::Moved, at(232.0, 160.0));
+    assert_eq!(size_of(&mut test, "a"), (130.0, 60.0));
+    // back near the start, the resize still follows
+    touch(&mut test, TouchPhase::Moved, at(203.0, 141.0));
+    assert_eq!(size_of(&mut test, "a"), (101.0, 41.0));
+    touch(&mut test, TouchPhase::Moved, at(232.0, 160.0));
+    // a mouse without a button is not the finger
+    test.cx.simulate_mouse_move(at(600.0, 500.0), None, NONE);
+    assert_eq!(size_of(&mut test, "a"), (130.0, 60.0));
+    touch(&mut test, TouchPhase::Cancelled, at(232.0, 160.0));
+    assert_eq!(ends.take(), [(130.0, 60.0)]);
+    assert_eq!(
+        test.read(|flow| flow.node_lookup()["a"].resizing),
+        Some(false)
+    );
+    assert_eq!(test.position("a"), (100.0, 100.0));
+    assert_eq!(test.viewport(), Viewport::default());
+}
+
+/// xyminimap takes touches through d3-zoom, and a tap is a click.
+#[gpui::test]
+fn a_finger_pans_and_clicks_the_minimap(cx: &mut TestAppContext) {
+    let clicks = Rc::new(Cell::new(0));
+    let counter = clicks.clone();
+    let props = with_layer(move |flow| {
+        let counter = counter.clone();
+        MiniMap {
+            pannable: true,
+            on_click: Some(Rc::new(move |_, _, _| counter.set(counter.get() + 1))),
+            ..MiniMap::new(flow)
+        }
+    });
+    let mut test = Test::new(props, cx);
+    let flow = test.flow.clone();
+    let visible = |test: &mut Test| test.cx.update(|_, cx| MiniMap::new(&flow).view(cx).view_bb);
+    let before = visible(&mut test);
+
+    touch(&mut test, TouchPhase::Started, at(700.0, 500.0));
+    touch(&mut test, TouchPhase::Moved, at(703.0, 501.0));
+    touch(&mut test, TouchPhase::Ended, at(703.0, 501.0));
+    assert_eq!((clicks.get(), visible(&mut test)), (1, before));
+
+    touch(&mut test, TouchPhase::Started, at(700.0, 500.0));
+    touch(&mut test, TouchPhase::Cancelled, at(700.0, 500.0));
+    assert_eq!(clicks.get(), 1);
+
+    // as far as the mouse on the same path
+    test.press(at(700.0, 500.0), NONE);
+    test.move_to(at(725.0, 512.0), NONE);
+    test.move_to(at(750.0, 525.0), NONE);
+    test.cx
+        .simulate_mouse_up(at(750.0, 525.0), MouseButton::Left, NONE);
+    let by_mouse = visible(&mut test);
+    assert_ne!(by_mouse, before);
+    test.update(|flow, cx| {
+        flow.set_viewport(Viewport::default(), TransitionOptions::default(), cx)
+            .detach();
+    });
+
+    touch(&mut test, TouchPhase::Started, at(700.0, 500.0));
+    touch(&mut test, TouchPhase::Moved, at(725.0, 512.0));
+    test.cx.simulate_mouse_move(at(100.0, 100.0), None, NONE);
+    touch(&mut test, TouchPhase::Moved, at(750.0, 525.0));
+    touch(&mut test, TouchPhase::Ended, at(750.0, 525.0));
+    assert_eq!(visible(&mut test), by_mouse);
+    assert_eq!(clicks.get(), 1);
+}
+
+/// The minimap claims the next finger before the flow hears of it.
+#[gpui::test]
+fn a_finger_on_the_minimap_ends_a_lost_one(cx: &mut TestAppContext) {
+    let props = with_layer(|flow| MiniMap {
+        pannable: true,
+        ..MiniMap::new(flow)
+    });
+    let mut test = Test::new(props, cx);
+    // past the recognizer of gpui, which would ignore a finger while it knows of another one
+    let finger = |test: &mut Test, phase, start_position, position| {
+        test.cx.simulate_event(TouchDragEvent {
+            phase,
+            start_position,
+            position,
+        });
+        test.cx.run_until_parked();
+    };
+    let on_a = at(150.0, 120.0);
+    finger(&mut test, TouchPhase::Started, on_a, on_a);
+    finger(&mut test, TouchPhase::Moved, on_a, at(175.0, 135.0));
+    let dragged = test.position("a");
+    let on_map = at(700.0, 500.0);
+    finger(&mut test, TouchPhase::Started, on_map, on_map);
+    finger(&mut test, TouchPhase::Moved, on_map, at(750.0, 525.0));
+    finger(&mut test, TouchPhase::Ended, on_map, at(750.0, 525.0));
+    assert_eq!(test.position("a"), dragged);
 }

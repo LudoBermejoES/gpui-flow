@@ -112,7 +112,7 @@ e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > draggable=false preven
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging a node	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > dragging one node of a selection moves the whole selection	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > stops auto-panning when the dragged node is deleted	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
-e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > touch > dragging a node with a touch gesture	pending
+e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > dragging > touch > dragging a node with a touch gesture	recorded:crates/gpui-flow/src/tests/recorded/touch.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > hidden=true hides the node	ported:crates/gpui-flow/src/tests/options.rs::a_hidden_node_is_not_drawn
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > keyboard > moving a selected node with arrow keys announces its new position	recorded:crates/gpui-flow/src/tests/recorded/aria.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > selection > panning from a multi-selection rectangle with the middle mouse button	recorded:crates/gpui-flow/src/tests/recorded/selection.json
@@ -131,8 +131,8 @@ e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > intialView
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > panOnScroll pans the pane on scrolling	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > primary mouse drag still creates a selection marquee	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > right mouse drag pans the pane	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
-e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch input > selection key keeps touch drag in selection mode	pending
-e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch input > touch drag pans when primary mouse drag is reserved for selection	pending
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch input > selection key keeps touch drag in selection mode	recorded:crates/gpui-flow/src/tests/recorded/touch.json
+e2e	tests/playwright/e2e/pane.spec.ts	Pane non-default > pan & zoom > touch input > touch drag pans when primary mouse drag is reserved for selection	recorded:crates/gpui-flow/src/tests/recorded/touch.json
 e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > keeps the viewport still at a corner that blocks both axes	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > only pans in the direction a child can still move	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json
 e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent extent > still auto-pans when dragging the parent	recorded:crates/gpui-flow/src/tests/recorded/node-drag.json

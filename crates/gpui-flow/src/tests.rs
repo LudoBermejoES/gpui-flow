@@ -14,6 +14,7 @@ mod options;
 mod promises;
 mod reconnect;
 mod style;
+mod touch;
 mod viewport;
 
 use std::{
