@@ -139,8 +139,8 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
         }
     }
 
-    /// Nodes and edges from bottom to top.
-    fn visible_items(&self, cx: &App) -> Vec<(RenderedItem, Option<BaseEdge>)> {
+    /// The drawn edges and then the nodes, each with its z index.
+    fn visible_items(&self, cx: &App) -> Vec<(i64, RenderedItem, Option<BaseEdge>)> {
         let flow = self.flow.read(cx);
         let props = &flow.props;
         let Viewport { x, y, zoom } = flow.viewport();
@@ -210,13 +210,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                 (node.internals.z, item, None)
             })
         });
-        let mut items: Vec<_> = edges.chain(nodes).collect();
-        // stable, so edges stay below nodes with the same z index
-        items.sort_by_key(|(z, ..)| *z);
-        items
-            .into_iter()
-            .map(|(_, item, base)| (item, base))
-            .collect()
+        edges.chain(nodes).collect()
     }
 
     fn layers(&self, window: &mut Window, cx: &mut App) -> Vec<(LayerPosition, AnyElement)> {
@@ -750,13 +744,16 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let handles = HandleCollector::default();
             let mut rendered = Vec::new();
             let mut items = Vec::new();
-            let visible_items = self.visible_items(cx);
+            let mut visible_items = self.visible_items(cx);
             let stops = self.flow.update(cx, |flow, cx| {
-                flow.sync_focus_stops(&visible_items, window, cx)
+                let drawn = visible_items.iter().map(|(_, item, _)| item);
+                flow.sync_focus_stops(drawn, window, cx)
             });
+            // from bottom to top; stable, so edges stay below nodes with the same z index
+            visible_items.sort_by_key(|(z, ..)| *z);
             // before the nodes, which are above them
             let mut edge_labels = Vec::new();
-            for (item, base) in &visible_items {
+            for (_, item, base) in &visible_items {
                 let (RenderedItem::Edge { id, .. }, Some(base)) = (item, base) else {
                     continue;
                 };
@@ -766,7 +763,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
             let mut below_nodes = Vec::new();
             let mut nodes = HashMap::new();
             let mut handles_moved = false;
-            for (item, _) in &visible_items {
+            for (_, item, _) in &visible_items {
                 let RenderedItem::Node { id } = item else {
                     continue;
                 };
@@ -817,7 +814,7 @@ impl<N: NodeData, E: EdgeData> Element for FlowCanvas<N, E> {
                 });
             }
             let above_nodes = window.insert_hitbox(bounds, HitboxBehavior::Normal);
-            for (mut item, mut base) in visible_items {
+            for (_, mut item, mut base) in visible_items {
                 if handles_moved
                     && let RenderedItem::Edge {
                         id,

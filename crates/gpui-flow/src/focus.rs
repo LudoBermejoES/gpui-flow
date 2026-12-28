@@ -7,8 +7,8 @@ use gpui::{Context, FocusHandle, Window};
 use gpui_flow_core::*;
 
 use crate::{
-    BaseEdge, EdgeData, Flow, NodeData, Target, TransitionOptions, a11y::FocusStop,
-    flow::RenderedItem,
+    EdgeData, Flow, NodeData, Target, TransitionOptions, a11y::FocusStop, flow::RenderedItem,
+    handle::node_rect,
 };
 
 impl<N: NodeData, E: EdgeData> Flow<N, E> {
@@ -135,35 +135,36 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         self.show_focused_node(window, cx);
     }
 
-    /// Keeps a tab stop for each drawn element that can take the focus, and returns the drawn
-    /// elements in the order of the DOM of React Flow: the edges, then the nodes, whatever is
-    /// painted above.
-    pub(crate) fn sync_focus_stops(
+    /// Keeps a tab stop for each drawn element that can take the focus, and returns the elements
+    /// to draw for them in the order of the DOM of React Flow: `drawn` has the edges first, then the
+    /// nodes, whatever is painted above.
+    pub(crate) fn sync_focus_stops<'a>(
         &mut self,
-        drawn: &[(RenderedItem, Option<BaseEdge>)],
+        drawn: impl ExactSizeIterator<Item = &'a RenderedItem>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Vec<FocusStop> {
+        let mut targets = Vec::with_capacity(drawn.len() + 1);
+        // once, also for an id that two edges have: React Flow only warns about it
+        let mut edge_ids = HashSet::new();
+        for item in drawn {
+            match item {
+                RenderedItem::Node { id } => targets.push(Target::Node(id.clone())),
+                RenderedItem::Edge { id, .. } => {
+                    if edge_ids.insert(id.as_str()) {
+                        targets.push(Target::Edge(id.clone()));
+                    }
+                }
+            }
+        }
         // React Flow keeps the element of an edge that is being reconnected
-        let reconnected = self.reconnecting_edge().map(|id| Target::Edge(id.into()));
-        let mut drawn: HashSet<Target> = drawn
-            .iter()
-            .map(|(item, _)| match item {
-                RenderedItem::Node { id } => Target::Node(id.clone()),
-                RenderedItem::Edge { id, .. } => Target::Edge(id.clone()),
-            })
-            .chain(reconnected)
-            .collect();
-        let edges = self
-            .edges()
-            .iter()
-            .map(|edge| Target::Edge(edge.id.clone()));
-        let nodes = self.node_lookup.keys().map(|id| Target::Node(id.clone()));
-        let targets: Vec<Target> = edges
-            .chain(nodes)
-            // once, also for an id that two edges have: React Flow only warns about it
-            .filter(|target| drawn.remove(target))
-            .collect();
+        if let Some(id) = self.reconnecting_edge().map(String::as_str)
+            && !edge_ids.contains(id)
+        {
+            let before = self.edges().iter().take_while(|edge| edge.id != id);
+            let at = before.filter(|edge| edge_ids.contains(edge.id.as_str()));
+            targets.insert(at.count(), Target::Edge(id.into()));
+        }
         let mut old = std::mem::take(&mut self.focus_stops);
         let mut stops = Vec::with_capacity(targets.len());
         let mut elements = Vec::with_capacity(targets.len());
@@ -213,7 +214,67 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             });
             elements.insert(at, (None, Some(from.clone().tab_stop(false))));
         }
+        if !window.is_a11y_active() {
+            self.leave_out_far_stops(&mut elements, window);
+        }
         elements
+    }
+
+    /// Without a screen reader an element is only there to take the focus. Of those far from the
+    /// view, Tab can reach only the ones at both ends of the order and beside where it is now, and
+    /// gpui paints and searches every one that is drawn.
+    fn leave_out_far_stops(&self, elements: &mut Vec<FocusStop>, window: &Window) {
+        elements.retain(|(_, stop)| stop.is_some());
+        let from = self.tab_from.as_ref().map(|(from, _)| from);
+        let anchors: Vec<usize> = (elements.iter().enumerate())
+            .filter(|(_, (_, stop))| {
+                let stop = stop.as_ref();
+                stop.is_some_and(|stop| stop.is_focused(window) || from == Some(stop))
+            })
+            .map(|(index, _)| index)
+            .collect();
+        let count = elements.len();
+        let mut index = 0;
+        elements.retain(|(target, _)| {
+            let at = index;
+            index += 1;
+            // two, as the place of a gone element takes no focus
+            at < 2
+                || at + 2 >= count
+                || anchors.iter().any(|anchor| anchor.abs_diff(at) <= 2)
+                || target.as_ref().is_some_and(|target| self.is_near_view(target))
+        });
+    }
+
+    /// Whether a press can hit the element, with room for what it draws beyond its rectangle.
+    fn is_near_view(&self, target: &Target) -> bool {
+        const MARGIN: f64 = 100.0;
+        let Viewport { x, y, zoom } = self.viewport();
+        let pane = self.dimensions();
+        let pane = Dimensions {
+            width: pane.width + 2.0 * MARGIN,
+            height: pane.height + 2.0 * MARGIN,
+        };
+        let transform = [x + MARGIN, y + MARGIN, zoom];
+        match target {
+            Target::Node(id) => self.node_lookup.get(id).is_some_and(|node| {
+                let view = Rect {
+                    x: -transform[0] / zoom,
+                    y: -transform[1] / zoom,
+                    width: pane.width / zoom,
+                    height: pane.height / zoom,
+                };
+                get_overlapping_area(view, node_rect(node)) > 0.0
+            }),
+            Target::Edge(id) => self.edge_lookup.get(id).is_some_and(|edge| {
+                let source = self.node_lookup.get(&edge.source);
+                let ends = source.zip(self.node_lookup.get(&edge.target));
+                ends.is_some_and(|(source, target)| {
+                    is_edge_visible(source, target, pane, transform)
+                })
+            }),
+            _ => false,
+        }
     }
 
     fn leave(&mut self, from: FocusHandle) {
