@@ -33,7 +33,7 @@ pub use handle::{
     ConnectableHandles, HandleConnectable, HandleRef, HandleValidation, get_closest_handle,
     get_handle, handle_at, is_connection_valid, is_valid_handle,
 };
-pub use instance::NodeOrRect;
+pub use instance::{ElementData, NodeOrRect};
 pub use nodes::{BuiltInNode, Handle, NodeProps};
 pub use pan_zoom::*;
 pub use props::*;

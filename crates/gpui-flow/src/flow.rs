@@ -867,6 +867,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             self.props.z_index_mode,
         );
         self.emit_node_changes(result.changes, cx);
+        Self::notify_after_draw(cx);
+    }
+
+    /// gpui drops the notification of a change made while it draws, which `cx.observe` then
+    /// never sees.
+    fn notify_after_draw(cx: &mut Context<Self>) {
+        let this = cx.entity();
+        cx.defer(move |cx| this.update(cx, |_, cx| cx.notify()));
     }
 
     /// Runs a queued `fit_view` once all nodes have a size.
@@ -894,6 +902,7 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             let before = self.viewport_before_change(cx);
             self.pan_zoom.set_viewport(viewport, transition);
             self.viewport_changed(before, cx);
+            Self::notify_after_draw(cx);
         }
         // replacing the task forgets the fit that this one interrupted
         let finished = self.pan_zoom.finished();

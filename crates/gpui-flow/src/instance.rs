@@ -2,10 +2,18 @@
 
 use std::sync::Arc;
 
-use gpui::{Context, Task};
+use gpui::{Context, Entity, Subscription, Task};
 use gpui_flow_core::*;
 
 use crate::{Edge, EdgeData, Flow, Node, NodeData, TransitionOptions};
+
+/// What `useNodesData` and `useEdgesData` give of a node or an edge.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ElementData<D> {
+    pub id: String,
+    pub r#type: Option<String>,
+    pub data: D,
+}
 
 /// A node by its id, or an area in flow coordinates.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -14,7 +22,112 @@ pub enum NodeOrRect<'a> {
     Rect(Rect),
 }
 
+/// `shallowElementData` over time. An element that is the same object did not change; of a new
+/// object, `id`, `type` and `data` decide, so a move or a selection is no change.
+fn observe<F: 'static, T: 'static, X: 'static, D: Clone + PartialEq + 'static>(
+    flow: &Entity<F>,
+    ids: &[&str],
+    cx: &mut Context<T>,
+    element: fn(&F, &str) -> Option<Arc<X>>,
+    data: fn(&X) -> ElementData<D>,
+    mut on_change: impl FnMut(&mut T, Vec<ElementData<D>>, &mut Context<T>) + 'static,
+) -> Subscription {
+    let ids: Vec<String> = ids.iter().map(|id| id.to_string()).collect();
+    let elements =
+        move |flow: &F| -> Vec<Arc<X>> { ids.iter().filter_map(|id| element(flow, id)).collect() };
+    let mut seen = elements(flow.read(cx));
+    let mut last: Vec<_> = seen.iter().map(|element| data(element)).collect();
+    cx.observe(flow, move |this, flow, cx| {
+        let now = elements(flow.read(cx));
+        if now.len() == seen.len() && now.iter().zip(&seen).all(|(a, b)| Arc::ptr_eq(a, b)) {
+            return;
+        }
+        let next: Vec<_> = now.iter().map(|element| data(element)).collect();
+        seen = now;
+        if next != last {
+            last.clone_from(&next);
+            on_change(this, next, cx);
+        }
+    })
+}
+
 impl<N: NodeData, E: EdgeData> Flow<N, E> {
+    fn node_element(&self, id: &str) -> Option<Arc<Node<N>>> {
+        Some(self.node_lookup.get(id)?.internals.user_node.clone())
+    }
+
+    fn edge_element(&self, id: &str) -> Option<Arc<Edge<E>>> {
+        self.edge_lookup.get(id).cloned()
+    }
+
+    fn node_data(node: &Node<N>) -> ElementData<N> {
+        ElementData {
+            id: node.id.clone(),
+            r#type: node.r#type.clone(),
+            data: node.data.clone(),
+        }
+    }
+
+    fn edge_data(edge: &Edge<E>) -> ElementData<E> {
+        ElementData {
+            id: edge.id.clone(),
+            r#type: edge.r#type.clone(),
+            data: edge.data.clone(),
+        }
+    }
+
+    /// `getElementsData` for nodes, without the ids that no node has.
+    pub fn get_nodes_data(&self, ids: &[&str]) -> Vec<ElementData<N>> {
+        let nodes = ids.iter().filter_map(|id| self.node_element(id));
+        nodes.map(|node| Self::node_data(&node)).collect()
+    }
+
+    /// `getElementsData` for edges, without the ids that no edge has.
+    pub fn get_edges_data(&self, ids: &[&str]) -> Vec<ElementData<E>> {
+        let edges = ids.iter().filter_map(|id| self.edge_element(id));
+        edges.map(|edge| Self::edge_data(&edge)).collect()
+    }
+
+    /// `useNodesData`: calls `on_change` with the data of these nodes when it changes.
+    pub fn observe_nodes_data<T: 'static>(
+        flow: &Entity<Self>,
+        ids: &[&str],
+        cx: &mut Context<T>,
+        on_change: impl FnMut(&mut T, Vec<ElementData<N>>, &mut Context<T>) + 'static,
+    ) -> Subscription
+    where
+        N: PartialEq,
+    {
+        observe(
+            flow,
+            ids,
+            cx,
+            Self::node_element,
+            Self::node_data,
+            on_change,
+        )
+    }
+
+    /// `useEdgesData`: calls `on_change` with the data of these edges when it changes.
+    pub fn observe_edges_data<T: 'static>(
+        flow: &Entity<Self>,
+        ids: &[&str],
+        cx: &mut Context<T>,
+        on_change: impl FnMut(&mut T, Vec<ElementData<E>>, &mut Context<T>) + 'static,
+    ) -> Subscription
+    where
+        E: PartialEq,
+    {
+        observe(
+            flow,
+            ids,
+            cx,
+            Self::edge_element,
+            Self::edge_data,
+            on_change,
+        )
+    }
+
     pub fn update_edge(
         &mut self,
         id: &str,

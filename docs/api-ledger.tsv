@@ -99,7 +99,7 @@ export	system	getDimensions	n/a:reads offsetWidth and offsetHeight of a DOM elem
 export	system	getEdgeId	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEdgePosition	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEdgeToolbarTransform	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
-export	system	getElementsData	pending
+export	system	getElementsData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
 export	system	getElementsToRemove	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getElevatedEdgeZIndex	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	getEventPosition	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
@@ -162,8 +162,8 @@ export	system	removeChange	recorded:crates/gpui-flow-core/tests/recorded/exports
 export	system	rendererPointToPoint	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	replaceChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
 export	system	selectionChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
-export	system	shallowElementData	pending
-export	system	shallowNodeData	pending
+export	system	shallowElementData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
+export	system	shallowNodeData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
 export	system	snapPosition	recorded:crates/gpui-flow-core/tests/recorded/geometry.json
 export	system	updateAbsolutePositions	recorded:crates/gpui-flow-core/tests/recorded/graph.json
 export	system	updateChange	recorded:crates/gpui-flow-core/tests/recorded/exports.json
@@ -370,8 +370,8 @@ hook	react	experimental_useOnNodesChangeMiddleware	ported:crates/gpui-flow/src/t
 hook	react	useConnection	exists:Flow::connection
 hook	react	useConnectionStore	n/a:React store subscription; read the Flow entity
 hook	react	useEdge	exists:Flow::edge_lookup
-hook	react	useEdges	exists:Flow::edges
-hook	react	useEdgesData	exists:Flow::edge_lookup
+hook	react	useEdges	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+hook	react	useEdgesData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_edges
 hook	react	useEdgesState	exists:Flow::set_edges
 hook	react	useEdgesStore	n/a:React store subscription; read the Flow entity
 hook	react	useEqualSelector	n/a:React store subscription; read the Flow entity
@@ -381,20 +381,20 @@ hook	react	useKeyPress	pending
 hook	react	useNode	exists:Flow::node_lookup
 hook	react	useNodeConnections	pending
 hook	react	useNodeId	exists:NodeProps::id
-hook	react	useNodes	exists:Flow::nodes
-hook	react	useNodesData	exists:Flow::node_lookup
+hook	react	useNodes	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+hook	react	useNodesData	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
 hook	react	useNodesInitialized	ported:crates/gpui-flow/src/tests/instance.rs::tells_when_viewport_and_nodes_are_initialized
 hook	react	useNodesState	exists:Flow::set_nodes
 hook	react	useNodesStore	n/a:React store subscription; read the Flow entity
 hook	react	useOnSelectionChange	pending
-hook	react	useOnViewportChange	exists:FlowEvent::MoveStart
+hook	react	useOnViewportChange	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
 hook	react	useOptionsStore	n/a:React store subscription; read the Flow entity
 hook	react	useReactFlow	exists:Flow
 hook	react	useReactFlowStoreApi	n/a:React store subscription; read the Flow entity
 hook	react	useSelectionStore	n/a:React store subscription; read the Flow entity
 hook	react	useShallow	n/a:React store subscription; read the Flow entity
 hook	react	useUpdateNodeInternals	exists:Flow::update_node_internals
-hook	react	useViewport	exists:Flow::viewport
+hook	react	useViewport	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_viewport
 hook	react	useViewportStore	n/a:React store subscription; read the Flow entity
 method	ReactFlowInstance	addEdges	exists:Flow::add_edges
 method	ReactFlowInstance	addNodes	exists:Flow::add_nodes

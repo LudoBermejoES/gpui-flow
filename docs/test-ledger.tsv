@@ -17,8 +17,8 @@ e2e	tests/playwright/e2e/controls.spec.ts	Controls > renders the control buttons
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > toggles the interactivity	ported:crates/gpui-flow/src/tests/components.rs::controls_lock_the_flow_and_disable_zoom
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms in	ported:crates/gpui-flow/src/tests/components.rs::controls_change_the_flow
 e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms out	ported:crates/gpui-flow/src/tests/components.rs::controls_change_the_flow
-e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > returns null for an unknown edge id	pending
-e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > skips selection renders but updates for changed data	pending
+e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > returns null for an unknown edge id	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_edges
+e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > skips selection renders but updates for changed data	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_edges
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > animated=true add "animated" class	ported:crates/gpui-flow/src/edges.rs::dash_patterns_follow_svg
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > aria-lable is working	exists:EdgeBase::aria_label
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > classes get applied	n/a:CSS classes
@@ -36,18 +36,18 @@ e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > zIndex sets z-index 
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > selection > selecting an edge by click	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > selection > selecting multiple edges by meta-click	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/edges.spec.ts	elevate edges on select for overlapping reconnect anchors > selected edge gets elevated z-index above non-selected overlapping edge	recorded:crates/gpui-flow/src/tests/recorded/selection.json
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useEdges > returns the edges	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useEdges > updates when an edge is deleted	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > returns the measured nodes	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > updates when a node is added	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > updates when a node is dragged	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodesInitialized > is true again after a node was added and measured	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodesInitialized > switches from false to true once the nodes are measured	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > returns the default viewport	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > updates when the pane is dragged	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > updates when the pane is zoomed	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > viewport change events > fire start, change and end when the pane is dragged	pending
-e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > viewport change events > fire start, change and end when the pane is zoomed	pending
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useEdges > returns the edges	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useEdges > updates when an edge is deleted	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > returns the measured nodes	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > updates when a node is added	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodes > updates when a node is dragged	ported:crates/gpui-flow/src/tests/observe.rs::observes_nodes_and_edges
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodesInitialized > is true again after a node was added and measured	ported:crates/gpui-flow/src/tests/observe.rs::observes_whether_the_nodes_are_initialized
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useNodesInitialized > switches from false to true once the nodes are measured	ported:crates/gpui-flow/src/tests/observe.rs::observes_whether_the_nodes_are_initialized
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > returns the default viewport	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_viewport
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > updates when the pane is dragged	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > useViewport > updates when the pane is zoomed	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > viewport change events > fire start, change and end when the pane is dragged	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
+e2e	tests/playwright/e2e/hooks.spec.ts	Hooks > viewport change events > fire start, change and end when the pane is zoomed	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not connect two nodes	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not drag a node	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/interaction.spec.ts	Interaction (disabled) > does not select a node by click	recorded:crates/gpui-flow/src/tests/recorded/connect.json
@@ -85,8 +85,8 @@ e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing ano
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > releasing another key keeps a key pressed	pending
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the second combination of a list gets released	pending
 e2e	tests/playwright/e2e/keyboard.spec.ts	Keyboard > useKeyPress > the space bar can be passed as a key	pending
-e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=false	pending
-e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=true	pending
+e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=false	ported:crates/gpui-flow/src/tests/observe.rs::recovers_handle_bounds_of_nodes_set_again
+e2e	tests/playwright/e2e/measurement-race.spec.ts	Controlled node measurement > recovers handle bounds with explicit dimensions=true	ported:crates/gpui-flow/src/tests/observe.rs::recovers_handle_bounds_of_nodes_set_again
 e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > moves the minimap node when a node is dragged	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
 e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > renders one minimap node per visible node	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
 e2e	tests/playwright/e2e/minimap.spec.ts	MiniMap > renders the minimap with a viewport mask	ported:crates/gpui-flow/src/tests/components.rs::minimap_shows_the_visible_nodes_and_viewport
@@ -98,8 +98,8 @@ e2e	tests/playwright/e2e/node-resizer.spec.ts	NodeResizer > expands the parent a
 e2e	tests/playwright/e2e/node-resizer.spec.ts	NodeResizer > moves a child with expandParent to the parent edge when resized to position 0	ported:crates/gpui-flow/src/tests/components.rs::a_child_resized_to_the_edge_of_its_parent_stays_inside
 e2e	tests/playwright/e2e/node-toolbar.spec.ts	Node Toolbar > all toolbars are positioned correctly	ported:crates/gpui-flow/src/tests/components.rs::node_toolbars_are_at_their_side_and_alignment
 e2e	tests/playwright/e2e/node-toolbar.spec.ts	Node Toolbar > toolbar default behaviour	ported:crates/gpui-flow/src/tests/components.rs::node_toolbar_follows_the_selection
-e2e	tests/playwright/e2e/nodes-data-hooks.spec.ts	useNodesData > returns null when there is no node id to look up	pending
-e2e	tests/playwright/e2e/nodes-data-hooks.spec.ts	useNodesData > skips position and selection renders but updates for changed data	pending
+e2e	tests/playwright/e2e/nodes-data-hooks.spec.ts	useNodesData > returns null when there is no node id to look up	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
+e2e	tests/playwright/e2e/nodes-data-hooks.spec.ts	useNodesData > skips position and selection renders but updates for changed data	ported:crates/gpui-flow/src/tests/observe.rs::observes_the_data_of_nodes
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > classes get applied	n/a:CSS classes
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connectable=false prevents connections	recorded:crates/gpui-flow/src/tests/recorded/connect.json
 e2e	tests/playwright/e2e/nodes.spec.ts	Nodes > connecting > connecting two input handles does not work	recorded:crates/gpui-flow/src/tests/recorded/connect.json
@@ -139,21 +139,21 @@ e2e	tests/playwright/e2e/parent-extent-autopan.spec.ts	auto-pan with a parent ex
 e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > forceColorMode overrides the page theme	pending
 e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > render dark page theme via html data-theme	pending
 e2e	tests/playwright/e2e/props.spec.ts	Props > colorMode > render without forced theme on the flow wrapper	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	Controlled nodes without a change handler > does not drag a node	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	Controlled nodes without a change handler > falls back to the default node and edge type for unknown types	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	Controlled nodes without a change handler > does not drag a node	ported:crates/gpui-flow/src/tests/observe.rs::the_owner_of_the_nodes_decides
+e2e	tests/playwright/e2e/react-wiring.spec.ts	Controlled nodes without a change handler > falls back to the default node and edge type for unknown types	ported:crates/gpui-flow/src/tests/observe.rs::unknown_types_are_drawn_as_the_default
 e2e	tests/playwright/e2e/react-wiring.spec.ts	Multiple instances > each provider renders its own edge labels	n/a:React portals
 e2e	tests/playwright/e2e/react-wiring.spec.ts	Store availability after a <ReactFlow> key remount > custom nodes see a populated store in useEffect with defaultNodes	n/a:React effects order
 e2e	tests/playwright/e2e/react-wiring.spec.ts	Store availability after a <ReactFlow> key remount > custom nodes see a populated store in useEffect with nodes	n/a:React effects order
 e2e	tests/playwright/e2e/react-wiring.spec.ts	Store availability after a <ReactFlow> key remount > custom nodes see a populated store in useLayoutEffect with nodes	n/a:React effects order
-e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives a remove change	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives a replace and a dimensions change when a node gets updated	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives position changes	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives select changes	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives the initial dimensions change	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > stays false with controlled-without-handler nodes	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > stays false with empty nodes	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > switches to true with controlled nodes	pending
-e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > switches to true with default nodes	pending
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives a remove change	ported:crates/gpui-flow/src/tests/observe.rs::reports_the_changes_of_nodes
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives a replace and a dimensions change when a node gets updated	ported:crates/gpui-flow/src/tests/observe.rs::reports_the_changes_of_nodes
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives position changes	ported:crates/gpui-flow/src/tests/observe.rs::reports_the_changes_of_nodes
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives select changes	ported:crates/gpui-flow/src/tests/observe.rs::reports_the_changes_of_nodes
+e2e	tests/playwright/e2e/react-wiring.spec.ts	onNodesChange > receives the initial dimensions change	ported:crates/gpui-flow/src/tests/observe.rs::reports_the_changes_of_nodes
+e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > stays false with controlled-without-handler nodes	ported:crates/gpui-flow/src/tests/observe.rs::the_owner_of_the_nodes_decides
+e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > stays false with empty nodes	ported:crates/gpui-flow/src/tests/observe.rs::stays_uninitialized_without_nodes
+e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > switches to true with controlled nodes	ported:crates/gpui-flow/src/tests/observe.rs::the_owner_of_the_nodes_decides
+e2e	tests/playwright/e2e/react-wiring.spec.ts	useNodesInitialized > switches to true with default nodes	ported:crates/gpui-flow/src/tests/observe.rs::observes_whether_the_nodes_are_initialized
 e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > keeps the id when shouldReplaceId is false	ported:crates/gpui-flow-core/tests/edges.rs::keeps_the_id_when_should_replace_id_is_false
 e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id when no options are passed	ported:crates/gpui-flow-core/tests/edges.rs::replaces_the_id_when_no_options_are_passed
 e2e	tests/playwright/e2e/reconnect-edge.spec.ts	reconnectEdge > replaces the id when only onError is passed	ported:crates/gpui-flow-core/tests/edges.rs::replaces_the_id_when_only_on_error_is_passed
@@ -174,8 +174,8 @@ e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > lets
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > preventScrolling > prevents page scrolling by default	recorded:crates/gpui-flow/src/tests/recorded/pan-zoom.json
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > snapToGrid snaps dragged nodes to the snapGrid	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
 e2e	tests/playwright/e2e/view-props.spec.ts	View props > translateExtent restricts panning	recorded:crates/gpui-flow/src/tests/recorded/view-props.json
-e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > calls the handlers while the component is mounted	pending
-e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > does not call the handlers after the component unmounts	pending
+e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > calls the handlers while the component is mounted	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
+e2e	tests/playwright/e2e/viewport-change-hooks.spec.ts	useOnViewportChange > does not call the handlers after the component unmounts	ported:crates/gpui-flow/src/tests/observe.rs::observes_viewport_changes
 e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition resolves with false when a viewport change cancels it before it starts	ported:crates/gpui-flow/src/tests/promises.rs::a_viewport_change_cancels_a_transition_before_it_starts
 e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > a transition that runs to the end resolves with true	ported:crates/gpui-flow/src/tests/promises.rs::a_transition_that_runs_to_the_end_resolves_with_true
 e2e	tests/playwright/e2e/viewport.spec.ts	Viewport transitions > an interrupted fit view does not run again when a node is dragged	ported:crates/gpui-flow/src/tests/promises.rs::an_interrupted_fit_view_does_not_run_again

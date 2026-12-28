@@ -5,6 +5,7 @@ mod edges;
 mod gestures;
 mod instance;
 mod middleware;
+mod observe;
 mod options;
 mod promises;
 mod reconnect;
