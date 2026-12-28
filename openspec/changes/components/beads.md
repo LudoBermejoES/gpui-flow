@@ -12,3 +12,4 @@ Status lives in beads: `bd show gf-53w` / `bd ready --parent gf-53w`.
 - gf-53w.4 Node resizer and toolbars match
 - gf-53w.5 Attribution
 - gf-53w.6 Unknown types, debug log and remaining props
+- gf-53w.7 Releasing on an occluded child of a node loses its click
