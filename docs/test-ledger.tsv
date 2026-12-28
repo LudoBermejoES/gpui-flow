@@ -20,7 +20,7 @@ e2e	tests/playwright/e2e/controls.spec.ts	Controls > zooms out	pending
 e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > returns null for an unknown edge id	pending
 e2e	tests/playwright/e2e/edges-data-hooks.spec.ts	useEdgesData > skips selection renders but updates for changed data	pending
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > animated=true add "animated" class	ported:crates/gpui-flow/src/edges.rs::dash_patterns_follow_svg
-e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > aria-lable is working	pending
+e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > aria-lable is working	exists:EdgeBase::aria_label
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > classes get applied	n/a:CSS classes
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > deletable=false prevents deleting of edges	recorded:crates/gpui-flow/src/tests/recorded/selection.json
 e2e	tests/playwright/e2e/edges.spec.ts	Edges > properties > deleting edges is possible	recorded:crates/gpui-flow/src/tests/recorded/selection.json

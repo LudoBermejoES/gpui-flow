@@ -9,8 +9,8 @@ use gpui::{
 use gpui_flow_core::{
     ConnectionInProgress, ConnectionLineType, EdgeMarker, EdgeMarkerType, EdgePath, EdgePosition,
     EdgeStyle, GetBezierPathParams, GetSmoothStepPathParams, GetStraightPathParams, MarkerType,
-    Path, PathCommand, Position, Viewport, XYPosition, get_bezier_edge_center, get_bezier_path,
-    get_smooth_step_path, get_straight_path,
+    Path, PathCommand, PathOptions, Position, Viewport, XYPosition, get_bezier_edge_center,
+    get_bezier_path, get_smooth_step_path, get_straight_path,
 };
 
 use crate::{Edge, FlowTheme, style::scaled};
@@ -347,6 +347,15 @@ pub fn get_simple_bezier_path(position: EdgePosition) -> EdgePath {
 
 /// The path of a built-in edge or connection line.
 pub fn get_edge_path(line_type: ConnectionLineType, position: EdgePosition) -> EdgePath {
+    edge_path_with(line_type, position, PathOptions::default())
+}
+
+/// [`get_edge_path`] with the `path_options` of an edge.
+pub(crate) fn edge_path_with(
+    line_type: ConnectionLineType,
+    position: EdgePosition,
+    options: PathOptions,
+) -> EdgePath {
     let EdgePosition {
         source_x,
         source_y,
@@ -355,7 +364,7 @@ pub fn get_edge_path(line_type: ConnectionLineType, position: EdgePosition) -> E
         source_position,
         target_position,
     } = position;
-    let step = |border_radius| {
+    let step = |border_radius, step_position| {
         get_smooth_step_path(GetSmoothStepPathParams {
             source_x,
             source_y,
@@ -364,6 +373,10 @@ pub fn get_edge_path(line_type: ConnectionLineType, position: EdgePosition) -> E
             target_y,
             target_position,
             border_radius,
+            offset: options
+                .offset
+                .unwrap_or(GetSmoothStepPathParams::default().offset),
+            step_position,
             ..GetSmoothStepPathParams::default()
         })
     };
@@ -375,6 +388,9 @@ pub fn get_edge_path(line_type: ConnectionLineType, position: EdgePosition) -> E
             target_x,
             target_y,
             target_position,
+            curvature: options
+                .curvature
+                .unwrap_or(GetBezierPathParams::default().curvature),
             ..GetBezierPathParams::default()
         }),
         ConnectionLineType::Straight => get_straight_path(GetStraightPathParams {
@@ -383,8 +399,12 @@ pub fn get_edge_path(line_type: ConnectionLineType, position: EdgePosition) -> E
             target_x,
             target_y,
         }),
-        ConnectionLineType::Step => step(0.0),
-        ConnectionLineType::SmoothStep => step(5.0),
+        // `StepEdge` passes on only the offset
+        ConnectionLineType::Step => step(0.0, 0.5),
+        ConnectionLineType::SmoothStep => step(
+            options.border_radius.unwrap_or(5.0),
+            options.step_position.unwrap_or(0.5),
+        ),
         ConnectionLineType::SimpleBezier => get_simple_bezier_path(position),
     }
 }
@@ -466,11 +486,13 @@ fn flatten(path: &Path) -> Vec<Vec<XYPosition>> {
 /// Distance from a flow position to a path.
 pub(crate) fn distance_to_path(path: &EdgePath, position: XYPosition) -> f64 {
     let lines = flatten(&path.path);
-    let segments: Vec<_> = lines
-        .iter()
-        .flat_map(|line| line.windows(2))
-        .filter(|pair| pair[0] != pair[1])
-        .collect();
+    let distances = lines.iter().map(|line| distance_to_line(line, position));
+    distances.fold(f64::INFINITY, f64::min)
+}
+
+/// One polyline has its own caps, so joints are only looked for inside of it.
+fn distance_to_line(line: &[XYPosition], position: XYPosition) -> f64 {
+    let segments: Vec<_> = line.windows(2).filter(|pair| pair[0] != pair[1]).collect();
     // where the position is along each segment, 0 at its start and 1 at its end
     let along: Vec<_> = segments
         .iter()
@@ -810,6 +832,14 @@ mod tests {
         ];
         // beyond the end of the last segment, which is closer than the first one
         assert_eq!(distance_to_path(&path, pos(85.0, 8.0)), 8.0);
+        // between two subpaths there are two caps and no joint
+        path.path.0 = vec![
+            PathCommand::MoveTo(pos(0.0, 0.0)),
+            PathCommand::LineTo(pos(100.0, 0.0)),
+            PathCommand::MoveTo(pos(110.0, 0.0)),
+            PathCommand::LineTo(pos(200.0, 0.0)),
+        ];
+        assert_eq!(distance_to_path(&path, pos(105.0, 1.0)), f64::INFINITY);
     }
 
     #[test]

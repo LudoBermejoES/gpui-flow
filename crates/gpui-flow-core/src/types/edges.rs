@@ -36,6 +36,8 @@ pub struct EdgeBase<D = ()> {
     pub marker_start: Option<EdgeMarkerType>,
     pub marker_end: Option<EdgeMarkerType>,
     pub z_index: Option<i64>,
+    /// Shape of the path of a built-in edge.
+    pub path_options: Option<PathOptions>,
     pub aria_label: Option<String>,
     /// Width of the invisible area around the edge that makes it easier to click.
     pub interaction_width: Option<f64>,
@@ -61,6 +63,22 @@ pub struct EdgeBase<D = ()> {
     #[cfg(feature = "gpui")]
     #[cfg_attr(feature = "serde", serde(skip))]
     pub label_bg_style: Option<gpui::StyleRefinement>,
+}
+
+/// `pathOptions`. A built-in type reads what its path takes: `default` the curvature,
+/// `smoothstep` everything else, `step` the offset. `None` is the default of the path function.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(
+    feature = "serde",
+    serde_with::skip_serializing_none,
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "camelCase")
+)]
+pub struct PathOptions {
+    pub curvature: Option<f64>,
+    pub offset: Option<f64>,
+    pub border_radius: Option<f64>,
+    pub step_position: Option<f64>,
 }
 
 /// Which ends of an edge can be dragged to another handle.
@@ -138,6 +156,7 @@ pub struct DefaultEdgeOptions<D = ()> {
     pub marker_start: Option<EdgeMarkerType>,
     pub marker_end: Option<EdgeMarkerType>,
     pub z_index: Option<i64>,
+    pub path_options: Option<PathOptions>,
     pub aria_label: Option<String>,
     pub interaction_width: Option<f64>,
     pub label: Option<String>,
@@ -168,6 +187,7 @@ impl<D> Default for DefaultEdgeOptions<D> {
             marker_start: None,
             marker_end: None,
             z_index: None,
+            path_options: None,
             aria_label: None,
             interaction_width: None,
             label: None,
@@ -198,6 +218,7 @@ impl<D: Clone> DefaultEdgeOptions<D> {
             marker_start: edge.marker_start.or_else(|| self.marker_start.clone()),
             marker_end: edge.marker_end.or_else(|| self.marker_end.clone()),
             z_index: edge.z_index.or(self.z_index),
+            path_options: edge.path_options.or(self.path_options),
             aria_label: edge.aria_label.or_else(|| self.aria_label.clone()),
             interaction_width: edge.interaction_width.or(self.interaction_width),
             label: edge.label.or_else(|| self.label.clone()),

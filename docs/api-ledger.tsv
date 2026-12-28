@@ -493,7 +493,7 @@ prop	EdgeProps	labelShowBg	exists:EdgeProps::edge
 prop	EdgeProps	labelStyle	exists:EdgeProps::edge
 prop	EdgeProps	markerEnd	exists:EdgeProps::edge
 prop	EdgeProps	markerStart	exists:EdgeProps::edge
-prop	EdgeProps	pathOptions	pending
+prop	EdgeProps	pathOptions	ported:crates/gpui-flow/src/tests/edges.rs::path_options_shape_the_built_in_edges
 prop	EdgeProps	selectable	pending
 prop	EdgeProps	selected	exists:EdgeProps::selected
 prop	EdgeProps	source	exists:EdgeProps::edge

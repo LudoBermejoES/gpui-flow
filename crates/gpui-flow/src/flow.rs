@@ -16,7 +16,7 @@ use crate::{
     BaseEdge, ConnectableHandles, ConnectionLineProps, DragItems, Edge, EdgeData, EdgeProps,
     FlowEvent, FlowProps, HandleRef, Node, NodeData, PanZoom, TransitionOptions,
     canvas::FlowCanvas,
-    edges::{built_in_type, get_edge_path},
+    edges::{built_in_type, edge_path_with, get_edge_path},
     interaction::{Gesture, Press},
     nodes::RenderedDragHandle,
 };
@@ -231,7 +231,8 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             }
             None => {
                 let line_type = built_in_type(edge_type).unwrap_or_default();
-                BaseEdge::from_edge(edge, get_edge_path(line_type, position))
+                let options = edge.path_options.unwrap_or_default();
+                BaseEdge::from_edge(edge, edge_path_with(line_type, position, options))
             }
         })
     }
