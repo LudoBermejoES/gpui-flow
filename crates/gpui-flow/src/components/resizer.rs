@@ -1,9 +1,9 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, CursorStyle, DispatchPhase, ElementId, Entity, Hsla, MouseButton,
-    MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, StyleRefinement, Window, canvas,
-    div, prelude::*, px,
+    AnyElement, App, CursorStyle, DispatchPhase, ElementId, Entity, Hitbox, HitboxBehavior, Hsla,
+    MouseButton, MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, StyleRefinement,
+    TouchDragEvent, TouchPhase, Window, canvas, div, prelude::*, px,
 };
 use gpui_flow_core::{
     ControlPosition, DimensionChange, Dimensions, NodeChange, ResizeBoundaries,
@@ -12,7 +12,7 @@ use gpui_flow_core::{
     get_control_direction, get_resize_node_changes,
 };
 
-use crate::{EdgeData, Flow, NodeData, handle::node_rect};
+use crate::{EdgeData, Flow, NodeData, handle::node_rect, interaction::past_slop};
 
 /// Called when a resize starts and ends.
 pub type OnResizeParams = Rc<dyn Fn(ResizeParams, &mut Window, &mut App)>;
@@ -191,7 +191,7 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
             _ => diagonals[1],
         };
 
-        let mut element = div().id(id).occlude().cursor(cursor);
+        let mut element = div().id(id.clone()).occlude().cursor(cursor);
         element = match self.variant {
             ResizeControlVariant::Handle => {
                 let zoom = viewport.zoom as f32;
@@ -224,6 +224,9 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
             }
         };
         element.style().refine(&self.style);
+        // the hitbox of a finger reaches over the border, which the canvas does not cover
+        let border = element.style().border_widths.top;
+        let held = window.use_keyed_state((id, "finger"), cx, |_, _| None);
 
         let this = Rc::new(Actions {
             options: ResizerOptions {
@@ -250,16 +253,21 @@ impl<N: NodeData, E: EdgeData> RenderOnce for NodeResizeControl<N, E> {
             .children(self.children)
             .child(
                 canvas(
-                    |_, _, _| {},
-                    move |_, _, window, cx| {
+                    move |bounds, window, _| {
+                        let border =
+                            border.map_or(px(0.0), |width| width.to_pixels(window.rem_size()));
+                        window.insert_hitbox(bounds.dilate(border), HitboxBehavior::Normal)
+                    },
+                    move |_, hitbox, window, cx| {
                         if this.resizer.read(cx).is_some() {
                             window.set_window_cursor_style(cursor);
                         }
-                        this.listen(window);
+                        this.clone().listen(window);
+                        this.listen_to_finger(hitbox, held, window);
                     },
                 )
                 .absolute()
-                .size_0(),
+                .inset_0(),
             );
         if !is_handle {
             return element.into_any_element();
@@ -373,7 +381,7 @@ impl<N: NodeData, E: EdgeData> Actions<N, E> {
     fn listen(self: Rc<Self>, window: &mut Window) {
         let this = self.clone();
         window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
-            if phase == DispatchPhase::Capture {
+            if phase == DispatchPhase::Capture && event.pressed_button == Some(MouseButton::Left) {
                 this.drag(event.position, window, cx);
             }
         });
@@ -382,5 +390,39 @@ impl<N: NodeData, E: EdgeData> Actions<N, E> {
                 self.end(window, cx);
             }
         });
+    }
+    /// xyresizer takes touches through d3-drag, which ends a cancelled one too. `held` is where the
+    /// finger went down, while it has not left the touch slop.
+    fn listen_to_finger(
+        self: Rc<Self>,
+        hitbox: Hitbox,
+        held: Entity<Option<Point<Pixels>>>,
+        window: &mut Window,
+    ) {
+        window.on_mouse_event(
+            move |event: &TouchDragEvent, phase, window, cx| match event.phase {
+                TouchPhase::Started => {
+                    if phase == DispatchPhase::Bubble
+                        && !window.default_prevented()
+                        && hitbox.is_hovered(window)
+                    {
+                        window.prevent_default();
+                        held.write(cx, Some(event.position));
+                        self.start(event.position, window, cx);
+                    }
+                }
+                _ if phase != DispatchPhase::Capture => {}
+                TouchPhase::Moved => {
+                    if held
+                        .read(cx)
+                        .is_none_or(|start| past_slop(start, event.position))
+                    {
+                        held.write(cx, None);
+                        self.drag(event.position, window, cx);
+                    }
+                }
+                TouchPhase::Ended | TouchPhase::Cancelled => self.end(window, cx),
+            },
+        );
     }
 }

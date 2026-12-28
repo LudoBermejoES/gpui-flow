@@ -407,7 +407,10 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     flow.sync_modifiers(event.modifiers);
                     flow.update_hovered(pointed.map(|(target, _)| target), true, cx);
                     flow.pointer_moved(true, cx);
-                    flow.on_mouse_move(event, cx);
+                    // a mouse beside a finger does not take part in its gesture
+                    if flow.finger.is_none() {
+                        flow.on_mouse_move(event, cx);
+                    }
                 });
             }
         });
@@ -449,7 +452,7 @@ impl<N: NodeData, E: EdgeData> FlowCanvas<N, E> {
                     }
                 }
                 _ if phase != DispatchPhase::Capture => {}
-                TouchPhase::Moved => flow.on_touch_move(position, window.modifiers(), cx),
+                TouchPhase::Moved => flow.on_touch_move(position, window.modifiers(), window, cx),
                 TouchPhase::Ended => flow.on_touch_end(position, false, window, cx),
                 TouchPhase::Cancelled => flow.on_touch_end(position, true, window, cx),
             });

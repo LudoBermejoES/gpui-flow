@@ -105,6 +105,11 @@ fn keystroke_modifiers(keystroke: &Keystroke, window: &Window) -> Modifiers {
     modifiers
 }
 
+/// Whether a finger left the touch slop. A browser holds the moves of a tap back from the gestures.
+pub(crate) fn past_slop(start: Point<Pixels>, position: Point<Pixels>) -> bool {
+    (position - start).magnitude() > f64::from(GestureTuning::default().touch_slop)
+}
+
 /// A connection that is at no handle. `to` is in flow, `pointer` in pane coordinates.
 fn clear_target<N>(state: &mut ConnectionInProgress<N>, to: XYPosition, pointer: XYPosition) {
     state.is_valid = None;
@@ -895,15 +900,14 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
         &mut self,
         position: Point<Pixels>,
         modifiers: Modifiers,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let Some(finger) = &mut self.finger else {
             return;
         };
-        // a browser holds the moves of a tap back from the gestures
-        let slop = GestureTuning::default().touch_slop;
         let pressed = finger.pressed;
-        finger.pressed |= (position - finger.start).magnitude() > f64::from(slop);
+        finger.pressed |= past_slop(finger.start, position);
         let (moves, start, target) = (finger.pressed, finger.start, finger.target.clone());
         self.sync_modifiers(modifiers);
         if !self.is_selecting() {
@@ -924,6 +928,10 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
                 ..MouseDownEvent::default()
             };
             self.on_mouse_down(&down, target, false, true, cx);
+            // no mouse press gave the flow the focus, without which it hears no keys
+            if !self.has_focus(window) {
+                window.focus(&self.focus_handle, cx);
+            }
         }
         let event = MouseMoveEvent {
             position,
@@ -950,8 +958,15 @@ impl<N: NodeData, E: EdgeData> Flow<N, E> {
             cx.emit(FlowEvent::PaneMouseLeave);
         }
         if finger.pressed {
-            if cancelled && let Gesture::Connect(drag) = &mut self.gesture {
-                drag.connection = None;
+            if cancelled && let Gesture::Connect(drag) = &self.gesture {
+                let pointer = drag.pointer;
+                let to = self.pane_to_flow(pointer);
+                if let Gesture::Connect(drag) = &mut self.gesture {
+                    drag.connection = None;
+                    if let Some(state) = &mut drag.state {
+                        clear_target(state, to, pointer);
+                    }
+                }
             }
             self.press = None;
             self.finish_gesture(cx);

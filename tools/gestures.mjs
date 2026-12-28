@@ -1751,7 +1751,7 @@ const touch = [
   },
   // nothing is recorded after a box: React Flow then reports a `SelectionEnd` for every later touch
   {
-    name: 'tap on the pane unselects while the primary button is reserved for selecting',
+    name: 'tap on the pane does not unselect while the primary button is reserved for selecting',
     flow: with_(reserved),
     steps: [...tap(150, 120), wait(600), ...tap(600, 100)],
   },

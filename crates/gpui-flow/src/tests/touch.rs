@@ -4,7 +4,7 @@ use gpui::{ScrollSource, TouchEvent, TouchId, TouchPhase};
 
 use super::*;
 
-fn touch(test: &mut Test, phase: TouchPhase, position: Point<Pixels>) {
+pub(super) fn touch(test: &mut Test, phase: TouchPhase, position: Point<Pixels>) {
     test.cx.simulate_event(TouchEvent {
         id: TouchId(1),
         phase,
@@ -80,11 +80,21 @@ fn a_finger_drags_the_selection_it_drew(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn a_cancelled_finger_connects_and_clicks_nothing(cx: &mut TestAppContext) {
-    let mut test = Test::new(abc(), cx);
+    let ends = Rc::new(RefCell::new(Vec::new()));
+    let log = ends.clone();
+    let mut test = Test::with_subscriber(abc(), cx, move |event| {
+        if let FlowEvent::ConnectEnd(state) = event {
+            let to_handle = state.to_handle.is_some();
+            let to_node = state.to_node.is_some();
+            log.borrow_mut().push((state.is_valid, to_handle, to_node));
+        }
+    });
     let (a_source, c_target) = (at(150.0, 139.0), at(450.0, 301.0));
     swipe(&mut test, a_source, c_target, TouchPhase::Cancelled);
     assert_eq!(test.edges().len(), 1);
     assert!(test.read(|flow| flow.connection().is_none()));
+    // the end is at no handle: an app that reads `is_valid` sees no made connection
+    assert_eq!(ends.take(), [(None, false, false)]);
     let node = at(150.0, 120.0);
     swipe(&mut test, node, node, TouchPhase::Cancelled);
     assert!(test.selected().is_empty());
@@ -107,4 +117,30 @@ fn a_scroll_of_a_finger_is_no_wheel(cx: &mut TestAppContext) {
     assert_eq!(test.viewport(), Viewport::default());
     test.cx.simulate_event(scroll(ScrollSource::Pointer));
     assert_ne!(test.viewport(), Viewport::default());
+}
+
+#[gpui::test]
+fn a_mouse_that_moves_does_not_end_the_drag_of_a_finger(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    touch(&mut test, TouchPhase::Started, at(150.0, 120.0));
+    touch(&mut test, TouchPhase::Moved, at(175.0, 135.0));
+    test.cx.simulate_mouse_move(at(600.0, 500.0), None, NONE);
+    touch(&mut test, TouchPhase::Moved, at(200.0, 150.0));
+    touch(&mut test, TouchPhase::Ended, at(200.0, 150.0));
+    assert_eq!(test.position("a"), (125.0, 115.0));
+}
+
+/// React Flow hears keys on the document, the port only while the flow has the focus.
+#[gpui::test]
+fn keys_reach_a_node_that_a_finger_dragged(cx: &mut TestAppContext) {
+    let mut test = Test::new(abc(), cx);
+    test.cx.update(|window, cx| window.blur(cx));
+    swipe(
+        &mut test,
+        at(150.0, 120.0),
+        at(200.0, 150.0),
+        TouchPhase::Ended,
+    );
+    test.type_keys("backspace");
+    assert!(test.read(|flow| !flow.node_lookup().contains_key("a")));
 }

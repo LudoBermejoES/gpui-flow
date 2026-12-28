@@ -1399,7 +1399,7 @@
   ]
  },
  {
-  "name": "tap on the pane unselects while the primary button is reserved for selecting",
+  "name": "tap on the pane does not unselect while the primary button is reserved for selecting",
   "flow": {
    "defaultNodes": [
     {
