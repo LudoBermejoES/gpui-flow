@@ -67,6 +67,7 @@ fork of `alexnguyen03/gpui-flow` (remote `upstream`). `README.md` describes the 
 |---|---|
 | `crates/gpui-flow-core` | types, changes, graph helpers, edge paths; no UI |
 | `crates/gpui-flow` | the `Flow` entity; `cargo run -p gpui-flow --example basic` |
+| `docs/guide` | the guide for users; `cargo test` compiles its Rust examples. A new option goes into it |
 | `docs/api-ledger.tsv` | every prop, field, method, hook and export of xyflow, with its proof or the reason why it does not apply |
 | `docs/test-ledger.tsv` | every test of xyflow, with what the port did with it |
 | `tools/*.mjs` | build the ledgers and record what xyflow does, for the Rust tests to replay |

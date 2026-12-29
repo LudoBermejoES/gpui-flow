@@ -16,7 +16,7 @@ gpui-flow is not on crates.io yet, so add it from git. The API can still change 
 [dependencies]
 gpui = "0.3.0"
 gpui_platform = { version = "0.3.0", features = ["font-kit", "wayland", "x11"] }
-gpui-flow = { git = "https://github.com/alexnguyen03/gpui-flow" }
+gpui-flow = { git = "https://github.com/LudoBermejoES/gpui-flow" }
 ```
 
 On Debian or Ubuntu, gpui also needs `libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libfontconfig-dev`.
@@ -45,6 +45,8 @@ fn main() {
     });
 }
 ```
+
+The [guide](docs/guide/README.md) explains everything the library supports, with examples: nodes, edges, connections, events, components, saving and recipes such as undo, copy and paste or a sidebar.
 
 ## Follow the theme of your app
 

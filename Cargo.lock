@@ -2008,6 +2008,8 @@ dependencies = [
  "gpui-flow-core",
  "gpui_platform",
  "log",
+ "serde",
+ "serde_json",
  "web-time",
 ]
 

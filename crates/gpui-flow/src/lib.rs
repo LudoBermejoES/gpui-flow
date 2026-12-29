@@ -40,3 +40,29 @@ pub use instance::{ElementData, NodeOrRect};
 pub use nodes::{BuiltInNode, Handle, NodeProps};
 pub use pan_zoom::*;
 pub use props::*;
+
+/// `cargo test` compiles the examples of the guide, and runs those that need no window.
+#[cfg(doctest)]
+mod guide {
+    macro_rules! pages {
+        ($($name:ident: $file:literal,)*) => {
+            $(#[doc = include_str!(concat!("../../../docs/guide/", $file))] mod $name {})*
+        };
+    }
+    pages! {
+        accessibility: "accessibility.md",
+        components: "components.md",
+        connections: "connections.md",
+        edges: "edges.md",
+        functions: "functions.md",
+        getting_started: "getting-started.md",
+        interaction: "interaction.md",
+        nodes: "nodes.md",
+        recipes: "recipes.md",
+        saving: "saving.md",
+        state: "state.md",
+        sub_flows: "sub-flows.md",
+        themes: "themes.md",
+        viewport: "viewport.md",
+    }
+}
